@@ -52,6 +52,7 @@ const ICONO: Record<TipoLectura, string> = {
   marsella: "✦",
   iskambil: "🂡",
   yildizname: "✶",
+  firasa: "◐",
 };
 
 /** Historial con búsqueda y filtro por tipo, sin recargar. */

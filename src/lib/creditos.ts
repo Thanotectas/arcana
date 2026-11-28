@@ -39,7 +39,8 @@ export type TipoLectura =
   | "geomancia" // África y mundo árabe: geomancia de 16 figuras
   | "marsella" // Francia: tarot de Marsella, tirada en cruz
   | "iskambil" // Turquía: lectura con la baraja francesa (iskambil falı)
-  | "yildizname"; // Turquía: el «libro de las estrellas» (nombre + nombre de la madre en ebced)
+  | "yildizname" // Turquía: el «libro de las estrellas» (nombre + nombre de la madre en ebced)
+  | "firasa"; // Mundo árabe: la lectura del carácter en el rostro (foto)
 
 export const COSTOS: Record<TipoLectura, number> = {
   tarot_carta: 0, // gratis: 1 por día (gancho de adquisición)
@@ -77,6 +78,7 @@ export const COSTOS: Record<TipoLectura, number> = {
   marsella: 2,
   iskambil: 2,
   yildizname: 2,
+  firasa: 3,
 };
 
 export const NOMBRES_LECTURA: Record<TipoLectura, string> = {
@@ -115,6 +117,7 @@ export const NOMBRES_LECTURA: Record<TipoLectura, string> = {
   marsella: "Tarot de Marsella",
   iskambil: "Iskambil falı (baraja francesa)",
   yildizname: "Yıldızname",
+  firasa: "Firasa (lectura del rostro)",
 };
 
 /** Pregunta de seguimiento sobre una lectura. */

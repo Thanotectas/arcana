@@ -53,6 +53,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { clave: "compatibilidad", href: "/compatibilidad", grupo: "pareja", costo: COSTOS.compatibilidad },
   { clave: "sinastria", href: "/sinastria", grupo: "pareja", costo: COSTOS.sinastria },
   { clave: "quiromancia", href: "/quiromancia", grupo: "profundo", costo: COSTOS.quiromancia },
+  { clave: "firasa", href: "/firasa", grupo: "profundo", costo: COSTOS.firasa, requiereCuenta: true, destacadoEn: ["ar"] },
   { clave: "cruce", href: "/cruce", grupo: "profundo", costo: COSTOS.cruce },
   // Mercados nuevos: productos de cada tradición y herramientas gratis.
   { clave: "siono", href: "/si-o-no", grupo: "oraculos", costo: 0, destacadoEn: ["fr", "en", "id", "tr"] },

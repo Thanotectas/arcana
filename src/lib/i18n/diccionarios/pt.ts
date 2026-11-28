@@ -117,6 +117,7 @@ export const pt: Diccionario = {
       marsella: "Tarô de Marselha",
       iskambil: "Iskambil falı (baralho francês)",
       yildizname: "Yıldızname",
+      firasa: "Firasa (leitura do rosto)",
     },
     lista: {
       titulo: "Minhas leituras",

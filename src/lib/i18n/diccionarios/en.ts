@@ -120,6 +120,7 @@ export const en: Diccionario = {
       marsella: "Tarot de Marseille",
       iskambil: "Iskambil falı (French deck)",
       yildizname: "Yıldızname",
+      firasa: "Firasa (face reading)",
     },
     lista: {
       titulo: "My readings",

@@ -117,6 +117,7 @@ export const ar: Diccionario = {
       marsella: "تاروت مرسيليا",
       iskambil: "قراءة أوراق اللعب (إسكامبيل)",
       yildizname: "يلدز نامه (كتاب النجوم)",
+      firasa: "علم الفراسة (قراءة الوجه)",
     },
     lista: {
       titulo: "قراءاتي",

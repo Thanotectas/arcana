@@ -15,11 +15,11 @@ type Modo = "inicio" | "camara" | "vista";
  * permiso, se puede elegir una imagen de la galería. La foto se recorta al
  * marco, se reduce (máx. 1280 px, JPEG) y queda en un input oculto.
  */
-export function CapturaPalma({ nombreCampo = "foto", variante = "mano", mano = "derecha" }: { nombreCampo?: string; /** Qué se encuadra: una palma o una taza vista desde arriba. */ variante?: "mano" | "taza" | "vela" | "tabaco" | "cafe" | "huevo"; /** Qué mano se fotografía: el contorno se refleja para la derecha. */ mano?: "derecha" | "izquierda" }) {
+export function CapturaPalma({ nombreCampo = "foto", variante = "mano", mano = "derecha", textosCaptura }: { nombreCampo?: string; /** Qué se encuadra: una palma, una taza vista desde arriba o un rostro (firasa). */ variante?: "mano" | "taza" | "vela" | "tabaco" | "cafe" | "huevo" | "rostro"; /** Qué mano se fotografía: el contorno se refleja para la derecha. */ mano?: "derecha" | "izquierda"; /** Textos propios (productos con módulo propio, como la firasa). */ textosCaptura?: { alinea: string; guia: string; alt: string } }) {
   const { t } = useT();
   const taza = variante !== "mano";
-  const textos =
-    variante === "taza"
+  const textos = textosCaptura ??
+    (variante === "taza"
       ? { alinea: t.chocolate.alineaTaza, guia: t.chocolate.guia, alt: t.chocolate.tuTaza }
       : variante === "vela"
         ? { alinea: t.velas.alineaVela, guia: t.velas.guiaFoto, alt: t.velas.tuVela }
@@ -29,14 +29,15 @@ export function CapturaPalma({ nombreCampo = "foto", variante = "mano", mano = "
             ? { alinea: t.cafe.alinea, guia: t.cafe.guiaFoto, alt: t.cafe.tuFoto }
             : variante === "huevo"
               ? { alinea: t.huevo.alinea, guia: t.huevo.guiaFoto, alt: t.huevo.tuFoto }
-              : { alinea: t.quiromancia.alineaPalma, guia: t.quiromancia.guia, alt: t.quiromancia.tuPalma };
-  const guia = (enVivo = false) => (variante === "tabaco" ? <GuiaTabaco enVivo={enVivo} /> : variante === "huevo" ? <GuiaVaso enVivo={enVivo} /> : taza ? <GuiaTaza enVivo={enVivo} /> : <GuiaMano enVivo={enVivo} mano={mano} />);
+              : { alinea: t.quiromancia.alineaPalma, guia: t.quiromancia.guia, alt: t.quiromancia.tuPalma });
+  const guia = (enVivo = false) => (variante === "rostro" ? <GuiaRostro enVivo={enVivo} /> : variante === "tabaco" ? <GuiaTabaco enVivo={enVivo} /> : variante === "huevo" ? <GuiaVaso enVivo={enVivo} /> : taza ? <GuiaTaza enVivo={enVivo} /> : <GuiaMano enVivo={enVivo} mano={mano} />);
   const [modo, setModo] = useState<Modo>("inicio");
   const [vista, setVista] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pocaLuz, setPocaLuz] = useState(false);
   const [procesando, setProcesando] = useState(false);
-  const [camaraTrasera, setCamaraTrasera] = useState(true);
+  // El rostro se toma con la cámara delantera (selfie); lo demás, con la de atrás.
+  const [camaraTrasera, setCamaraTrasera] = useState(variante !== "rostro");
   const [hayCamara, setHayCamara] = useState(true);
   const video = useRef<HTMLVideoElement>(null);
   const flujo = useRef<MediaStream | null>(null);
@@ -325,6 +326,24 @@ function GuiaTaza({ enVivo = false }: { enVivo?: boolean }) {
       <circle cx="140" cy="200" r="118" fill="none" stroke={enVivo ? "rgba(241,217,154,0.95)" : "rgba(241,217,154,0.8)"} strokeWidth={enVivo ? 3 : 2} strokeDasharray="6 6" className={enVivo ? "marco-vivo" : undefined} />
       <circle cx="140" cy="200" r="70" fill="none" stroke="rgba(241,217,154,0.35)" strokeWidth="1.5" strokeDasharray="3 5" />
       <path d="M258 165c28 0 36 20 36 35s-8 35-36 35" fill="none" stroke={enVivo ? "rgba(241,217,154,0.95)" : "rgba(241,217,154,0.8)"} strokeWidth={enVivo ? 3 : 2} strokeDasharray="6 6" />
+    </svg>
+  );
+}
+
+/** Óvalo de un rostro de frente, con la línea de los ojos para alinear la mirada (firasa). */
+function GuiaRostro({ enVivo = false }: { enVivo?: boolean }) {
+  const trazo = enVivo ? "rgba(241,217,154,0.95)" : "rgba(241,217,154,0.8)";
+  return (
+    <svg viewBox="0 0 300 400" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <mask id="fueraRostro">
+          <rect width="300" height="400" fill="white" />
+          <ellipse cx="150" cy="190" rx="98" ry="132" fill="black" />
+        </mask>
+      </defs>
+      {enVivo ? <rect width="300" height="400" fill="rgba(11,7,22,0.55)" mask="url(#fueraRostro)" /> : <ellipse cx="150" cy="190" rx="98" ry="132" fill="rgba(139,108,246,0.15)" />}
+      <ellipse cx="150" cy="190" rx="98" ry="132" fill="none" stroke={trazo} strokeWidth={enVivo ? 3 : 2} strokeDasharray="6 6" className={enVivo ? "marco-vivo" : undefined} />
+      <line x1="85" x2="215" y1="172" y2="172" stroke="rgba(241,217,154,0.35)" strokeWidth="1.5" strokeDasharray="3 5" />
     </svg>
   );
 }

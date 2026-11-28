@@ -9,6 +9,7 @@ import { promptKundli, promptKundliMilan } from "@/lib/vedica/prompt";
 import { promptMarsella } from "@/lib/marsella/prompt";
 import { promptWeton, promptWetonJodoh } from "@/lib/weton/prompt";
 import { promptYildizname } from "@/lib/yildizname/prompt";
+import { promptFirasa } from "@/lib/firasa/prompt";
 
 /**
  * Productos con módulo propio (src/lib/<producto>/prompt.ts): cada uno arma su propio mensaje para Sibila.
@@ -26,4 +27,5 @@ export const PROMPTS_EXTERNOS: Partial<Record<TipoLectura, ConstructorPrompt>> =
   marsella: promptMarsella,
   iskambil: promptIskambil,
   yildizname: promptYildizname,
+  firasa: promptFirasa,
 };

@@ -119,6 +119,7 @@ export const tr: Diccionario = {
       marsella: "Marsilya tarotu",
       iskambil: "İskambil falı",
       yildizname: "Yıldızname",
+      firasa: "Firasa (yüz okuma)",
     },
     lista: {
       titulo: "Fallarım",

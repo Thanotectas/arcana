@@ -56,6 +56,7 @@ export const RUTAS: Record<TipoLectura, string> = {
   marsella: "/tarot-marsella",
   iskambil: "/iskambil",
   yildizname: "/yildizname",
+  firasa: "/firasa",
 };
 
 /** Sistema para el chat: quién es, qué sabe de la persona y de la app. */

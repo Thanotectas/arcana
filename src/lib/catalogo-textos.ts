@@ -1,7 +1,7 @@
 import type { Idioma } from "./i18n/idiomas";
 
 /** Productos y herramientas de los mercados nuevos: textos del menú y de Explorar en los 8 idiomas. */
-export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo";
+export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa";
 
 type Texto = { titulo: string; texto: string };
 
@@ -21,6 +21,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "Compatibilidad de nombres", texto: "Dos nombres, sus números y qué tan bien vibran juntos. Gratis." },
     angeles: { titulo: "Números de ángel", texto: "¿Ves 111, 444 o 1111 por todas partes? Qué significan y qué hacer cuando aparecen. Gratis." },
     biorritmo: { titulo: "Tu biorritmo", texto: "Tu energía, tus emociones y tu mente hoy, con tu fecha de nacimiento, y tu mejor día de las próximas semanas. Gratis." },
+    firasa: { titulo: "Firasa: lee tu rostro", texto: "La lectura árabe del carácter en el rostro: tu frente, tus ojos, tu nariz y tus labios, con una foto." },
   },
   en: {
     kundli: { titulo: "Vedic kundli", texto: "Indian astrology: your sidereal chart, Moon sign (rashi), nakshatra and the periods of your life (dashas)." },
@@ -37,6 +38,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "Name compatibility", texto: "Two names, their numbers and how well they vibrate together. Free." },
     angeles: { titulo: "Angel numbers", texto: "Seeing 111, 444 or 1111 everywhere? What they mean and what to do when they appear. Free." },
     biorritmo: { titulo: "Your biorhythm", texto: "Your energy, emotions and mind today from your birth date, plus your best day of the coming weeks. Free." },
+    firasa: { titulo: "Firasa: face reading", texto: "The Arab art of reading character in the face: your forehead, eyes, nose and lips, from one photo." },
   },
   pt: {
     kundli: { titulo: "Kundli védico", texto: "A astrologia da Índia: seu mapa sideral, seu signo lunar (rashi), seu nakshatra e os períodos da sua vida (dashas)." },
@@ -53,6 +55,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "Compatibilidade de nomes", texto: "Dois nomes, seus números e o quanto vibram juntos. Grátis." },
     angeles: { titulo: "Números angelicais", texto: "Vê 111, 444 ou 1111 em todo lugar? O que significam e o que fazer quando aparecem. Grátis." },
     biorritmo: { titulo: "Seu biorritmo", texto: "Sua energia, emoções e mente hoje com sua data de nascimento, e seu melhor dia das próximas semanas. Grátis." },
+    firasa: { titulo: "Firasa: leia seu rosto", texto: "A leitura árabe do caráter no rosto: testa, olhos, nariz e lábios, com uma foto." },
   },
   fr: {
     kundli: { titulo: "Kundli védique", texto: "L'astrologie de l'Inde : ton thème sidéral, ton signe lunaire (rashi), ton nakshatra et les périodes de ta vie (dashas)." },
@@ -69,6 +72,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "Compatibilité des prénoms", texto: "Deux prénoms, leurs nombres et leur harmonie. Gratuit." },
     angeles: { titulo: "Nombres angéliques", texto: "Tu vois 111, 444 ou 11h11 partout ? Ce qu'ils signifient et quoi faire quand ils apparaissent. Gratuit." },
     biorritmo: { titulo: "Ton biorythme", texto: "Ton énergie, tes émotions et ton esprit aujourd'hui avec ta date de naissance, et ton meilleur jour des semaines à venir. Gratuit." },
+    firasa: { titulo: "Firasa : lis ton visage", texto: "L'art arabe de lire le caractère dans le visage : front, yeux, nez et lèvres, avec une photo." },
   },
   tr: {
     kundli: { titulo: "Vedik kundli", texto: "Hint astrolojisi: yıldızsal haritan, ay burcun (rashi), nakshatran ve hayatının dönemleri (dasha)." },
@@ -85,6 +89,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "İsim uyumu", texto: "İki isim, sayıları ve birlikte nasıl titreştikleri. Ücretsiz." },
     angeles: { titulo: "Melek sayıları", texto: "Her yerde 111, 444 ya da 11:11 mi görüyorsun? Anlamları ve görünce ne yapmalı. Ücretsiz." },
     biorritmo: { titulo: "Bioritmin", texto: "Doğum tarihinle bugün enerjin, duyguların ve zihnin; önümüzdeki haftaların en iyi günü. Ücretsiz." },
+    firasa: { titulo: "Firasa: yüz okuma", texto: "Karakteri yüzde okumanın Arap sanatı: alnın, gözlerin, burnun ve dudakların, tek fotoğrafla." },
   },
   ar: {
     kundli: { titulo: "الكوندلي الفيدي", texto: "علم الفلك الهندي: خريطتك النجمية، وبرجك القمري (راشي)، ونكشاترا، ومراحل حياتك (داشا)." },
@@ -101,6 +106,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "توافق الأسماء", texto: "اسمان وأرقامهما ومدى انسجامهما معًا. مجانًا." },
     angeles: { titulo: "أرقام الملائكة", texto: "هل ترى 111 أو 444 أو 1111 في كل مكان؟ معانيها وما يمكن فعله عند ظهورها. مجانًا." },
     biorritmo: { titulo: "إيقاعك الحيوي", texto: "طاقتك ومشاعرك وذهنك اليوم من تاريخ ميلادك، وأفضل يوم لك في الأسابيع القادمة. مجانًا." },
+    firasa: { titulo: "علم الفراسة: اقرأ وجهك", texto: "قراءة الطبع في الوجه على طريقة العرب: جبهتك وعيناك وأنفك وشفتاك، بصورة واحدة." },
   },
   id: {
     kundli: { titulo: "Kundli Weda", texto: "Astrologi India: peta sideralmu, zodiak bulanmu (rashi), nakshatra, dan periode hidupmu (dasha)." },
@@ -117,6 +123,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "Kecocokan nama", texto: "Dua nama, angkanya, dan seberapa selaras keduanya. Gratis." },
     angeles: { titulo: "Angka malaikat", texto: "Sering melihat 111, 444, atau 11:11? Artinya dan apa yang bisa kamu lakukan. Gratis." },
     biorritmo: { titulo: "Bioritmemu", texto: "Energi, emosi, dan pikiranmu hari ini dari tanggal lahirmu, plus hari terbaikmu minggu-minggu ke depan. Gratis." },
+    firasa: { titulo: "Firasa: baca wajahmu", texto: "Seni Arab membaca watak di wajah: dahi, mata, hidung, dan bibirmu, dari satu foto." },
   },
   hi: {
     kundli: { titulo: "वैदिक कुंडली", texto: "भारतीय ज्योतिष: आपकी निरयण कुंडली, चंद्र राशि, नक्षत्र और जीवन की दशाएँ।" },
@@ -133,5 +140,6 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     nombres: { titulo: "नाम मिलान", texto: "दो नाम, उनके अंक और वे साथ में कितने मेल खाते हैं। मुफ़्त।" },
     angeles: { titulo: "एंजेल नंबर", texto: "हर जगह 111, 444 या 11:11 दिखता है? उनका अर्थ और उन्हें देखकर क्या करें। मुफ़्त।" },
     biorritmo: { titulo: "आपका बायोरिदम", texto: "जन्म तिथि से आज आपकी ऊर्जा, भावनाएँ और मन, और आने वाले हफ़्तों का सबसे अच्छा दिन। मुफ़्त।" },
+    firasa: { titulo: "फ़िरासा: चेहरा पढ़ना", texto: "चेहरे में स्वभाव पढ़ने की अरबी कला: माथा, आँखें, नाक और होंठ, एक फ़ोटो से।" },
   },
 };

@@ -117,6 +117,7 @@ export const id: Diccionario = {
       marsella: "Tarot Marseille",
       iskambil: "Iskambil falı (kartu remi)",
       yildizname: "Yıldızname",
+      firasa: "Firasa (membaca wajah)",
     },
     lista: {
       titulo: "Bacaanku",

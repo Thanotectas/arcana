@@ -117,6 +117,7 @@ export const hi: Diccionario = {
       marsella: "मार्सेय टैरो",
       iskambil: "इस्कांबिल फ़ाल (ताश के पत्ते)",
       yildizname: "यिल्दिज़नामे",
+      firasa: "फ़िरासा (चेहरा पढ़ना)",
     },
     lista: {
       titulo: "मेरी रीडिंग",

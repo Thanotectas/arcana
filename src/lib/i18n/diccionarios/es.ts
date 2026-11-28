@@ -119,6 +119,7 @@ export const es = {
       marsella: "Tarot de Marsella",
       iskambil: "Iskambil falı (baraja francesa)",
       yildizname: "Yıldızname",
+      firasa: "Firasa (lectura del rostro)",
     },
     lista: {
       titulo: "Mis lecturas",
