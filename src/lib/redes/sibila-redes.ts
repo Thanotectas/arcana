@@ -23,6 +23,7 @@ import { esPublicacionAbjad, idiomaDePublicacion, nombreDelComentario, respuesta
 import { esPublicacionLetra, letraDelComentario, respuestaLetra } from "./letra-comentarios";
 import { invitacionPalabraClave, palabraClave, respuestaPalabraClave } from "./palabra-clave";
 import { invitacionVivoInstagram } from "@/lib/marca/vivo-instagram";
+import { esPublicacionNumeroVida, respuestaNumeroVida } from "./numero-vida-comentarios";
 import { esPublicacionYildizname, respuestaYildizname } from "./yildizname-comentarios";
 import { esPublicacionCartaNacimiento, respuestaCartaNacimiento } from "./nacimiento-comentarios";
 import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
@@ -415,6 +416,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     if (esPublicacionYildizname(publicacion)) respuestaAbjad = respuestaYildizname(i.texto, publicacion, redPlantilla(i.red));
     else if (esPublicacionCompatibilidad(publicacion)) respuestaAbjad = respuestaCompatibilidad(i.texto, publicacion, redPlantilla(i.red));
     else if (esPublicacionCartaNacimiento(publicacion)) respuestaAbjad = respuestaCartaNacimiento(i.texto, publicacion, redPlantilla(i.red));
+    else if (esPublicacionNumeroVida(publicacion)) respuestaAbjad = respuestaNumeroVida(i.texto, publicacion, redPlantilla(i.red));
     // Un comentario de una sola letra es el juego de la inicial, aunque no se haya podido leer el texto de la publicación
     // (Instagram a veces lo devuelve vacío en los primeros minutos): una letra suelta no tiene otra lectura.
     else if (letraDelComentario(i.texto)) {
