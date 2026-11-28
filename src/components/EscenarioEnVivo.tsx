@@ -914,7 +914,15 @@ export function EscenarioEnVivo({
                 {lectura.origen === "facebook" ? " · Facebook" : lectura.origen === "instagram" ? " · Instagram" : ""}
                 {lectura.signo ? ` · ${lectura.signo}` : ""}
               </p>
-              <p dir="auto" className={`mt-2 line-clamp-2 font-display leading-tight text-oro-suave ${compacto ? "text-[36px]" : "text-[44px]"}`}>{lectura.pregunta ? `«${lectura.pregunta}»` : `${tx.lecturaPara} ${lectura.autor}`}</p>
+              {lectura.origen === "sistema" ? (
+                // Lectura «para todos»: en vez de repetir la pregunta genérica, se muestra qué puede escribir cada quien.
+                <div key={instruccion} className="aparecer">
+                  <p className="mt-2 text-xl text-violeta-suave">{vertical ? tx.escribeComentarios : tx.escribeChat} · {tx.instrucciones[instruccion % tx.instrucciones.length].titulo}</p>
+                  <p dir="auto" className={`mt-1 font-display leading-tight text-oro-suave ${compacto ? "text-[36px]" : "text-[44px]"}`}>«{tx.instrucciones[instruccion % tx.instrucciones.length].ejemplo}»</p>
+                </div>
+              ) : (
+                <p dir="auto" className={`mt-2 line-clamp-2 font-display leading-tight text-oro-suave ${compacto ? "text-[36px]" : "text-[44px]"}`}>{lectura.pregunta ? `«${lectura.pregunta}»` : `${tx.lecturaPara} ${lectura.autor}`}</p>
+              )}
             </>
           ) : (
             <div key={instruccion} className="aparecer">
