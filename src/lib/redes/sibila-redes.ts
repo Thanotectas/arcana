@@ -22,6 +22,7 @@ import { responderComentarioYoutube, textoDeVideo } from "./youtube";
 import { esPublicacionAbjad, idiomaDePublicacion, nombreDelComentario, respuestaNombreAbjad } from "./abjad-comentarios";
 import { esPublicacionLetra, letraDelComentario, respuestaLetra } from "./letra-comentarios";
 import { invitacionPalabraClave, palabraClave, respuestaPalabraClave } from "./palabra-clave";
+import { invitacionVivoInstagram } from "@/lib/marca/vivo-instagram";
 import { esPublicacionYildizname, respuestaYildizname } from "./yildizname-comentarios";
 import { esPublicacionCartaNacimiento, respuestaCartaNacimiento } from "./nacimiento-comentarios";
 import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
@@ -426,6 +427,12 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
       const idiomaClave = publicacion ? idiomaDePublicacion(publicacion) : idiomaConversacion(i.texto);
       respuestaAbjad = `${respuestaAbjad}\n${invitacionPalabraClave(idiomaClave)}`;
     }
+    // En Instagram (mercado árabe), las respuestas en árabe invitan también al próximo vivo de Sibila.
+    // (Solo si la respuesta va en árabe: la plantilla en español también nombra حساب الجُمَّل.)
+    const arabes = respuestaAbjad ? (respuestaAbjad.match(/[\u0600-\u06ff]/g) ?? []).length : 0;
+    const latinas = respuestaAbjad ? (respuestaAbjad.match(/[A-Za-zÀ-ÿ]/g) ?? []).length : 0;
+    const vivo = respuestaAbjad && i.red === "instagram" && arabes > latinas ? invitacionVivoInstagram() : null;
+    if (vivo) respuestaAbjad = `${respuestaAbjad}\n${vivo}`;
   }
 
   // Palabra clave por mensaje directo («اسمي», «NOMBRE»…): el enlace directo a la lectura completa del nombre, sin el modelo.
