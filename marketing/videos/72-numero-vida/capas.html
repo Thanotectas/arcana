@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:NA;src:url(fuentes/NotoNaskhArabic.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+canvas{position:absolute;inset:0}
+*{font-variant-numeric:lining-nums}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(10,6,26,.55),rgba(10,6,26,.9) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(180deg,rgba(10,6,24,.88),rgba(10,6,24,.4) 60%,rgba(10,6,24,0))}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+.ar{font-family:NA;direction:rtl}
+.num{font-family:C;direction:ltr;unicode-bidi:isolate}
+#gancho{top:150px}
+#g1{font-size:100px;line-height:1.3;color:#fff6df;text-shadow:0 0 50px rgba(241,217,154,.55),0 6px 24px #000}
+#g2{font-size:54px;line-height:1.4;color:#e9dcff;margin-top:10px}
+#mini{top:110px;font-size:42px;color:#f1d99a;opacity:0}
+/* La fecha */
+#fecha{top:520px;opacity:0}
+#bloques{display:flex;justify-content:center;gap:22px;direction:ltr}
+.bl{display:flex;flex-direction:column;align-items:center;min-width:200px}
+.dig{display:flex;gap:6px}
+.d{font-family:C;font-size:190px;line-height:1;color:#fff;opacity:0;text-shadow:0 0 30px rgba(241,217,154,.6),0 6px 20px #000}
+.sl{font-family:C;font-size:150px;color:#b9a8e6;opacity:0;align-self:flex-start;margin-top:10px}
+.red{margin-top:24px;font-family:I;font-size:44px;color:#e9dcff;opacity:0;white-space:nowrap}
+.res{margin-top:14px;width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:C;font-size:92px;color:#14102a;background:radial-gradient(circle at 35% 30%,#fff6d6,#f1d99a 55%,#b8913f);box-shadow:0 0 40px rgba(241,217,154,.8);opacity:0}
+#suma{top:1120px;font-family:I;font-size:78px;direction:ltr;opacity:0;color:#fff}
+#suma b{color:#f1d99a}
+/* El número final */
+#final{top:520px;opacity:0}
+#cinco{font-family:C;font-size:560px;line-height:1;color:#fff3c7;text-shadow:0 0 80px rgba(255,214,120,.95),0 0 160px rgba(241,190,90,.7),0 10px 40px #000}
+#cinco2{font-size:64px;line-height:1.4;color:#f1d99a;margin-top:-10px}
+/* Rueda de números */
+#rueda{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0}
+.rn{position:absolute;width:176px;height:176px;margin:-88px 0 0 -88px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(18,10,40,.82);border:3px solid rgba(241,217,154,.55);color:#fff;box-shadow:0 0 24px rgba(0,0,0,.6)}
+.rn b{font-family:C;font-size:88px;line-height:.9;font-weight:600}
+.rn i{font-family:NA;font-style:normal;font-size:30px;color:#f1d99a;line-height:1.2}
+#preg{top:180px;font-size:64px;line-height:1.4;opacity:0}
+/* Llamado: comentario y respuesta */
+#cta{top:560px;opacity:0}
+.caja{margin:0 auto;width:880px;border-radius:34px;padding:24px 30px;text-align:right;direction:rtl;font-family:NA;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#com{background:rgba(255,255,255,.95);color:#1b1430}
+#com .q{font-family:I;font-size:28px;color:#6a5b8f;direction:ltr;text-align:right}
+#com .t{font-size:60px;line-height:1.3;min-height:78px;direction:ltr;text-align:right;font-family:C;color:#1b1430}
+#cur{display:inline-block;width:4px;height:60px;background:#7b5cff;vertical-align:middle;margin-left:4px}
+#resp{margin-top:30px;background:rgba(40,24,86,.95);border:2px solid rgba(241,217,154,.6);color:#fff;opacity:0}
+#resp .q{font-family:I;font-size:28px;color:#f1d99a;direction:ltr;text-align:right}
+#resp .t{font-size:44px;line-height:1.45}
+#escribe{margin-top:60px;font-size:92px;line-height:1.3;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.5),0 6px 22px #000}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div>
+<div id="gancho" class="c ar"><div id="g1">تاريخ ميلادك<br>يخفي رقمًا 🔢</div><div id="g2">يرافقك طوال حياتك</div></div>
+<div id="mini" class="c ar">🔢 رقم حياتك</div>
+<div id="fecha" class="c">
+ <div id="bloques">
+  <div class="bl"><div class="dig"><span class="d">1</span><span class="d">4</span></div><div class="red">1 + 4</div><div class="res">5</div></div>
+  <span class="sl">/</span>
+  <div class="bl"><div class="dig"><span class="d">0</span><span class="d">3</span></div><div class="red">0 + 3</div><div class="res">3</div></div>
+  <span class="sl">/</span>
+  <div class="bl"><div class="dig"><span class="d">1</span><span class="d">9</span><span class="d">9</span><span class="d">5</span></div><div class="red">1+9+9+5 = 24 → 2+4</div><div class="res">6</div></div>
+ </div>
+</div>
+<div id="suma" class="c"><b>5</b> + <b>3</b> + <b>6</b> = 14 → 1 + 4</div>
+<div id="final" class="c"><div id="cinco" class="num">5</div><div id="cinco2" class="ar">الحرية · التغيير · السفر</div></div>
+<div id="preg" class="c ar">وأنت… ما رقمك؟</div>
+<div id="rueda"></div>
+<div id="cta" class="c">
+ <div id="com" class="caja"><div class="q">✍️ تعليقك</div><div class="t"><span id="tecleo"></span><span id="cur"></span></div></div>
+ <div id="resp" class="caja"><div class="q">miarcana.oficial ✓</div><div class="t">رقم حياتك <b style="color:#f1d99a;font-family:C;font-size:58px">5</b> ✨ الحرّ: تحب التغيير والسفر والتجربة…</div></div>
+ <div id="escribe" class="ar">اكتب تاريخ ميلادك 👇</div>
+</div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #ar,tFecha,tSuma,tCinco,tPreguntas,tEscribe,fin
+const [,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [tF,tS,tC,tP,tE,tFin]=ts.map(Number);
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.4)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+// Partículas: números dorados que flotan (deterministas: cada cuadro se dibuja igual en cada render).
+let sem=7;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const P=[...Array(70)].map(()=>({x:rnd()*1080,y:rnd()*1920,v:20+rnd()*50,s:28+rnd()*60,d:Math.floor(rnd()*9)+1,f:rnd()*6.28,a:.15+rnd()*.35}));
+const CH=[...Array(90)].map(()=>({ang:rnd()*6.283,vel:500+rnd()*900,s:3+rnd()*7,vida:.8+rnd()*1.2}));
+const cv=$("cv"),cx=cv.getContext("2d");
+function fondo(t,intensidad,estallido){
+ cx.clearRect(0,0,1080,1920);
+ cx.textAlign="center";cx.textBaseline="middle";
+ for(const p of P){const y=((p.y-p.v*t)%1920+1920)%1920;const x=p.x+Math.sin(t*.8+p.f)*30;
+  cx.globalAlpha=p.a*intensidad;cx.fillStyle="#f1d99a";cx.font=`600 ${p.s}px C`;cx.fillText(p.d,x,y);}
+ // Estallido de luz detrás del número final.
+ if(estallido>0){const e=estallido;const R=900*su(Math.min(1,e*1.4));
+  const g=cx.createRadialGradient(540,880,0,540,880,R);g.addColorStop(0,`rgba(255,220,140,${.55*(1-e*.5)})`);g.addColorStop(.4,`rgba(241,190,90,${.25*(1-e*.4)})`);g.addColorStop(1,"rgba(241,190,90,0)");
+  cx.globalAlpha=1;cx.fillStyle=g;cx.fillRect(0,0,1080,1920);
+  cx.save();cx.translate(540,880);cx.rotate(e*.6);
+  for(let i=0;i<24;i++){cx.rotate(Math.PI/12);cx.globalAlpha=.18*(1-e*.6);cx.fillStyle="#ffe6a8";cx.beginPath();cx.moveTo(-10,0);cx.lineTo(10,0);cx.lineTo(0,-R*1.1);cx.fill();}
+  cx.restore();
+  for(const c of CH){const k=e/c.vida;if(k>1)continue;const r=c.vel*su(k);cx.globalAlpha=1-k;cx.fillStyle="#fff1c2";
+   cx.beginPath();cx.arc(540+Math.cos(c.ang)*r,880+Math.sin(c.ang)*r,c.s*(1-k*.5),0,6.283);cx.fill();}
+  // Anillos que se abren.
+  for(let j=0;j<3;j++){const k=pr(e,j*.15,.9+j*.15);if(k<=0||k>=1)continue;cx.globalAlpha=(1-k)*.8;cx.strokeStyle="#f1d99a";cx.lineWidth=6*(1-k)+1;cx.beginPath();cx.arc(540,880,120+k*620,0,6.283);cx.stroke();}
+ }
+ cx.globalAlpha=1;
+}
+// La rueda del 1 al 9, con lo que significa cada uno (se iluminan 1, 7 y 8 cuando la voz los nombra).
+const NOM={1:"القائد",2:"السلام",3:"المبدع",4:"البنّاء",5:"الحرية",6:"القلب",7:"الحكيم",8:"النجاح",9:"الكرم"};
+$("rueda").innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<div class="rn" id="r${n}"><b>${n}</b><i>${NOM[n]}</i></div>`).join("");
+const TECLEO="14/03/1995";
+window.pintar=t=>{
+ const gancho=1-su(pr(t,tF-0.4,tF));
+ $("gancho").style.opacity=gancho*su(pr(t,0,.35));
+ $("g1").style.transform=`scale(${1+0.035*Math.sin(t*2.4)})`;
+ $("velo").style.opacity=su(pr(t,tF-0.6,tF));
+ $("mini").style.opacity=su(pr(t,tF,tF+.4))*(1-su(pr(t,tE-0.5,tE-0.1)));
+ // Fecha: cada dígito aparece con un golpe de luz; luego cada bloque se reduce.
+ const fechaVis=ven(t,tF-0.1,tC-0.2,.3);$("fecha").style.opacity=fechaVis;
+ const ds=[...document.querySelectorAll(".d")];
+ ds.forEach((d,i)=>{const a=tF+0.15+i*0.22;const k=pr(t,a,a+.35);d.style.opacity=su(k);d.style.transform=`translateY(${(1-rebote(k))*-80}px) scale(${0.6+0.4*rebote(k)})`;
+  d.style.textShadow=`0 0 ${30+60*Math.max(0,1-pr(t,a,a+.8))}px rgba(255,214,120,.9),0 6px 20px #000`;});
+ document.querySelectorAll(".sl").forEach((s,i)=>{s.style.opacity=su(pr(t,tF+0.5+i*0.5,tF+0.9+i*0.5))});
+ const bls=[...document.querySelectorAll(".bl")];
+ bls.forEach((b,i)=>{const a=tF+2.3+i*0.55;const r=b.querySelector(".red"),o=b.querySelector(".res");
+  r.style.opacity=su(pr(t,a,a+.3));const k=pr(t,a+.35,a+.8);o.style.opacity=su(k);o.style.transform=`scale(${rebote(k)})`;
+  b.querySelector(".dig").style.opacity=1-0.55*su(pr(t,a,a+.5));});
+ // Suma de los tres.
+ const s=ven(t,tS-0.1,tC-0.1,.3);$("suma").style.opacity=s;$("suma").style.transform=`scale(${0.9+0.1*su(pr(t,tS-0.1,tS+.4))})`;
+ // El cinco: entra grande, rebota y queda latiendo.
+ const kC=pr(t,tC-0.15,tC+0.55);const fin5=ven(t,tC-0.15,tP-0.1,.3);
+ $("final").style.opacity=fin5;$("cinco").style.transform=`scale(${0.2+0.8*rebote(kC)+0.03*Math.sin(t*5)})`;
+ $("cinco2").style.opacity=su(pr(t,tC+0.8,tC+1.3));
+ // Rueda del 1 al 9 girando alrededor del centro.
+ const ru=ven(t,tP-0.1,tE-0.1,.4);$("rueda").style.opacity=ru;$("preg").style.opacity=ven(t,tP,tE-0.1,.4);
+ const giro=(t-tP)*0.35;
+ for(let n=1;n<=9;n++){const el=$("r"+n);const ang=giro+(n-1)/9*6.283-Math.PI/2;const R=380*su(pr(t,tP-0.1,tP+0.8));
+  el.style.left=`${540+Math.cos(ang)*R}px`;el.style.top=`${930+Math.sin(ang)*R}px`;
+  // 1, 7 y 8 se iluminan por turno, cuando la voz los nombra.
+  const luz=[1,7,8].indexOf(n);const a=tP+0.9+luz*1.25;const k=luz<0?0:Math.max(0,1-Math.abs(t-a-0.4)/0.9);
+  el.style.transform=`scale(${1+0.45*k})`;el.style.borderColor=k>0.05?"#f1d99a":"rgba(241,217,154,.55)";el.style.boxShadow=`0 0 ${24+70*k}px rgba(241,217,154,${0.2+0.7*k})`;el.style.zIndex=k>0?2:1;}
+ // Llamado: el comentario se escribe solo y llega la respuesta.
+ const c=su(pr(t,tE-0.1,tE+.35));$("cta").style.opacity=c;
+ const n=Math.floor(cl((t-tE-0.3)/0.11,0,TECLEO.length));$("tecleo").textContent=TECLEO.slice(0,n);
+ $("cur").style.opacity=(Math.floor(t*2.5)%2&&n<TECLEO.length)||n===0?1:0.15;
+ const r=pr(t,tE+0.3+TECLEO.length*0.11+0.4,tE+0.3+TECLEO.length*0.11+0.9);$("resp").style.opacity=su(r);$("resp").style.transform=`translateY(${(1-su(r))*40}px)`;
+ $("escribe").style.transform=`scale(${1+0.06*Math.sin((t-tE)*4.5)})`;
+ $("marca").style.opacity=(0.85*(1-ven(t,tF-0.1,tE))).toFixed(3);
+ fondo(t,1-0.4*fin5,t>=tC-0.15?pr(t,tC-0.15,tC+2.2):0);
+};
+document.fonts.ready.then(()=>window.pintar(0));
+window.pintar(0);
+</script></body></html>
