@@ -97,7 +97,11 @@ function frasesDe(texto: string) {
  * calma y gira en el sentido del reloj (SÍ) o al revés (NO), o se queda
  * quieto (NO ES EL MOMENTO). La respuesta aparece en grande.
  */
-function Pendulo({ respuesta }: { respuesta: string }) {
+/** La respuesta del péndulo en árabe, cuando la lectura va en árabe (el servidor la manda en español). */
+const PENDULO_AR: Record<string, string> = { "SÍ": "نعم", NO: "لا", "AÚN NO SE DEFINE": "لم يُحسم بعد", "NO ES EL MOMENTO": "ليس الآن" };
+
+function Pendulo({ respuesta, arabe = false }: { respuesta: string; arabe?: boolean }) {
+  const mostrada = arabe ? PENDULO_AR[respuesta] ?? respuesta : respuesta;
   const duda = respuesta.startsWith("AÚN");
   const giro = respuesta === "SÍ" ? "vivo-orbita" : respuesta === "NO" ? "vivo-orbita-inversa" : null;
   return (
@@ -117,8 +121,8 @@ function Pendulo({ respuesta }: { respuesta: string }) {
           </div>
         )}
       </div>
-      <p className={`aparecer mt-8 text-center font-display text-oro-suave ${respuesta.length > 4 ? "text-[64px]" : "text-[130px]"} leading-none`} style={{ animationDelay: "3s" }}>
-        {respuesta}
+      <p className={`aparecer mt-8 text-center font-display text-oro-suave ${mostrada.length > 4 ? "text-[64px]" : "text-[130px]"} leading-none`} dir="auto" style={{ animationDelay: "3s" }}>
+        {mostrada}
       </p>
     </div>
   );
@@ -1003,7 +1007,7 @@ export function EscenarioEnVivo({
                 <p dir="auto" className={`mt-6 text-violeta-suave ${/[\u0600-\u06ff]/.test(lectura.etiquetaNumero ?? "") ? "text-4xl" : "text-3xl uppercase tracking-[0.25em]"}`}>{lectura.etiquetaNumero}</p>
               </div>
             )}
-            {tipo === "pendulo" && <Pendulo respuesta={lectura.respuesta ?? ""} />}
+            {tipo === "pendulo" && <Pendulo respuesta={lectura.respuesta ?? ""} arabe={/[\u0600-\u06ff]/.test(lectura.texto ?? "")} />}
             {tipo === "iching" && lectura.lineas && (
               <div className="flex flex-col items-center">
                 {/* Las seis líneas aparecen de abajo hacia arriba, como se lanzan las monedas */}
