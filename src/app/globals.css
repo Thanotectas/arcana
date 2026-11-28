@@ -1762,3 +1762,10 @@ html[lang="ar"] [class*="tracking-"] {
 .mesa-carta > * { animation: mesa-carta 6s ease-in-out infinite; animation-delay: inherit; }
 @keyframes mesa-pista { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .mesa-pista { animation: mesa-pista 20s ease-out forwards; }
+
+/* Biorritmo: las tres ondas se dibujan de izquierda a derecha. */
+.biorritmo-onda { stroke-dasharray: 1; stroke-dashoffset: 1; animation: biorritmo-trazo 1.8s ease-out forwards; }
+.biorritmo-onda:nth-of-type(2) { animation-delay: 0.25s; }
+.biorritmo-onda:nth-of-type(3) { animation-delay: 0.5s; }
+@keyframes biorritmo-trazo { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .biorritmo-onda { animation: none; stroke-dashoffset: 0; } }

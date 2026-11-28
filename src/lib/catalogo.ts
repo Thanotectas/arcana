@@ -60,6 +60,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { clave: "iskambil", href: "/iskambil", grupo: "oraculos", costo: COSTOS.iskambil, destacadoEn: ["tr"] },
   { clave: "geomancia", href: "/geomancia", grupo: "oraculos", costo: COSTOS.geomancia, destacadoEn: ["ar", "fr"] },
   { clave: "angeles", href: "/numeros-angelicales", grupo: "oraculos", costo: 0, destacadoEn: ["en", "fr", "id", "pt"] },
+  { clave: "biorritmo", href: "/biorritmo", grupo: "cielo", costo: 0 },
   { clave: "kundli", href: "/kundli", grupo: "cielo", costo: COSTOS.kundli, destacadoEn: ["hi"] },
   { clave: "ascendente", href: "/calculadora-ascendente", grupo: "cielo", costo: 0, destacadoEn: ["hi", "tr", "en"] },
   { clave: "weton", href: "/weton", grupo: "cielo", costo: COSTOS.weton, destacadoEn: ["id"] },
