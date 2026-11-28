@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Search, X } from "lucide-react";
@@ -99,9 +100,10 @@ export function Buscador({ idioma, items, paginas }: { idioma: Idioma; items: It
       <button type="button" onClick={() => setAbierto(true)} aria-label={t.buscar} title={`${t.buscar} (/)`} className="flex h-9 w-9 items-center justify-center rounded-full border border-borde text-texto-suave transition hover:border-oro/50 hover:text-oro-suave">
         <Search className="h-4 w-4" aria-hidden />
       </button>
-      {abierto && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-[10vh] backdrop-blur-sm" onClick={() => setAbierto(false)} role="dialog" aria-modal="true" aria-label={t.buscar}>
-          <div className="tarjeta w-full max-w-xl overflow-hidden p-0 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      {/* Fuera del encabezado (su desenfoque atraparía la capa fija): directo en el body. */}
+      {abierto && createPortal(
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[10vh] backdrop-blur-sm" onClick={() => setAbierto(false)} role="dialog" aria-modal="true" aria-label={t.buscar}>
+          <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-borde bg-[#120b26] shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3 border-b border-borde px-4">
               <Search className="h-5 w-5 shrink-0 text-oro-suave" aria-hidden />
               <input
@@ -147,7 +149,8 @@ export function Buscador({ idioma, items, paginas }: { idioma: Idioma; items: It
               })}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
