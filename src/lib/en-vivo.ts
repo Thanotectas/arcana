@@ -131,7 +131,7 @@ export function pareceConsulta(texto: string) {
   if (t.length < 8 || t.length > 300) return false;
   // Una fecha de nacimiento o «mi año» también son consulta (numerología, año personal).
   return (
-    Boolean(detectarSigno(t)) || t.includes("?") || OTRA_ESCRITURA.test(t) || /\baura\b|numerolog|hor[oó]scop/i.test(t) || PREGUNTA_SIN_SIGNO.test(t) || PREGUNTA_OTROS_IDIOMAS.test(t) ||
+    Boolean(detectarSigno(t)) || t.includes("?") || OTRA_ESCRITURA.test(t) || /\baura\b|هال[ةت]|numerolog|hor[oó]scop/i.test(t) || PREGUNTA_SIN_SIGNO.test(t) || PREGUNTA_OTROS_IDIOMAS.test(t) ||
     fechasEn(t).length > 0 || anioQuePide(t) !== null || PIDE_CARTA.test(t) || PIDE_SINASTRIA.test(t) || oraculoPedido(t.toLowerCase()) !== null
   );
 }
@@ -317,7 +317,7 @@ export function tipoDeMensaje(texto: string): TipoLectura | null {
   if (PIDE_CARTA.test(t)) return "carta";
   // El nombre (abjad y su primera letra) y el Yıldızname se ven como número en pantalla.
   if (!fechas && pedidoDeNombre(texto)) return "numerologia";
-  if (/\baura\b/.test(t)) return "aura";
+  if (/\baura\b|هال[ةت]|هالتي/.test(t)) return "aura";
   if (fechas >= 1 || /numerolog|mi n[uú]mero|my number|meu n[uú]mero/.test(t)) return "numerologia";
   if (/hor[oó]scop/.test(t)) return "horoscopo";
   return "tarot";

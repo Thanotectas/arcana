@@ -70,12 +70,14 @@ export const TEXTOS_ESCENARIO: Record<IdiomaEscenario, TextosEscenario> = {
   ar: {
     tipos: { tarot: "التاروت", aura: "قراءة الهالة", numerologia: "علم الأرقام", horoscopo: "الأبراج", chocolate: "قراءة الشوكولاتة", mano: "قراءة الكف", huevo: "تنظيف بالبيض", carta: "الخريطة الفلكية", sinastria: "التوافق", pendulo: "البندول", iching: "آي تشينغ", runas: "الرونز", lenormand: "لونورماند", baraja: "الورق الإسباني", chino: "الأبراج الصينية" },
     instrucciones: [
+      { titulo: "اسمك · قيمته والحرف الأول الذي يحكمه", ejemplo: "نورة" },
       { titulo: "سؤالك · ثلاث أوراق تاروت لك", ejemplo: "هل سأجد عملًا جديدًا؟" },
+      { titulo: "نجمك في «يلدز نامه» · اسمك + اسم أمك", ejemplo: "خالد + فاطمة" },
       { titulo: "برجك · سماؤك اليوم", ejemplo: "برج الأسد" },
+      { titulo: "البندول · نعم أم لا", ejemplo: "بندول: هل سيكلمني هذا الأسبوع؟" },
+      { titulo: "هالتك · لونها اليوم", ejemplo: "لون هالتي" },
       { titulo: "خريطتك الفلكية مرسومة مباشرة", ejemplo: "خريطة فلكية 14/03/1985 الرياض" },
       { titulo: "التوافق · سماؤكما معًا", ejemplo: "توافق 14/03/1985 و 22/08/1990" },
-      { titulo: "رقمك · ما تحمله لك سنتك", ejemplo: "14/03/1985" },
-      { titulo: "البندول · نعم أم لا", ejemplo: "بندول: هل سيكلمني هذا الأسبوع؟" },
     ],
     leePara: "سيبيلا تقرأ لـ",
     enVivo: "مباشر",
@@ -93,6 +95,6 @@ export const TEXTOS_ESCENARIO: Record<IdiomaEscenario, TextosEscenario> = {
     subeFoto: "",
     miMesa: "طاولتي · مباشر",
     posiciones: { "Lo que te rodea": "ما يحيط بك", "Lo que se mueve": "ما يتحرك", "Tu consejo": "نصيحتك", "Lo que viene": "ما هو آت" },
-    ayuda: ["اكتب في التعليقات برجك وسؤالك", "خريطة فلكية + تاريخ · توافق + تاريخان · بندول"],
+    ayuda: ["اكتب اسمك أو سؤالك في التعليقات", "اسمك + اسم أمك · بندول · لون هالتي · برجك"],
   },
 };
