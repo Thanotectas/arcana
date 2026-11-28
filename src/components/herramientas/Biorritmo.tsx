@@ -100,6 +100,14 @@ export function Biorritmo({ idioma }: { idioma: Idioma }) {
                 <circle key={c.id} cx={x(-DESDE)} cy={y(r.hoy[c.id].valor)} r={7} fill={COLOR[c.id]} stroke="#120b26" strokeWidth={2} />
               ))}
             </svg>
+            <div className="mt-2 flex flex-wrap justify-center gap-4 text-sm">
+              {CICLOS.map((c) => (
+                <span key={c.id} className="flex items-center gap-2 text-texto-suave">
+                  <span className="inline-block h-1 w-6 rounded-full" style={{ background: COLOR[c.id] }} />
+                  {t.ciclos[c.id].nombre} <span className="text-xs opacity-70" dir="ltr">({c.dias})</span>
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
@@ -126,7 +134,7 @@ export function Biorritmo({ idioma }: { idioma: Idioma }) {
             </div>
             <div>
               <p className="text-xs uppercase tracking-widest text-violeta-suave">{t.mejorDia}</p>
-              <p className="mt-1 font-display text-2xl capitalize text-texto">{fmt(r.mejorDia.fecha)}</p>
+              <p className="mt-1 font-display text-2xl text-texto first-letter:uppercase">{fmt(r.mejorDia.fecha)}</p>
             </div>
           </div>
           <p className="text-center text-xs text-texto-suave">{t.aviso}</p>
