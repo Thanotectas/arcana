@@ -37,8 +37,8 @@ export function diasParaDirecto(ahora = new Date()): number {
  * Para el siguiente basta cambiar las dos horas.
  */
 export const DIRECTO_TIKTOK = {
-  inicio: "2026-11-08T20:00:00-05:00",
-  fin: "2026-11-08T21:00:00-05:00",
+  inicio: "2026-11-29T18:00:00-05:00",
+  fin: "2026-11-29T20:00:00-05:00",
   perfil: "https://www.tiktok.com/@miarcana4",
   envivo: "https://www.tiktok.com/@miarcana4/live",
 };
