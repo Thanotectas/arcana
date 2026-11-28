@@ -643,12 +643,12 @@ export async function siguienteLectura(admin: Admin): Promise<LecturaEnVivo | nu
           ? `${prep.sistema}${forma}\nEsta vez, antes del consejo, deja una puerta abierta: menciona en una frase que hay algo más que se ve en su lectura (una fecha, una persona, una decisión, algo bueno en camino) y que con su lectura completa se ve con calma. Que despierte curiosidad, nunca miedo, y sin decir direcciones de páginas.`
           : `${prep.sistema}${forma}`;
       // El idioma de la pregunta manda sobre el contexto en español.
-      // Los segmentos «para todos» van en el idioma de su texto solo si es otra escritura (el vivo en árabe).
-      const otroIdioma = p.origen === "sistema" ? (/[\u0600-\u06ff]/.test(q.texto ?? "") ? idiomaDeTexto(q.texto ?? "") : null) : (marcada.idioma ?? idiomaDeTexto(q.texto ?? ""));
+      // Los segmentos «para todos» van en el idioma de su texto (árabe, inglés, portugués, francés…).
+      const otroIdioma = p.origen === "sistema" ? idiomaDeTexto(q.texto ?? "") : (marcada.idioma ?? idiomaDeTexto(q.texto ?? ""));
       const sistemaFinal = otroIdioma
         ? `${sistema}\nIDIOMA: la persona escribió en ${otroIdioma.nombre}. Toda la lectura, de la primera a la última palabra, va en ${otroIdioma.nombre}, aunque el contexto, las cartas y las notas lleguen en español: tradúcelo todo (nombres de cartas y signos con su nombre tradicional en ese idioma). Solo la línea «COLOR:» va en español.`
         : sistema;
-      const escribir = async (sis: string) => (await generarTexto(entrada, sis, { effort: "low", maxTokens: 500, nivel: "economico", idioma: otroIdioma && esIdioma(otroIdioma.codigo) && otroIdioma.codigo !== "es" ? otroIdioma.codigo : "auto", imagenes: prep.imagenes, ...(q.tipo === "huevo" ? { conocimiento: manual("huevo") } : q.tipo === "chocolate" ? { conocimiento: manual("taza") } : q.tipo === "mano" ? { conocimiento: manual("mano") } : {}) }));
+      const escribir = async (sis: string) => (await generarTexto(otroIdioma ? `[Escribe toda la lectura en ${otroIdioma.nombre}.]\n${entrada}` : entrada, sis, { effort: "low", maxTokens: 500, nivel: "economico", idioma: otroIdioma && esIdioma(otroIdioma.codigo) && otroIdioma.codigo !== "es" ? otroIdioma.codigo : "auto", imagenes: prep.imagenes, ...(q.tipo === "huevo" ? { conocimiento: manual("huevo") } : q.tipo === "chocolate" ? { conocimiento: manual("taza") } : q.tipo === "mano" ? { conocimiento: manual("mano") } : {}) })).replace(/[#*_>`]/g, "").trim();
       let texto = await escribir(sistemaFinal);
       // Si la pregunta vino en árabe y la lectura salió en otro idioma (pasa con textos muy cortos), se escribe otra vez.
       const letrasArabes = (texto.match(/[\u0600-\u06ff]/g) ?? []).length;
