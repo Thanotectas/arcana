@@ -10,6 +10,7 @@ import { comprasVisibles } from "@/lib/plataforma";
 import { catalogoConTextos } from "@/lib/catalogo";
 import { MenuLecturas } from "./MenuLecturas";
 import { MenuMovil } from "./MenuMovil";
+import { Buscador } from "./Buscador";
 
 export async function Encabezado() {
   const [perfil, t, compras, usuario] = await Promise.all([getPerfil(), getT(), comprasVisibles(), getUsuarioOpcional()]);
@@ -55,6 +56,7 @@ export async function Encabezado() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <Buscador idioma={idioma} items={items} paginas={[...directos, ...enlacesCuenta]} />
           <SelectorIdioma />
           {perfil ? (
             <>
