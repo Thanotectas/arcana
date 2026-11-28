@@ -1,6 +1,8 @@
 "use client";
 
 import { TEXTOS_ESCENARIO, type IdiomaEscenario } from "@/lib/en-vivo-escenario-textos";
+import { MAZO } from "@/lib/tarot/deck";
+import { nombreCarta } from "@/lib/juego/cartas-idiomas";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EscenaMesa } from "@/components/EscenaMesa";
 import { Bell } from "lucide-react";
@@ -971,7 +973,7 @@ export function EscenarioEnVivo({
                   </div>
                   {visible && <div key={`${lectura?.id}-${i}`} className="pointer-events-none absolute inset-[-30px] rounded-3xl vivo-destello" />}
                 </div>
-                <p className={`mt-3 h-9 font-display text-oro-suave ${compacto ? "text-2xl" : "text-3xl"}`}>{visible ? c.nombre : ""}</p>
+                <p className={`mt-3 h-9 font-display text-oro-suave ${compacto ? "text-2xl" : "text-3xl"}`}>{visible ? (/[\u0600-\u06ff]/.test(lectura?.texto ?? "") && !c.imagen ? (() => { const carta = MAZO.find((x) => x.id === c.id); return carta ? nombreCarta(carta, "ar") : c.nombre; })() : c.nombre) : ""}</p>
               </div>
             );
           })}
