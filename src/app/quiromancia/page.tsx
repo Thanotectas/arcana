@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import type { Metadata } from "next";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
@@ -16,6 +17,8 @@ export default async function PaginaQuiromancia() {
   const [perfil, t] = await Promise.all([getPerfil(), getT()]);
   return (
     <div className="mx-auto max-w-2xl space-y-8">
+    <div className="mx-auto max-w-2xl space-y-8">
+      <PortadaProducto clave="quiromancia" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.quiromancia.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.quiromancia.titulo}</h1>

@@ -24,6 +24,11 @@ const PORTADAS: Record<string, string> = {
   rashifal: "rashifal",
   firasa: "firasa",
   biorritmo: "biorritmo",
+  suenos: "suenos",
+  cafe: "cafe",
+  quiromancia: "quiromancia",
+  numerologia: "numerologia",
+  "carta-astral": "carta-astral",
 };
 
 export function PortadaProducto({ clave, prioridad = true }: { clave: string; prioridad?: boolean }) {
@@ -47,6 +52,7 @@ const PORTADA_DE_CLAVE: Record<string, string> = {
   kundli: "kundli", milan: "kundli-milan", weton: "weton", jodoh: "weton-jodoh", iskambil: "iskambil", marsella: "marsella",
   geomancia: "geomancia", abjad: "abjad", yildizname: "yildizname", nombres: "nombres", ascendente: "ascendente", siono: "si-o-no",
   angeles: "numeros-angelicales", ank: "ank-jyotish", manglik: "manglik", sadesati: "sade-sati", rashifal: "rashifal", firasa: "firasa", biorritmo: "biorritmo",
+  suenos: "suenos", cafe: "cafe", quiromancia: "quiromancia", numerologia: "numerologia", astral: "carta-astral",
 };
 
 export function portadaDeClave(clave: string) {

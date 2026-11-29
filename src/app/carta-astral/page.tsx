@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import Link from "next/link";
 import { Lock, Sparkles } from "lucide-react";
 import { requerirUsuario, getPerfil, lugarDePerfil, horaDePerfil } from "@/lib/dal";
@@ -111,6 +112,7 @@ export default async function PaginaCartaAstral({ searchParams }: { searchParams
   // ----- Formulario: calcular es gratis -----
   return (
     <div className="mx-auto max-w-2xl space-y-8">
+      <PortadaProducto clave="carta-astral" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.astral.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.astral.titulo}</h1>

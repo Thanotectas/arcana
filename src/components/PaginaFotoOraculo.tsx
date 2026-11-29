@@ -1,4 +1,5 @@
 import { requerirUsuario, getPerfil } from "@/lib/dal";
+import { PortadaProducto } from "./PortadaProducto";
 import { COSTOS } from "@/lib/creditos";
 import { getT } from "@/lib/i18n/servidor";
 import { plantilla } from "@/lib/i18n/formato";
@@ -11,6 +12,7 @@ export async function PaginaFotoOraculo({ tipo }: { tipo: "cafe" | "huevo" }) {
   const textos = t[tipo];
   return (
     <div className="mx-auto max-w-2xl space-y-8">
+      <PortadaProducto clave={tipo} />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{textos.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{textos.titulo}</h1>
