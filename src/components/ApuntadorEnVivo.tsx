@@ -3,7 +3,21 @@
 import { useEffect, useState } from "react";
 
 type Evento =
-  | { t: "lectura"; lectura: { autor: string; tipo: string; pregunta: string; cartas: { nombre: string; posicion?: string }[] | null; texto: string } }
+  | {
+      t: "lectura";
+      lectura: {
+        autor: string;
+        tipo: string;
+        pregunta: string;
+        cartas: { id?: string; nombre: string; posicion?: string; imagen?: string }[] | null;
+        texto: string;
+        imagen?: string | null;
+        color?: string | null;
+        numero?: number | null;
+        etiquetaNumero?: string | null;
+        respuesta?: string | null;
+      };
+    }
   | { t: "frase"; texto: string }
   | { t: "pausa"; on: boolean }
   | { t: "cierre"; estado: string };
@@ -90,10 +104,41 @@ export function Apuntador({ clave }: { clave: string }) {
               {NOMBRE_TIPO[evento.lectura.tipo] ?? evento.lectura.tipo} para <strong className="text-oro-suave">{evento.lectura.autor}</strong>
             </p>
             {evento.lectura.pregunta && <p className="font-display text-3xl text-oro-suave">«{evento.lectura.pregunta}»</p>}
+            {/* Las cartas que salieron (las mismas del escenario), para nombrarlas y señalarlas mientras lees. */}
             {Boolean(evento.lectura.cartas?.length) && (
-              <p className="text-xl text-texto-suave">
-                {evento.lectura.cartas?.map((c) => `${c.posicion ? `${c.posicion}: ` : ""}${c.nombre}`).join(" · ")}
-              </p>
+              <div className="flex flex-wrap justify-center gap-3 rounded-2xl border border-oro/30 bg-oro/5 p-3 sm:gap-4 sm:p-4">
+                {evento.lectura.cartas?.map((c, i) => (
+                  <figure key={`${c.id ?? c.nombre}-${i}`} className="flex w-[96px] flex-col items-center gap-1.5 text-center sm:w-[150px]">
+                    {c.posicion && <figcaption className="text-xs uppercase tracking-[0.15em] text-violeta-suave">{c.posicion}</figcaption>}
+                    {c.id || c.imagen ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={c.imagen ?? `/cartas/rider/${c.id}.webp`}
+                        alt={c.nombre}
+                        className={`aspect-[23/40] w-full rounded-xl border-2 border-oro/70 shadow-[0_10px_30px_rgba(0,0,0,0.5)] ${c.imagen?.startsWith("/runas/") ? "bg-[#120b26] object-contain p-3" : "object-cover"}`}
+                      />
+                    ) : null}
+                    <p className="font-display text-base leading-tight text-oro-suave sm:text-lg">{c.nombre}</p>
+                  </figure>
+                ))}
+              </div>
+            )}
+            {/* Lo que no son cartas: la foto (mano, taza, huevo), el número, el color del aura o la respuesta del péndulo. */}
+            {(evento.lectura.imagen || evento.lectura.numero != null || evento.lectura.color || evento.lectura.respuesta) && (
+              <div className="flex flex-wrap items-center justify-center gap-6 rounded-2xl border border-oro/30 bg-oro/5 p-4">
+                {evento.lectura.imagen && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={evento.lectura.imagen} alt="" className="max-h-56 rounded-xl border-2 border-oro/70 object-cover" />
+                )}
+                {evento.lectura.numero != null && (
+                  <p className="text-center">
+                    <span className="block font-display text-6xl text-oro-suave">{evento.lectura.numero}</span>
+                    {evento.lectura.etiquetaNumero && <span className="text-sm text-texto-suave">{evento.lectura.etiquetaNumero}</span>}
+                  </p>
+                )}
+                {evento.lectura.color && <span className="h-20 w-20 rounded-full border-2 border-white/30" style={{ background: evento.lectura.color }} aria-label="color" />}
+                {evento.lectura.respuesta && <p className="font-display text-5xl text-oro-suave">{evento.lectura.respuesta}</p>}
+              </div>
             )}
             <p className="leading-relaxed" style={{ fontSize: tamano }}>
               {evento.lectura.texto}
