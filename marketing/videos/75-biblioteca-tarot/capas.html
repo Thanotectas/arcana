@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:NA;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:ND;src:url(fuentes/NotoSansDevanagari.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+*{font-variant-numeric:lining-nums}
+#sa{position:absolute;left:0;right:0;top:0;height:560px;background:linear-gradient(180deg,rgba(10,6,24,.82),rgba(10,6,24,.35) 60%,rgba(10,6,24,0))}
+#sb{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(0deg,rgba(10,6,24,.9),rgba(10,6,24,.5) 55%,rgba(10,6,24,0))}
+.c{position:absolute;left:50px;right:50px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+#serie{top:110px;font-family:I;font-size:30px;letter-spacing:.28em;color:#f1d99a;text-transform:uppercase;opacity:0}
+#gancho{top:190px;opacity:0}
+#g1{font-family:C;font-size:150px;line-height:1;color:#fff6df;text-shadow:0 0 50px rgba(241,217,154,.55),0 6px 24px #000}
+#g1 span{display:block;font-family:NA;font-size:96px;line-height:1.4;color:#f1d99a}
+#g2{font-family:I;font-size:46px;line-height:1.4;color:#e9dcff;margin-top:10px}
+.cap{position:absolute;left:60px;right:60px;bottom:330px;text-align:center;opacity:0}
+.cap b{display:inline-block;padding:14px 38px;border-radius:999px;background:rgba(12,8,30,.78);border:2px solid rgba(241,217,154,.65);font-family:C;font-weight:600;font-size:60px;color:#f1d99a;box-shadow:0 0 30px rgba(0,0,0,.5)}
+.cap i{display:block;font-style:normal;font-family:I;font-size:40px;color:#fff;margin-top:20px;line-height:1.35;text-shadow:0 3px 14px #000;text-wrap:balance}
+#num{position:absolute;left:0;right:0;bottom:330px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.r{padding:14px 40px;border-radius:999px;background:rgba(12,8,30,.8);border:2px solid rgba(241,217,154,.6);color:#fff;font-family:I;font-size:42px;opacity:0;white-space:nowrap}
+.r b{font-family:C;font-size:64px;color:#f1d99a;margin:0 12px 0 0;vertical-align:-4px}
+#cta{bottom:360px;opacity:0}
+#cta1{font-family:C;font-size:96px;line-height:1.05;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.5),0 6px 22px #000}
+#cta2{display:inline-block;margin-top:34px;padding:16px 44px;border-radius:999px;background:#f1d99a;color:#14102a;font-family:I;font-size:46px;text-shadow:none}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000;direction:ltr}
+#marca b{color:#f1d99a}
+#sub{position:absolute;left:70px;right:70px;bottom:190px;text-align:center;text-wrap:balance;font-family:I;font-size:40px;line-height:1.3;color:#fff;opacity:0}
+#sub span{background:rgba(0,0,0,.62);padding:6px 18px;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.sub .cap,body.sub #num{bottom:420px}body.sub #cta{bottom:470px}body.sub #marca{bottom:80px}
+body.ar .cap i,body.ar #g2,body.ar #serie,body.ar .r,body.ar #cta1{font-family:NA;letter-spacing:0;direction:rtl}
+body.ar .cap b{font-family:NA,C}body.ar .r b{margin:0 0 0 12px}
+body.ar .cap i{font-size:46px}body.ar #cta1{font-size:84px;line-height:1.35}body.ar .r{font-size:46px}
+body.ar #serie{font-size:40px}
+body.hi #sub,body.hi .cap i,body.hi #g2,body.hi .r,body.hi #cta1{font-family:ND,I}
+body.hi .cap b{font-family:ND,C}body.hi #serie{font-family:ND;letter-spacing:.05em;font-size:36px}
+body.hi #cta1{font-size:80px;line-height:1.3}
+</style></head><body>
+<div id="sa"></div><div id="sb"></div>
+<p id="serie" class="c"></p>
+<div id="gancho" class="c"><div id="g1">Tarot<span></span></div><div id="g2"></div></div>
+<div class="cap" id="k0"><b></b><i></i></div>
+<div class="cap" id="k1"><b></b><i></i></div>
+<div class="cap" id="k2"><b></b><i></i></div>
+<div class="cap" id="k3"><b></b><i></i></div>
+<div id="num"><div class="r" id="r0"></div><div class="r" id="r1"></div><div class="r" id="r2"></div></div>
+<div id="cta" class="c"><div id="cta1"></div><div id="cta2">miarcana.com/tarot</div></div>
+<p id="sub"><span></span></p>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+const T={
+ es:{serie:"La Biblioteca de Sibila",g2:"de las cortes de Italia a tu mesa",
+  k:[["Milán · hacia 1450","Los tarocchi: cartas pintadas a mano con oro"],["París · 1781","El tarot se vuelve oráculo"],["Londres · 1909","Pamela Colman Smith dibuja la baraja de hoy"],["Una pregunta","y las cartas conversan"]],
+  r:[["78","cartas"],["22","arcanos mayores"],["56","arcanos menores"]],cta:"Saca tus cartas<br>y yo te las leo"},
+ ar:{serie:"مكتبة سيبيلا",g2:"من بلاطات إيطاليا إلى طاولتك",span:"التاروت",
+  k:[["ميلانو · نحو 1450","التاروكي: أوراق مرسومة باليد بالذهب"],["باريس · 1781","التاروت يصبح فنًّا لقراءة الطالع"],["لندن · 1909","باميلا كولمان سميث ترسم مجموعة اليوم"],["سؤال واحد","والأوراق تتحاور"]],
+  r:[["78","ورقة"],["22","من الأركانا الكبرى"],["56","من الأركانا الصغرى"]],cta:"اسحب أوراقك<br>وأنا أقرأها لك"},
+ en:{serie:"Sibila's Library",g2:"from the courts of Italy to your table",
+  k:[["Milan · c. 1450","The tarocchi: cards hand-painted with gold"],["Paris · 1781","Tarot becomes an oracle"],["London · 1909","Pamela Colman Smith draws today's deck"],["One question","and the cards talk to each other"]],
+  r:[["78","cards"],["22","major arcana"],["56","minor arcana"]],cta:"Draw your cards<br>and I'll read them",
+  sub:["In the courts of Milan, around 1450,","Renaissance painters made cards by hand on backgrounds of gold: the tarocchi.","They were a game for nobles.","In Paris, in 1781,","a scholar believed he saw in them the secret wisdom of Egypt, and tarot became an oracle.","In London, in 1909,","the artist Pamela Colman Smith drew the deck half the world uses today.","78 cards: 22 major arcana,","the Fool's journey to the World, and 56 minor ones, everyday life.","You shuffle with a question, draw the cards, and they talk to each other.","What do you want to ask the tarot?","Draw your cards and I'll read them for you."]},
+ pt:{serie:"A Biblioteca de Sibila",g2:"das cortes da Itália à sua mesa",
+  k:[["Milão · por volta de 1450","Os tarocchi: cartas pintadas à mão com ouro"],["Paris · 1781","O tarô vira oráculo"],["Londres · 1909","Pamela Colman Smith desenha o baralho de hoje"],["Uma pergunta","e as cartas conversam"]],
+  r:[["78","cartas"],["22","arcanos maiores"],["56","arcanos menores"]],cta:"Tire suas cartas<br>e eu leio para você",
+  sub:["Nas cortes de Milão, por volta de 1450,","os pintores do Renascimento faziam à mão cartas com fundo de ouro: os tarocchi.","Eram um jogo de nobres.","Em Paris, em 1781,","um sábio acreditou ver nelas a sabedoria secreta do Egito, e o tarô virou oráculo.","Em Londres, em 1909,","a artista Pamela Colman Smith desenhou o baralho que hoje meio mundo usa.","78 cartas: 22 arcanos maiores,","a jornada do Louco até o Mundo, e 56 menores, a vida de cada dia.","Embaralha-se com uma pergunta, tiram-se as cartas, e elas conversam entre si.","O que você quer perguntar ao tarô?","Tire suas cartas e eu as leio para você."]},
+ fr:{serie:"La Bibliothèque de Sibila",g2:"des cours d'Italie à ta table",
+  k:[["Milan · vers 1450","Les tarocchi : des cartes peintes à la main à l'or"],["Paris · 1781","Le tarot devient oracle"],["Londres · 1909","Pamela Colman Smith dessine le jeu d'aujourd'hui"],["Une question","et les cartes dialoguent"]],
+  r:[["78","cartes"],["22","arcanes majeurs"],["56","arcanes mineurs"]],cta:"Tire tes cartes<br>et je te les lis",
+  sub:["Dans les cours de Milan, vers 1450,","les peintres de la Renaissance faisaient à la main des cartes sur fond d'or : les tarocchi.","C'était un jeu de nobles.","À Paris, en 1781,","un savant crut y voir la sagesse secrète de l'Égypte, et le tarot devint oracle.","À Londres, en 1909,","l'artiste Pamela Colman Smith dessina le jeu qu'utilise aujourd'hui la moitié du monde.","78 cartes : 22 arcanes majeurs,","le voyage du Mat jusqu'au Monde, et 56 mineurs, la vie de tous les jours.","On mélange avec une question, on tire les cartes, et elles dialoguent entre elles.","Que veux-tu demander au tarot ?","Tire tes cartes et je te les lis."]},
+ tr:{serie:"Sibila'nın Kütüphanesi",g2:"İtalya saraylarından masana",
+  k:[["Milano · 1450 civarı","Tarocchi: altınla elde boyanmış kartlar"],["Paris · 1781","Tarot bir kehanet aracına dönüşür"],["Londra · 1909","Pamela Colman Smith bugünkü desteyi çizer"],["Bir soru","ve kartlar birbiriyle konuşur"]],
+  r:[["78","kart"],["22","büyük arkana"],["56","küçük arkana"]],cta:"Kartlarını çek,<br>ben okuyayım",
+  sub:["1450 civarında, Milano saraylarında,","Rönesans ressamları altın zeminli kartları elle yapardı: tarocchi.","Soyluların oyunuydu.","Paris'te, 1781'de,","bir bilgin onlarda Mısır'ın gizli bilgeliğini gördüğüne inandı ve tarot bir kehanet aracı oldu.","Londra'da, 1909'da,","sanatçı Pamela Colman Smith bugün dünyanın yarısının kullandığı desteyi çizdi.","78 kart: 22 büyük arkana,","Deli'nin Dünya'ya yolculuğu, ve 56 küçük arkana, gündelik hayat.","Bir soruyla karıştırılır, kartlar çekilir ve birbiriyle konuşurlar.","Tarota ne sormak istersin?","Kartlarını çek, ben senin için okuyayım."]},
+ id:{serie:"Perpustakaan Sibila",g2:"dari istana Italia ke mejamu",
+  k:[["Milan · sekitar 1450","Tarocchi: kartu yang dilukis tangan dengan emas"],["Paris · 1781","Tarot menjadi orakel"],["London · 1909","Pamela Colman Smith menggambar dek masa kini"],["Satu pertanyaan","dan kartu-kartu saling berbicara"]],
+  r:[["78","kartu"],["22","arkana mayor"],["56","arkana minor"]],cta:"Tarik kartumu<br>dan kubacakan untukmu",
+  sub:["Di istana-istana Milan, sekitar tahun 1450,","para pelukis Renaisans membuat kartu dengan tangan berlatar emas: tarocchi.","Itu permainan para bangsawan.","Di Paris, tahun 1781,","seorang cendekiawan yakin melihat kebijaksanaan rahasia Mesir di dalamnya, dan tarot menjadi orakel.","Di London, tahun 1909,","seniman Pamela Colman Smith menggambar dek yang kini dipakai separuh dunia.","78 kartu: 22 arkana mayor,","perjalanan si Pandir hingga Dunia, dan 56 minor, kehidupan sehari-hari.","Kartu dikocok dengan sebuah pertanyaan, ditarik, lalu saling berbicara.","Apa yang ingin kamu tanyakan pada tarot?","Tarik kartumu dan akan kubacakan untukmu."]},
+ hi:{serie:"सिबिला का पुस्तकालय",g2:"इटली के दरबारों से आपकी मेज़ तक",
+  k:[["मिलान · लगभग 1450","तारोकी: सोने से हाथ से रंगे पत्ते"],["पेरिस · 1781","टैरो भविष्यवाणी का साधन बनता है"],["लंदन · 1909","पामेला कोलमैन स्मिथ आज की गड्डी बनाती हैं"],["एक सवाल","और पत्ते आपस में बात करते हैं"]],
+  r:[["78","पत्ते"],["22","मेजर आर्काना"],["56","माइनर आर्काना"]],cta:"अपने पत्ते निकालिए<br>मैं उन्हें पढ़ूँगी",
+  sub:["मिलान के दरबारों में, लगभग 1450 में,","पुनर्जागरण के चित्रकार सोने की पृष्ठभूमि वाले पत्ते हाथ से बनाते थे: तारोकी।","यह रईसों का खेल था।","पेरिस में, 1781 में,","एक विद्वान को उनमें मिस्र का गुप्त ज्ञान दिखा, और टैरो भविष्यवाणी का साधन बन गया।","लंदन में, 1909 में,","कलाकार पामेला कोलमैन स्मिथ ने वह गड्डी बनाई जिसे आज आधी दुनिया इस्तेमाल करती है।","78 पत्ते: 22 मेजर आर्काना,","मूर्ख की संसार तक की यात्रा, और 56 माइनर, रोज़ की ज़िंदगी।","एक सवाल के साथ पत्ते फेंटे जाते हैं, निकाले जाते हैं, और वे आपस में बात करते हैं।","आप टैरो से क्या पूछना चाहते हैं?","अपने पत्ते निकालिए, मैं आपके लिए उन्हें पढ़ूँगी।"]},
+};
+// Frases de la voz en español (s, antes del retraso de 0,2 s), para los idiomas con subtítulos.
+const FR=[[0,3.7],[3.84,9.5],[10.06,11.3],[11.94,14.9],[15.04,20.96],[21.6,24.25],[24.38,29.1],[29.66,33.2],[33.36,38.6],[39.12,43.92],[44.42,45.96],[46.4,48.6]].map(([a,b])=>[a+0.2,b+0.2]);
+// #idioma,paris,londres,cartas,n22,n56,tirada,sibila,fin
+const [L,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [tP,tL,tC,t22,t56,tT,tS,tFin]=ts.map(Number);
+const x=T[L];document.body.className=L+(x.sub?" sub":"");
+const $=id=>document.getElementById(id);
+$("serie").textContent=x.serie;$("g2").textContent=x.g2;$("cta1").innerHTML=x.cta;
+if(x.span)$("g1").querySelector("span").textContent=x.span;else $("g1").querySelector("span").remove();
+x.k.forEach(([b,i],n)=>{$("k"+n).querySelector("b").textContent=b;$("k"+n).querySelector("i").textContent=i;});
+x.r.forEach(([b,i],n)=>{$("r"+n).innerHTML=`<b>${b}</b>${i}`;});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.5)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const V=[[4.2,tP-0.2],[tP+0.3,tL-0.2],[tL+0.3,tC-0.2],[tT+0.3,tS-0.2]];
+window.pintar=t=>{
+ $("serie").style.opacity=ven(t,0.2,3.9);
+ $("gancho").style.opacity=ven(t,0.2,3.9);$("g1").style.transform=`scale(${1+0.03*Math.sin(t*2)})`;
+ V.forEach(([a,b],n)=>{const o=ven(t,a,b);const el=$("k"+n);el.style.opacity=o;el.style.transform=`translateY(${(1-su(pr(t,a,a+.5)))*30}px)`;});
+ [tC,t22,t56].forEach((a,n)=>{const k=su(pr(t,a-0.1,a+0.4));const el=$("r"+n);el.style.opacity=k*(1-su(pr(t,tT-0.5,tT-0.1)));el.style.transform=`scale(${0.8+0.2*k})`;
+  const br=Math.max(0,1-pr(t,a,a+1));el.style.boxShadow=`0 0 ${50*br}px rgba(241,217,154,${0.8*br})`;});
+ const c=su(pr(t,tS,tS+.5));$("cta").style.opacity=c;$("cta2").style.transform=`scale(${1+0.05*Math.sin((t-tS)*4.5)})`;
+ $("marca").style.opacity=(0.85*(1-c)).toFixed(3);
+ if(x.sub){const i=FR.findIndex(([a,b])=>t>=a-0.1&&t<b+0.35);const sb=$("sub");
+  if(i<0)sb.style.opacity=0;else{const [a,b]=FR[i];const sp=sb.firstChild;if(sp.textContent!==x.sub[i])sp.textContent=x.sub[i];sb.style.opacity=Math.min(su(pr(t,a-0.1,a+0.1)),1-su(pr(t,b+0.15,b+0.35)));}}
+};
+window.pintar(0);
+</script></body></html>

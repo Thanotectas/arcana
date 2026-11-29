@@ -45,6 +45,18 @@ export const BIBLIOTECA: EntradaBiblioteca[] = [
     slug: "tarot",
     clave: "tarot",
     href: "/tarot",
+    // Voz de Sibila en español y árabe; los demás idiomas, con la voz en español y subtítulos en su idioma.
+    videos: {
+      es: "/arcano/tarot-es.mp4",
+      ar: "/arcano/tarot-ar.mp4",
+      en: "/arcano/tarot-en.mp4",
+      pt: "/arcano/tarot-pt.mp4",
+      fr: "/arcano/tarot-fr.mp4",
+      tr: "/arcano/tarot-tr.mp4",
+      id: "/arcano/tarot-id.mp4",
+      hi: "/arcano/tarot-hi.mp4",
+    },
+    portada: "/arcano/tarot.jpg",
     publicada: "2026-11-24",
     fuentes: [
       { titulo: "The Morgan Library & Museum: Visconti-Sforza tarot cards (Milán, hacia 1450)", url: "https://www.themorgan.org/collection/tarot-cards" },
