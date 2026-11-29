@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { alternativas } from "@/lib/i18n/rutas";
 import Link from "next/link";
 import { getT, getIdioma } from "@/lib/i18n/servidor";
@@ -32,6 +33,7 @@ export default async function PaginaLuna() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
+      <PortadaProducto clave="luna" />
       <div className="text-center">
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.luna.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.luna.titulo}</h1>

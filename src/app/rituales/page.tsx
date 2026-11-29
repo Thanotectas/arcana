@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { alternativas } from "@/lib/i18n/rutas";
 import Link from "next/link";
 import { Coffee, Wind, Hand, Hexagon, FlameKindling, Orbit, Sparkles, Infinity as Infinito } from "lucide-react";
@@ -95,6 +96,7 @@ export default async function PaginaRituales() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
+      <PortadaProducto clave="rituales" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.rituales.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.rituales.titulo}</h1>

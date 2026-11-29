@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import type { Metadata } from "next";
 import { alternativas } from "@/lib/i18n/rutas";
 import { SIGNOS, imagenSigno } from "@/lib/zodiaco";
@@ -21,6 +22,7 @@ export default async function PaginaHoroscopo() {
   const luna = SIGNOS.find((s) => s.id === cielo.planetas.find((p) => p.cuerpo === "luna")?.signo)!;
   return (
     <div className="space-y-8">
+      <div className="mx-auto max-w-3xl"><PortadaProducto clave="horoscopo" /></div>
       <div className="text-center">
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.horoscopo.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.horoscopo.titulo}</h1>

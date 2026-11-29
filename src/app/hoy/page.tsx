@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Sparkles, Sun, Moon, ArrowUp, Lock, Calendar } from "lucide-react";
@@ -35,6 +36,7 @@ export default async function PaginaHoy() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
+      <PortadaProducto clave="hoy" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.hoy.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.hoy.titulo}</h1>

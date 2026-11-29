@@ -7,6 +7,7 @@ const PORTADA_DE_CLAVE: Record<string, string> = {
   huevo: "huevo", velas: "velas", tarot: "tarot",
   lenormand: "lenormand", baraja: "baraja-espanola", tabaco: "tabaco", chocolate: "chocolate", iching: "iching",
   runas: "runas", pendulo: "pendulo",
+  luna: "luna", horoscopo: "horoscopo", hoy: "hoy", piedras: "piedras", rituales: "rituales",
 };
 
 export function portadaDeClave(clave: string) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { alternativas } from "@/lib/i18n/rutas";
 import Link from "next/link";
 import { Gem, FlameKindling } from "lucide-react";
@@ -28,6 +29,7 @@ export default async function PaginaPiedras() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-10">
+      <div className="mx-auto max-w-3xl"><PortadaProducto clave="piedras" /></div>
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{g.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{g.titulo}</h1>
