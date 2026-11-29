@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
 import { getT } from "@/lib/i18n/servidor";
@@ -15,6 +16,7 @@ export default async function PaginaCompatibilidad() {
   const [perfil, t] = await Promise.all([getPerfil(), getT()]);
   return (
     <div className="mx-auto max-w-3xl space-y-8">
+      <PortadaProducto clave="compatibilidad" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.compatibilidad.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.compatibilidad.titulo}</h1>

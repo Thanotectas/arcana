@@ -48,6 +48,10 @@ const PORTADAS: Record<string, string> = {
   "registros-akashicos": "registros-akashicos",
   "vidas-pasadas": "vidas-pasadas",
   "revolucion-solar": "revolucion-solar",
+  cruce: "cruce",
+  compatibilidad: "compatibilidad",
+  aura: "aura",
+  "calendario-chino": "calendario-chino",
 };
 
 export function PortadaProducto({ clave, prioridad = true }: { clave: string; prioridad?: boolean }) {

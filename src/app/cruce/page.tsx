@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { COSTOS } from "@/lib/creditos";
@@ -22,6 +23,7 @@ export default async function PaginaCruce() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
+      <PortadaProducto clave="cruce" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.cruce.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.cruce.titulo}</h1>

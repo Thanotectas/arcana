@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
 import { getT } from "@/lib/i18n/servidor";
@@ -18,6 +19,7 @@ export default async function PaginaAura() {
   const colores = t.aura.colores as Record<string, { nombre: string; rasgos: string }>;
   return (
     <div className="mx-auto max-w-3xl space-y-8">
+      <PortadaProducto clave="aura" />
       <div className="grid items-center gap-6 md:grid-cols-[1fr_200px]">
         <div>
           <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.aura.seccion}</p>
