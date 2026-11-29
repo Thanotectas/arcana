@@ -142,6 +142,14 @@ export function posiciones(fechaUtc: Date): PosicionCuerpo[] {
   });
 }
 
+/** Solo Saturno (longitud aparente): barato, para recorrer décadas de tránsitos (Sade Sati). */
+export function saturnoAparente(fechaUtc: Date): number {
+  const { jde } = diasJulianos(fechaUtc);
+  const pl = getPlanetas();
+  const [dPsi] = nutation.nutation(jde);
+  return norm360(geocentrica(pl.saturno, pl.tierra, jde) + dPsi * R2D);
+}
+
 /** Solo Sol y Luna (longitudes aparentes): barato, para buscar lunaciones. */
 export function solYLuna(fechaUtc: Date): { sol: number; luna: number } {
   const { jde } = diasJulianos(fechaUtc);

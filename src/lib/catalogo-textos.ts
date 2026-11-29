@@ -1,7 +1,7 @@
 import type { Idioma } from "./i18n/idiomas";
 
 /** Productos y herramientas de los mercados nuevos: textos del menú y de Explorar en los 8 idiomas. */
-export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "ank";
+export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "ank" | "manglik" | "sadesati";
 
 type Texto = { titulo: string; texto: string };
 
@@ -22,6 +22,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "Números de ángel", texto: "¿Ves 111, 444 o 1111 por todas partes? Qué significan y qué hacer cuando aparecen. Gratis." },
     biorritmo: { titulo: "Tu biorritmo", texto: "Tu energía, tus emociones y tu mente hoy, con tu fecha de nacimiento, y tu mejor día de las próximas semanas. Gratis." },
     ank: { titulo: "Ank Jyotish", texto: "Numerología india: tu Mulank, tu Bhagyank y el número de tu nombre, con su planeta, tus días y colores. Gratis." },
+    manglik: { titulo: "¿Soy Manglik?", texto: "Mira si Mangal te hace Manglik, desde el Lagna y desde la Luna, como en un Kundli. Gratis." },
+    sadesati: { titulo: "Sade Sati", texto: "¿Estás en Sade Sati? Tu fase de Shani hoy y las fechas de las Sade Sati de tu vida. Gratis." },
     firasa: { titulo: "Firasa: lee tu rostro", texto: "La lectura árabe del carácter en el rostro: tu frente, tus ojos, tu nariz y tus labios, con una foto." },
   },
   en: {
@@ -40,6 +42,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "Angel numbers", texto: "Seeing 111, 444 or 1111 everywhere? What they mean and what to do when they appear. Free." },
     biorritmo: { titulo: "Your biorhythm", texto: "Your energy, emotions and mind today from your birth date, plus your best day of the coming weeks. Free." },
     ank: { titulo: "Ank Jyotish", texto: "Indian numerology: your Mulank, Bhagyank and name number, with their planet and your lucky days and colours. Free." },
+    manglik: { titulo: "Am I Manglik?", texto: "See whether Mangal makes you Manglik, from the Lagna and the Moon, as in a Kundli. Free." },
+    sadesati: { titulo: "Sade Sati", texto: "Are you in Sade Sati? Your Shani phase today and the dates of every Sade Sati in your life. Free." },
     firasa: { titulo: "Firasa: face reading", texto: "The Arab art of reading character in the face: your forehead, eyes, nose and lips, from one photo." },
   },
   pt: {
@@ -58,6 +62,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "Números angelicais", texto: "Vê 111, 444 ou 1111 em todo lugar? O que significam e o que fazer quando aparecem. Grátis." },
     biorritmo: { titulo: "Seu biorritmo", texto: "Sua energia, emoções e mente hoje com sua data de nascimento, e seu melhor dia das próximas semanas. Grátis." },
     ank: { titulo: "Ank Jyotish", texto: "Numerologia indiana: seu Mulank, seu Bhagyank e o número do seu nome, com o planeta, seus dias e cores. Grátis." },
+    manglik: { titulo: "Sou Manglik?", texto: "Veja se Mangal te faz Manglik, a partir do Lagna e da Lua, como num Kundli. Grátis." },
+    sadesati: { titulo: "Sade Sati", texto: "Você está em Sade Sati? Sua fase de Shani hoje e as datas das Sade Sati da sua vida. Grátis." },
     firasa: { titulo: "Firasa: leia seu rosto", texto: "A leitura árabe do caráter no rosto: testa, olhos, nariz e lábios, com uma foto." },
   },
   fr: {
@@ -76,6 +82,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "Nombres angéliques", texto: "Tu vois 111, 444 ou 11h11 partout ? Ce qu'ils signifient et quoi faire quand ils apparaissent. Gratuit." },
     biorritmo: { titulo: "Ton biorythme", texto: "Ton énergie, tes émotions et ton esprit aujourd'hui avec ta date de naissance, et ton meilleur jour des semaines à venir. Gratuit." },
     ank: { titulo: "Ank Jyotish", texto: "Numérologie indienne : ton Mulank, ton Bhagyank et le nombre de ton nom, avec leur planète, tes jours et couleurs. Gratuit." },
+    manglik: { titulo: "Suis-je Manglik ?", texto: "Vois si Mangal te rend Manglik, depuis le Lagna et la Lune, comme dans un Kundli. Gratuit." },
+    sadesati: { titulo: "Sade Sati", texto: "Es-tu en Sade Sati ? Ta phase de Shani aujourd'hui et les dates des Sade Sati de ta vie. Gratuit." },
     firasa: { titulo: "Firasa : lis ton visage", texto: "L'art arabe de lire le caractère dans le visage : front, yeux, nez et lèvres, avec une photo." },
   },
   tr: {
@@ -94,6 +102,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "Melek sayıları", texto: "Her yerde 111, 444 ya da 11:11 mi görüyorsun? Anlamları ve görünce ne yapmalı. Ücretsiz." },
     biorritmo: { titulo: "Bioritmin", texto: "Doğum tarihinle bugün enerjin, duyguların ve zihnin; önümüzdeki haftaların en iyi günü. Ücretsiz." },
     ank: { titulo: "Ank Jyotish", texto: "Hint numerolojisi: Mulank, Bhagyank ve isim sayın; gezegeni, şanslı günlerin ve renklerinle. Ücretsiz." },
+    manglik: { titulo: "Manglik miyim?", texto: "Mangal seni Manglik yapıyor mu, Lagna'dan ve Ay'dan, bir Kundli'deki gibi. Ücretsiz." },
+    sadesati: { titulo: "Sade Sati", texto: "Sade Sati'de misin? Bugünkü Shani evren ve hayatındaki Sade Sati tarihleri. Ücretsiz." },
     firasa: { titulo: "Firasa: yüz okuma", texto: "Karakteri yüzde okumanın Arap sanatı: alnın, gözlerin, burnun ve dudakların, tek fotoğrafla." },
   },
   ar: {
@@ -112,6 +122,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "أرقام الملائكة", texto: "هل ترى 111 أو 444 أو 1111 في كل مكان؟ معانيها وما يمكن فعله عند ظهورها. مجانًا." },
     biorritmo: { titulo: "إيقاعك الحيوي", texto: "طاقتك ومشاعرك وذهنك اليوم من تاريخ ميلادك، وأفضل يوم لك في الأسابيع القادمة. مجانًا." },
     ank: { titulo: "أنك جيوتيش", texto: "علم الأرقام الهندي: مولانك وبهاغيانك ورقم اسمك، مع الكوكب وأيامك وألوانك المحظوظة. مجانًا." },
+    manglik: { titulo: "هل أنا مانغليك؟", texto: "اعرف إن كان مانغال يجعلك مانغليك، من اللاغنا ومن القمر، كما في الكوندلي. مجانًا." },
+    sadesati: { titulo: "سادي ساتي", texto: "هل أنت في سادي ساتي؟ مرحلتك مع شاني اليوم وتواريخ سادي ساتي في حياتك. مجانًا." },
     firasa: { titulo: "علم الفراسة: اقرأ وجهك", texto: "قراءة الطبع في الوجه على طريقة العرب: جبهتك وعيناك وأنفك وشفتاك، بصورة واحدة." },
   },
   id: {
@@ -130,6 +142,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "Angka malaikat", texto: "Sering melihat 111, 444, atau 11:11? Artinya dan apa yang bisa kamu lakukan. Gratis." },
     biorritmo: { titulo: "Bioritmemu", texto: "Energi, emosi, dan pikiranmu hari ini dari tanggal lahirmu, plus hari terbaikmu minggu-minggu ke depan. Gratis." },
     ank: { titulo: "Ank Jyotish", texto: "Numerologi India: Mulank, Bhagyank, dan angka namamu, lengkap dengan planet, hari dan warna keberuntunganmu. Gratis." },
+    manglik: { titulo: "Apakah aku Manglik?", texto: "Lihat apakah Mangal membuatmu Manglik, dari Lagna dan Bulan, seperti di Kundli. Gratis." },
+    sadesati: { titulo: "Sade Sati", texto: "Sedang Sade Sati? Fase Shani-mu hari ini dan tanggal semua Sade Sati dalam hidupmu. Gratis." },
     firasa: { titulo: "Firasa: baca wajahmu", texto: "Seni Arab membaca watak di wajah: dahi, mata, hidung, dan bibirmu, dari satu foto." },
   },
   hi: {
@@ -148,6 +162,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     angeles: { titulo: "एंजेल नंबर", texto: "हर जगह 111, 444 या 11:11 दिखता है? उनका अर्थ और उन्हें देखकर क्या करें। मुफ़्त।" },
     biorritmo: { titulo: "आपका बायोरिदम", texto: "जन्म तिथि से आज आपकी ऊर्जा, भावनाएँ और मन, और आने वाले हफ़्तों का सबसे अच्छा दिन। मुफ़्त।" },
     ank: { titulo: "अंक ज्योतिष", texto: "आपका मूलांक, भाग्यांक और नामांक, उनके ग्रह, शुभ दिन और शुभ रंग के साथ। मुफ़्त।" },
+    manglik: { titulo: "क्या मैं मांगलिक हूँ?", texto: "लग्न और चंद्रमा से देखिए कि मंगल आपको मांगलिक बनाता है या नहीं, कुंडली की तरह। मुफ़्त।" },
+    sadesati: { titulo: "शनि की साढ़ेसाती", texto: "क्या साढ़ेसाती चल रही है? आज शनि का चरण और जीवन की सभी साढ़ेसाती की तारीख़ें। मुफ़्त।" },
     firasa: { titulo: "फ़िरासा: चेहरा पढ़ना", texto: "चेहरे में स्वभाव पढ़ने की अरबी कला: माथा, आँखें, नाक और होंठ, एक फ़ोटो से।" },
   },
 };
