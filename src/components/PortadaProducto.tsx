@@ -38,6 +38,7 @@ const PORTADAS: Record<string, string> = {
   tabaco: "tabaco",
   chocolate: "chocolate",
   iching: "iching",
+  pendulo: "pendulo",
 };
 
 export function PortadaProducto({ clave, prioridad = true }: { clave: string; prioridad?: boolean }) {

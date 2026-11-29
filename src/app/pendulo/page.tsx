@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import type { Metadata } from "next";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
@@ -23,6 +24,7 @@ export default async function PaginaPendulo() {
   const usadoHoy = !perfil?.ilimitado && (count ?? 0) > 0;
   return (
     <div className="mx-auto max-w-xl space-y-8">
+      <PortadaProducto clave="pendulo" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.pendulo.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.pendulo.titulo}</h1>
