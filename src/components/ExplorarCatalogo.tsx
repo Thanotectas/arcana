@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { portadaDeClave } from "@/lib/portadas";
 import { useActionState, useMemo, useState } from "react";
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { IconoCatalogo } from "@/components/IconoCatalogo";
@@ -126,16 +128,25 @@ function Rejilla({ items, abrir }: { items: ItemExplorar[]; abrir: string }) {
   return (
     <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {orden.map((i) => (
-        <Link key={i.href} href={i.href} className="tarjeta tarjeta-modulo group flex flex-col p-5 transition hover:-translate-y-1 hover:border-oro/40">
-          <div className="flex items-center justify-between">
-            <span className="rounded-full bg-oro/10 p-2 text-oro"><IconoCatalogo clave={i.clave} className="h-5 w-5" /></span>
-            <span className="text-xs text-texto-suave">{i.costoTexto}</span>
+        <Link key={i.href} href={i.href} className="tarjeta tarjeta-modulo group flex flex-col overflow-hidden transition hover:-translate-y-1 hover:border-oro/40">
+          {/* Portada ilustrada (o, mientras no tenga, una banda con su ícono) para que todas las tarjetas se vean parejas. */}
+          <div className="relative aspect-[16/9] overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(124,92,214,0.35),transparent_70%)]">
+            {portadaDeClave(i.clave) ? (
+              <Image src={portadaDeClave(i.clave)!} alt="" fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
+            ) : (
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="rounded-full border border-oro/30 bg-oro/10 p-5 text-oro shadow-[0_0_40px_rgba(241,217,154,0.25)]"><IconoCatalogo clave={i.clave} className="h-10 w-10" /></span>
+              </span>
+            )}
+            <span className="absolute end-3 top-3 rounded-full bg-black/55 px-2 py-0.5 text-xs text-texto backdrop-blur-sm">{i.costoTexto}</span>
           </div>
-          <h3 className="font-display mt-3 text-2xl">{i.nombre}</h3>
-          <p className="mt-1 flex-1 text-sm text-texto-suave">{i.descripcion}</p>
-          <span className="mt-4 inline-flex items-center gap-1 text-sm text-oro-suave">
-            {abrir} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1 rtl:rotate-180" aria-hidden />
-          </span>
+          <div className="flex flex-1 flex-col p-5 pt-4">
+            <h3 className="font-display text-2xl">{i.nombre}</h3>
+            <p className="mt-1 flex-1 text-sm text-texto-suave">{i.descripcion}</p>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm text-oro-suave">
+              {abrir} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1 rtl:rotate-180" aria-hidden />
+            </span>
+          </div>
         </Link>
       ))}
     </div>
