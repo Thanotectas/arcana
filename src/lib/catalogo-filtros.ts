@@ -38,6 +38,7 @@ export const ETIQUETAS: Record<string, Etiquetas> = {
   ank: { necesidades: ["destino"], practica: "numeros", origenes: ["india"] },
   manglik: { necesidades: ["amor"], practica: "astrologia", origenes: ["india"] },
   sadesati: { necesidades: ["destino"], practica: "astrologia", origenes: ["india"] },
+  rashifal: { necesidades: ["diario"], practica: "astrologia", origenes: ["india"] },
   kundli: { necesidades: ["destino"], practica: "astrologia", origenes: ["india"] },
   cruce: { necesidades: ["destino"], practica: "astrologia", origenes: ["mundo"] },
   hoy: { necesidades: ["diario"], practica: "astrologia", origenes: ["europa"] },

@@ -65,6 +65,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { clave: "ank", href: "/ank-jyotish", grupo: "cielo", costo: 0, destacadoEn: ["hi"] },
   { clave: "manglik", href: "/manglik", grupo: "pareja", costo: 0, destacadoEn: ["hi"] },
   { clave: "sadesati", href: "/sade-sati", grupo: "cielo", costo: 0, destacadoEn: ["hi"] },
+  { clave: "rashifal", href: "/rashifal", grupo: "cielo", costo: 0, destacadoEn: ["hi"] },
   { clave: "kundli", href: "/kundli", grupo: "cielo", costo: COSTOS.kundli, destacadoEn: ["hi"] },
   { clave: "ascendente", href: "/calculadora-ascendente", grupo: "cielo", costo: 0, destacadoEn: ["hi", "tr", "en"] },
   { clave: "weton", href: "/weton", grupo: "cielo", costo: COSTOS.weton, destacadoEn: ["id"] },

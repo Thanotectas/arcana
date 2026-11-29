@@ -20,7 +20,8 @@ export async function Encabezado() {
   const items = catalogoConTextos(t, { conCuenta: Boolean(perfil), idioma });
   const directos = [
     ...(perfil ? [{ href: "/hoy", etiqueta: t.nav.hoy }] : []),
-    { href: "/horoscopo", etiqueta: t.nav.horoscopo },
+    // En hindi, «राशिफल» lleva al horóscopo védico por signo lunar, que es el que se lee en la India.
+    { href: idioma === "hi" ? "/rashifal" : "/horoscopo", etiqueta: t.nav.horoscopo },
     { href: "/explorar", etiqueta: t.nav.explorar },
     { href: "/biblioteca", etiqueta: t.nav.biblioteca },
     { href: "/en-vivo", etiqueta: t.nav.enVivo },

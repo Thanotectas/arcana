@@ -1,7 +1,7 @@
 import type { Idioma } from "./i18n/idiomas";
 
 /** Productos y herramientas de los mercados nuevos: textos del menú y de Explorar en los 8 idiomas. */
-export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "ank" | "manglik" | "sadesati";
+export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "ank" | "manglik" | "sadesati" | "rashifal";
 
 type Texto = { titulo: string; texto: string };
 
@@ -24,6 +24,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "Ank Jyotish", texto: "Numerología india: tu Mulank, tu Bhagyank y el número de tu nombre, con su planeta, tus días y colores. Gratis." },
     manglik: { titulo: "¿Soy Manglik?", texto: "Mira si Mangal te hace Manglik, desde el Lagna y desde la Luna, como en un Kundli. Gratis." },
     sadesati: { titulo: "Sade Sati", texto: "¿Estás en Sade Sati? Tu fase de Shani hoy y las fechas de las Sade Sati de tu vida. Gratis." },
+    rashifal: { titulo: "Rashifal de hoy", texto: "El horóscopo védico de cada día por signo lunar, con el panchang y el tránsito real de los grahas. Gratis." },
     firasa: { titulo: "Firasa: lee tu rostro", texto: "La lectura árabe del carácter en el rostro: tu frente, tus ojos, tu nariz y tus labios, con una foto." },
   },
   en: {
@@ -44,6 +45,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "Ank Jyotish", texto: "Indian numerology: your Mulank, Bhagyank and name number, with their planet and your lucky days and colours. Free." },
     manglik: { titulo: "Am I Manglik?", texto: "See whether Mangal makes you Manglik, from the Lagna and the Moon, as in a Kundli. Free." },
     sadesati: { titulo: "Sade Sati", texto: "Are you in Sade Sati? Your Shani phase today and the dates of every Sade Sati in your life. Free." },
+    rashifal: { titulo: "Today's Rashifal", texto: "The daily Vedic horoscope by Moon sign, with the panchang and the real transit of the grahas. Free." },
     firasa: { titulo: "Firasa: face reading", texto: "The Arab art of reading character in the face: your forehead, eyes, nose and lips, from one photo." },
   },
   pt: {
@@ -64,6 +66,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "Ank Jyotish", texto: "Numerologia indiana: seu Mulank, seu Bhagyank e o número do seu nome, com o planeta, seus dias e cores. Grátis." },
     manglik: { titulo: "Sou Manglik?", texto: "Veja se Mangal te faz Manglik, a partir do Lagna e da Lua, como num Kundli. Grátis." },
     sadesati: { titulo: "Sade Sati", texto: "Você está em Sade Sati? Sua fase de Shani hoje e as datas das Sade Sati da sua vida. Grátis." },
+    rashifal: { titulo: "Rashifal de hoje", texto: "O horóscopo védico de cada dia pelo signo lunar, com o panchang e o trânsito real dos grahas. Grátis." },
     firasa: { titulo: "Firasa: leia seu rosto", texto: "A leitura árabe do caráter no rosto: testa, olhos, nariz e lábios, com uma foto." },
   },
   fr: {
@@ -84,6 +87,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "Ank Jyotish", texto: "Numérologie indienne : ton Mulank, ton Bhagyank et le nombre de ton nom, avec leur planète, tes jours et couleurs. Gratuit." },
     manglik: { titulo: "Suis-je Manglik ?", texto: "Vois si Mangal te rend Manglik, depuis le Lagna et la Lune, comme dans un Kundli. Gratuit." },
     sadesati: { titulo: "Sade Sati", texto: "Es-tu en Sade Sati ? Ta phase de Shani aujourd'hui et les dates des Sade Sati de ta vie. Gratuit." },
+    rashifal: { titulo: "Rashifal du jour", texto: "L'horoscope védique quotidien par signe lunaire, avec le panchang et le transit réel des grahas. Gratuit." },
     firasa: { titulo: "Firasa : lis ton visage", texto: "L'art arabe de lire le caractère dans le visage : front, yeux, nez et lèvres, avec une photo." },
   },
   tr: {
@@ -104,6 +108,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "Ank Jyotish", texto: "Hint numerolojisi: Mulank, Bhagyank ve isim sayın; gezegeni, şanslı günlerin ve renklerinle. Ücretsiz." },
     manglik: { titulo: "Manglik miyim?", texto: "Mangal seni Manglik yapıyor mu, Lagna'dan ve Ay'dan, bir Kundli'deki gibi. Ücretsiz." },
     sadesati: { titulo: "Sade Sati", texto: "Sade Sati'de misin? Bugünkü Shani evren ve hayatındaki Sade Sati tarihleri. Ücretsiz." },
+    rashifal: { titulo: "Bugünün Rashifal'ı", texto: "Ay burcuna göre günlük Vedik burç yorumu; panchang ve grahaların gerçek transitiyle. Ücretsiz." },
     firasa: { titulo: "Firasa: yüz okuma", texto: "Karakteri yüzde okumanın Arap sanatı: alnın, gözlerin, burnun ve dudakların, tek fotoğrafla." },
   },
   ar: {
@@ -124,6 +129,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "أنك جيوتيش", texto: "علم الأرقام الهندي: مولانك وبهاغيانك ورقم اسمك، مع الكوكب وأيامك وألوانك المحظوظة. مجانًا." },
     manglik: { titulo: "هل أنا مانغليك؟", texto: "اعرف إن كان مانغال يجعلك مانغليك، من اللاغنا ومن القمر، كما في الكوندلي. مجانًا." },
     sadesati: { titulo: "سادي ساتي", texto: "هل أنت في سادي ساتي؟ مرحلتك مع شاني اليوم وتواريخ سادي ساتي في حياتك. مجانًا." },
+    rashifal: { titulo: "راشيفال اليوم", texto: "الأبراج الفيدية اليومية حسب البرج القمري، مع البانشانغ والعبور الحقيقي للكواكب. مجانًا." },
     firasa: { titulo: "علم الفراسة: اقرأ وجهك", texto: "قراءة الطبع في الوجه على طريقة العرب: جبهتك وعيناك وأنفك وشفتاك، بصورة واحدة." },
   },
   id: {
@@ -144,6 +150,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "Ank Jyotish", texto: "Numerologi India: Mulank, Bhagyank, dan angka namamu, lengkap dengan planet, hari dan warna keberuntunganmu. Gratis." },
     manglik: { titulo: "Apakah aku Manglik?", texto: "Lihat apakah Mangal membuatmu Manglik, dari Lagna dan Bulan, seperti di Kundli. Gratis." },
     sadesati: { titulo: "Sade Sati", texto: "Sedang Sade Sati? Fase Shani-mu hari ini dan tanggal semua Sade Sati dalam hidupmu. Gratis." },
+    rashifal: { titulo: "Rashifal hari ini", texto: "Horoskop Weda harian menurut rasi Bulan, dengan panchang dan transit nyata para graha. Gratis." },
     firasa: { titulo: "Firasa: baca wajahmu", texto: "Seni Arab membaca watak di wajah: dahi, mata, hidung, dan bibirmu, dari satu foto." },
   },
   hi: {
@@ -164,6 +171,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     ank: { titulo: "अंक ज्योतिष", texto: "आपका मूलांक, भाग्यांक और नामांक, उनके ग्रह, शुभ दिन और शुभ रंग के साथ। मुफ़्त।" },
     manglik: { titulo: "क्या मैं मांगलिक हूँ?", texto: "लग्न और चंद्रमा से देखिए कि मंगल आपको मांगलिक बनाता है या नहीं, कुंडली की तरह। मुफ़्त।" },
     sadesati: { titulo: "शनि की साढ़ेसाती", texto: "क्या साढ़ेसाती चल रही है? आज शनि का चरण और जीवन की सभी साढ़ेसाती की तारीख़ें। मुफ़्त।" },
+    rashifal: { titulo: "आज का राशिफल", texto: "चंद्र राशि के अनुसार रोज़ का वैदिक राशिफल, पंचांग और ग्रहों के असली गोचर के साथ। मुफ़्त।" },
     firasa: { titulo: "फ़िरासा: चेहरा पढ़ना", texto: "चेहरे में स्वभाव पढ़ने की अरबी कला: माथा, आँखें, नाक और होंठ, एक फ़ोटो से।" },
   },
 };
