@@ -1,7 +1,7 @@
 import type { Idioma } from "@/lib/i18n/idiomas";
 
 /** Correo para reembolsos, reclamos y datos personales (aparece en precios, reembolsos y términos). */
-export const CORREO_CONTACTO = "hola@miarcana.com";
+export const CORREO_CONTACTO = "sibila@miarcana.com";
 /** Fecha de la última actualización de términos, precios y reembolsos. */
 export const ACTUALIZADO_LEGAL = "2026-11-29";
 
