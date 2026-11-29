@@ -35,6 +35,7 @@ export const ETIQUETAS: Record<string, Etiquetas> = {
   ascendente: { necesidades: ["destino"], practica: "astrologia", origenes: ["europa"] },
   firasa: { necesidades: ["alma"], practica: "senales", origenes: ["arabe", "china"] },
   biorritmo: { necesidades: ["diario"], practica: "numeros", origenes: ["europa"] },
+  ank: { necesidades: ["destino"], practica: "numeros", origenes: ["india"] },
   kundli: { necesidades: ["destino"], practica: "astrologia", origenes: ["india"] },
   cruce: { necesidades: ["destino"], practica: "astrologia", origenes: ["mundo"] },
   hoy: { necesidades: ["diario"], practica: "astrologia", origenes: ["europa"] },

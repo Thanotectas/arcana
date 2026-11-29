@@ -52,8 +52,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { clave: "aura", href: "/aura", grupo: "profundo", costo: COSTOS.aura },
   { clave: "compatibilidad", href: "/compatibilidad", grupo: "pareja", costo: COSTOS.compatibilidad },
   { clave: "sinastria", href: "/sinastria", grupo: "pareja", costo: COSTOS.sinastria },
-  { clave: "quiromancia", href: "/quiromancia", grupo: "profundo", costo: COSTOS.quiromancia },
-  { clave: "firasa", href: "/firasa", grupo: "profundo", costo: COSTOS.firasa, requiereCuenta: true, destacadoEn: ["ar"] },
+  { clave: "quiromancia", href: "/quiromancia", grupo: "profundo", costo: COSTOS.quiromancia, destacadoEn: ["hi"] },
+  { clave: "firasa", href: "/firasa", grupo: "profundo", costo: COSTOS.firasa, requiereCuenta: true, destacadoEn: ["ar", "hi"] },
   { clave: "cruce", href: "/cruce", grupo: "profundo", costo: COSTOS.cruce },
   // Mercados nuevos: productos de cada tradición y herramientas gratis.
   { clave: "siono", href: "/si-o-no", grupo: "oraculos", costo: 0, destacadoEn: ["fr", "en", "id", "tr"] },
@@ -62,6 +62,7 @@ export const CATALOGO: ItemCatalogo[] = [
   { clave: "geomancia", href: "/geomancia", grupo: "oraculos", costo: COSTOS.geomancia, destacadoEn: ["ar", "fr"] },
   { clave: "angeles", href: "/numeros-angelicales", grupo: "oraculos", costo: 0, destacadoEn: ["en", "fr", "id", "pt"] },
   { clave: "biorritmo", href: "/biorritmo", grupo: "cielo", costo: 0 },
+  { clave: "ank", href: "/ank-jyotish", grupo: "cielo", costo: 0, destacadoEn: ["hi"] },
   { clave: "kundli", href: "/kundli", grupo: "cielo", costo: COSTOS.kundli, destacadoEn: ["hi"] },
   { clave: "ascendente", href: "/calculadora-ascendente", grupo: "cielo", costo: 0, destacadoEn: ["hi", "tr", "en"] },
   { clave: "weton", href: "/weton", grupo: "cielo", costo: COSTOS.weton, destacadoEn: ["id"] },

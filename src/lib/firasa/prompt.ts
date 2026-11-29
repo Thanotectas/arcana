@@ -36,7 +36,9 @@ export async function promptFirasa(entrada: Record<string, unknown>, resultado: 
       "## Tu carácter (cómo se combinan: tu luz principal y lo que la tradición te pide cuidar, con cariño), " +
       "## Cómo amas y te relacionas, ## Tu camino y tus dones (trabajo y talentos), " +
       `## ${pregunta ? "Lo que tu rostro responde" : "El consejo de tu rostro"} (un párrafo breve y cálido). ` +
-      "Extensión: 650 a 850 palabras.",
+      "Extensión: 650 a 850 palabras." +
+      // En hindi, la misma lectura desde su prima india: el samudrika shastra (mukha samudrika, la lectura del rostro).
+      (idioma === "hi" ? " Esta persona lee en hindi: presenta la lectura como सामुद्रिक शास्त्र (samudrika shastra, la lectura del rostro de la India), menciona que los árabes la llaman firasa y usa los títulos en hindi." : ""),
     sistemaExtra: TRADICION_FIRASA,
     opciones: { idioma, effort: "medium", maxTokens: 3400, imagenes: [imagen], nivel: "premium" },
   };
