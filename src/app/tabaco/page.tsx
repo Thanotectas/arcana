@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import type { Metadata } from "next";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
@@ -17,6 +18,7 @@ export default async function PaginaTabaco() {
   const senales = t.tabaco.senales as readonly { nombre: string; texto: string }[];
   return (
     <div className="mx-auto max-w-2xl space-y-8">
+      <PortadaProducto clave="tabaco" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.tabaco.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.tabaco.titulo}</h1>

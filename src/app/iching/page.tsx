@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import type { Metadata } from "next";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
@@ -18,6 +19,7 @@ export default async function PaginaIChing() {
   const nombres = Object.fromEntries(HEXAGRAMAS.map((h) => [String(h.numero), h.nombre]));
   return (
     <div className="mx-auto max-w-3xl space-y-8">
+      <PortadaProducto clave="iching" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.iching.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.iching.titulo}</h1>
