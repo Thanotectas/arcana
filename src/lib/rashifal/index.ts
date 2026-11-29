@@ -7,6 +7,9 @@ import { SLUGS_RASHI, fechaIndia, gocharDe, instanteIndia, panchangDe, resumenGo
 
 const enCurso = new Map<string, Promise<string>>();
 
+/** Quita un título inicial si el modelo lo puso (la página ya tiene el suyo): el texto empieza con el párrafo general. */
+const sinTitulo = (texto: string) => texto.replace(/^\s*#{1,3}[^\n]*\n+/, "");
+
 const RASHI_LEGIBLE = ["Mesha (Aries)", "Vrishabha (Tauro)", "Mithuna (Géminis)", "Karka (Cáncer)", "Simha (Leo)", "Kanya (Virgo)", "Tula (Libra)", "Vrishchika (Escorpio)", "Dhanu (Sagitario)", "Makara (Capricornio)", "Kumbha (Acuario)", "Meena (Piscis)"];
 
 /**
@@ -17,7 +20,7 @@ export async function rashifalDelDia(rashi: number, idioma: Idioma, fecha = fech
   const signo = `rashi-${SLUGS_RASHI[rashi]}`;
   const admin = getSupabaseAdmin();
   const { data } = await admin.from("horoscopos").select("contenido").eq("signo", signo).eq("fecha", fecha).eq("idioma", idioma).maybeSingle();
-  if (data?.contenido) return conFirma(data.contenido as string, idioma);
+  if (data?.contenido) return conFirma(sinTitulo(data.contenido as string), idioma);
 
   const clave = `${signo}:${fecha}:${idioma}`;
   const pendiente = enCurso.get(clave);
@@ -36,7 +39,7 @@ export async function rashifalDelDia(rashi: number, idioma: Idioma, fecha = fech
       { effort: "low", maxTokens: 900, idioma, nivel: "economico" },
     );
     await admin.from("horoscopos").upsert({ signo, fecha, idioma, contenido: texto }, { onConflict: "signo,fecha,idioma" });
-    return conFirma(texto, idioma);
+    return conFirma(sinTitulo(texto), idioma);
   })();
 
   enCurso.set(clave, tarea);
