@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:ND;src:url(fuentes/NotoSansDevanagari.woff2)}
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a0618}
+#fondo{position:absolute;inset:-80px;background-size:cover;background-position:center;filter:blur(34px) brightness(.55) saturate(1.2)}
+#fondo2{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(124,92,214,.35),transparent 65%),linear-gradient(180deg,rgba(10,6,24,.5),rgba(10,6,24,.1) 40%,rgba(10,6,24,.75))}
+.estrella{position:absolute;width:4px;height:4px;border-radius:50%;background:#f1d99a;box-shadow:0 0 10px #f1d99a}
+#tel{position:absolute;left:50%;top:430px;width:600px;height:1298px;margin-left:-300px;border-radius:78px;background:#05030b;padding:18px;box-sizing:border-box;
+ box-shadow:0 0 0 3px rgba(241,217,154,.55),0 0 90px rgba(139,108,246,.55),0 50px 120px rgba(0,0,0,.7)}
+#pantalla{position:relative;width:100%;height:100%;border-radius:62px;overflow:hidden;background:#0d0820}
+#pantalla img{position:absolute;left:0;top:56px;width:100%;display:block}
+#barra{position:absolute;left:0;right:0;top:0;height:56px;background:#0a0618;z-index:4;font-family:I;font-size:22px;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:6px 46px 0;box-sizing:border-box}
+#isla{position:absolute;left:50%;top:12px;width:130px;height:36px;margin-left:-65px;border-radius:20px;background:#000;z-index:5}
+#dedo{position:absolute;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,.35) 55%,rgba(255,255,255,0) 72%);opacity:0;z-index:6;pointer-events:none}
+#onda{position:absolute;width:92px;height:92px;border-radius:50%;border:4px solid #f1d99a;opacity:0;z-index:6}
+.c{position:absolute;left:50px;right:50px;text-align:center;color:#fff;font-family:ND;text-shadow:0 4px 24px #000}
+#t1{top:110px;font-size:92px;line-height:1.25;color:#fff6df;font-weight:700;text-shadow:0 0 40px rgba(241,217,154,.55),0 6px 24px #000}
+#t2{top:300px;font-size:44px;line-height:1.35;color:#e9dcff}
+.chip{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:16px 40px;border-radius:999px;background:rgba(12,8,30,.85);border:2px solid rgba(241,217,154,.7);color:#f1d99a;font-family:ND;font-size:44px;box-shadow:0 0 40px rgba(241,217,154,.35);opacity:0}
+#cta{position:absolute;left:60px;right:60px;top:1330px;text-align:center;opacity:0;padding:50px 30px 56px;border-radius:48px;background:rgba(10,6,24,.88);border:2px solid rgba(241,217,154,.55);box-shadow:0 0 80px rgba(139,108,246,.5)}
+#cta1{font-family:ND;font-size:64px;color:#fff6df;text-shadow:0 0 30px rgba(241,217,154,.6),0 4px 20px #000}
+#cta2{display:inline-block;margin-top:22px;padding:18px 52px;border-radius:999px;background:#f1d99a;color:#14102a;font-family:I;font-size:52px}
+#marca{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-family:I;font-size:26px;letter-spacing:.3em;color:#e9dcff;opacity:.85}
+#marca b{color:#f1d99a}
+</style></head><body>
+<div id="fondo"></div><div id="fondo2"></div><div id="cielo"></div>
+<div id="t1" class="c"></div><div id="t2" class="c"></div>
+<div id="tel"><div id="pantalla"><div id="barra"><span>9:41</span><span>●●● ▮</span></div><div id="isla"></div><img id="a"><img id="b"><div id="dedo"></div><div id="onda"></div></div></div>
+<div class="chip" id="k0"></div><div class="chip" id="k1"></div><div class="chip" id="k2"></div>
+<div id="cta"><div id="cta1"></div><div id="cta2"></div></div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #producto,fin
+const [P,FIN]=decodeURIComponent(location.hash.slice(1)).split(",");const F=Number(FIN);
+// Pantallas (img en px a 3×: 1170 de ancho) y guion de cada reel: [desde, imagen, scrollIni(px img), scrollFin, dedo:[t,x,y] en px de la imagen o null].
+const G={
+ manglik:{fondo:"../../../public/portadas/manglik.webp",t1:"क्या आप मांगलिक हैं?",t2:"शादी से पहले हर परिवार यही पूछता है",
+  chips:["जन्मतिथि · समय · स्थान","लग्न से और चंद्रमा से","बिल्कुल मुफ़्त"],cta:"अभी देखिए",url:"miarcana.com/hi/manglik",
+  esc:[[0,"manglik-1",0,0],[.22,"manglik-2",0,0,[.30,585,765]],[.36,"manglik-3",0,0,[.44,315,1210]],[.52,"manglik-4",0,1700]]},
+ sadesati:{fondo:"../../../public/portadas/sade-sati.webp",t1:"शनि की साढ़ेसाती",t2:"क्या अभी आपकी साढ़ेसाती चल रही है?",
+  chips:["अभी कौन-सा चरण?","जीवन की हर साढ़ेसाती","शनि सिखाते हैं"],cta:"मुफ़्त में देखिए",url:"miarcana.com/hi/sade-sati",
+  esc:[[0,"sade-sati-1",0,0],[.2,"sade-sati-2",0,0,[.28,585,765]],[.34,"sade-sati-3",0,0,[.42,315,1210]],[.5,"sade-sati-4",0,3400]]},
+ rashifal:{fondo:"../../../public/portadas/rashifal.webp",t1:"आज का राशिफल",t2:"आज आपके सितारे क्या कहते हैं?",
+  chips:["ग्रहों का असली गोचर","पंचांग · शुभ रंग · शुभ अंक","रोज़ मुफ़्त"],cta:"अपनी राशि चुनिए",url:"miarcana.com/hi/rashifal",
+  esc:[[0,"rashifal-1",0,0],[.18,"rashifal-2",0,0,[.30,585,1094]],[.36,"rashifal-4",0,2600]]},
+}[P];
+const $=id=>document.getElementById(id);
+$("fondo").style.backgroundImage=`url(${G.fondo})`;$("t1").textContent=G.t1;$("t2").textContent=G.t2;
+G.chips.forEach((c,i)=>$("k"+i).textContent=c);$("cta1").textContent=G.cta;$("cta2").textContent=G.url;
+// Estrellas fijas (semilla).
+let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
+for(let i=0;i<46;i++){const e=document.createElement("div");e.className="estrella";e.style.left=rnd()*1080+"px";e.style.top=rnd()*1920+"px";e.dataset.f=rnd()*6;$("cielo").appendChild(e);}
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const K=564/1170;
+const imgs={};
+window.pintar=t=>{
+ const u=t/F;
+ // Fondo y estrellas.
+ $("fondo").style.transform=`scale(${1.05+0.05*u})`;
+ for(const e of $("cielo").children)e.style.opacity=(0.35+0.65*Math.abs(Math.sin(t*1.3+Number(e.dataset.f)))).toFixed(2);
+ // Títulos: entran arriba y quedan suaves.
+ const ti=su(pr(t,0.1,0.8));$("t1").style.opacity=ti;$("t1").style.transform=`translateY(${(1-ti)*-30}px)`;
+ $("t2").style.opacity=su(pr(t,0.5,1.2));
+ // Teléfono: sube al empezar y flota.
+ const ent=su(pr(t,0,0.9));$("tel").style.transform=`translateY(${(1-ent)*260+Math.sin(t*1.1)*8}px) rotate(${Math.sin(t*.7)*0.6}deg)`;$("tel").style.opacity=ent;
+ // Escenas: fundido entre pantallas y desplazamiento lento.
+ let i=G.esc.length-1;while(i>0&&u<G.esc[i][0])i--;
+ const [ini,img,y0,y1,dedo]=G.esc[i];const fin=i<G.esc.length-1?G.esc[i+1][0]:0.86;
+ const ant=i>0?G.esc[i-1]:null;
+ const a=$("a"),b=$("b");
+ const k=su(pr(u,ini,ini+0.03));
+ if(a.dataset.n!==img){a.src=`pantallas/${img}.png`;a.dataset.n=img;}
+ const yy=y0+(y1-y0)*su(pr(u,ini+0.06,fin));
+ a.style.transform=`translateY(${-yy*K}px)`;a.style.opacity=k;
+ if(ant){if(b.dataset.n!==ant[1]){b.src=`pantallas/${ant[1]}.png`;b.dataset.n=ant[1];}b.style.transform=`translateY(${-ant[3]*K}px)`;b.style.opacity=1-k;b.style.zIndex=0;a.style.zIndex=1;}else b.style.opacity=0;
+ // Dedo que toca (con onda dorada).
+ const d=$("dedo"),o=$("onda");d.style.opacity=0;o.style.opacity=0;
+ for(const [j,e] of G.esc.entries()){const dd=e[4];if(!dd)continue;const [tt,x,y]=dd;const tu=tt*F;
+  const v=pr(t,tu-0.7,tu+0.5);if(v>0&&v<1){const px=x*K-46,py=(y-(e[2]||0))*K-46+56;
+   d.style.left=px+"px";d.style.top=(py+(1-su(pr(t,tu-0.7,tu)))*120)+"px";d.style.opacity=Math.min(su(pr(t,tu-0.7,tu-0.4)),1-su(pr(t,tu+0.2,tu+0.5)));
+   const w=pr(t,tu,tu+0.5);o.style.left=px+"px";o.style.top=py+"px";o.style.opacity=w>0&&w<1?1-w:0;o.style.transform=`scale(${0.6+1.4*w})`;}}
+ // Rótulos que aparecen a un lado mientras pasa cada cosa.
+ const V=[[0.24,0.42],[0.46,0.66],[0.70,0.84]];
+ V.forEach(([a0,b0],n)=>{const el=$("k"+n);const o2=Math.min(su(pr(u,a0,a0+0.03)),1-su(pr(u,b0-0.03,b0)));el.style.opacity=o2;el.style.top=(1580+(1-su(pr(u,a0,a0+0.03)))*40)+"px";});
+ // Cierre.
+ const c=su(pr(u,0.86,0.9));$("cta").style.opacity=c;$("tel").style.filter=`brightness(${1-0.5*c}) blur(${4*c}px)`;
+ $("cta2").style.transform=`scale(${1+0.04*Math.sin(t*5)})`;$("marca").style.opacity=0.85*(1-c);
+};
+window.pintar(0);
+</script></body></html>
