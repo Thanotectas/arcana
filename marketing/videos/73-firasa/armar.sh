@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Video 73 · Firasa (علم الفراسة): dos clips de Flow (el espejo que revela el rostro y Sibila que mira a cámara)
 # + rasgos que se iluminan con la voz + llamado a subir la foto.
-# Uso: armar.sh [clip1.mp4] [clip2.mp4]  → 73-firasa-ar.mp4  (por omisión clips/1.mp4 y clips/2.mp4)
+# Uso: [IDIOMA=es] armar.sh [clip1.mp4] [clip2.mp4]  → 73-firasa-<ar|es>.mp4  (por omisión clips/1.mp4 y clips/2.mp4)
 set -euo pipefail
-IDIOMA=ar; DIR="$(cd "$(dirname "$0")" && pwd)"; T="$(mktemp -d)"; SALIDA="$DIR/73-firasa-$IDIOMA.mp4"
+IDIOMA="${IDIOMA:-ar}"; DIR="$(cd "$(dirname "$0")" && pwd)"; T="$(mktemp -d)"; SALIDA="$DIR/73-firasa-$IDIOMA.mp4"
 C1="${1:-$DIR/clips/1.mp4}"; C2="${2:-$DIR/clips/2.mp4}"
 # Momentos de la voz (faster-whisper): «الفراسة» «الجبهة» «العينان» «الشفتان» «الذقن» «ارفع» duración
-M="4.96 7.92 10.16 12.58 14.84 17.36 24.32"
+M="4.96 7.92 10.16 12.58 14.84 17.36 24.32"; CAPAS_HTML=capas.html
+[ "$IDIOMA" = es ] && { M="5.14 7.68 10.12 12.60 14.82 16.74 22.56"; CAPAS_HTML=capas-es.html; }
 read -r F CAPAS CORTE <<< "$(python3 -c "
 v=[float(x)+0.2 for x in '$M'.split()]
 F=round(v[6]+1.2,2)
@@ -21,7 +22,7 @@ tramo() { # clip, duración del tramo, salida
 tramo "$C1" "$CORTE" "$T/a.mp4"
 tramo "$C2" "$(python3 -c "print(round($F-$CORTE,2))")" "$T/b.mp4"
 ffmpeg -nostdin -loglevel error -y -i "$T/a.mp4" -i "$T/b.mp4" -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.6:offset=$CORTE,format=yuv420p[v]" -map "[v]" -t "$F" -c:v libx264 -crf 14 -preset fast "$T/base.mp4"
-NODE_PATH="$(npm root -g)" node "$DIR/cuadros.cjs" "$DIR/capas.html#$IDIOMA,$CAPAS" "$T/c" "$F"
+NODE_PATH="$(npm root -g)" node "$DIR/cuadros.cjs" "$DIR/$CAPAS_HTML#$IDIOMA,$CAPAS" "$T/c" "$F"
 KB=$(python3 -c "print(int((8.8*8*1024)/$F - 140))")
 FA="[2:a]adelay=200|200,apad,afade=t=out:st=$(python3 -c "print($F-.6)"):d=0.6[a]"
 ffmpeg -nostdin -loglevel error -y -i "$T/base.mp4" -framerate 30 -i "$T/c/%05d.png" -filter_complex "[0:v][1:v]overlay=0:0,format=yuv420p[v]" -map "[v]" -c:v libx264 -preset slow -b:v ${KB}k -pass 1 -passlogfile "$T/p" -an -t $F -f mp4 /dev/null

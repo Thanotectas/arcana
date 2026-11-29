@@ -1,0 +1,62 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:NA;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent;direction:ltr}
+*{font-variant-numeric:lining-nums}
+#sa{position:absolute;left:0;right:0;top:0;height:620px;background:linear-gradient(180deg,rgba(10,6,24,.85),rgba(10,6,24,.45) 60%,rgba(10,6,24,0))}
+#sb{position:absolute;left:0;right:0;bottom:0;height:900px;background:linear-gradient(0deg,rgba(10,6,24,.92),rgba(10,6,24,.6) 55%,rgba(10,6,24,0));opacity:0}
+.c{position:absolute;left:50px;right:50px;text-align:center;color:#fff;font-family:I;text-shadow:0 4px 22px #000}
+#gancho{top:150px}
+#g1{font-family:C;font-size:120px;line-height:1.05;color:#fff6df;text-shadow:0 0 50px rgba(241,217,154,.55),0 6px 24px #000}
+#g2{font-size:52px;line-height:1.4;margin-top:16px;color:#e9dcff}
+#sello{top:120px;opacity:0}
+#sello span{display:inline-block;padding:14px 40px;border-radius:999px;background:rgba(12,8,30,.72);border:2px solid rgba(241,217,154,.7);font-family:NA;font-size:52px;color:#f1d99a;box-shadow:0 0 40px rgba(241,217,154,.35)}
+#sello i{display:block;font-style:normal;font-size:36px;color:#e9dcff;margin-top:12px}
+#rasgos{position:absolute;left:70px;right:70px;bottom:380px}
+.r{display:flex;align-items:center;gap:26px;margin-top:22px;padding:18px 34px;border-radius:30px;background:rgba(12,8,30,.78);border:2px solid rgba(241,217,154,.55);opacity:0;color:#fff;font-family:I}
+.r .o{width:64px;height:64px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 30%,#fff6d6,#f1d99a 55%,#b8913f);box-shadow:0 0 30px rgba(241,217,154,.9);display:flex;align-items:center;justify-content:center;font-size:34px}
+.r b{font-family:C;font-weight:600;font-size:64px;color:#f1d99a;line-height:1.2}
+.r em{font-style:normal;font-size:40px;color:#e9dcff;margin-left:auto;line-height:1.3}
+#cta{bottom:330px;opacity:0}
+#c0{font-size:54px;line-height:1.4;color:#e9dcff}
+#c1{font-family:C;font-size:108px;line-height:1.05;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.5),0 6px 22px #000;margin-top:10px}
+#c2{display:inline-block;margin-top:34px;padding:16px 44px;border-radius:999px;background:#f1d99a;color:#14102a;font-size:48px;text-shadow:none}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000;direction:ltr}
+#marca b{color:#f1d99a}
+</style></head><body>
+<div id="sa"></div><div id="sb"></div>
+<div id="gancho" class="c"><div id="g1">Tu rostro habla<br>de ti 👁️</div><div id="g2">antes de que digas una palabra</div></div>
+<div id="sello" class="c"><span>علم الفراسة</span><i>Firasa · un arte árabe antiguo</i></div>
+<div id="rasgos">
+ <div class="r"><span class="o">✦</span><b>La frente</b><em>cómo piensas</em></div>
+ <div class="r"><span class="o">✦</span><b>Los ojos</b><em>cómo ves el mundo</em></div>
+ <div class="r"><span class="o">✦</span><b>Los labios</b><em>cómo amas</em></div>
+ <div class="r"><span class="o">✦</span><b>El mentón</b><em>tu fuerza</em></div>
+</div>
+<div id="cta" class="c"><div id="c0">Sube la foto de tu rostro</div><div id="c1">y Sibila lee<br>lo que dice tu cara</div><div id="c2">Enlace en el perfil 🔗</div></div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #ar,tFirasa,tJabha,tAyn,tShifa,tDhaqn,tSube,fin
+const [,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [tF,t1,t2,t3,t4,tS,tFin]=ts.map(Number);
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.4)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+window.pintar=t=>{
+ $("gancho").style.opacity=su(pr(t,0,.35))*(1-su(pr(t,tF-0.5,tF-0.1)));
+ $("g1").style.transform=`scale(${1+0.03*Math.sin(t*2.2)})`;
+ const sl=ven(t,tF-0.1,tS-0.2,.4);$("sello").style.opacity=sl;$("sello").style.transform=`scale(${0.85+0.15*su(pr(t,tF-0.1,tF+0.5))})`;
+ $("sb").style.opacity=su(pr(t,t1-0.6,t1));
+ // Cada rasgo entra cuando la voz lo nombra, con un destello en su punto dorado.
+ [...document.querySelectorAll(".r")].forEach((el,i)=>{const a=[t1,t2,t3,t4][i]-0.15;const k=pr(t,a,a+0.45);
+  el.style.opacity=su(k)*(1-su(pr(t,tS-0.5,tS-0.1)));el.style.transform=`translateX(${(1-rebote(k))*60}px)`;
+  const brillo=Math.max(0,1-pr(t,a,a+1.2));el.style.boxShadow=`0 0 ${60*brillo}px rgba(241,217,154,${0.8*brillo})`;
+  el.querySelector(".o").style.transform=`scale(${1+0.6*brillo})`;});
+ const c=su(pr(t,tS-0.1,tS+.4));$("cta").style.opacity=c;
+ $("c2").style.transform=`scale(${1+0.05*Math.sin((t-tS)*4.5)})`;
+ $("marca").style.opacity=(0.85*(1-ven(t,tF-0.1,tS))).toFixed(3);
+};
+window.pintar(0);
+</script></body></html>
