@@ -31,7 +31,6 @@ export default async function PaginaSuenos() {
   const [perfil, t] = await Promise.all([getPerfil(), getT()]);
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-    <div className="mx-auto max-w-2xl space-y-8">
       <PortadaProducto clave="suenos" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.suenos.seccion}</p>
