@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { Sparkles } from "lucide-react";
 import { requerirUsuario, getPerfil, lugarDePerfil, horaDePerfil } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
@@ -20,6 +21,7 @@ export default async function PaginaVidasPasadas() {
   const v = t.vidasPasadas;
   return (
     <div className="mx-auto max-w-2xl space-y-8">
+      <PortadaProducto clave="vidas-pasadas" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{v.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{v.titulo}</h1>

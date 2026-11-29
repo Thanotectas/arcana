@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { Sparkles } from "lucide-react";
 import { requerirUsuario, getPerfil, lugarDePerfil, horaDePerfil } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
@@ -30,6 +31,7 @@ export default async function PaginaRevolucion() {
   const porDefecto = anioPorDefecto(perfil?.fecha_nacimiento);
   return (
     <div className="mx-auto max-w-2xl space-y-8">
+      <PortadaProducto clave="revolucion-solar" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.revolucion.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.revolucion.titulo}</h1>
