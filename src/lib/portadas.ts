@@ -9,7 +9,7 @@ const PORTADA_DE_CLAVE: Record<string, string> = {
   runas: "runas", pendulo: "pendulo",
   luna: "luna", horoscopo: "horoscopo", hoy: "hoy", piedras: "piedras", rituales: "rituales",
   maya: "calendario-maya", akashicos: "registros-akashicos", vidas: "vidas-pasadas", revolucion: "revolucion-solar",
-  cruce: "cruce", compatibilidad: "compatibilidad", aura: "aura", chino: "calendario-chino",
+  cruce: "cruce", compatibilidad: "compatibilidad", aura: "aura", chino: "calendario-chino", sinastria: "sinastria",
 };
 
 export function portadaDeClave(clave: string) {

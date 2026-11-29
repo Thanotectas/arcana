@@ -52,6 +52,7 @@ const PORTADAS: Record<string, string> = {
   compatibilidad: "compatibilidad",
   aura: "aura",
   "calendario-chino": "calendario-chino",
+  sinastria: "sinastria",
 };
 
 export function PortadaProducto({ clave, prioridad = true }: { clave: string; prioridad?: boolean }) {
