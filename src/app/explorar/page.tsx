@@ -5,6 +5,8 @@ import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { getUsuarioOpcional } from "@/lib/dal";
 import { catalogoConTextos } from "@/lib/catalogo";
 import { ExplorarCatalogo } from "@/components/ExplorarCatalogo";
+import { ParaTi } from "@/components/ParaTi";
+import { headers } from "next/headers";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -15,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PaginaExplorar() {
   const [t, usuario, idioma] = await Promise.all([getT(), getUsuarioOpcional(), getIdioma()]);
   const items = catalogoConTextos(t, { conCuenta: true, idioma });
+  const pais = (await headers()).get("x-vercel-ip-country");
   return (
     <div className="mx-auto max-w-5xl space-y-10">
       <div className="text-center">
@@ -31,6 +34,7 @@ export default async function PaginaExplorar() {
           <span className="text-oro-suave">Entrar →</span>
         </Link>
       )}
+      <ParaTi idioma={idioma} pais={pais} items={items.map((i) => ({ ...i, href: usuario || !i.requiereCuenta ? i.href : "/registro" }))} />
       <ExplorarCatalogo
         idioma={idioma}
         abrir={t.explorar.abrir}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { alternativas } from "@/lib/i18n/rutas";
 import { getIdioma } from "@/lib/i18n/servidor";
 import { textosVedica } from "@/lib/vedica/textos";
@@ -24,6 +25,7 @@ export default async function PaginaRashifal() {
   const fecha = fechaIndia();
   return (
     <div className="mx-auto max-w-4xl space-y-8">
+      <PortadaProducto clave="rashifal" />
       <header className="text-center">
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.seccion}</p>
         <h1 className="font-display text-4xl font-semibold sm:text-5xl">{t.titulo}</h1>

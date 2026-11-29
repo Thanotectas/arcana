@@ -16,6 +16,8 @@ import { CarruselVideos } from "@/components/CarruselVideos";
 import { VIDEOS_PORTADA } from "@/lib/videos-portada";
 import { comprasVisibles } from "@/lib/plataforma";
 import { AvisoDirecto } from "@/components/AvisoDirecto";
+import { ParaTi } from "@/components/ParaTi";
+import { headers } from "next/headers";
 
 /** Reels de Sibila para la portada (versiones web en public/videos/portada, sin fechas que venzan). */
 
@@ -26,6 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Portada() {
   const [usuario, t, idioma, contador, compras, tasas] = await Promise.all([getUsuarioOpcional(), getT(), getIdioma(), getContadorLecturas().catch(() => 0), comprasVisibles(), tasasDelDia()]);
+  const pais = (await headers()).get("x-vercel-ip-country");
+  const catalogo = catalogoConTextos(t, { conCuenta: Boolean(usuario), idioma }).map((i) => ({ ...i, href: usuario || !i.requiereCuenta ? i.href : "/registro" }));
 
   return (
     <div className="space-y-20">
@@ -52,6 +56,9 @@ export default async function Portada() {
         </div>
       </section>
 
+      {/* Lo propio del idioma y del país, con su portada, antes de todo lo demás. */}
+      <ParaTi idioma={idioma} pais={pais} items={catalogo} />
+
       <AvisoDirecto t={t.portada.directo} sonido={t.portada.videos} idioma={idioma} conOferta={compras} />
 
       {/* Cada idioma ve solo sus videos; si aún no tiene, la sección no aparece. */}
@@ -69,9 +76,9 @@ export default async function Portada() {
       <ExplorarCatalogo
         idioma={idioma}
         abrir={t.explorar.abrir}
-        items={catalogoConTextos(t, { conCuenta: Boolean(usuario), idioma }).map((i) => ({
+        items={catalogo.map((i) => ({
           clave: i.clave,
-          href: usuario || !i.requiereCuenta ? i.href : "/registro",
+          href: i.href,
           nombre: i.nombre,
           descripcion: i.descripcion,
           costoTexto: i.costoTexto,
