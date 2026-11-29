@@ -495,6 +495,91 @@ export const BIBLIOTECA: EntradaBiblioteca[] = [
       },
     },
   },
+  {
+    slug: "firasa",
+    clave: "firasa",
+    href: "/firasa",
+    publicada: "2026-11-29",
+    fuentes: [
+      { titulo: "Wikipedia: Physiognomy (fisiognomía)", url: "https://en.wikipedia.org/wiki/Physiognomy" },
+      { titulo: "Wikipedia: Polemon of Laodicea (su tratado sobrevivió en árabe)", url: "https://en.wikipedia.org/wiki/Polemon_of_Laodicea" },
+      { titulo: "Wikipedia: Secretum Secretorum (Sirr al-asrār)", url: "https://en.wikipedia.org/wiki/Secretum_Secretorum" },
+      { titulo: "Wikipedia: Fakhr al-Din al-Razi", url: "https://en.wikipedia.org/wiki/Fakhr_al-Din_al-Razi" },
+    ],
+    textos: {
+      es: {
+        titulo: "La firasa: el arte árabe de leer el carácter en el rostro",
+        descripcion:
+          "La firasa (فراسة) es el arte árabe de leer el carácter en el rostro y el porte. Su origen en el desierto, los tratados griegos que solo sobrevivieron en árabe, el Kitāb al-firāsa y lo que dice cada rasgo: la frente, los ojos, la nariz, los labios y el mentón.",
+        nombres: "Firasa · فراسة · ʿIlm al-firāsa (علم الفراسة) · Fisiognomía · Mian xiang (面相) · Sāmudrika",
+        entrada:
+          "Un viajero aparece a lo lejos en el desierto. Antes de que diga una palabra, el anfitrión ya lo está leyendo: cómo camina, cómo mira, qué cuenta su frente cansada. Los árabes le pusieron nombre a ese talento: firasa, la mirada que adivina el carácter en el rostro. Con los siglos pasó de las tiendas beduinas a los libros de los sabios, y hoy sigue viva como una forma amable de conocerse.",
+        secciones: [
+          {
+            titulo: "Nació en el desierto: leer a quien llega",
+            parrafos: [
+              "Para los árabes del desierto, saber leer a las personas era cuestión de vida. Un buen anfitrión debía reconocer en el semblante del recién llegado si venía en paz, si estaba cansado, si traía una pena. A ese don se le llamó firasa (فراسة), la agudeza para ver lo que no se dice.",
+              "Junto a ella vivía un arte hermano, la qiyāfa (قيافة): los rastreadores beduinos leían las huellas en la arena para seguir a un camello perdido, y algunos eran famosos por reconocer en los rasgos de una persona a qué familia pertenecía. Las dos nacen de lo mismo: mirar con mucha atención.",
+            ],
+          },
+          {
+            titulo: "Los libros: de Grecia a Bagdad",
+            parrafos: [
+              "Los griegos también escribieron sobre el rostro. Un tratado atribuido a Aristóteles, la Physiognomonica, y sobre todo el del orador Polemón de Laodicea, del siglo II, describían qué carácter se asociaba a cada rasgo. El libro de Polemón tuvo un destino curioso: el original griego se perdió y sobrevivió gracias a su traducción al árabe.",
+              "En los siglos de los grandes traductores de Bagdad, estos saberes se unieron a la firasa del desierto. El Sirr al-asrār («El secreto de los secretos»), un libro de consejos para reyes que se atribuía a Aristóteles, llevaba un capítulo de firasa y llegó a ser uno de los libros más copiados de la Europa medieval en su versión latina, el Secretum secretorum. Y en el siglo XII se atribuyó a Fajr al-Dīn al-Rāzī un Kitāb al-firāsa que ordenó los rasgos uno por uno.",
+            ],
+          },
+          {
+            titulo: "Cómo se lee un rostro",
+            parrafos: [
+              "La firasa mira el rostro como un todo: su forma, sus proporciones y su expresión, y después cada rasgo. Los tratados lo explicaban así: la frente habla del pensamiento y de cómo se planea la vida; las cejas, de la decisión y el temple; los ojos, de la intuición, la ternura y la mirada sobre el mundo; la nariz, de la voluntad; los labios, de la palabra y del amor; el mentón y la mandíbula, de la constancia.",
+              "No se trata de un rasgo suelto sino de cómo se combinan, igual que una tirada de cartas: una frente amplia con ojos curiosos no dice lo mismo que una frente amplia con una mirada serena. Y también cuentan el porte, la voz y los gestos, porque la firasa nació mirando a personas enteras, no fotografías.",
+            ],
+          },
+          {
+            titulo: "Primos en otras culturas",
+            parrafos: [
+              "La idea de leer el carácter en el rostro aparece en muchas partes del mundo. En China, el mian xiang (面相) divide la cara en zonas que hablan de las etapas de la vida y de la fortuna. En la India, el sāmudrika shāstra lee los rasgos del cuerpo y del rostro. Y en la Europa del Renacimiento, la fisiognomía llenó libros con dibujos de narices y frentes.",
+              "Cada tradición tiene su lenguaje, pero todas comparten la misma intuición: que el rostro guarda algo de nuestra historia.",
+            ],
+          },
+          {
+            titulo: "Una mirada amable, nunca un juicio",
+            parrafos: [
+              "Hoy la firasa se vive como un espejo para conocerse y para reflexionar, no como una ciencia: la ciencia no ha encontrado que los rasgos de la cara determinen el carácter de nadie. Por eso se cuenta como tradición, con sus tendencias y sus imágenes, y nunca se usa para juzgar, elegir o descartar a otra persona.",
+              "En Arcana, Sibila la lee con esa regla: cada rasgo tiene su luz, y no se habla de belleza, de edad ni de salud.",
+            ],
+          },
+        ],
+        simbolos: {
+          titulo: "Lo que dice cada rasgo",
+          intro: "Las correspondencias clásicas de la firasa, rasgo por rasgo:",
+          lista: [
+            { s: "La frente", d: "El pensamiento y el plan de vida: cómo se piensa y hacia dónde se camina." },
+            { s: "Las cejas", d: "La decisión y el temple: cómo se elige y cómo se defiende lo propio." },
+            { s: "Los ojos", d: "La intuición, la ternura y la mirada sobre el mundo." },
+            { s: "La nariz", d: "La voluntad y la relación con lo que se construye." },
+            { s: "Los labios", d: "La palabra y el amor: cómo se expresa y cómo se quiere." },
+            { s: "El mentón", d: "La constancia y la fuerza para sostener las metas." },
+            { s: "La forma del rostro", d: "El temperamento de conjunto: redondo, alargado, cuadrado o en corazón." },
+            { s: "El porte", d: "Cómo se camina y se mira: la firasa nació mirando personas enteras." },
+          ],
+        },
+        preguntas: [
+          { p: "¿Qué es la firasa?", r: "Es el arte árabe de leer el carácter en el rostro y el porte de las personas (فراسة, «agudeza, perspicacia»). Nació entre los árabes del desierto y se desarrolló en los tratados clásicos, que la unieron con la fisiognomía griega traducida al árabe." },
+          { p: "¿Quién escribió sobre la firasa?", r: "Entre los textos más conocidos están el tratado de Polemón de Laodicea (siglo II), que sobrevivió en árabe; el Sirr al-asrār, que llegó a Europa como Secretum secretorum; y el Kitāb al-firāsa atribuido a Fajr al-Dīn al-Rāzī (siglo XII)." },
+          { p: "¿Qué rasgos se leen en la firasa?", r: "La frente (el pensamiento), las cejas (la decisión), los ojos (la intuición y la mirada), la nariz (la voluntad), los labios (la palabra y el amor) y el mentón (la constancia), además de la forma del rostro y el porte." },
+          { p: "¿La firasa es una ciencia?", r: "No. Es una tradición cultural y una forma de reflexionar sobre uno mismo. La ciencia no ha encontrado que los rasgos de la cara determinen el carácter, por eso nunca debe usarse para juzgar a nadie." },
+          { p: "¿Se parece a la lectura del rostro china?", r: "Sí, comparten la idea de que el rostro guarda algo de nuestra historia. El mian xiang chino divide la cara en zonas ligadas a las etapas de la vida; la firasa árabe lee sobre todo el carácter en cada rasgo." },
+        ],
+        cta: {
+          titulo: "¿Qué dice tu rostro?",
+          texto: "Sube una foto de tu rostro, de frente y con buena luz, y Sibila te lee tu firasa: tu frente, tus ojos, tus labios y lo que cuentan de tu carácter. Tu foto es privada y solo ella la mira.",
+          boton: "Leer mi rostro con Sibila",
+        },
+      },
+    },
+  },
 ];
 
 export function entradaPorSlug(slug: string) {
