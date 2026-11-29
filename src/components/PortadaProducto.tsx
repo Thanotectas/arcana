@@ -18,6 +18,8 @@ const PORTADAS: Record<string, string> = {
   ascendente: "ascendente",
   "si-o-no": "si-o-no",
   "numeros-angelicales": "numeros-angelicales",
+  "ank-jyotish": "ank-jyotish",
+  manglik: "manglik",
 };
 
 export function PortadaProducto({ clave, prioridad = true }: { clave: string; prioridad?: boolean }) {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { alternativas } from "@/lib/i18n/rutas";
 import { getIdioma } from "@/lib/i18n/servidor";
 import { TEXTOS_HERRAMIENTAS_VEDICAS } from "@/lib/vedica/herramientas-textos";
@@ -26,6 +27,7 @@ export default async function PaginaManglik() {
   const v = textosVedica(idioma);
   return (
     <div className="mx-auto max-w-3xl space-y-10">
+      <PortadaProducto clave="manglik" />
       <header className="text-center">
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.seccion}</p>
         <h1 className="font-display text-4xl font-semibold sm:text-5xl">{t.titulo}</h1>
