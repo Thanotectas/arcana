@@ -499,6 +499,18 @@ export const BIBLIOTECA: EntradaBiblioteca[] = [
     slug: "firasa",
     clave: "firasa",
     href: "/firasa",
+    // Voz de Sibila en español y árabe; los demás idiomas, con la voz en español y subtítulos en su idioma.
+    videos: {
+      es: "/arcano/firasa-es.mp4",
+      ar: "/arcano/firasa-ar.mp4",
+      en: "/arcano/firasa-en.mp4",
+      pt: "/arcano/firasa-pt.mp4",
+      fr: "/arcano/firasa-fr.mp4",
+      tr: "/arcano/firasa-tr.mp4",
+      id: "/arcano/firasa-id.mp4",
+      hi: "/arcano/firasa-hi.mp4",
+    },
+    portada: "/arcano/firasa.jpg",
     publicada: "2026-11-29",
     fuentes: [
       { titulo: "Wikipedia: Physiognomy (fisiognomía)", url: "https://en.wikipedia.org/wiki/Physiognomy" },

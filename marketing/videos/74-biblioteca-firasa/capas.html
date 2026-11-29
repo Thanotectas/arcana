@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:NA;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:ND;src:url(fuentes/NotoSansDevanagari.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+*{font-variant-numeric:lining-nums}
+#sa{position:absolute;left:0;right:0;top:0;height:560px;background:linear-gradient(180deg,rgba(10,6,24,.82),rgba(10,6,24,.35) 60%,rgba(10,6,24,0))}
+#sb{position:absolute;left:0;right:0;bottom:0;height:820px;background:linear-gradient(0deg,rgba(10,6,24,.9),rgba(10,6,24,.5) 55%,rgba(10,6,24,0))}
+.c{position:absolute;left:50px;right:50px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+#serie{top:110px;font-family:I;font-size:30px;letter-spacing:.28em;color:#f1d99a;text-transform:uppercase;opacity:0}
+#gancho{top:190px;opacity:0}
+#g1{font-family:C;font-size:150px;line-height:1;color:#fff6df;text-shadow:0 0 50px rgba(241,217,154,.55),0 6px 24px #000}
+#g1 span{display:block;font-family:NA;font-size:96px;line-height:1.4;color:#f1d99a}
+#g2{font-family:I;font-size:46px;line-height:1.4;color:#e9dcff;margin-top:10px}
+.cap{position:absolute;left:60px;right:60px;bottom:330px;text-align:center;opacity:0}
+.cap b{display:inline-block;padding:14px 38px;border-radius:999px;background:rgba(12,8,30,.78);border:2px solid rgba(241,217,154,.65);font-family:C;font-weight:600;font-size:60px;color:#f1d99a;box-shadow:0 0 30px rgba(0,0,0,.5)}
+.cap i{display:block;font-style:normal;font-family:I;font-size:40px;color:#fff;margin-top:20px;line-height:1.35;text-shadow:0 3px 14px #000}
+#rasgos{position:absolute;left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.r{padding:14px 40px;border-radius:999px;background:rgba(12,8,30,.8);border:2px solid rgba(241,217,154,.6);color:#fff;font-family:I;font-size:44px;opacity:0;white-space:nowrap}
+.r b{font-family:C;font-size:56px;color:#f1d99a;margin:0 10px}
+#cta{bottom:360px;opacity:0}
+#cta1{font-family:C;font-size:96px;line-height:1.05;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.5),0 6px 22px #000}
+#cta2{display:inline-block;margin-top:34px;padding:16px 44px;border-radius:999px;background:#f1d99a;color:#14102a;font-family:I;font-size:46px;text-shadow:none}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000;direction:ltr}
+#marca b{color:#f1d99a}
+body.ar .cap i,body.ar #g2,body.ar #serie,body.ar .r,body.ar #cta1{font-family:NA;letter-spacing:0;direction:rtl}
+body.ar .cap i{font-size:46px}body.ar #cta1{font-size:84px;line-height:1.35}body.ar .r{font-size:48px}body.ar .r b{font-family:NA;font-size:56px}
+body.ar #serie{font-size:40px}
+#sub{position:absolute;left:70px;right:70px;bottom:190px;text-align:center;text-wrap:balance;font-family:I;font-size:40px;line-height:1.3;color:#fff;opacity:0}
+#sub span{background:rgba(0,0,0,.62);padding:6px 18px;border-radius:12px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+body.sub .cap{bottom:420px}body.sub #cta{bottom:470px}body.sub #marca{bottom:80px}
+body.hi #sub,body.hi .cap i,body.hi #g2,body.hi .r,body.hi #cta1,body.hi #cta2{font-family:ND,I}
+body.hi .cap b,body.hi .r b{font-family:ND,C}body.hi #serie{font-family:ND;letter-spacing:.05em;font-size:36px}
+body.hi #cta1{font-size:80px;line-height:1.3}
+</style></head><body>
+<div id="sa"></div><div id="sb"></div>
+<p id="serie" class="c"></p>
+<div id="gancho" class="c"><div id="g1">Firasa<span>الفراسة</span></div><div id="g2"></div></div>
+<div class="cap" id="k0"><b></b><i></i></div>
+<div class="cap" id="k1"><b></b><i></i></div>
+<div class="cap" id="k2"><b></b><i></i></div>
+<div class="cap" id="k3"><b></b><i></i></div>
+<div class="cap" id="k4"><b></b><i></i></div>
+<div class="cap" id="k5"><b></b><i></i></div>
+<div id="rasgos"><div class="r" id="r0"></div><div class="r" id="r1"></div><div class="r" id="r2"></div></div>
+<div id="cta" class="c"><div id="cta1"></div><div id="cta2">miarcana.com/firasa</div></div>
+<p id="sub"><span></span></p>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+const T={
+ es:{serie:"La Biblioteca de Sibila",g2:"el arte de leer el rostro",
+  k:[["El desierto","La qiyāfa: leer las huellas y a quien llega"],["Polemón · siglo II","Su tratado se perdió en griego y sobrevivió en árabe"],["Bagdad · Sirr al-asrār","«El secreto de los secretos» la llevó hasta Europa"],["Kitāb al-firāsa · siglo XII","El libro que ordenó los rasgos"],["面相 · सामुद्रिक","China: mian xiang · India: sāmudrika"],["Un espejo","para conocerte, nunca para juzgar"]],
+  r:[["La frente","el pensamiento"],["Los ojos","la mirada"],["Los labios","el amor"]],cta:"Sube tu foto<br>y te leo tu rostro"},
+ ar:{serie:"مكتبة سيبيلا",g2:"فنّ قراءة الوجه",
+  k:[["الصحراء","القيافة: قراءة الأثر وملامح القادم"],["بوليمون · القرن الثاني","ضاع كتابه باليونانية وبقي حيًا بالعربية"],["بغداد · سرّ الأسرار","حمل الفراسة حتى أوروبا"],["كتاب الفراسة · القرن الثاني عشر","الكتاب الذي رتّب الملامح"],["面相 · सामुद्रिक","الصين: ميان شيانغ · الهند: سامودريكا"],["مرآة","لتعرف نفسك، لا لتحكم على أحد"]],
+  r:[["الجبهة","الفكر"],["العينان","النظرة"],["الشفتان","الحب"]],cta:"ارفع صورتك<br>وسأقرأ لك وجهك"},
+ en:{serie:"Sibila's Library",g2:"the art of reading the face",
+  k:[["The desert","Qiyāfa: reading tracks and whoever arrives"],["Polemon · 2nd century","His treatise was lost in Greek and survived in Arabic"],["Baghdad · Sirr al-asrār","“The Secret of Secrets” carried it to Europe"],["Kitāb al-firāsa · 12th century","The book that ordered the features"],["面相 · सामुद्रिक","China: mian xiang · India: sāmudrika"],["A mirror","to know yourself, never to judge"]],
+  r:[["The forehead","thought"],["The eyes","the gaze"],["The lips","love"]],cta:"Upload your photo<br>and I'll read your face",
+  sub:["In the desert, before words, people read the face.","The Arabs called that gift firasa: the gaze that senses character.","Bedouin trackers read footprints in the sand and the features of whoever arrived.","Then came the books.","Polemon's Greek treatise was lost, and survived in Arabic.","In Baghdad, “The Secret of Secrets” carried firasa all the way to Europe.","And in the 12th century, the book of firasa put the features in order:","the forehead, thought; the eyes, how you see the world; the lips, love.","In China they call it mian xiang; in India, samudrika.","Today firasa is a mirror to know yourself, never to judge anyone.","Upload your photo and I'll read what your face says."]},
+ pt:{serie:"A Biblioteca de Sibila",g2:"a arte de ler o rosto",
+  k:[["O deserto","A qiyāfa: ler as pegadas e quem chega"],["Polemon · século II","Seu tratado se perdeu em grego e sobreviveu em árabe"],["Bagdá · Sirr al-asrār","«O segredo dos segredos» a levou até a Europa"],["Kitāb al-firāsa · século XII","O livro que ordenou os traços"],["面相 · सामुद्रिक","China: mian xiang · Índia: sāmudrika"],["Um espelho","para se conhecer, nunca para julgar"]],
+  r:[["A testa","o pensamento"],["Os olhos","o olhar"],["Os lábios","o amor"]],cta:"Envie sua foto<br>e eu leio seu rosto",
+  sub:["No deserto, antes das palavras, lia-se o rosto.","Os árabes chamaram esse dom de firasa: o olhar que adivinha o caráter.","Os rastreadores beduínos liam as pegadas na areia e os traços de quem chegava.","Depois vieram os livros.","O tratado grego de Polemon se perdeu e sobreviveu em árabe.","Em Bagdá, «O segredo dos segredos» levou a firasa até a Europa.","E no século XII, o livro da firasa ordenou os traços:","a testa, o pensamento; os olhos, o olhar para o mundo; os lábios, o amor.","Na China chamam de mian xiang; na Índia, samudrika.","Hoje a firasa é um espelho para se conhecer, nunca para julgar ninguém.","Envie sua foto e eu leio o que diz o seu rosto."]},
+ fr:{serie:"La Bibliothèque de Sibila",g2:"l'art de lire le visage",
+  k:[["Le désert","La qiyāfa : lire les traces et celui qui arrive"],["Polémon · IIᵉ siècle","Son traité perdu en grec a survécu en arabe"],["Bagdad · Sirr al-asrār","« Le Secret des secrets » l'a portée jusqu'en Europe"],["Kitāb al-firāsa · XIIᵉ siècle","Le livre qui a ordonné les traits"],["面相 · सामुद्रिक","Chine : mian xiang · Inde : sāmudrika"],["Un miroir","pour se connaître, jamais pour juger"]],
+  r:[["Le front","la pensée"],["Les yeux","le regard"],["Les lèvres","l'amour"]],cta:"Envoie ta photo<br>et je lis ton visage",
+  sub:["Dans le désert, avant les mots, on lisait le visage.","Les Arabes ont appelé ce don firasa : le regard qui devine le caractère.","Les pisteurs bédouins lisaient les traces dans le sable et les traits de celui qui arrivait.","Puis sont venus les livres.","Le traité grec de Polémon s'est perdu et a survécu en arabe.","À Bagdad, « Le Secret des secrets » a porté la firasa jusqu'en Europe.","Et au XIIᵉ siècle, le livre de la firasa a ordonné les traits :","le front, la pensée ; les yeux, le regard sur le monde ; les lèvres, l'amour.","En Chine, on l'appelle mian xiang ; en Inde, samudrika.","Aujourd'hui, la firasa est un miroir pour se connaître, jamais pour juger qui que ce soit.","Envoie ta photo et je te lis ce que dit ton visage."]},
+ tr:{serie:"Sibila'nın Kütüphanesi",g2:"yüz okuma sanatı",
+  k:[["Çöl","Kıyafet: izleri ve gelen kişiyi okumak"],["Polemon · 2. yüzyıl","Yunanca eseri kayboldu, Arapçada yaşadı"],["Bağdat · Sırrü'l-esrâr","«Sırların Sırrı» onu Avrupa'ya taşıdı"],["Kitâbü'l-firâse · 12. yüzyıl","Yüz hatlarını düzene koyan kitap"],["面相 · सामुद्रिक","Çin: mian xiang · Hindistan: sāmudrika"],["Bir ayna","kendini tanımak için, asla yargılamak için değil"]],
+  r:[["Alın","düşünce"],["Gözler","bakış"],["Dudaklar","sevgi"]],cta:"Fotoğrafını yükle,<br>yüzünü okuyayım",
+  sub:["Çölde, kelimelerden önce yüz okunurdu.","Araplar bu yeteneğe firâset dedi: karakteri sezen bakış.","Bedevi iz sürücüler kumdaki izleri ve gelenin yüz hatlarını okurdu.","Sonra kitaplar geldi.","Polemon'un Yunanca eseri kayboldu ve Arapçada yaşamaya devam etti.","Bağdat'ta «Sırların Sırrı» firâseti Avrupa'ya kadar taşıdı.","Ve 12. yüzyılda firâset kitabı yüz hatlarını düzene koydu:","alın, düşünce; gözler, dünyaya bakış; dudaklar, sevgi.","Çin'de buna mian xiang derler; Hindistan'da samudrika.","Bugün firâset kendini tanımak için bir aynadır, kimseyi yargılamak için asla.","Fotoğrafını yükle, yüzünün ne söylediğini okuyayım."]},
+ id:{serie:"Perpustakaan Sibila",g2:"seni membaca wajah",
+  k:[["Gurun","Qiyāfa: membaca jejak dan orang yang datang"],["Polemon · abad ke-2","Risalahnya hilang dalam bahasa Yunani dan bertahan dalam bahasa Arab"],["Bagdad · Sirr al-asrār","“Rahasia dari Segala Rahasia” membawanya ke Eropa"],["Kitāb al-firāsa · abad ke-12","Kitab yang menata ciri-ciri wajah"],["面相 · सामुद्रिक","Tiongkok: mian xiang · India: sāmudrika"],["Sebuah cermin","untuk mengenal diri, bukan untuk menghakimi"]],
+  r:[["Dahi","pikiran"],["Mata","cara memandang"],["Bibir","cinta"]],cta:"Unggah fotomu<br>dan kubaca wajahmu",
+  sub:["Di gurun, sebelum ada kata-kata, orang membaca wajah.","Orang Arab menyebut karunia itu firasat: tatapan yang menebak watak.","Para pelacak Badui membaca jejak di pasir dan raut wajah orang yang datang.","Lalu datanglah buku-buku.","Risalah Yunani karya Polemon hilang dan bertahan dalam bahasa Arab.","Di Bagdad, “Rahasia dari Segala Rahasia” membawa firasat sampai ke Eropa.","Dan pada abad ke-12, kitab firasat menata ciri-ciri wajah:","dahi, pikiran; mata, cara memandang dunia; bibir, cinta.","Di Tiongkok disebut mian xiang; di India, samudrika.","Kini firasat adalah cermin untuk mengenal diri, bukan untuk menghakimi siapa pun.","Unggah fotomu dan akan kubaca apa yang dikatakan wajahmu."]},
+ hi:{serie:"सिबिला का पुस्तकालय",g2:"चेहरा पढ़ने की कला",
+  k:[["रेगिस्तान","क़ियाफ़ा: पदचिह्न और आने वाले को पढ़ना"],["पोलेमोन · दूसरी सदी","उनका ग्रंथ यूनानी में खो गया, अरबी में बचा रहा"],["बग़दाद · सिर्र अल-असरार","«रहस्यों का रहस्य» इसे यूरोप तक ले गया"],["किताब अल-फ़िरासा · 12वीं सदी","वह किताब जिसने चेहरे की रेखाओं को क्रम दिया"],["面相 · सामुद्रिक","चीन: मियान शियांग · भारत: सामुद्रिक"],["एक आईना","ख़ुद को जानने के लिए, किसी को परखने के लिए नहीं"]],
+  r:[["माथा","विचार"],["आँखें","नज़र"],["होंठ","प्रेम"]],cta:"अपनी फ़ोटो भेजिए<br>मैं आपका चेहरा पढ़ूँगी",
+  sub:["रेगिस्तान में, शब्दों से पहले, चेहरा पढ़ा जाता था।","अरबों ने इस गुण को फ़िरासा कहा: वह नज़र जो स्वभाव भाँप लेती है।","बद्दू खोजी रेत पर पदचिह्न और आने वाले के चेहरे की रेखाएँ पढ़ते थे।","फिर किताबें आईं।","पोलेमोन का यूनानी ग्रंथ खो गया और अरबी में बचा रहा।","बग़दाद में «रहस्यों का रहस्य» फ़िरासा को यूरोप तक ले गया।","और 12वीं सदी में फ़िरासा की किताब ने चेहरे की रेखाओं को क्रम दिया:","माथा, विचार; आँखें, दुनिया को देखने का ढंग; होंठ, प्रेम।","चीन में इसे मियान शियांग कहते हैं; भारत में, सामुद्रिक।","आज फ़िरासा ख़ुद को जानने का आईना है, किसी को परखने का नहीं।","अपनी फ़ोटो भेजिए, मैं पढ़ूँगी कि आपका चेहरा क्या कहता है।"]},
+};
+// Tiempos de las frases de la voz en español (+0,2 s de retraso), para los idiomas con subtítulos.
+const FR=[[0,3.6],[4.72,8.88],[10.04,14.3],[15.26,16.46],[17.4,20.78],[21.56,25.18],[26.08,29.12],[30.04,36.1],[36.98,40.14],[41.22,45.1],[45.9,48.24]].map(([a,b])=>[a+0.2,b+0.2]);
+// #idioma,libros,bagdad,siglo,frente,ojos,labios,china,hoy,sube,fin
+const [L,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [tL,tB,tS,tF,tO,tLa,tC,tH,tSu,tFin]=ts.map(Number);
+const x=T[L];document.body.className=L+(x.sub?" sub":"");
+const $=id=>document.getElementById(id);
+$("serie").textContent=x.serie;$("g2").textContent=x.g2;$("cta1").innerHTML=x.cta;
+x.k.forEach(([b,i],n)=>{$("k"+n).querySelector("b").textContent=b;$("k"+n).querySelector("i").textContent=i;});
+x.r.forEach(([b,i],n)=>{$("r"+n).innerHTML=`<b>${b}</b> · ${i}`;});
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.5)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+// Ventanas de cada rótulo: el desierto un poco después del gancho; Polemón y Bagdad comparten el tramo de la biblioteca.
+const V=[[4.2,tL-0.2],[tL+0.3,tB-0.1],[tB+0.1,tS-0.2],[tS+0.3,tC-0.2],[tC+0.3,tH-0.2],[tH+0.3,tSu-0.2]];
+window.pintar=t=>{
+ $("serie").style.opacity=ven(t,0.2,3.9);
+ $("gancho").style.opacity=ven(t,0.2,3.9);$("g1").style.transform=`scale(${1+0.03*Math.sin(t*2)})`;
+ V.forEach(([a,b],n)=>{const o=ven(t,a,b);const el=$("k"+n);el.style.opacity=o;el.style.transform=`translateY(${(1-su(pr(t,a,a+.5)))*30}px)`;});
+ [tF,tO,tLa].forEach((a,n)=>{const k=su(pr(t,a-0.1,a+0.4));const el=$("r"+n);el.style.opacity=k*(1-su(pr(t,tC-0.5,tC-0.1)));el.style.transform=`scale(${0.8+0.2*k})`;
+  const br=Math.max(0,1-pr(t,a,a+1));el.style.boxShadow=`0 0 ${50*br}px rgba(241,217,154,${0.8*br})`;});
+ const c=su(pr(t,tSu,tSu+.5));$("cta").style.opacity=c;$("cta2").style.transform=`scale(${1+0.05*Math.sin((t-tSu)*4.5)})`;
+ $("marca").style.opacity=(0.85*(1-c)).toFixed(3);
+ if(x.sub){const i=FR.findIndex(([a,b])=>t>=a-0.1&&t<b+0.35);const sb=$("sub");
+  if(i<0)sb.style.opacity=0;else{const [a,b]=FR[i];const sp=sb.firstChild;if(sp.textContent!==x.sub[i])sp.textContent=x.sub[i];sb.style.opacity=Math.min(su(pr(t,a-0.1,a+0.1)),1-su(pr(t,b+0.15,b+0.35)));}}
+};
+window.pintar(0);
+</script></body></html>
