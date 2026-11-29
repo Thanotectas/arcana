@@ -790,10 +790,15 @@ export function segmentoDeRelleno(n: number, hoy = new Date(), mercado: MercadoV
  * su propio tope por noche. Sin la migración 0044 no hay origen «sistema» y
  * simplemente no hace nada (el escenario sigue con sus frases).
  */
-/** Minutos entre un segmento «para todos» y el siguiente (EN_VIVO_RELLENO_CADA_MIN, 3 por omisión). */
-export function minutosEntreRelleno() {
-  const n = Number(process.env.EN_VIVO_RELLENO_CADA_MIN ?? 3);
-  return Number.isFinite(n) && n >= 0 ? n : 3;
+/**
+ * Minutos entre un segmento «para todos» y el siguiente. En TikTok y Facebook (mercado «es») cada 5 minutos
+ * (EN_VIVO_RELLENO_CADA_MIN_ES): el presentador lee en voz alta y necesita aire entre una lectura y otra; en los
+ * demás, cada 3 (EN_VIVO_RELLENO_CADA_MIN).
+ */
+export function minutosEntreRelleno(mercado: MercadoVivo = "multi") {
+  const [variable, base] = mercado === "es" ? [process.env.EN_VIVO_RELLENO_CADA_MIN_ES, 5] : [process.env.EN_VIVO_RELLENO_CADA_MIN, 3];
+  const n = Number(variable ?? base);
+  return Number.isFinite(n) && n >= 0 ? n : base;
 }
 
 export async function lecturaDeRelleno(admin: Admin, mercado: MercadoVivo = "multi"): Promise<LecturaEnVivo | null> {
@@ -803,7 +808,7 @@ export async function lecturaDeRelleno(admin: Admin, mercado: MercadoVivo = "mul
   if (esperando) return siguienteLectura(admin);
   // Uno cada pocos minutos como mucho: entre uno y otro, Sibila invita a preguntar con sus frases.
   const { data: ultimo } = await admin.from("en_vivo_preguntas").select("creado_en").eq("origen", "sistema").order("creado_en", { ascending: false }).limit(1).maybeSingle();
-  if (ultimo && Date.now() - Date.parse(ultimo.creado_en) < minutosEntreRelleno() * 60_000) return null;
+  if (ultimo && Date.now() - Date.parse(ultimo.creado_en) < minutosEntreRelleno(mercado) * 60_000) return null;
   const { count: hechos } = await admin
     .from("en_vivo_preguntas")
     .select("id", { count: "exact", head: true })
