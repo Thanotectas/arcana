@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { alternativas } from "@/lib/i18n/rutas";
 import { getPerfil, getUsuarioOpcional } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
@@ -28,6 +29,7 @@ export default async function PaginaVelas() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-10">
+      <PortadaProducto clave="velas" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.velas.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.velas.titulo}</h1>

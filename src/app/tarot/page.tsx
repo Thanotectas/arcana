@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PortadaProducto } from "@/components/PortadaProducto";
 import { requerirUsuario, getPerfil, cartaDiaDisponible } from "@/lib/dal";
 import { TIRADAS, POSICIONES_I18N, tamanoMazo, type TipoTirada } from "@/lib/tarot/tiradas";
 import { IDS_MAZO, MAZOS, esMazo, type IdMazo } from "@/lib/tarot/mazos";
@@ -38,6 +39,7 @@ export default async function PaginaTarot({ searchParams }: { searchParams: Prom
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
+      <PortadaProducto clave="tarot" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.tarot.seccion}</p>
         <h1 className="font-display text-4xl font-semibold">{t.tarot.titulo}</h1>
