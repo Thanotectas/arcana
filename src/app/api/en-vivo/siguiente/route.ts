@@ -64,7 +64,10 @@ export async function GET(request: NextRequest) {
   if (cierre === "despedirse") return NextResponse.json({ clase: "despedida", ...(await despedida(admin, idioma)) }, { headers: { "Cache-Control": "no-store" } });
   if (cierre === "terminado") return NextResponse.json({ clase: "fin" }, { headers: { "Cache-Control": "no-store" } });
   // El chat de YouTube y los comentarios del directo de Facebook entran a la misma fila.
-  const [chat, facebook, , instagram] = await Promise.all([
+  // En TikTok (?tiktok=1) no hay chat de YouTube, Facebook ni Instagram que leer: no se espera a esas redes
+  // (si tardan, el escenario se queda «actualizando» entre lectura y lectura).
+  const soloTikTok = q.get("tiktok") === "1";
+  const [chat, facebook, , instagram] = soloTikTok ? [null, null, null, null] : await Promise.all([
     conLimite(sincronizarChat(admin).catch((e: unknown) => {
       console.error("[en vivo] chat:", e instanceof Error ? e.message : e);
       return null;
