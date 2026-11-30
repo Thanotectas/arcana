@@ -44,6 +44,12 @@ const G={
  rashifal:{fondo:"../../../public/portadas/rashifal.webp",t1:"आज का राशिफल",t2:"आज आपके सितारे क्या कहते हैं?",
   chips:["ग्रहों का असली गोचर","पंचांग · शुभ रंग · शुभ अंक","रोज़ मुफ़्त"],cta:"अपनी राशि चुनिए",url:"miarcana.com/hi/rashifal",
   esc:[[0,"rashifal-1",0,0],[.18,"rashifal-2",0,0,[.30,585,1094]],[.36,"rashifal-4",0,2600]]},
+ kundli:{fondo:"../../../public/portadas/kundli.webp",t1:"आपकी जन्म कुंडली",t2:"बिल्कुल वैसी जैसी पंडित जी बनाते हैं",
+  chips:["लग्न · चंद्र राशि · नक्षत्र","नौ ग्रह · विंशोत्तरी दशा","सिबिला पढ़कर सुनाती है"],cta:"अपनी कुंडली बनाइए",url:"miarcana.com/hi/kundli",
+  esc:[[0,"kundli-1",0,0],[.2,"kundli-2",0,0,[.34,585,2059]],[.4,"kundli-4",0,10050]]},
+ ank:{fondo:"../../../public/portadas/ank-jyotish.webp",t1:"आपका मूलांक क्या है?",t2:"अंक ज्योतिष: हर अंक का अपना ग्रह",
+  chips:["मूलांक · भाग्यांक · नामांक","हर अंक का ग्रह","शुभ दिन · शुभ रंग"],cta:"बिल्कुल मुफ़्त",url:"miarcana.com/hi/ank-jyotish",
+  esc:[[0,"ank-1",0,0],[.2,"ank-2",0,0,[.34,585,1295]],[.4,"ank-4",0,4300]]},
 }[P];
 const $=id=>document.getElementById(id);
 $("fondo").style.backgroundImage=`url(${G.fondo})`;$("t1").textContent=G.t1;$("t2").textContent=G.t2;
