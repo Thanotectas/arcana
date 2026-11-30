@@ -564,7 +564,8 @@ export function EscenarioEnVivo({
       const PENDIENTE = Symbol("pendiente");
       while (activo) {
         // Tras unas vueltas sin preguntas se pide un segmento «para todos» (el servidor lo hace solo si nadie espera).
-        const peticion = siguiente ?? pedir(!soloPreguntas && quietos >= VUELTAS_ANTES_DE_RELLENO ? "relleno" : "lectura");
+        // También en TikTok (soloPreguntas): sin preguntas, una lectura «para todos» cada pocos minutos (el servidor marca el ritmo).
+        const peticion = siguiente ?? pedir(quietos >= VUELTAS_ANTES_DE_RELLENO ? "relleno" : "lectura");
         siguiente = null;
         // Mientras Sibila prepara una lectura (Claude y la voz tardan unos segundos), no se queda callada.
         const pronto = await Promise.race([peticion, esperar(3500).then(() => PENDIENTE)]);
