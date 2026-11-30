@@ -94,7 +94,7 @@ export async function GET(request: NextRequest) {
   // Mercado de cada red (plan de redes): Instagram en árabe; TikTok (vertical) y Facebook solo en español; YouTube en varios idiomas.
   const mercado = idioma === "ar" ? "ar" : q.get("tiktok") === "1" || (facebook?.directo && !chat?.directo) ? "es" : "multi";
   // El juego empieza si se pidió desde el panel o, sin nadie en la fila, como relleno (cada 20 minutos como mucho).
-  const juego = await juegoSiToca(admin, q.get("modo") === "relleno" && alAire && idioma === "es").catch((e: unknown) => {
+  const juego = await juegoSiToca(admin, q.get("modo") === "relleno" && alAire && idioma === "es" && !soloTikTok).catch((e: unknown) => {
     console.error("[en vivo] juego:", e instanceof Error ? e.message : e);
     return null;
   });
