@@ -801,11 +801,19 @@ export function minutosEntreRelleno(mercado: MercadoVivo = "multi") {
   return Number.isFinite(n) && n >= 0 ? n : base;
 }
 
-export async function lecturaDeRelleno(admin: Admin, mercado: MercadoVivo = "multi"): Promise<LecturaEnVivo | null> {
+/**
+ * `trasSilencio`: además, el segmento solo sale si nadie tuvo lectura en esos mismos minutos (TikTok: el servidor
+ * decide el relleno en cada pedido, sin depender de que el escenario lo pida).
+ */
+export async function lecturaDeRelleno(admin: Admin, mercado: MercadoVivo = "multi", trasSilencio = false): Promise<LecturaEnVivo | null> {
   const maximo = maximoRelleno();
   if (!maximo) return null;
   const { count: esperando } = await admin.from("en_vivo_preguntas").select("id", { count: "exact", head: true }).in("estado", ["pendiente", "leyendo"]);
   if (esperando) return siguienteLectura(admin);
+  if (trasSilencio) {
+    const { data: leida } = await admin.from("en_vivo_preguntas").select("leida_en").not("leida_en", "is", null).order("leida_en", { ascending: false }).limit(1).maybeSingle();
+    if (leida?.leida_en && Date.now() - Date.parse(leida.leida_en) < minutosEntreRelleno(mercado) * 60_000) return null;
+  }
   // Uno cada pocos minutos como mucho: entre uno y otro, Sibila invita a preguntar con sus frases.
   const { data: ultimo } = await admin.from("en_vivo_preguntas").select("creado_en").eq("origen", "sistema").order("creado_en", { ascending: false }).limit(1).maybeSingle();
   if (ultimo && Date.now() - Date.parse(ultimo.creado_en) < minutosEntreRelleno(mercado) * 60_000) return null;

@@ -5,6 +5,8 @@ import { sincronizarAvisoFacebook, sincronizarFacebook } from "@/lib/en-vivo-fac
 import { sincronizarInstagram } from "@/lib/en-vivo-instagram";
 import { ganadorDelJuego, juegoSiToca, terminarJuego } from "@/lib/en-vivo-juego";
 
+const VERSION_APP = process.env.VERCEL_GIT_COMMIT_SHA ?? "";
+
 // Escribir la lectura y narrarla toma unos segundos.
 export const maxDuration = 60;
 
@@ -102,7 +104,11 @@ export async function GET(request: NextRequest) {
   let lectura: Awaited<ReturnType<typeof siguienteLectura>> = null;
   let error: string | null = null;
   try {
-    lectura = q.get("modo") === "relleno" && alAire ? await lecturaDeRelleno(admin, mercado) : await siguienteLectura(admin);
+    // En TikTok el servidor decide el relleno en cada pedido (cada pocos minutos de silencio), aunque el escenario
+    // abierto en OBS sea una versión vieja que nunca pide «relleno» (así falló el directo del 29 de noviembre).
+    lectura = alAire && (q.get("modo") === "relleno" || (soloTikTok && idioma === "es"))
+      ? await lecturaDeRelleno(admin, mercado, q.get("modo") !== "relleno")
+      : await siguienteLectura(admin);
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
     console.error("[en vivo] lectura:", error);
@@ -110,5 +116,6 @@ export async function GET(request: NextRequest) {
   if (lectura) return NextResponse.json({ clase: "lectura", ...lectura, chat, facebook }, { headers: { "Cache-Control": "no-store" } });
   // Sin lectura: si alguien espera en la fila, el escenario muestra por qué (tope del día, error…).
   const motivo = error ? `No se pudo leer: ${error.slice(0, 160)}` : await porQueNoLee(admin).catch(() => null);
-  return NextResponse.json({ clase: "espera", chat, facebook, motivo }, { headers: { "Cache-Control": "no-store" } });
+  // La versión desplegada: si el escenario corre una más vieja, se recarga solo (OBS no siempre recarga de verdad).
+  return NextResponse.json({ clase: "espera", chat, facebook, motivo, version: VERSION_APP }, { headers: { "Cache-Control": "no-store" } });
 }

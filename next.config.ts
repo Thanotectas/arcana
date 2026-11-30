@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Versión del despliegue dentro del código del navegador: el escenario del directo se recarga solo si quedó viejo.
+  env: { NEXT_PUBLIC_VERSION_APP: process.env.VERCEL_GIT_COMMIT_SHA ?? "" },
   experimental: {
     serverActions: {
       // La foto de la palma (reducida a 1280 px en el navegador) viaja en una

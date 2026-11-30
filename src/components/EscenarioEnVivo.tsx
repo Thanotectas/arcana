@@ -58,7 +58,7 @@ type Respuesta =
   | Juego
   | JuegoEstado
   | JuegoFin
-  | { clase: "espera"; motivo?: string | null }
+  | { clase: "espera"; motivo?: string | null; version?: string }
   | { clase: "fin" }
   | { clase: "pausa" }
   | { clase: "ok" }
@@ -659,6 +659,20 @@ export function EscenarioEnVivo({
           continue;
         }
         setMotivo(r?.clase === "espera" ? (r.motivo ?? null) : null);
+        // Hay un despliegue nuevo y no se está leyendo nada: recargar (como mucho una vez cada 10 minutos).
+        if (r?.clase === "espera" && r.version && process.env.NEXT_PUBLIC_VERSION_APP && r.version !== process.env.NEXT_PUBLIC_VERSION_APP) {
+          let ultima = 0;
+          try {
+            ultima = Number(sessionStorage.getItem("escenario-recarga") ?? 0);
+          } catch {}
+          if (Date.now() - ultima > 600_000) {
+            try {
+              sessionStorage.setItem("escenario-recarga", String(Date.now()));
+            } catch {}
+            window.location.reload();
+            return;
+          }
+        }
         if (r?.clase === "lectura") {
           quietos = 0;
           setSinVoz(!r.audio && !vozPresentador);
