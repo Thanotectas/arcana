@@ -1,0 +1,14 @@
+ESCENAS DE SIBILA (Flow/Veo, 10 s, 720×1280, con audio ambiente). Prompts: marketing/marca/prompts/sibila-escenas-nuevas.txt
+Para usar una como fondo: cp escenas-sibila/<escena>.mp4 <video>/clips/sibila.mp4 (armar.sh la estira a la duración de la voz).
+
+mapa-cielo.mp4    · balcón de noche; dibuja con el dedo una carta astral dorada (≈5-8 s se forma la rueda con los signos).
+                    Para: carta astral, horóscopo, tránsitos, kundli, revolución solar. Ojo: la rueda propia del clip ya
+                    llena la pantalla al final: no superponer otra rueda encima.
+velas-agua.mp4    · cuenco de piedra con agua entre velas; al tocarla aparece la luna llena reflejada (≈7-10 s).
+                    Para: rituales, luna nueva / llena, limpias, calendario lunar.
+jardin-noche.mp4  · jardín de jazmines y rosas con farol, pétalos rosados; se vuelve hacia la cámara.
+                    Para: amor, compatibilidad, sinastría, Venus, «tu pareja».
+mesa-manana.mp4   · mañana, café humeante; voltea una carta del tarot que brilla.
+                    Para: carta del día, tarot, café, «tu día», mensajes cortos.
+
+Ya usadas mucho (descansarlas): caja de estrellas (68/71/78), pergamino (66/69/70/72), bola de cristal (47/77), remolino (62).
