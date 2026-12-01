@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { BANDERA_MONEDA, MONEDAS, PAIS_MONEDA, convertir, formatoMoneda } from "@/lib/monedas";
+import { BANDERA_MONEDA, MONEDAS, MONEDA_LOCAL_GRANDE, PAIS_MONEDA, convertir, formatoMoneda, formatoMonedaLocal } from "@/lib/monedas";
 import { formatoCOP, formatoUSD } from "@/lib/creditos";
 
 /**
@@ -150,6 +150,15 @@ export function PrecioDolares({ usdCentavos }: { usdCentavos: number }) {
   const moneda = c?.moneda ?? "USD";
   const tasa = c?.porUSD[moneda];
   const local = moneda !== "USD" && tasa ? (usdCentavos / 100) * tasa : null;
+  // India, el Golfo, Egipto, Jordania, Indonesia: el precio grande en su moneda («≈ ₹89») y debajo lo que cobra PayPal.
+  if (local !== null && MONEDA_LOCAL_GRANDE[moneda]) {
+    return (
+      <>
+        ≈ {formatoMonedaLocal(local, moneda)}
+        <span className="block text-xs font-normal text-texto-suave">{formatoUSD(usdCentavos)} USD · PayPal</span>
+      </>
+    );
+  }
   return (
     <>
       {formatoUSD(usdCentavos)} <span className="text-base font-normal text-texto-suave">USD</span>

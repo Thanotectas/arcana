@@ -40,6 +40,11 @@ export const MONEDAS: Moneda[] = [
   { codigo: "AED", nombre: "dírhams de los Emiratos", paises: "Emiratos Árabes Unidos" },
   { codigo: "SAR", nombre: "riales saudíes", paises: "Arabia Saudita" },
   { codigo: "EGP", nombre: "libras egipcias", paises: "Egipto" },
+  { codigo: "KWD", nombre: "dinares kuwaitíes", paises: "Kuwait" },
+  { codigo: "QAR", nombre: "riales cataríes", paises: "Catar" },
+  { codigo: "BHD", nombre: "dinares bareiníes", paises: "Baréin" },
+  { codigo: "OMR", nombre: "riales omaníes", paises: "Omán" },
+  { codigo: "JOD", nombre: "dinares jordanos", paises: "Jordania" },
 ];
 
 /** Moneda que se muestra según el país (código ISO de Vercel o de la región del idioma del navegador). */
@@ -47,7 +52,7 @@ export const PAIS_MONEDA: Record<string, string> = {
   MX: "MXN", US: "USD", EC: "USD", SV: "USD", PA: "USD", PR: "USD", VE: "USD", AR: "ARS", CL: "CLP", PE: "PEN", BO: "BOB",
   GT: "GTQ", HN: "HNL", NI: "NIO", CR: "CRC", DO: "DOP", UY: "UYU", PY: "PYG", BR: "BRL", CO: "COP",
   ES: "EUR", FR: "EUR", IT: "EUR", DE: "EUR", PT: "EUR", NL: "EUR", BE: "EUR", IE: "EUR", AT: "EUR", FI: "EUR", GR: "EUR", LU: "EUR",
-  TR: "TRY", CA: "CAD", CH: "CHF", MA: "MAD", IN: "INR", ID: "IDR", AE: "AED", SA: "SAR", EG: "EGP",
+  TR: "TRY", CA: "CAD", CH: "CHF", MA: "MAD", IN: "INR", ID: "IDR", AE: "AED", SA: "SAR", EG: "EGP", KW: "KWD", QA: "QAR", BH: "BHD", OM: "OMR", JO: "JOD",
   SN: "XOF", CI: "XOF", ML: "XOF", BF: "XOF", BJ: "XOF", TG: "XOF", NE: "XOF", GW: "XOF",
   CM: "XAF", GA: "XAF", CG: "XAF", TD: "XAF", CF: "XAF", GQ: "XAF",
 };
@@ -56,12 +61,12 @@ export const PAIS_MONEDA: Record<string, string> = {
 export const BANDERA_MONEDA: Record<string, string> = {
   COP: "🇨🇴", MXN: "🇲🇽", USD: "🇺🇸", ARS: "🇦🇷", CLP: "🇨🇱", PEN: "🇵🇪", BOB: "🇧🇴", GTQ: "🇬🇹", HNL: "🇭🇳", NIO: "🇳🇮",
   CRC: "🇨🇷", DOP: "🇩🇴", UYU: "🇺🇾", PYG: "🇵🇾", BRL: "🇧🇷", EUR: "🇪🇺", TRY: "🇹🇷", XOF: "🇸🇳", XAF: "🇨🇲", CAD: "🇨🇦", CHF: "🇨🇭", MAD: "🇲🇦",
-  INR: "🇮🇳", IDR: "🇮🇩", AED: "🇦🇪", SAR: "🇸🇦", EGP: "🇪🇬",
+  INR: "🇮🇳", IDR: "🇮🇩", AED: "🇦🇪", SAR: "🇸🇦", EGP: "🇪🇬", KWD: "🇰🇼", QAR: "🇶🇦", BHD: "🇧🇭", OMR: "🇴🇲", JOD: "🇯🇴",
 };
 
 /** Respaldo aproximado (unidades por 1 USD, nov 2026). Solo se usa si el servicio de tasas no responde. */
 const RESPALDO_POR_USD: Record<string, number> = {
-  COP: 3950, MXN: 18.5, USD: 1, ARS: 1450, CLP: 940, PEN: 3.45, BOB: 6.96, GTQ: 7.67, HNL: 26.2, NIO: 36.7, CRC: 505, DOP: 63, UYU: 40, PYG: 7200, BRL: 5.4, EUR: 0.86, TRY: 41, XOF: 565, XAF: 565, CAD: 1.4, CHF: 0.8, MAD: 9.2, INR: 88, IDR: 16500, AED: 3.67, SAR: 3.75, EGP: 48,
+  COP: 3950, MXN: 18.5, USD: 1, ARS: 1450, CLP: 940, PEN: 3.45, BOB: 6.96, GTQ: 7.67, HNL: 26.2, NIO: 36.7, CRC: 505, DOP: 63, UYU: 40, PYG: 7200, BRL: 5.4, EUR: 0.86, TRY: 41, XOF: 565, XAF: 565, CAD: 1.4, CHF: 0.8, MAD: 9.2, INR: 88, IDR: 16500, AED: 3.67, SAR: 3.75, EGP: 48, KWD: 0.307, QAR: 3.64, BHD: 0.376, OMR: 0.385, JOD: 0.709,
 };
 
 type Tasas = { porUSD: Record<string, number>; fuente: "del día" | "aproximadas" };
@@ -104,6 +109,31 @@ export function tresMonedas(precioCOP: number, precioUSDCentavos: number) {
   const mxn = convertir(tasas, precioCOP, precioUSDCentavos, "MXN");
   const mx = mxn === null ? "" : ` · ≈ $${new Intl.NumberFormat("es-MX", { maximumFractionDigits: 0 }).format(Math.max(1, Math.round(mxn)))} MXN`;
   return `$ ${cop} COP · $${usd} USD${mx}`;
+}
+
+/**
+ * Monedas en las que el precio grande va en la moneda local (no en dólares), con su símbolo y redondeo de cada país:
+ * India, el Golfo, Egipto, Jordania e Indonesia leen precios en su moneda; se cobra el equivalente en dólares con PayPal.
+ */
+export const MONEDA_LOCAL_GRANDE: Record<string, { locale: string; decimales: number; redondeo: number }> = {
+  INR: { locale: "en-IN", decimales: 0, redondeo: 1 },
+  IDR: { locale: "id-ID", decimales: 0, redondeo: 1000 },
+  EGP: { locale: "en-EG", decimales: 0, redondeo: 1 },
+  SAR: { locale: "en-SA", decimales: 0, redondeo: 1 },
+  AED: { locale: "en-AE", decimales: 0, redondeo: 1 },
+  QAR: { locale: "en-QA", decimales: 0, redondeo: 1 },
+  KWD: { locale: "en-KW", decimales: 2, redondeo: 0.05 },
+  BHD: { locale: "en-BH", decimales: 2, redondeo: 0.05 },
+  OMR: { locale: "en-OM", decimales: 2, redondeo: 0.05 },
+  JOD: { locale: "en-JO", decimales: 2, redondeo: 0.05 },
+};
+
+/** «₹89», «SAR 15», «KWD 1.25»: el aproximado redondeado hacia arriba (nunca menos de lo que se cobra). */
+export function formatoMonedaLocal(valor: number, codigo: string) {
+  const m = MONEDA_LOCAL_GRANDE[codigo];
+  if (!m) return formatoMoneda(valor, codigo);
+  const redondo = Math.ceil(valor / m.redondeo - 1e-9) * m.redondeo;
+  return new Intl.NumberFormat(m.locale, { style: "currency", currency: codigo, currencyDisplay: "narrowSymbol", minimumFractionDigits: m.decimales, maximumFractionDigits: m.decimales }).format(redondo);
 }
 
 export function formatoMoneda(valor: number, codigo: string) {

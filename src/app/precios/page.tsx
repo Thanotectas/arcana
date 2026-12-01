@@ -6,6 +6,7 @@ import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { plantilla } from "@/lib/i18n/formato";
 import { PAQUETES, PAQUETE_CIRCULO, PAQUETE_PRUEBA, formatoCOP, formatoUSD, type Paquete } from "@/lib/creditos";
 import { precioUSDPara } from "@/lib/pagos/paridad";
+import { MONEDA_LOCAL_GRANDE, PAIS_MONEDA, formatoMonedaLocal, tasasDelDia } from "@/lib/monedas";
 import { catalogoConTextos } from "@/lib/catalogo";
 import { IconoCatalogo } from "@/components/IconoCatalogo";
 import { TEXTOS_LEGALES_EXTRA } from "@/lib/legal/textos";
@@ -21,12 +22,17 @@ export async function generateMetadata(): Promise<Metadata> {
  * precio principal va en pesos; fuera, en dólares ajustados al país (el mismo que cobra PayPal).
  */
 export default async function Precios() {
-  const [t0, idioma, h] = await Promise.all([getT(), getIdioma(), headers()]);
+  const [t0, idioma, h, tasas] = await Promise.all([getT(), getIdioma(), headers(), tasasDelDia()]);
   const t = TEXTOS_LEGALES_EXTRA[idioma].precios;
   const pais = h.get("x-vercel-ip-country") ?? "CO";
   const enPesos = pais === "CO";
-  const precio = (p: Paquete) => (enPesos ? formatoCOP(p.precioCOP) : `${formatoUSD(precioUSDPara(p.precioUSDCentavos, pais))} USD`);
-  const otro = (p: Paquete) => (enPesos ? `${formatoUSD(p.precioUSDCentavos)} USD` : `${formatoCOP(p.precioCOP)} COP`);
+  // India, el Golfo, Egipto, Jordania, Indonesia: el precio grande en su moneda (≈ ₹88) y debajo lo que cobra PayPal.
+  const monedaLocal = PAIS_MONEDA[pais.toUpperCase()];
+  const tasaLocal = monedaLocal && MONEDA_LOCAL_GRANDE[monedaLocal] ? tasas.porUSD[monedaLocal] : undefined;
+  const dolares = (p: Paquete) => `${formatoUSD(precioUSDPara(p.precioUSDCentavos, pais))} USD`;
+  const precio = (p: Paquete) =>
+    enPesos ? formatoCOP(p.precioCOP) : tasaLocal ? `≈ ${formatoMonedaLocal((precioUSDPara(p.precioUSDCentavos, pais) / 100) * tasaLocal, monedaLocal)}` : dolares(p);
+  const otro = (p: Paquete) => (enPesos ? `≈ ${formatoUSD(p.precioUSDCentavos)} USD` : tasaLocal ? `${dolares(p)} · PayPal` : `≈ ${formatoCOP(p.precioCOP)} COP`);
   const porCredito = (p: Paquete) => (enPesos ? formatoCOP(Math.round(p.precioCOP / p.creditos)) : formatoUSD(Math.round(precioUSDPara(p.precioUSDCentavos, pais) / p.creditos)));
   const lecturas = catalogoConTextos(t0, { conCuenta: true, idioma }).filter((i) => (i.costo ?? 0) > 0).sort((a, b) => (a.costo ?? 0) - (b.costo ?? 0));
   // El de prueba solo se muestra si de verdad sale más barato que el Inicial (con el ajuste por país pueden igualarse).
@@ -48,7 +54,7 @@ export default async function Precios() {
               <p className="font-display text-xl">{nombres[p.id]?.nombre ?? p.nombre}</p>
               <p className="mt-1 text-sm text-texto-suave">{plantilla(t.creditos, { n: p.creditos })}</p>
               <p className="mt-3 font-display text-3xl text-oro-suave [font-variant-numeric:lining-nums]">{precio(p)}</p>
-              <p className="text-xs text-texto-suave [font-variant-numeric:lining-nums]">≈ {otro(p)}</p>
+              <p className="text-xs text-texto-suave [font-variant-numeric:lining-nums]">{otro(p)}</p>
               <p className="mt-2 text-xs text-texto-suave [font-variant-numeric:lining-nums]">{plantilla(t.porCredito, { precio: porCredito(p) })}</p>
             </div>
           ))}
