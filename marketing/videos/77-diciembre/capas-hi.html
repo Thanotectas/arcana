@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:D;src:url(fuentes/NotoSansDevanagari.woff2)}
+@font-face{font-family:A;src:url(../../../src/app/fuentes/NotoSansSymbols-Astro.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+canvas{position:absolute;inset:0}
+*{font-variant-numeric:lining-nums}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(10,6,26,.45),rgba(10,6,26,.88) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:700px;background:linear-gradient(180deg,rgba(10,6,24,.9),rgba(10,6,24,.4) 60%,rgba(10,6,24,0))}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+.as{font-family:A,"DejaVu Sans"}.dv{font-family:D}
+#gancho{top:170px}
+#g0{font-family:D;font-size:50px;color:#f1d99a}
+#g1{font-family:D;font-size:150px;line-height:1.3;color:#fff6df;text-shadow:0 0 60px rgba(241,217,154,.6),0 6px 24px #000;margin-top:10px}
+#g2{font-family:D;font-size:64px;line-height:1.4!important;line-height:1.2;color:#e9dcff;margin-top:24px}
+#mini{top:110px;font-family:D;font-size:42px;color:#f1d99a;opacity:0}
+/* Tarjetas de cada fecha */
+.f{position:absolute;left:90px;right:90px;top:470px;text-align:center;opacity:0;padding:50px 40px 60px;border-radius:44px;background:linear-gradient(180deg,rgba(28,16,64,.82),rgba(14,8,34,.88));border:3px solid rgba(241,217,154,.6);box-shadow:0 0 70px rgba(241,217,154,.25),0 20px 60px rgba(0,0,0,.6)}
+.f .dia{font-family:C;font-size:200px;line-height:.9;color:#fff3c7;text-shadow:0 0 50px rgba(255,214,120,.8)}
+.f .mes{font-family:D;font-size:46px;color:#f1d99a;margin-top:6px}
+.f .gl{font-family:A,"DejaVu Sans";font-size:140px;line-height:1.1;margin-top:26px;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.9)}
+.f .qu{font-family:D;font-size:66px;line-height:1.35;margin-top:18px;color:#fff}
+.f .se{font-family:D;font-size:44px;line-height:1.35;margin-top:24px;color:#e9dcff}
+/* Línea del mes */
+#linea{position:absolute;left:120px;right:120px;top:1480px;height:120px;opacity:0}
+#barra{position:absolute;left:0;right:0;top:40px;height:6px;border-radius:3px;background:rgba(233,220,255,.25)}
+#llena{position:absolute;left:0;top:40px;height:6px;border-radius:3px;background:linear-gradient(90deg,#b9a8e6,#f1d99a);width:0}
+.pt{position:absolute;top:22px;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#1a1036;border:4px solid rgba(241,217,154,.5)}
+.pt i{position:absolute;top:56px;left:50%;transform:translateX(-50%);font-family:I;font-style:normal;font-size:30px;color:#e9dcff;white-space:nowrap}
+/* Los doce signos */
+#rueda{position:absolute;inset:0;opacity:0}
+.sg{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(18,10,40,.82);border:3px solid rgba(241,217,154,.55);color:#f1d99a;font-size:78px;box-shadow:0 0 24px rgba(0,0,0,.6)}
+#preg{top:190px;font-family:D;font-size:80px;line-height:1.35;opacity:0}
+/* Llamado */
+#cta{top:560px;opacity:0}
+.caja{margin:0 auto;width:880px;border-radius:34px;padding:24px 30px;text-align:left;font-family:D;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#com{background:rgba(255,255,255,.95);color:#1b1430}
+#com .q{font-size:28px;color:#6a5b8f}
+#com .t{font-size:60px;line-height:1.4;min-height:90px;font-family:D;color:#1b1430}
+#cur{display:inline-block;width:4px;height:60px;background:#7b5cff;vertical-align:middle;margin-left:4px}
+#resp{margin-top:30px;background:rgba(40,24,86,.95);border:2px solid rgba(241,217,154,.6);color:#fff;opacity:0}
+#resp .q{font-size:28px;color:#f1d99a}
+#resp .t{font-size:40px;line-height:1.55}
+#escribe{margin-top:60px;font-family:D;font-size:88px;line-height:1.2;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.5),0 6px 22px #000}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div>
+<div id="gancho" class="c"><div id="g0">ग्रहों की चाल</div><div id="g1">दिसंबर 2026</div><div id="g2">4 बड़े ग्रह परिवर्तन ✨</div></div>
+<div id="mini" class="c">दिसंबर 2026 · ग्रह गोचर</div>
+<div class="f" id="f1"><div class="dia">5</div><div class="mes">दिसंबर</div><div class="gl">☊ ♑︎ · ☋ ♋︎</div><div class="qu">राहु मकर में, केतु कर्क में</div><div class="se">डेढ़ साल का नया अध्याय</div></div>
+<div class="f" id="f2"><div class="dia">11</div><div class="mes">दिसंबर</div><div class="gl">♄︎ ⟶</div><div class="qu">शनि मार्गी</div><div class="se">जो रुका हुआ था,<br>वह आगे बढ़ने लगता है</div></div>
+<div class="f" id="f3"><div class="dia">13</div><div class="mes">दिसंबर</div><div class="gl">♃︎ ℞</div><div class="qu">गुरु वक्री</div><div class="se">नई शुरुआत से पहले,<br>पुरानी बातों को फिर से देखें</div></div>
+<div class="f" id="f4"><div class="dia">16</div><div class="mes">दिसंबर</div><div class="gl">☉︎ → ♐︎</div><div class="qu">धनु संक्रांति · खरमास</div><div class="se">मकर संक्रांति तक<br>शुभ कार्यों में विराम</div></div>
+<div id="linea"><div id="barra"></div><div id="llena"></div></div>
+<div id="preg" class="c">आपकी राशि के लिए<br>यह महीना क्या लाएगा?</div>
+<div id="rueda"></div>
+<div id="cta" class="c">
+ <div id="com" class="caja"><div class="q">✍️ आपका कमेंट</div><div class="t"><span id="tecleo"></span><span id="cur"></span></div></div>
+ <div id="resp" class="caja"><div class="q">miarcana ✓</div><div class="t">वृश्चिक, शनि मार्गी होने से रुके कामों में गति आ सकती है ✨ आपका दिसंबर राशिफल…</div></div>
+ <div id="escribe">अपनी राशि लिखें 👇</div>
+</div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #es,t1,t2,t3,t4,tPregunta,tEscribe,fin
+const [,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [t1,t2,t3,t4,tP,tE,tFin]=ts.map(Number);
+const T=[t1,t2,t3,t4];
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.4)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+// Estrellas deterministas: cada cuadro se dibuja igual en cada render.
+let sem=11;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const E=[...Array(140)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:1+rnd()*3.2,f:rnd()*6.28,v:.6+rnd()*2,c:rnd()<.3}));
+const CH=[...Array(70)].map(()=>({ang:rnd()*6.283,vel:400+rnd()*700,s:3+rnd()*6,vida:.6+rnd()*.9}));
+const cv=$("cv"),cx=cv.getContext("2d");
+function fondo(t,intensidad,destellos){
+ cx.clearRect(0,0,1080,1920);
+ for(const e of E){const y=((e.y-14*t)%1920+1920)%1920;const tw=.35+.65*Math.abs(Math.sin(t*e.v+e.f));
+  cx.globalAlpha=tw*intensidad*.9;cx.fillStyle=e.c?"#f1d99a":"#ffffff";cx.beginPath();cx.arc(e.x,y,e.r,0,6.283);cx.fill();}
+ // Destello dorado al entrar cada fecha.
+ for(const d of destellos){if(d<=0||d>=1)continue;
+  for(const c of CH){const k=d/c.vida;if(k>1)continue;const r=c.vel*su(k);cx.globalAlpha=(1-k)*.9;cx.fillStyle="#fff1c2";
+   cx.beginPath();cx.arc(540+Math.cos(c.ang)*r,760+Math.sin(c.ang)*r,c.s*(1-k*.5),0,6.283);cx.fill();}
+  const k=su(d);cx.globalAlpha=(1-k)*.7;cx.strokeStyle="#f1d99a";cx.lineWidth=6*(1-k)+1;cx.beginPath();cx.arc(540,760,140+k*560,0,6.283);cx.stroke();}
+ cx.globalAlpha=1;
+}
+// Línea del mes con las cuatro fechas (posición según el día).
+const DIAS=[5,11,13,16];
+$("linea").insertAdjacentHTML("beforeend",DIAS.map((d,i)=>`<div class="pt" id="p${i}" style="left:${(d-3)/15*100}%"><i>${d}</i></div>`).join(""));
+// Los doce signos, en la rueda.
+const SIG=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+$("rueda").innerHTML=SIG.map((s,i)=>`<div class="sg as" id="s${i}">${s}︎</div>`).join("");
+const TECLEO="वृश्चिक ♏︎";
+window.pintar=t=>{
+ // Gancho: «Diciembre» respira; se va cuando entra la primera fecha.
+ $("gancho").style.opacity=su(pr(t,0,.35))*(1-su(pr(t,t1-0.5,t1-0.05)));
+ $("g1").style.transform=`scale(${1+0.03*Math.sin(t*2.4)})`;
+ $("g2").style.opacity=su(pr(t,.9,1.4));
+ $("velo").style.opacity=.55*su(pr(t,t1-0.6,t1))+.45*su(pr(t,tP-0.4,tP));
+ $("mini").style.opacity=su(pr(t,t1,t1+.4))*(1-su(pr(t,tP-0.5,tP-0.1)));
+ // Cada fecha: la tarjeta entra con rebote, el número late y el punto de la línea se enciende.
+ T.forEach((a,i)=>{const b=i<3?T[i+1]:tP;const el=$("f"+(i+1));const k=pr(t,a-0.1,a+0.55);
+  el.style.opacity=ven(t,a-0.1,b-0.05,.3);
+  el.style.transform=`translateY(${(1-su(k))*90}px) scale(${0.85+0.15*rebote(k)})`;
+  el.querySelector(".dia").style.transform=`scale(${1+0.04*Math.sin((t-a)*4)})`;
+  el.querySelector(".gl").style.transform=`scale(${0.5+0.5*rebote(pr(t,a+0.25,a+0.8))})`;
+  el.querySelector(".gl").style.opacity=su(pr(t,a+0.25,a+0.6));
+  el.querySelector(".se").style.opacity=su(pr(t,a+1.3,a+1.8));
+  const p=$("p"+i);const on=t>=a;const brillo=on?Math.max(0,1-(t-a)/1.2):0;
+  p.style.background=on?"#f1d99a":"#1a1036";p.style.borderColor=on?"#fff3c7":"rgba(241,217,154,.5)";
+  p.style.boxShadow=on?`0 0 ${18+50*brillo}px rgba(241,217,154,${.5+.5*brillo})`:"none";p.style.transform=`scale(${1+0.5*brillo})`;});
+ $("linea").style.opacity=ven(t,t1-0.1,tP-0.05,.4);
+ // La barra avanza de fecha en fecha.
+ let pos=0;T.forEach((a,i)=>{pos=Math.max(pos,su(pr(t,a-0.2,a+0.6))*(DIAS[i]-3)/15);});$("llena").style.width=(pos*100)+"%";
+ // ¿Y a ti? La rueda de los doce signos gira; se ilumina uno tras otro.
+ const ru=ven(t,tP-0.1,tE-0.05,.35);$("rueda").style.opacity=ru;$("preg").style.opacity=ru;
+ const giro=(t-tP)*0.4;
+ for(let i=0;i<12;i++){const el=$("s"+i);const ang=giro+i/12*6.283-Math.PI/2;const R=380*su(pr(t,tP-0.1,tP+0.7));
+  el.style.left=`${540+Math.cos(ang)*R}px`;el.style.top=`${1050+Math.sin(ang)*R}px`;
+  const k=Math.max(0,1-Math.abs(((t-tP)*8-i)%12)/1.5);
+  el.style.transform=`scale(${1+0.3*k})`;el.style.boxShadow=`0 0 ${24+50*k}px rgba(241,217,154,${0.2+0.6*k})`;}
+ // Llamado: el comentario se escribe solo y llega la respuesta.
+ const c=su(pr(t,tE-0.1,tE+.35));$("cta").style.opacity=c;
+ const chars=[...TECLEO];const n=Math.floor(cl((t-tE-0.3)/0.1,0,chars.length));$("tecleo").textContent=chars.slice(0,n).join("");
+ $("cur").style.opacity=(Math.floor(t*2.5)%2&&n<chars.length)||n===0?1:0.15;
+ const r0=tE+0.3+chars.length*0.1+0.3;const r=pr(t,r0,r0+.5);$("resp").style.opacity=su(r);$("resp").style.transform=`translateY(${(1-su(r))*40}px)`;
+ $("escribe").style.transform=`scale(${1+0.06*Math.sin((t-tE)*4.5)})`;
+ $("marca").style.opacity=(0.85*(1-ven(t,t1-0.1,tE))).toFixed(3);
+ fondo(t,1,T.map(a=>pr(t,a-0.1,a+1.2)));
+};
+</script></body></html>
