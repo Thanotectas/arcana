@@ -116,11 +116,17 @@ function prepararFuentesPango() {
   })());
 }
 
-export async function textoArabe(texto: string, pt: number, color: string, ancho: number): Promise<{ uri: string; ancho: number; alto: number }> {
+export function textoArabe(texto: string, pt: number, color: string, ancho: number) {
+  return textoPango(texto, pt, color, ancho, "ar");
+}
+
+/** Árabe o devanagari (hindi): ImageResponse no une ni ordena esas letras; Pango sí. */
+export async function textoPango(texto: string, pt: number, color: string, ancho: number, escritura: "ar" | "hi"): Promise<{ uri: string; ancho: number; alto: number }> {
   await prepararFuentesPango();
   const escapado = texto.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const [familia, archivo] = escritura === "hi" ? ["Noto Sans Devanagari SemiBold", "NotoSansDevanagari.ttf"] : ["Noto Naskh Arabic", "NotoNaskhArabic-SemiBold.ttf"];
   const imagen = await sharp({
-    text: { text: `<span foreground="${color}">${escapado}</span>`, font: `Noto Naskh Arabic, Inter ${pt}`, fontfile: join(process.cwd(), "src/app/fuentes", "NotoNaskhArabic-SemiBold.ttf"), rgba: true, width: ancho, align: "centre", wrap: "word", spacing: Math.round(pt * 0.12) },
+    text: { text: `<span foreground="${color}">${escapado}</span>`, font: `${familia}, Inter ${pt}`, fontfile: join(process.cwd(), "src/app/fuentes", archivo), rgba: true, width: ancho, align: "centre", wrap: "word", spacing: Math.round(pt * (escritura === "hi" ? 0.25 : 0.12)) },
   })
     .png()
     .toBuffer();
@@ -131,11 +137,11 @@ export async function textoArabe(texto: string, pt: number, color: string, ancho
 async function capas(fecha: string, t: TextosReel = textosReelEs(fecha)) {
   const carta = cartaDelDia(fecha);
   const mazo = mazoDelDia(fecha);
-  const ar = t.idioma === "ar";
-  // Un texto del reel: <span> con las fuentes de siempre, o imagen de Pango si es árabe.
+  const ar = t.idioma === "ar" || t.idioma === "hi";
+  // Un texto del reel: <span> con las fuentes de siempre, o imagen de Pango si es árabe o hindi.
   const bloque = async (texto: string, estilo: { size: number; color: string; display?: boolean; ancho?: number; extra?: React.CSSProperties }) => {
     if (ar) {
-      const img = await textoArabe(texto, Math.round(estilo.size * (estilo.display ? 0.95 : 1.15)), estilo.color, estilo.ancho ?? 860);
+      const img = await textoPango(texto, Math.round(estilo.size * (estilo.display ? 0.95 : 1.15) * (t.idioma === "hi" ? 0.9 : 1)), estilo.color, estilo.ancho ?? 860, t.idioma === "hi" ? "hi" : "ar");
       // eslint-disable-next-line @next/next/no-img-element -- ImageResponse no usa next/image
       return <img src={img.uri} width={img.ancho} height={img.alto} alt="" style={estilo.extra} />;
     }

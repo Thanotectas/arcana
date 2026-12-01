@@ -24,9 +24,30 @@ export function facebookConfigurado() {
   return Boolean(tokenFacebook());
 }
 
+/**
+ * Páginas de Facebook por idioma («Mi Arcana عربي», «Mi Arcana India»), cada una con su grupo vinculado: Meta ya no
+ * deja publicar en grupos con la API, así que se publica en la página y desde ahí se comparte al grupo.
+ * Token: FB_PAGE_TOKEN_AR / FB_PAGE_TOKEN_HI (de página, con pages_manage_posts). Sin token, esa página no publica.
+ */
+export type PaginaIdioma = "ar" | "hi";
+export const PAGINAS_IDIOMA: PaginaIdioma[] = ["ar", "hi"];
+
+export function tokenPaginaIdioma(idioma: PaginaIdioma) {
+  return (process.env[`FB_PAGE_TOKEN_${idioma.toUpperCase()}`] ?? "").trim();
+}
+
+export function paginaIdiomaConfigurada(idioma: string): idioma is PaginaIdioma {
+  return (PAGINAS_IDIOMA as string[]).includes(idioma) && Boolean(tokenPaginaIdioma(idioma as PaginaIdioma));
+}
+
+/** El token y el id de la página: la principal (español) o la de un idioma. */
+function paginaDe(idioma?: PaginaIdioma) {
+  return idioma ? resolverPagina(tokenPaginaIdioma(idioma), process.env[`FB_PAGE_ID_${idioma.toUpperCase()}`]) : resolverPagina(tokenFacebook());
+}
+
 /** Publica una imagen (URL pública) con texto en la página y devuelve el id de la publicación. */
-export async function publicarFotoFacebook(urlImagen: string, texto: string): Promise<string> {
-  const { id: pagina, token } = await resolverPagina(tokenFacebook());
+export async function publicarFotoFacebook(urlImagen: string, texto: string, idioma?: PaginaIdioma): Promise<string> {
+  const { id: pagina, token } = await paginaDe(idioma);
   const res = await fetch(`${API}/${pagina}/photos`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
@@ -42,8 +63,8 @@ export async function publicarFotoFacebook(urlImagen: string, texto: string): Pr
 }
 
 /** Publica un video (MP4 en una URL pública) con texto en la página y devuelve su id. */
-export async function publicarVideoFacebook(urlVideo: string, texto: string): Promise<string> {
-  const { id: pagina, token } = await resolverPagina(tokenFacebook());
+export async function publicarVideoFacebook(urlVideo: string, texto: string, idioma?: PaginaIdioma): Promise<string> {
+  const { id: pagina, token } = await paginaDe(idioma);
   const res = await fetch(`${API}/${pagina}/videos`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },

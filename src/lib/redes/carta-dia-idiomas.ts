@@ -7,11 +7,11 @@ import { cartaDelDia, frase, mazoDelDia } from "./carta-dia";
 import type { TextosReel } from "./reel";
 
 /**
- * La carta del día en otros idiomas (turco y árabe, desde noviembre de 2026): un reel aparte en las mismas cuentas,
+ * La carta del día en otros idiomas (turco y árabe desde noviembre de 2026; hindi desde diciembre, para la página «Mi Arcana India»): un reel aparte en las mismas cuentas,
  * a la mañana de esos países. La carta es la misma del día; su significado se traduce una vez con el modelo
  * económico y lo fijo (etiquetas, invitación, voz de cierre) está escrito aquí.
  */
-export const IDIOMAS_CARTA = ["tr", "ar"] as const;
+export const IDIOMAS_CARTA = ["tr", "ar", "hi"] as const;
 export type IdiomaCarta = (typeof IDIOMAS_CARTA)[number];
 
 const FIJOS: Record<IdiomaCarta, {
@@ -77,6 +77,27 @@ const FIJOS: Record<IdiomaCarta, {
     enlaceIg: "miarcana.com/ar (الرابط في السيرة)",
     enlaceFb: "miarcana دوت كوم/ar (الرابط في صفحتنا)",
   },
+  hi: {
+    etiqueta: "आज का कार्ड",
+    locale: "hi-IN-u-nu-latn",
+    mazos: { rider: "राइडर-वेट टैरो", arcana: "टैरो अर्काना", marsella: "मार्सेय टैरो", angeles: "एंजेल कार्ड्स" },
+    ctaPregunta: "अपनी खुद की रीडिंग चाहिए?",
+    ctaTitulo: "सिबिला आपके सवाल पर तीन कार्ड पढ़ती है",
+    ctaPie: "आज का कार्ड हर दिन मुफ़्त",
+    vozInicio: (n) => `आज का कार्ड है ${n}।`,
+    vozCierre: "अपनी खुद की रीडिंग चाहिए? मी अर्काना डॉट कॉम पर मैं आपके लिए तीन कार्ड पढ़ती हूँ। और आज का कार्ड हर दिन मुफ़्त है।",
+    amor: "प्रेम में",
+    trabajo: "काम में",
+    claves: "मुख्य शब्द",
+    invitacion: (e) => `🔮 यह सबका कार्ड है। आपके लिए कार्ड क्या कहते हैं? अपना कार्ड मुफ़्त में निकालें: ${e}`,
+    tirada: (p) => `✨ अपनी खुद की रीडिंग चाहिए? सिबिला आपके सवाल पर तीन कार्ड पढ़ती है: ${p}`,
+    comenta: "💬 अपनी राशि कमेंट में लिखें, सिबिला आपको जवाब देगी।",
+    telegram: "💬 सिबिला से हिंदी में बात करें: टेलीग्राम पर t.me/MiArcanaBot",
+    comunidad: (e) => `🌍 यह कार्ड आपसे क्या कहता है? कम्युनिटी में बताइए: हर कोई अपनी भाषा में लिखता है, सब अपनी भाषा में पढ़ते हैं: ${e}`,
+    hashtags: "#टैरो #आजकाकार्ड #tarot #tarotreading #rashifal #jyotish #miarcana",
+    enlaceIg: "miarcana.com/hi (लिंक बायो में)",
+    enlaceFb: "miarcana डॉट कॉम/hi (लिंक हमारे पेज पर)",
+  },
 };
 
 export interface CartaTraducida {
@@ -87,7 +108,7 @@ export interface CartaTraducida {
   claves: string[];
 }
 
-const NOMBRE_IDIOMA: Record<IdiomaCarta, string> = { tr: "turco (Türkçe)", ar: "árabe (العربية الفصحى المبسطة)" };
+const NOMBRE_IDIOMA: Record<IdiomaCarta, string> = { tr: "turco (Türkçe)", ar: "árabe (العربية الفصحى المبسطة)", hi: "hindi (हिन्दी, देवनागरी; natural y cotidiano, sin sánscrito rebuscado)" };
 
 /** Traduce el texto de la carta del día (una llamada al modelo económico). */
 export async function traducirCarta(fecha: string, idioma: IdiomaCarta): Promise<CartaTraducida> {
@@ -95,7 +116,7 @@ export async function traducirCarta(fecha: string, idioma: IdiomaCarta): Promise
   const nombreConocido = nombreCarta(c, idioma);
   const entrada = JSON.stringify({ nombre: c.nombre, frase: frase(c.significado, 150), significado: frase(c.significado, 320), amor: c.amor, trabajo: c.trabajo, claves: c.palabrasClave.slice(0, 3) });
   const salida = await generarTexto(
-    `Traduce al ${NOMBRE_IDIOMA[idioma]} esta carta del día de tarot, con un tono cálido y natural (tutea en turco; en árabe, segunda persona sencilla). ` +
+    `Traduce al ${NOMBRE_IDIOMA[idioma]} esta carta del día de tarot, con un tono cálido y natural (tutea en turco; en árabe, segunda persona sencilla; en hindi, «आप»). ` +
       `${nombreConocido !== c.nombre ? `El nombre de la carta en ese idioma es «${nombreConocido}»: úsalo tal cual. ` : "Traduce el nombre de la carta con su nombre tradicional en ese idioma. "}` +
       `Devuelve SOLO un JSON con las claves: nombre, frase (la frase corta, máximo 150 caracteres), significado, amor, trabajo, claves (lista de 3). Sin comentarios ni markdown.\n\n${entrada}`,
     "Eres traductora nativa y profesional de textos de tarot. Traduce el sentido, no palabra por palabra: cada frase debe sonar como la escribiría desde cero un hablante nativo, con gramática impecable. Los nombres de cartas, con el orden natural del idioma (en turco, «Umut Meleği» y no «Melek Umut»; «Yıldız», «Ay», «Güneş» para los arcanos). No agregues ni quites ideas.",
@@ -159,7 +180,7 @@ export function textoCartaIdioma(fecha: string, idioma: IdiomaCarta, red: "insta
     "",
     f.comenta,
     f.telegram,
-    f.comunidad(red === "facebook" ? (idioma === "ar" ? "miarcana دوت كوم/ar/comunidad" : "miarcana nokta com/tr/comunidad") : `miarcana.com/${idioma}/comunidad`),
+    f.comunidad(red === "facebook" ? { ar: "miarcana دوت كوم/ar/comunidad", tr: "miarcana nokta com/tr/comunidad", hi: "miarcana डॉट कॉम/hi/comunidad" }[idioma] : `miarcana.com/${idioma}/comunidad`),
     "",
     f.hashtags,
   ]

@@ -39,7 +39,7 @@ async function consultar<T>(ruta: string, token: string): Promise<T> {
 
 const enCache = new Map<string, Promise<PaginaResuelta>>();
 
-async function resolver(token: string): Promise<PaginaResuelta> {
+async function resolver(token: string, preferida?: string): Promise<PaginaResuelta> {
   // `category` solo existe en las páginas: si responde, el token es de página.
   const yo = await consultar<{ id?: string; name?: string; category?: string }>("me?fields=id,name,category", token).catch(() => consultar<{ id?: string; name?: string }>("me?fields=id,name", token));
   if (yo.id && "category" in yo && yo.category) {
@@ -48,6 +48,14 @@ async function resolver(token: string): Promise<PaginaResuelta> {
   }
   const cuentas = await consultar<{ data?: { id: string; name?: string; access_token?: string; instagram_business_account?: { id?: string } }[] }>("me/accounts?fields=id,name,access_token,instagram_business_account&limit=100", token);
   const paginas = (cuentas.data ?? []).filter((p) => p.access_token);
+  // Página de un idioma con token de usuario: solo la que se pidió por id (nunca la principal por error).
+  if (preferida) {
+    const p = paginas.find((x) => x.id === preferida);
+    if (p) return { id: p.id, nombre: p.name, token: p.access_token!, origen: "cuentas_del_usuario", tokenDeUsuario: true };
+    const directa = await consultar<{ id?: string; name?: string; access_token?: string }>(`${preferida}?fields=id,name,access_token`, token).catch(() => null);
+    if (directa?.id && directa.access_token) return { id: directa.id, nombre: directa.name, token: directa.access_token, origen: "cuentas_del_usuario", tokenDeUsuario: true };
+    throw new Error(`El token es de un usuario y no da acceso a la página ${preferida}. Pon el token de esa página.`);
+  }
   const elegida =
     paginas.find((p) => p.id === process.env.FB_PAGE_ID) ??
     paginas.find((p) => process.env.IG_USER_ID && p.instagram_business_account?.id === process.env.IG_USER_ID) ??
@@ -68,13 +76,14 @@ async function resolver(token: string): Promise<PaginaResuelta> {
 }
 
 /** Página de Arcana para ese token (se calcula una vez por instancia; si falla, se reintenta la próxima vez). */
-export function resolverPagina(token: string): Promise<PaginaResuelta> {
+export function resolverPagina(token: string, preferida?: string): Promise<PaginaResuelta> {
   if (!token) return Promise.reject(new Error("No hay token de Meta configurado."));
-  let p = enCache.get(token);
+  const clave = `${preferida ?? ""}:${token}`;
+  let p = enCache.get(clave);
   if (!p) {
-    p = resolver(token);
-    enCache.set(token, p);
-    p.catch(() => enCache.delete(token));
+    p = resolver(token, preferida);
+    enCache.set(clave, p);
+    p.catch(() => enCache.delete(clave));
   }
   return p;
 }
