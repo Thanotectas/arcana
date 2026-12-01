@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Video 79 · Curso de rituales con Sibila (lista de espera): gancho con «la mirada» y fondo «velas y agua»
 # (marketing/videos/escenas-sibila), 7 días, los elementos, Sibila lee tu ritual y «anótate: precio de fundadores».
-# Uso: armar.sh [es]  → 79-curso-rituales-es.mp4
+# Uso: armar.sh [es | ar | hi]  → 79-curso-rituales-es.mp4
 set -euo pipefail
 IDIOMA="${1:-es}"; DIR="$(cd "$(dirname "$0")" && pwd)"; T="$(mktemp -d)"; SALIDA="$DIR/79-curso-rituales-$IDIOMA.mp4"
 # Momentos de la voz (faster-whisper): «Estoy» «Un curso» «Siete días» «Las velas» «Yo te acompaño» «Anótate» duración
 case "$IDIOMA" in
  es) M="3.48 5.58 7.26 13.18 17.86 21.12 26.48"; CAPAS_HTML=capas.html;;
+ ar) M="3.92 5.86 7.42 15.60 20.42 23.68 29.36"; CAPAS_HTML=capas-ar.html;;
+ hi) M="4.14 7.50 9.08 17.68 22.56 27.67 32.00"; CAPAS_HTML=capas-hi.html;;
 esac
 read -r F G CAPAS <<< "$(python3 -c "
 v=[float(x)+0.2 for x in '$M'.split()]  # la voz entra 0,2 s después

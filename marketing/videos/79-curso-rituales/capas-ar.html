@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:F;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+canvas{position:absolute;inset:0}
+*{font-variant-numeric:lining-nums}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(10,6,26,.35),rgba(10,6,26,.85) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:720px;background:linear-gradient(180deg,rgba(10,6,24,.85),rgba(10,6,24,.35) 60%,rgba(10,6,24,0))}
+#sb{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(0deg,rgba(10,6,24,.9),rgba(10,6,24,.4) 60%,rgba(10,6,24,0));opacity:0}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+#gancho{top:170px}
+#g1{font-family:F;font-size:100px;line-height:1.35;color:#fff6df;text-shadow:0 0 60px rgba(241,217,154,.5),0 6px 24px #000}
+#prep{top:200px;font-family:F;font-size:76px;line-height:1.4;color:#fff3c7;opacity:0}
+#titulo{top:150px;opacity:0}
+#t0{font-family:F;font-size:44px;color:#f1d99a}
+#t1{font-family:F;font-size:96px;line-height:1.35;color:#fff6df;margin-top:14px;text-shadow:0 0 50px rgba(241,217,154,.55),0 6px 24px #000}
+#dias{direction:rtl;position:absolute;left:30px;right:30px;top:1230px;display:flex;justify-content:space-between;opacity:0}
+.d{width:138px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.d .o{width:122px;height:122px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;background:rgba(18,10,40,.85);border:3px solid rgba(241,217,154,.35);box-shadow:0 0 20px rgba(0,0,0,.6)}
+.d .n{font-family:F;font-size:24px;color:#b9a8e6}
+.d .l{font-family:F;font-size:28px;color:#fff;text-shadow:0 2px 10px #000;white-space:nowrap}
+#elem{position:absolute;left:0;right:0;top:560px;display:grid;grid-template-columns:1fr 1fr;gap:60px 0;justify-items:center;opacity:0}
+.e{display:flex;flex-direction:column;align-items:center;gap:14px}
+.e .o{width:250px;height:250px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:120px;background:radial-gradient(circle at 40% 35%,rgba(60,40,110,.85),rgba(14,8,34,.9));border:3px solid rgba(241,217,154,.6);box-shadow:0 0 60px rgba(241,217,154,.35),0 16px 40px rgba(0,0,0,.6)}
+.e .l{font-family:F;font-size:64px;color:#fff3c7}
+#lee{position:absolute;left:110px;right:110px;top:520px;opacity:0;border-radius:44px;padding:44px 40px 50px;text-align:center;background:linear-gradient(180deg,rgba(28,16,64,.88),rgba(14,8,34,.92));border:3px solid rgba(241,217,154,.6);box-shadow:0 0 70px rgba(241,217,154,.25),0 20px 60px rgba(0,0,0,.6)}
+#lee .f{font-size:120px}
+#lee .a{font-family:F;font-size:44px;color:#b9a8e6;margin:10px 0}
+#lee .t{font-family:F;font-size:70px;line-height:1.35;color:#fff3c7}
+#lee .s{font-family:F;font-size:38px;line-height:1.6;color:#e9dcff;margin-top:22px;text-align:right;background:rgba(255,255,255,.06);border-radius:24px;padding:22px 26px}
+#cta{top:430px;opacity:0}
+#c1{font-family:F;font-size:84px;line-height:1.35;color:#fff6df}
+#boton{direction:ltr;display:inline-block;margin-top:46px;padding:34px 64px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:I;font-size:52px;box-shadow:0 0 60px rgba(241,217,154,.6),0 12px 30px rgba(0,0,0,.5)}
+#sello{display:inline-block;margin-top:40px;padding:16px 34px;border-radius:999px;border:2px dashed #f1d99a;font-family:F;font-size:40px;color:#f1d99a;background:rgba(14,8,34,.7)}
+#url{margin-top:44px;font-family:F;font-size:50px;color:#fff;letter-spacing:.02em}
+#marca{direction:ltr;position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body dir="rtl">
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div><div id="sb"></div>
+<div id="gancho" class="c"><div id="g1">هل ترك لك هذا العام<br>أشياء تحتاج إلى إغلاق؟</div></div>
+<div id="prep" class="c">أُحضّر لك<br>شيئًا خاصًا ✨</div>
+<div id="titulo" class="c"><div id="t0">دورة الطقوس مع سيبيلا</div><div id="t1">سبعة أيام<br>لختام العام</div></div>
+<div id="dias"></div>
+<div id="elem"><div class="e"><div class="o">🕯️</div><div class="l">الشموع</div></div><div class="e"><div class="o">💧</div><div class="l">الماء</div></div><div class="e"><div class="o">🌕</div><div class="l">القمر</div></div><div class="e"><div class="o">🌿</div><div class="l">البخور</div></div></div>
+<div id="lee"><div class="f">📸</div><div class="a">صورة طقسك</div><div class="t">سيبيلا تقرؤها<br>معك ✨</div><div class="s" id="sl">«ارتفعت الشعلة عالية وصافية: نيّتك واضحة. والآن اشكر، ودع الشمعة تنتهي وحدها…»</div></div>
+<div id="cta" class="c"><div id="c1">سجّل في القائمة</div><div id="boton">miarcana.com/ar/rituales</div><br><div id="sello">✨ سعر خاص للمؤسّسين</div><div id="url">أُخبرك حين تُفتح 🕯️</div></div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #es,tPrep,tCurso,tDias,tElem,tLee,tCta,fin
+const [,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [tP,tC,tD,tE,tL,tA,tF]=ts.map(Number);
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.4)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+const DIAS=[["🕯️","ركنك"],["🌿","البخور"],["🥚","البيضة"],["🔥","الشموع"],["🌘","التخلّي"],["☕","الامتنان"],["🌱","البذر"]];
+$("dias").innerHTML=DIAS.map(([i,l],n)=>`<div class="d" id="d${n}"><div class="o">${i}</div><div class="n">اليوم ${n+1}</div><div class="l">${l}</div></div>`).join("");
+let sem=31;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const P=[...Array(90)].map(()=>({x:rnd()*1080,y:rnd()*1920,v:15+rnd()*40,r:1.5+rnd()*3.5,f:rnd()*6.28}));
+const cv=$("cv"),cx=cv.getContext("2d");
+function fondo(t){cx.clearRect(0,0,1080,1920);
+ for(const p of P){const y=((p.y-p.v*t)%1920+1920)%1920;const x=p.x+Math.sin(t*.7+p.f)*24;const tw=.3+.7*Math.abs(Math.sin(t*1.3+p.f));
+  cx.globalAlpha=tw*.85;cx.fillStyle="#ffd98a";cx.beginPath();cx.arc(x,y,p.r,0,6.283);cx.fill();}
+ cx.globalAlpha=1;}
+window.pintar=t=>{
+ $("gancho").style.opacity=su(pr(t,0,.3))*(1-su(pr(t,tP-0.35,tP)));
+ $("g1").style.transform=`scale(${1+0.025*Math.sin(t*2.4)})`;
+ $("prep").style.opacity=ven(t,tP,tC-0.05,.3);
+ $("velo").style.opacity=.75*su(pr(t,tC-0.4,tC));
+ const ti=ven(t,tC-0.1,tE-0.05,.35);$("titulo").style.opacity=ti;$("t1").style.transform=`scale(${0.85+0.15*rebote(pr(t,tC-0.1,tC+0.5))})`;
+ $("dias").style.opacity=ven(t,tD-0.2,tE-0.05,.3);
+ for(let n=0;n<7;n++){const a=tD+n*0.32;const k=pr(t,a,a+0.4);const el=$("d"+n);el.style.opacity=su(k);el.style.transform=`translateY(${(1-rebote(k))*60}px)`;
+  const br=Math.max(0,1-Math.abs(t-a-0.3)/0.6);const o=el.querySelector(".o");o.style.borderColor=k>0.5?"#f1d99a":"rgba(241,217,154,.35)";o.style.boxShadow=`0 0 ${20+50*br}px rgba(241,217,154,${0.25+0.6*br})`;}
+ $("elem").style.opacity=ven(t,tE-0.1,tL-0.05,.3);
+ document.querySelectorAll(".e").forEach((e,i)=>{const k=pr(t,tE+0.15+i*0.77,tE+0.65+i*0.77);e.style.opacity=su(k);e.style.transform=`scale(${0.4+0.6*rebote(k)})`;});
+ const le=ven(t,tL-0.1,tA-0.05,.35);$("lee").style.opacity=le;$("lee").style.transform=`translateY(${(1-su(pr(t,tL-0.1,tL+0.5)))*80}px)`;
+ $("sl").style.opacity=su(pr(t,tL+1.2,tL+1.7));
+ $("sb").style.opacity=su(pr(t,tA-0.3,tA));
+ const c=su(pr(t,tA-0.1,tA+0.4));$("cta").style.opacity=c;$("velo").style.opacity=Math.max(.75*su(pr(t,tC-0.4,tC)),.8*c);
+ $("boton").style.transform=`scale(${(0.7+0.3*rebote(pr(t,tA+0.2,tA+0.7)))*(1+0.04*Math.sin((t-tA)*5))})`;
+ $("sello").style.opacity=su(pr(t,tA+0.9,tA+1.3));$("url").style.opacity=su(pr(t,tA+1.4,tA+1.8));
+ $("marca").style.opacity=(0.85*(1-ven(t,tC-0.1,tA))).toFixed(3);
+ fondo(t);
+};
+</script></body></html>
