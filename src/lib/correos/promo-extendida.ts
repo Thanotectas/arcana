@@ -2,7 +2,10 @@ import "server-only";
 import { diccionario } from "@/lib/i18n/diccionarios";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { plantilla } from "@/lib/i18n/formato";
-import { escaparHtml, sitio } from "@/lib/correo";
+import { enviarCorreo, escaparHtml, sitio, urlBaja } from "@/lib/correo";
+import { enviadosHoy } from "./regalo";
+import { idiomaCorreo } from "./regalo-creditos";
+import { esIdioma, IDIOMA_PREDETERMINADO } from "@/lib/i18n/idiomas";
 import { esAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { CorreoArmado } from "./plantillas";
@@ -111,4 +114,32 @@ export function correoPromoExtendida(d: { nombre: string | null; idioma: Idioma;
 </body></html>`;
   const texto = [saludo, "", x.titulo, "", plantilla(x.p1, n), "", p2, "", `${x.codigo}: ${codigoP}`, `${x.boton}: ${url}`, "", x.nota, "", `${t.correos.porque} ${t.correos.baja}: ${d.urlBaja}`, t.correos.direccion].join("\n");
   return { asunto, html, texto };
+}
+
+/** Cupo diario de Resend gratuito (100) menos un margen para los correos de la cuenta (confirmaciones, avisos). */
+export const CUPO_DIARIO_EXTENDIDA = 95;
+
+/** Envía a todos los que falten, hasta el cupo de hoy (Resend admite 2 peticiones por segundo). Nada si ya venció. */
+export async function enviarPromoExtendida() {
+  if (promoExtendidaVencida()) return { enviados: 0, fallidos: 0, sinCupo: false, vencida: true };
+  const cupo = Math.max(0, CUPO_DIARIO_EXTENDIDA - (await enviadosHoy()));
+  const destinos = await destinosPromoExtendida();
+  const lote = destinos.slice(0, cupo);
+  const admin = getSupabaseAdmin();
+  let enviados = 0;
+  let fallidos = 0;
+  for (const d of lote) {
+    const idioma = idiomaCorreo(esIdioma(d.idioma) ? d.idioma : IDIOMA_PREDETERMINADO, d.pais);
+    const baja = urlBaja(d.id);
+    const c = correoPromoExtendida({ nombre: d.nombre, idioma, urlBaja: baja });
+    const r = await enviarCorreo({ para: d.correo, asunto: c.asunto, html: c.html, texto: c.texto, etiqueta: "promo_extendida", cabeceras: { "List-Unsubscribe": `<${baja}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } });
+    await admin.from("correos").insert({ usuario_id: d.id, tipo: "promo_extendida", asunto: c.asunto, estado: r.ok ? "enviado" : "error", id_proveedor: r.ok ? r.id : null, detalle: r.ok ? null : r.error });
+    if (r.ok) enviados++;
+    else {
+      fallidos++;
+      if (/^(401|403|422|429)/.test(r.error)) break;
+    }
+    await new Promise((res) => setTimeout(res, 600));
+  }
+  return { enviados, fallidos, sinCupo: destinos.length > lote.length, vencida: false };
 }

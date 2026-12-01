@@ -1,7 +1,20 @@
 {
   "crons": [
-    { "path": "/api/cron/carta-idiomas", "schedule": "0 6 * * *" },
-    { "path": "/api/cron/manana", "schedule": "0 12 * * *" },
-    { "path": "/api/cron/tarde", "schedule": "0 17 * * *" }
+    {
+      "path": "/api/cron/carta-idiomas",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/manana",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/cron/tarde",
+      "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/cron/promo-extendida",
+      "schedule": "45 17 * * *"
+    }
   ]
 }
