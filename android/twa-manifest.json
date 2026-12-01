@@ -21,17 +21,33 @@
     "path": "./arcana-upload.keystore",
     "alias": "arcana"
   },
-  "appVersionName": "1.1.0",
-  "appVersionCode": 2,
+  "appVersionName": "1.2.0",
+  "appVersionCode": 3,
   "shortcuts": [
-    { "name": "Tu cielo hoy", "shortName": "Hoy", "url": "/hoy?app=android", "chosenIconUrl": "https://miarcana.com/marca/icono-192.png" },
-    { "name": "Carta del día", "shortName": "Carta", "url": "/tarot?tirada=tarot_carta&app=android", "chosenIconUrl": "https://miarcana.com/marca/icono-192.png" }
+    {
+      "name": "Tu cielo hoy",
+      "shortName": "Hoy",
+      "url": "/hoy?app=android",
+      "chosenIconUrl": "https://miarcana.com/marca/icono-192.png"
+    },
+    {
+      "name": "Carta del día",
+      "shortName": "Carta",
+      "url": "/tarot?tirada=tarot_carta&app=android",
+      "chosenIconUrl": "https://miarcana.com/marca/icono-192.png"
+    }
   ],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://miarcana.com/manifest.webmanifest",
   "fallbackType": "customtabs",
-  "features": {},
-  "alphaDependencies": { "enabled": false },
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
@@ -40,6 +56,9 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "fingerprints": [
-    { "name": "Clave de subida", "value": "9F:D9:F9:21:E4:49:B5:C7:E7:14:5C:FD:02:84:EF:DB:88:6F:E5:E8:26:A2:C3:83:37:57:38:89:20:FC:B5:3C" }
+    {
+      "name": "Clave de subida",
+      "value": "9F:D9:F9:21:E4:49:B5:C7:E7:14:5C:FD:02:84:EF:DB:88:6F:E5:E8:26:A2:C3:83:37:57:38:89:20:FC:B5:3C"
+    }
   ]
 }

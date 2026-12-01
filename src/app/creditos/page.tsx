@@ -1,4 +1,6 @@
 import { registrarEventoCompra } from "@/lib/eventos-compra";
+import { ComprasPlay } from "@/components/ComprasPlay";
+import { PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
 import { codigoPromo, promoActiva } from "@/lib/promo";
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
@@ -55,11 +57,17 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
   await registrarEventoCompra("vio_paquetes");
   const miembro = circuloActivo(perfil);
   if (!(await comprasVisibles())) {
+    // En la app de Google Play: con la facturación de Play activa (GOOGLE_PLAY_CUENTA), los paquetes se compran con Google.
+    const nombresPaquetes = t.creditos.paquetes as Record<string, { nombre: string }>;
+    const paquetesPlay = Object.entries(PRODUCTOS_PLAY).flatMap(([sku, id]) => {
+      const p = PAQUETES.find((x) => x.id === id);
+      return p ? [{ sku, creditos: p.creditos, nombre: nombresPaquetes[p.id]?.nombre ?? p.nombre }] : [];
+    });
     return (
-      <div className="mx-auto max-w-md space-y-4 text-center">
+      <div className="mx-auto max-w-3xl space-y-6 text-center">
         <h1 className="font-display text-4xl font-semibold">{t.creditos.seccion}</h1>
         <p className="text-texto-suave">{perfil?.ilimitado ? t.comun.tuCuentaIlimitada : plantilla(t.creditos.tienes, { n: perfil?.creditos ?? 0 })}</p>
-        <Aviso tipo="info">{t.creditos.noDisponibleApp}</Aviso>
+        {playConfigurado() ? <ComprasPlay paquetes={paquetesPlay} /> : <Aviso tipo="info">{t.creditos.noDisponibleApp}</Aviso>}
       </div>
     );
   }
