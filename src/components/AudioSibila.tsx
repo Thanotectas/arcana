@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useT } from "@/lib/i18n/cliente";
 import type { Idioma } from "@/lib/i18n/idiomas";
@@ -14,6 +14,7 @@ interface Datos {
   disponible: boolean;
   pagada: boolean;
   creditosCompleto: number;
+  reciente?: boolean;
   mensaje: Audio | null;
   completo: Audio | null;
 }
@@ -133,7 +134,11 @@ const TEXTOS: Record<Idioma, { titulo: string; intro: string; mensaje: string; g
   },
 };
 
-/** Botones del audio de Sibila en una lectura paga: el mensaje de voz (incluido) y la lectura completa (con créditos). */
+/**
+ * El audio de Sibila en una lectura paga: el mensaje de voz (incluido) se graba solo cuando la lectura termina de
+ * escribirse (si es reciente; en las viejas queda el botón), y la lectura completa se pide con créditos. Se monta
+ * mientras la lectura se escribe y espera a que esté lista.
+ */
 export function AudioSibila({ id, compras }: { id: string; compras: boolean }) {
   const { idioma } = useT();
   const tx = TEXTOS[idioma] ?? TEXTOS.es;
@@ -143,14 +148,29 @@ export function AudioSibila({ id, compras }: { id: string; compras: boolean }) {
 
   useEffect(() => {
     let vivo = true;
-    fetch(`/api/lecturas/${id}/audio`, { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<Datos>) : null))
-      .then((d) => vivo && d && setDatos(d))
-      .catch(() => null);
+    (async () => {
+      // Mientras Sibila escribe la lectura la API responde 409: se vuelve a preguntar (hasta unos 6 minutos).
+      for (let intento = 0; intento < 90 && vivo; intento++) {
+        const r = await fetch(`/api/lecturas/${id}/audio`, { cache: "no-store" }).catch(() => null);
+        if (r?.status === 409) {
+          await new Promise((res) => setTimeout(res, 4000));
+          continue;
+        }
+        const d = r?.ok ? ((await r.json().catch(() => null)) as Datos | null) : null;
+        if (!vivo || !d) return;
+        setDatos(d);
+        // Lectura paga y reciente sin mensaje de voz: Sibila lo graba sola.
+        if (d.disponible && d.pagada && d.reciente && (!d.mensaje || d.mensaje.estado === "generando")) void pedirRef.current?.("mensaje");
+        return;
+      }
+    })();
     return () => {
       vivo = false;
     };
   }, [id]);
+
+  const pedirRef = useRef<((tipo: "mensaje" | "completo") => Promise<void>) | null>(null);
+  pedirRef.current = pedir;
 
   async function pedir(tipo: "mensaje" | "completo") {
     if (tipo === "completo" && datos && !window.confirm(tx.confirmar(datos.creditosCompleto))) return;

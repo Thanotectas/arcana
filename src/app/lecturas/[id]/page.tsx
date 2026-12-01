@@ -137,7 +137,8 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
         </section>
       )}
 
-      {lectura.estado === "lista" && <AudioSibila id={lectura.id} compras={compras} />}
+      {/* También mientras se escribe: el audio espera a que la lectura esté lista y entonces se graba solo. */}
+      {lectura.estado !== "error" && <AudioSibila id={lectura.id} compras={compras} />}
       {lectura.estado === "lista" && (
         <ConversacionLectura
           lecturaId={lectura.id}

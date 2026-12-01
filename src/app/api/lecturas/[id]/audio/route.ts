@@ -17,7 +17,7 @@ async function lecturaPropia(id: string) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: Response.json({ error: "no_autenticado" }, { status: 401 }) } as const;
-  const { data: lectura } = await supabase.from("lecturas").select("id, usuario_id, tipo, entrada, interpretacion, estado").eq("id", id).maybeSingle();
+  const { data: lectura } = await supabase.from("lecturas").select("id, usuario_id, tipo, entrada, interpretacion, estado, creado_en").eq("id", id).maybeSingle();
   if (!lectura || lectura.estado !== "lista" || !lectura.interpretacion) return { error: Response.json({ error: "lectura_no_lista" }, { status: 409 }) } as const;
   return { supabase, user, lectura } as const;
 }
@@ -44,6 +44,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       disponible: audioConfigurado(),
       pagada: (COSTOS[r.lectura.tipo as TipoLectura] ?? 0) > 0,
       creditosCompleto: creditosAudioCompleto(r.lectura.interpretacion ?? ""),
+      // Lectura de los últimos dos días: el mensaje de voz se graba solo al abrirla (las viejas, con el botón).
+      reciente: Date.now() - Date.parse(r.lectura.creado_en) < 2 * 86_400_000,
       mensaje: await vista("mensaje"),
       completo: await vista("completo"),
     },
