@@ -17,3 +17,12 @@ export const getPlataforma = cache(async (): Promise<Plataforma> => {
 export async function comprasVisibles() {
   return (await getPlataforma()) !== "android";
 }
+
+/**
+ * ¿Se muestra el enlace a Créditos? En la web siempre; en la app de Google Play, solo si la facturación de Play está
+ * configurada (allí /creditos vende con Google Play, nunca con PayPal ni Bold).
+ */
+export async function creditosVisibles() {
+  if (await comprasVisibles()) return true;
+  return Boolean((process.env.GOOGLE_PLAY_CUENTA ?? "").trim());
+}

@@ -6,14 +6,14 @@ import { esAdmin } from "@/lib/admin";
 import { accionSalir } from "@/lib/auth/acciones";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { SelectorIdioma } from "./SelectorIdioma";
-import { comprasVisibles } from "@/lib/plataforma";
+import { creditosVisibles } from "@/lib/plataforma";
 import { catalogoConTextos } from "@/lib/catalogo";
 import { MenuLecturas } from "./MenuLecturas";
 import { MenuMovil } from "./MenuMovil";
 import { Buscador } from "./Buscador";
 
 export async function Encabezado() {
-  const [perfil, t, compras, usuario] = await Promise.all([getPerfil(), getT(), comprasVisibles(), getUsuarioOpcional()]);
+  const [perfil, t, compras, usuario] = await Promise.all([getPerfil(), getT(), creditosVisibles(), getUsuarioOpcional()]);
   // Acceso visible a /admin solo para las cuentas administradoras.
   const admin = Boolean(perfil) && esAdmin(usuario?.email);
   const idioma = await getIdioma();
