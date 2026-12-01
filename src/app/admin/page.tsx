@@ -6,6 +6,7 @@ import { requerirAdmin } from "@/lib/admin";
 export const metadata: Metadata = { title: "Administración", robots: { index: false, follow: false } };
 
 const HERRAMIENTAS = [
+  { href: "/admin/promo-extendida", icono: Mail, titulo: "📩 Black Friday extendido (hoy)", texto: "Correo a todas las cuentas: +2 créditos con BLACK2 hasta la medianoche de Colombia. Prueba y envío con un botón." },
   { href: "/admin/resumen", icono: BarChart3, titulo: "Estado del negocio", texto: "Registros, ventas, lecturas, correos y redes de la última semana. Llega por correo cada lunes a las 7:00." },
   { href: "/admin/ia", icono: Cpu, titulo: "Gasto de IA", texto: "Cuánto cuesta Claude por función y por modelo: hoy, los últimos 7 y 30 días, y qué llamada sale más cara." },
   { href: "/admin/juego", icono: Gamepad2, titulo: "El Camino del Loco", texto: "Jugadores por día, cuántos vuelven, cuántos crean cuenta y cuántos compran lecturas después de jugar." },
