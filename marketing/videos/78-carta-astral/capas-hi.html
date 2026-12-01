@@ -1,0 +1,172 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:D;src:url(fuentes/NotoSansDevanagari.woff2)}
+@font-face{font-family:A;src:url(../../../src/app/fuentes/NotoSansSymbols-Astro.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+canvas{position:absolute;inset:0}
+*{font-variant-numeric:lining-nums}
+.as{font-family:A,"DejaVu Sans"}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(10,6,26,.45),rgba(10,6,26,.9) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:700px;background:linear-gradient(180deg,rgba(10,6,24,.9),rgba(10,6,24,.4) 60%,rgba(10,6,24,0))}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+#gancho{top:180px}
+#g1{font-family:D;font-size:104px;line-height:1.3;color:#fff6df;text-shadow:0 0 60px rgba(241,217,154,.55),0 6px 24px #000}
+#g2{font-family:D;font-size:48px;line-height:1.4;color:#e9dcff;margin-top:26px}
+#mini{top:105px;font-family:D;font-size:44px;color:#f1d99a;opacity:0}
+/* Cada punto de la carta */
+.p{position:absolute;left:90px;right:90px;top:430px;opacity:0;text-align:center}
+.p .orbe{margin:0 auto;width:330px;height:330px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:190px;color:#14102a;box-shadow:0 0 90px rgba(241,217,154,.65),0 20px 60px rgba(0,0,0,.6)}
+.p .nom{font-family:D;font-size:100px;line-height:1.3;margin-top:40px;color:#fff3c7;text-shadow:0 0 40px rgba(241,217,154,.6),0 6px 22px #000}
+.p .que{font-family:D;font-size:52px;line-height:1.3;margin-top:22px;color:#e9dcff}
+#chips{position:absolute;left:0;right:0;top:1500px;display:flex;justify-content:center;gap:34px;opacity:0}
+.ch{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:70px;background:rgba(18,10,40,.85);border:3px solid rgba(241,217,154,.35);color:rgba(241,217,154,.35)}
+/* Mismo signo, otra carta */
+#dos{position:absolute;left:50px;right:50px;top:470px;display:flex;gap:40px;opacity:0}
+.pe{flex:1;border-radius:40px;padding:44px 20px 50px;text-align:center;background:linear-gradient(180deg,rgba(28,16,64,.85),rgba(14,8,34,.9));border:3px solid rgba(241,217,154,.55);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pe .s{font-size:150px;line-height:1.1;color:#f1d99a}
+.pe .n{font-family:D;font-size:70px;color:#fff;margin-top:8px}
+.pe .l{font-family:D;font-size:38px;line-height:1.7;color:#e9dcff;margin-top:20px}
+.pe .l b{font-family:A,"DejaVu Sans";color:#f1d99a;font-weight:400}
+#dosT{top:290px;font-family:D;font-size:72px;line-height:1.3;opacity:0}
+#dosB{top:1240px;font-family:D;font-size:50px;color:#f1d99a;opacity:0}
+/* La carta */
+#cartaT{top:180px;font-family:D;font-size:84px;line-height:1.35;opacity:0}
+#cartaB{top:1560px;font-family:D;font-size:46px;line-height:1.4;color:#e9dcff;opacity:0}
+/* Llamado */
+#cta{top:540px;opacity:0}
+.caja{margin:0 auto;width:880px;border-radius:34px;padding:24px 30px;text-align:left;font-family:D;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+#com{background:rgba(255,255,255,.95);color:#1b1430}
+#com .q{font-size:28px;color:#6a5b8f}
+#com .t{font-size:56px;line-height:1.45;min-height:86px;font-family:D;color:#1b1430}
+#cur{display:inline-block;width:4px;height:56px;background:#7b5cff;vertical-align:middle;margin-left:4px}
+#resp{margin-top:30px;background:rgba(40,24,86,.95);border:2px solid rgba(241,217,154,.6);color:#fff;opacity:0}
+#resp .q{font-size:28px;color:#f1d99a}
+#resp .t{font-size:40px;line-height:1.6}
+#escribe{margin-top:56px;font-family:D;font-size:80px;line-height:1.35;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.5),0 6px 22px #000}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div>
+<div id="gancho" class="c"><div id="g1">आपकी राशि<br>पूरी कहानी नहीं</div><div id="g2">बाकी आपकी कुंडली बताती है 🔭</div></div>
+<div id="mini" class="c">आपकी कुंडली</div>
+<div class="p" id="p1"><div class="orbe as" style="background:radial-gradient(circle at 35% 30%,#fff6d6,#f1c86a 55%,#c8902f)">☉︎</div><div class="nom">सूर्य</div><div class="que">आपकी आत्मा</div></div>
+<div class="p" id="p2"><div class="orbe as" style="background:radial-gradient(circle at 35% 30%,#ffffff,#d9dcf5 55%,#8f95c9)">☽︎</div><div class="nom">चंद्रमा</div><div class="que">आपका मन</div></div>
+<div class="p" id="p3"><div class="orbe" style="font-family:D;font-size:170px;background:radial-gradient(circle at 35% 30%,#f2e8ff,#b9a3f0 55%,#6d50c4)">ल</div><div class="nom">लग्न</div><div class="que">दुनिया आपको कैसे देखती है</div></div>
+<div class="p" id="p4"><div class="orbe as" style="background:radial-gradient(circle at 35% 30%,#fff0f6,#f1a9c8 55%,#c4628f)">♀︎</div><div class="nom">शुक्र</div><div class="que">आप कैसे प्यार करते हैं</div></div>
+<div id="chips"><div class="ch as" id="c1">☉︎</div><div class="ch as" id="c2">☽︎</div><div class="ch" id="c3" style="font-family:D;font-size:64px">ल</div><div class="ch as" id="c4">♀︎</div></div>
+<div id="dosT" class="c">एक ही राशि…</div>
+<div id="dos">
+ <div class="pe" id="pa"><div class="s as">♌︎</div><div class="n">सिंह राशि</div><div class="l"><b>☉︎</b> सूर्य: मीन<br>ल लग्न: कन्या<br><b>♀︎</b> शुक्र: कर्क</div></div>
+ <div class="pe" id="pb"><div class="s as">♌︎</div><div class="n">सिंह राशि</div><div class="l"><b>☉︎</b> सूर्य: मेष<br>ल लग्न: धनु<br><b>♀︎</b> शुक्र: सिंह</div></div>
+</div>
+<div id="dosB" class="c">…बिल्कुल अलग इंसान ✨</div>
+<div id="cartaT" class="c">आपकी कुंडली<br>सबको जोड़ती है</div>
+<div id="cartaB" class="c">जन्म की तारीख, समय<br>और जगह से</div>
+<div id="cta" class="c">
+ <div id="com" class="caja"><div class="q">✍️ आपका कमेंट</div><div class="t"><span id="tecleo"></span><span id="cur"></span></div></div>
+ <div id="resp" class="caja"><div class="q">miarcana ✓</div><div class="t">सिंह राशि और वृश्चिक लग्न: दिल से उदार, पर भरोसा सोच-समझकर करते हैं ✨ यह मेल कहता है…</div></div>
+ <div id="escribe">अपनी राशि और<br>लग्न लिखें 👇</div>
+</div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #es,tSol,tLuna,tAsc,tVenus,tDos,tCarta,tComenta,fin
+const [,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [t1,t2,t3,t4,tD,tC,tE,tFin]=ts.map(Number);
+const T=[t1,t2,t3,t4];
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.4)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+let sem=23;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const E=[...Array(150)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:1+rnd()*3,f:rnd()*6.28,v:.6+rnd()*2,c:rnd()<.3}));
+const SIG=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+// Planetas de la carta de ejemplo (grados) y aspectos entre ellos.
+const PL=[["☉",128],["☽",345],["☿",112],["♀",98],["♂",210],["♃",40],["♄",300],["AC",165]];
+const ASP=[[0,1],[0,4],[1,3],[2,6],[3,5],[4,7],[5,6],[0,7],[1,4]];
+const cv=$("cv"),cx=cv.getContext("2d");
+function rueda(t){ return kundli(t); }
+function kundli(t){
+ const k=pr(t,tC-0.1,tC+1.6);if(k<=0)return;
+ const vis=1-su(pr(t,tE-0.5,tE));if(vis<=0)return;
+ const X=540,Y=1000,S=760,h=S/2;
+ cx.save();cx.globalAlpha=vis;cx.strokeStyle="rgba(241,217,154,.95)";cx.lineWidth=5;cx.lineCap="round";
+ const linea=(a,b,c,d,kk)=>{if(kk<=0)return;cx.beginPath();cx.moveTo(a,b);cx.lineTo(a+(c-a)*kk,b+(d-b)*kk);cx.stroke();};
+ // Cuadrado, diagonales y el rombo de los puntos medios, uno tras otro.
+ const L=[[X-h,Y-h,X+h,Y-h],[X+h,Y-h,X+h,Y+h],[X+h,Y+h,X-h,Y+h],[X-h,Y+h,X-h,Y-h],[X-h,Y-h,X+h,Y+h],[X+h,Y-h,X-h,Y+h],[X,Y-h,X+h,Y],[X+h,Y,X,Y+h],[X,Y+h,X-h,Y],[X-h,Y,X,Y-h]];
+ L.forEach((l,i)=>linea(...l,su(pr(k,i*0.04,0.2+i*0.04))));
+ // Casas: número de la rashi y grahas.
+ const q=S/4,o=3*S/8;
+ const C=[[X,Y-q],[X-q,Y-o],[X-o,Y-q],[X-q,Y],[X-o,Y+q],[X-q,Y+o],[X,Y+q],[X+q,Y+o],[X+o,Y+q],[X+q,Y],[X+o,Y-q],[X+q,Y-o]];
+ const LAGNA=7; // vrishchika (8): casa 1 = वृश्चिक लग्न, Chandra en la 10 = सिंह, como el comentario
+ const G={0:["ल"],4:["सू","बु"],9:["चं"],3:["शु"],6:["मं"],10:["गु"],2:["श"],1:["रा"],7:["के"]};
+ cx.textAlign="center";cx.textBaseline="middle";
+ C.forEach(([x,y],i)=>{const kk=su(pr(k,0.45+i*0.025,0.65+i*0.025));if(kk<=0)return;
+  cx.globalAlpha=vis*kk;cx.fillStyle="rgba(233,220,255,.75)";cx.font="600 30px I";cx.fillText(String((LAGNA+i)%12+1),x,y-(G[i]?44:0));
+  (G[i]||[]).forEach((g,j)=>{const kp=rebote(pr(k,0.7+i*0.02+j*0.05,0.9+i*0.02+j*0.05));if(kp<=0)return;
+   cx.globalAlpha=vis;cx.fillStyle="#fff3c7";cx.font=`600 ${Math.round(44*kp)}px D`;cx.fillText(g,x+(j-(G[i].length-1)/2)*70,y+8);});});
+ const g=cx.createRadialGradient(X,Y-q,0,X,Y-q,q);g.addColorStop(0,`rgba(241,217,154,${.25*su(k)})`);g.addColorStop(1,"rgba(241,217,154,0)");cx.globalAlpha=vis;cx.fillStyle=g;cx.fillRect(X-q,Y-h,2*q,2*q);
+ cx.restore();
+}
+function ruedaOccidental(t){
+ const k=pr(t,tC-0.1,tC+1.6);if(k<=0)return;
+ const vis=1-su(pr(t,tE-0.5,tE));if(vis<=0)return;
+ const X=540,Y=1000,R=400,giro=(t-tC)*0.06;
+ cx.save();cx.globalAlpha=vis;
+ // Anillos que se dibujan.
+ cx.strokeStyle="rgba(241,217,154,.9)";cx.lineWidth=4;
+ for(const [r,a] of [[R,0],[R-90,0.15],[R-260,0.3]]){const kk=su(pr(k,a,a+0.5));if(kk<=0)continue;cx.beginPath();cx.arc(X,Y,r,-Math.PI/2,-Math.PI/2+kk*6.283);cx.stroke();}
+ // Doce sectores y sus signos.
+ cx.textAlign="center";cx.textBaseline="middle";
+ for(let i=0;i<12;i++){const a=giro+i/12*6.283-Math.PI/2;const kk=su(pr(k,0.35+i*0.02,0.6+i*0.02));if(kk<=0)continue;
+  cx.globalAlpha=vis*kk;cx.strokeStyle="rgba(241,217,154,.45)";cx.lineWidth=2;cx.beginPath();cx.moveTo(X+Math.cos(a)*(R-260),Y+Math.sin(a)*(R-260));cx.lineTo(X+Math.cos(a)*R,Y+Math.sin(a)*R);cx.stroke();
+  const am=a+Math.PI/12;cx.fillStyle="#f1d99a";cx.font="58px A";cx.fillText(SIG[i]+"︎",X+Math.cos(am)*(R-45),Y+Math.sin(am)*(R-45));}
+ // Aspectos (líneas) y planetas.
+ const pos=PL.map(([,g])=>{const a=giro+g/360*6.283-Math.PI/2;return [X+Math.cos(a)*(R-150),Y+Math.sin(a)*(R-150),X+Math.cos(a)*(R-262),Y+Math.sin(a)*(R-262)];});
+ ASP.forEach(([i,j],n)=>{const kk=su(pr(k,0.75+n*0.025,0.95+n*0.025));if(kk<=0)return;cx.globalAlpha=vis*0.75;cx.strokeStyle=n%3?"rgba(185,168,230,.8)":"rgba(241,217,154,.85)";cx.lineWidth=3;
+  const [,,ax,ay]=pos[i],[,,bx,by]=pos[j];cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(ax+(bx-ax)*kk,ay+(by-ay)*kk);cx.stroke();});
+ PL.forEach(([s],n)=>{const kk=pr(k,0.55+n*0.04,0.75+n*0.04);if(kk<=0)return;const [x,y]=pos[n];const e=rebote(kk);
+  cx.globalAlpha=vis;cx.fillStyle="rgba(18,10,40,.9)";cx.beginPath();cx.arc(x,y,44*e,0,6.283);cx.fill();cx.strokeStyle="#f1d99a";cx.lineWidth=3;cx.stroke();
+  cx.fillStyle="#fff3c7";cx.font=s==="AC"?"600 30px I":"50px A";cx.fillText(s==="AC"?s:s+"︎",x,y+2);});
+ // Brillo central.
+ const g=cx.createRadialGradient(X,Y,0,X,Y,R-260);g.addColorStop(0,`rgba(241,217,154,${.22*su(k)})`);g.addColorStop(1,"rgba(241,217,154,0)");cx.globalAlpha=vis;cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,R-262,0,6.283);cx.fill();
+ cx.restore();
+}
+function fondo(t){
+ cx.clearRect(0,0,1080,1920);
+ for(const e of E){const y=((e.y-12*t)%1920+1920)%1920;const tw=.35+.65*Math.abs(Math.sin(t*e.v+e.f));
+  cx.globalAlpha=tw*.9;cx.fillStyle=e.c?"#f1d99a":"#ffffff";cx.beginPath();cx.arc(e.x,y,e.r,0,6.283);cx.fill();}
+ cx.globalAlpha=1;rueda(t);
+}
+const TECLEO="सिंह राशि, वृश्चिक लग्न";
+window.pintar=t=>{
+ $("gancho").style.opacity=su(pr(t,0,.35))*(1-su(pr(t,t1-0.5,t1-0.05)));
+ $("g1").style.transform=`scale(${1+0.03*Math.sin(t*2.4)})`;
+ $("g2").style.opacity=su(pr(t,1,1.5));
+ $("velo").style.opacity=.7*su(pr(t,t1-0.6,t1));
+ $("mini").style.opacity=su(pr(t,t1,t1+.4))*(1-su(pr(t,tE-0.5,tE-0.1)));
+ T.forEach((a,i)=>{const b=i<3?T[i+1]:tD;const el=$("p"+(i+1));const k=pr(t,a-0.1,a+0.6);
+  el.style.opacity=ven(t,a-0.1,b-0.05,.3);
+  el.querySelector(".orbe").style.transform=`scale(${0.3+0.7*rebote(k)+0.03*Math.sin((t-a)*4)}) rotate(${(1-su(k))*-40}deg)`;
+  el.querySelector(".que").style.opacity=su(pr(t,a+0.5,a+0.9));
+  const c=$("c"+(i+1));const on=t>=a+0.3;const br=on?Math.max(0,1-(t-a-0.3)/1):0;
+  c.style.color=on?"#f1d99a":"rgba(241,217,154,.35)";c.style.borderColor=on?"#f1d99a":"rgba(241,217,154,.35)";
+  c.style.boxShadow=on?`0 0 ${20+50*br}px rgba(241,217,154,${.4+.5*br})`:"none";c.style.transform=`scale(${1+0.35*br})`;});
+ $("chips").style.opacity=ven(t,t1-0.1,tD+0.2,.4);
+ // Mismo signo, otra persona.
+ const d=ven(t,tD-0.1,tC-0.05,.35);$("dos").style.opacity=d;$("dosT").style.opacity=d;
+ ["pa","pb"].forEach((id,i)=>{const k=pr(t,tD+i*0.35,tD+0.6+i*0.35);$(id).style.transform=`translateY(${(1-su(k))*120}px) rotate(${(i?1:-1)*(3-3*su(k))}deg)`;$(id).style.opacity=su(k);});
+ $("dosB").style.opacity=Math.min(d,su(pr(t,tD+1.6,tD+2.1)));
+ // La carta.
+ const ca=ven(t,tC-0.1,tE-0.05,.4);$("cartaT").style.opacity=ca;$("cartaB").style.opacity=Math.min(ca,su(pr(t,tC+1.4,tC+1.9)));
+ // Llamado.
+ const c=su(pr(t,tE-0.1,tE+.35));$("cta").style.opacity=c;$("velo").style.opacity=Math.max(.7*su(pr(t,t1-0.6,t1)),.85*c);
+ const n=Math.floor(cl((t-tE-0.3)/0.07,0,TECLEO.length));$("tecleo").textContent=TECLEO.slice(0,n);
+ $("cur").style.opacity=(Math.floor(t*2.5)%2&&n<TECLEO.length)||n===0?1:0.15;
+ const r0=tE+0.3+TECLEO.length*0.07+0.3;const r=pr(t,r0,r0+.5);$("resp").style.opacity=su(r);$("resp").style.transform=`translateY(${(1-su(r))*40}px)`;
+ $("escribe").style.transform=`scale(${1+0.05*Math.sin((t-tE)*4.5)})`;
+ $("marca").style.opacity=(0.85*(1-ven(t,t1-0.1,tE))).toFixed(3);
+ fondo(t);
+};
+</script></body></html>

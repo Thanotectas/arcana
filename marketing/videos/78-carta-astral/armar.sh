@@ -2,11 +2,15 @@
 # Video 78 · Carta astral: tu signo es solo una parte (Sol, Luna, Ascendente, Venus) y «comenta tu signo y tu ascendente».
 
 
-# Uso: armar.sh  → 78-carta-astral.mp4
+# Uso: armar.sh [es | ar | hi]  → 78-carta-astral[-ar|-hi].mp4 (en hindi: Kundli, con lagna y rashi)
 set -euo pipefail
 IDIOMA="${1:-es}"; DIR="$(cd "$(dirname "$0")" && pwd)"; T="$(mktemp -d)"; CLIP="$DIR/clips/sibila.mp4"
 # Momentos de la voz (faster-whisper): «Tu Sol» «tu Luna» «tu Ascendente» «tu Venus» «Por eso» «Tu carta» «Comenta» duración
-M="5.82 8.06 10.52 13.32 15.48 19.52 25.18 30.40"; CAPAS_HTML=capas.html; SALIDA="$DIR/78-carta-astral.mp4"
+case "$IDIOMA" in
+ es) M="5.82 8.06 10.52 13.32 15.48 19.52 25.18 30.40"; CAPAS_HTML=capas.html; SALIDA="$DIR/78-carta-astral.mp4";;
+ ar) M="6.26 8.80 11.90 14.76 17.20 21.08 28.02 34.80"; CAPAS_HTML=capas-ar.html; SALIDA="$DIR/78-carta-astral-ar.mp4";;
+ hi) M="4.22 7.00 9.20 12.38 15.18 18.90 25.20 30.80"; CAPAS_HTML=capas-hi.html; SALIDA="$DIR/78-carta-astral-hi.mp4";;
+esac
 read -r F CAPAS <<< "$(python3 -c "
 v=[float(x)+0.2 for x in '$M'.split()]  # la voz entra 0,2 s después
 F=round(v[7]+1.4,2)
