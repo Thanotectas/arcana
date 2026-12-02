@@ -1,10 +1,13 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.miarcana.app",
       "sha256_cert_fingerprints": [
+        "96:6B:3A:28:06:84:6A:36:0B:25:07:7B:1C:FF:8F:DE:D6:78:34:05:A6:4D:40:08:9F:B6:D0:BA:B6:30:33:C7",
         "9F:D9:F9:21:E4:49:B5:C7:E7:14:5C:FD:02:84:EF:DB:88:6F:E5:E8:26:A2:C3:83:37:57:38:89:20:FC:B5:3C"
       ]
     }
