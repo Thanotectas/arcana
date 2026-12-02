@@ -349,7 +349,9 @@ export function EscenarioEnVivo({
     async (modo: "lectura" | "puente" | "relleno" | "cierre" | "estado" | "juego-estado" | "juego-fin", i = 0): Promise<Respuesta | null> => {
       try {
         // En vertical (TikTok) Sibila no nombra páginas, códigos ni otras redes: TikTok restringe los LIVE que sacan gente de la app.
-        const res = await fetch(`/api/en-vivo/siguiente?modo=${modo}&i=${i}${vertical ? "&tiktok=1" : ""}${idioma === "ar" ? "&idioma=ar" : ""}&clave=${encodeURIComponent(clave)}`, { cache: "no-store" });
+        // &red=facebook en la dirección del escenario: directo solo por Facebook (no espera a YouTube ni a Instagram).
+        const red = new URLSearchParams(window.location.search).get("red") === "facebook" ? "&red=facebook" : "";
+        const res = await fetch(`/api/en-vivo/siguiente?modo=${modo}&i=${i}${vertical ? "&tiktok=1" : ""}${idioma === "ar" ? "&idioma=ar" : ""}${red}&clave=${encodeURIComponent(clave)}`, { cache: "no-store" });
         if (res.status === 401) {
           setAviso("Clave del escenario inválida: copia otra vez la dirección desde /admin/en-vivo.");
           return null;

@@ -91,6 +91,11 @@ export default async function PaginaAdminEnVivo() {
         <p className="text-sm text-texto-suave">Esta dirección es secreta: quien la tenga puede mover la fila. Pégala en OBS como fuente de navegador.</p>
         <DireccionEscenario url={url} />
         <p className="text-sm text-texto-suave">
+          <strong className="text-oro-suave">Solo Facebook (horizontal, con música de fondo):</strong> no espera a YouTube ni a Instagram y las lecturas
+          «para todos» salen cada 5 minutos sin preguntas.
+        </p>
+        <DireccionEscenario url={`${url}&red=facebook&musica=15`} />
+        <p className="text-sm text-texto-suave">
           <strong className="text-oro-suave">Instagram en árabe (vertical 1080×1920):</strong> la pantalla y las frases de Sibila en árabe; cada lectura sale en el
           idioma de su pregunta. En OBS, el lienzo en 1080×1920 y la emisión con la URL y la clave que da instagram.com → Crear → Video en vivo.
         </p>

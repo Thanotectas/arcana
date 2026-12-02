@@ -69,7 +69,22 @@ export async function GET(request: NextRequest) {
   // En TikTok (?tiktok=1) no hay chat de YouTube, Facebook ni Instagram que leer: no se espera a esas redes
   // (si tardan, el escenario se queda «actualizando» entre lectura y lectura).
   const soloTikTok = q.get("tiktok") === "1";
-  const [chat, facebook, , instagram] = soloTikTok ? [null, null, null, null] : await Promise.all([
+  // ?red=facebook: directo solo por la página de Facebook. No se espera a YouTube ni a Instagram (cada uno podía
+  // tardar 8 s por vuelta y el escenario quedaba lento) y se da por hecho que está al aire, como en TikTok.
+  const soloFacebook = q.get("red") === "facebook";
+  const [chat, facebook, , instagram] = soloTikTok
+    ? [null, null, null, null]
+    : soloFacebook
+      ? await Promise.all([
+          null,
+          conLimite(sincronizarFacebook(admin).catch((e: unknown) => {
+            console.error("[en vivo] facebook:", e instanceof Error ? e.message : e);
+            return null;
+          }), "sincronizarFacebook"),
+          conLimite(sincronizarAvisoFacebook(admin).catch(() => null), "sincronizarAvisoFacebook"),
+          null,
+        ])
+      : await Promise.all([
     conLimite(sincronizarChat(admin).catch((e: unknown) => {
       console.error("[en vivo] chat:", e instanceof Error ? e.message : e);
       return null;
@@ -92,9 +107,9 @@ export async function GET(request: NextRequest) {
   // El relleno solo corre con un directo al aire (OBS abierto sin transmitir no gasta lecturas).
   // TikTok no tiene API de comentarios: con ?tiktok=1 se da por hecho que se está transmitiendo (el tope por noche limita).
   // El vivo en árabe es de Instagram, que sí avisa: allí el relleno espera a que el vivo esté al aire.
-  const alAire = Boolean(chat?.directo || facebook?.directo || instagram?.directo || (q.get("tiktok") === "1" && idioma !== "ar"));
+  const alAire = Boolean(chat?.directo || facebook?.directo || instagram?.directo || soloFacebook || (q.get("tiktok") === "1" && idioma !== "ar"));
   // Mercado de cada red (plan de redes): Instagram en árabe; TikTok (vertical) y Facebook solo en español; YouTube en varios idiomas.
-  const mercado = idioma === "ar" ? "ar" : q.get("tiktok") === "1" || (facebook?.directo && !chat?.directo) ? "es" : "multi";
+  const mercado = idioma === "ar" ? "ar" : q.get("tiktok") === "1" || soloFacebook || (facebook?.directo && !chat?.directo) ? "es" : "multi";
   // El juego empieza si se pidió desde el panel o, sin nadie en la fila, como relleno (cada 20 minutos como mucho).
   // Solo con el chat de YouTube al aire: las adivinanzas se leen de ese chat (en Facebook y TikTok nadie podría ganar).
   const juego = await juegoSiToca(admin, q.get("modo") === "relleno" && alAire && idioma === "es" && !soloTikTok && Boolean(chat?.directo)).catch((e: unknown) => {
@@ -107,7 +122,7 @@ export async function GET(request: NextRequest) {
   try {
     // En TikTok el servidor decide el relleno en cada pedido (cada pocos minutos de silencio), aunque el escenario
     // abierto en OBS sea una versión vieja que nunca pide «relleno» (así falló el directo del 29 de noviembre).
-    lectura = alAire && (q.get("modo") === "relleno" || (soloTikTok && idioma === "es"))
+    lectura = alAire && (q.get("modo") === "relleno" || ((soloTikTok || soloFacebook) && idioma === "es"))
       ? await lecturaDeRelleno(admin, mercado, q.get("modo") !== "relleno")
       : await siguienteLectura(admin);
   } catch (e) {
