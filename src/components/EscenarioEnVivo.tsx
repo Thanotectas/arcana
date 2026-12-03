@@ -293,15 +293,25 @@ export function EscenarioEnVivo({
   const contexto = useRef<AudioContext | null>(null);
   const desbloquear = useRef<(() => void) | null>(null);
 
-  // Música de Arcana (original, en bucle). Durante una lectura baja a menos de la mitad para que se entienda la voz.
+  // Música de Arcana (original): alterna «Mira tu cielo», la canción de Sibila en el idioma del vivo, con la pista
+  // instrumental. Durante una lectura baja para que se entienda la voz (la canción, que tiene voz, baja más).
   const musicaRef = useRef<HTMLAudioElement | null>(null);
+  const [suenaCancion, setSuenaCancion] = useState(true);
   const bajarMusica = Boolean(lectura || subtitulo) || cierre === "fin";
   useEffect(() => {
     if (!musica) return;
-    const pista = new Audio("/marca/musica/arcana-escenario.mp3");
-    pista.loop = true;
+    const pistas = [`/marca/musica/mira-tu-cielo-${idioma}.mp3`, "/marca/musica/arcana-escenario.mp3"];
+    let n = 0;
+    const pista = new Audio(pistas[0]);
     pista.volume = 0;
     musicaRef.current = pista;
+    const siguiente = () => {
+      n = (n + 1) % pistas.length;
+      pista.src = pistas[n];
+      setSuenaCancion(n === 0);
+      void pista.play().catch(() => null);
+    };
+    pista.addEventListener("ended", siguiente);
     // Si el navegador no deja sonar sin un clic, se reintenta con cualquier toque y cada pocos segundos.
     const intentar = () => {
       if (pista.paused) void pista.play().catch(() => null);
@@ -314,14 +324,15 @@ export function EscenarioEnVivo({
       clearInterval(id);
       window.removeEventListener("pointerdown", intentar);
       window.removeEventListener("keydown", intentar);
+      pista.removeEventListener("ended", siguiente);
       pista.pause();
       musicaRef.current = null;
     };
-  }, [musica]);
+  }, [musica, idioma]);
   useEffect(() => {
     const pista = musicaRef.current;
     if (!pista || !musica) return;
-    const meta = Math.min(1, musica * (bajarMusica ? (cierre === "fin" ? 0.3 : 0.4) : 1));
+    const meta = Math.min(1, musica * (bajarMusica ? (cierre === "fin" ? 0.3 : suenaCancion ? 0.15 : 0.4) : 1));
     // Cambio de volumen suave (unos 2 segundos).
     const id = setInterval(() => {
       const paso = (meta - pista.volume) * 0.15;
@@ -331,7 +342,7 @@ export function EscenarioEnVivo({
       } else pista.volume = Math.min(1, Math.max(0, pista.volume + paso));
     }, 100);
     return () => clearInterval(id);
-  }, [musica, bajarMusica, cierre]);
+  }, [musica, bajarMusica, cierre, suenaCancion]);
 
   useEffect(() => {
     const id = setInterval(() => setInstruccion((n) => (n + 1) % tx.instrucciones.length), 7000);
