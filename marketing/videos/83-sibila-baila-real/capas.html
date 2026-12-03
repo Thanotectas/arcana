@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:AR;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:HI;src:url(fuentes/NotoSansDevanagari.woff2)}
+@font-face{font-family:Z;src:url(/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+*{font-variant-numeric:lining-nums;box-sizing:border-box}
+#sa{position:absolute;left:0;right:0;top:0;height:560px;background:linear-gradient(180deg,rgba(12,6,24,.7),rgba(12,6,24,0))}
+#sb{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(0deg,rgba(12,6,24,.85),rgba(12,6,24,.35) 60%,rgba(12,6,24,0))}
+#titulo{position:absolute;left:0;right:0;top:150px;text-align:center;opacity:0}
+#t0{font-family:I;font-size:30px;letter-spacing:.4em;color:#f1d99a;text-shadow:0 2px 12px #000}
+#t1{font-family:C;font-size:110px;color:#fff6df;text-shadow:0 0 50px rgba(241,217,154,.6),0 6px 24px #000;line-height:1.1}
+body.ar #t1{font-family:AR;font-size:92px;line-height:1.4}
+body.hi #t1{font-family:HI;font-size:84px;line-height:1.4}
+#signo{position:absolute;left:0;right:0;top:170px;text-align:center;opacity:0}
+#sg{font-family:Z;font-size:200px;line-height:1;color:#ffe9b0;text-shadow:0 0 40px rgba(255,210,120,.95),0 0 90px rgba(241,217,154,.7),0 6px 20px #000}
+#sn{font-family:C;font-size:80px;color:#fff6df;text-shadow:0 0 30px rgba(241,217,154,.6),0 4px 16px #000;margin-top:6px}
+body.ar #sn{font-family:AR;font-size:70px}
+body.hi #sn{font-family:HI;font-size:66px}
+#letra{position:absolute;left:60px;right:60px;top:1470px;text-align:center}
+.lin{position:absolute;left:0;right:0;top:0;font-family:C;font-size:70px;line-height:1.2;opacity:0}
+body.ar .lin{font-family:AR;font-size:62px;line-height:1.6;direction:rtl}
+body.hi .lin{font-family:HI;font-size:58px;line-height:1.55}
+.lin .r{position:relative}
+.lin .base{color:rgba(255,255,255,.55);text-shadow:0 3px 14px #000}
+.lin .lleno{position:absolute;left:0;right:0;top:0;color:#ffe2a0;text-shadow:0 0 24px rgba(241,217,154,.8),0 3px 14px #000;clip-path:inset(0 100% 0 0)}
+body.ar .lin .lleno{clip-path:inset(0 0 0 100%)}
+#cierre{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(30,14,56,.55),rgba(10,5,20,.92) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#cz{font-family:Z;font-size:52px;letter-spacing:.35em;color:#f1d99a;opacity:.9;text-shadow:0 0 20px rgba(241,217,154,.6)}
+#cm{font-family:I;font-size:96px;letter-spacing:.32em;color:#f1d99a;margin-top:40px;text-shadow:0 0 50px rgba(241,217,154,.6),0 6px 24px #000;padding-left:.32em}
+#cs{font-family:C;font-size:84px;color:#fff6df;margin-top:18px;text-shadow:0 4px 20px #000}
+#cc{font-family:C;font-size:52px;color:#e9dcff;margin-top:14px;font-style:italic}
+body.ar #cc{font-family:AR;font-style:normal}
+body.hi #cc{font-family:HI;font-style:normal}
+#cu{margin-top:60px;padding:24px 56px;border-radius:999px;border:2px solid rgba(241,217,154,.8);font-family:I;font-size:48px;color:#fff;background:rgba(14,8,34,.6)}
+</style></head><body>
+<div id="sa"></div><div id="sb"></div>
+<div id="titulo"><div id="t0">SIBILA · ARCANA</div><div id="t1"></div></div>
+<div id="signo"><div id="sg"></div><div id="sn"></div></div>
+<div id="letra"></div>
+<div id="cierre"><div id="cz">♈♉♊♋♌♍♎♏♐♑♒♓</div><div id="cm">ARCANA</div><div id="cs">Sibila</div><div id="cc"></div><div id="cu">miarcana.com</div></div>
+<script>
+// #idioma,inicioCierre,fin
+const [idioma,tCi,tF,OFF]=decodeURIComponent(location.hash.slice(1)).split(",").map((x,i)=>i?Number(x):x);
+const GL="♈♉♊♋♌♍♎♏♐♑♒♓".split("");
+const D={
+ es:{tit:"Mira tu cielo",fin:41.5,
+  nom:["Aries","Tauro","Géminis","Cáncer","Leo","Virgo","Libra","Escorpio","Sagitario","Capricornio","Acuario","Piscis"],
+  sig:[9.6,10.9,12.1,13.1,14.4,15.7,16.8,17.4,18.2,19.5,20.5,21.1],
+  L:[[3.9,"Cuando cae la noche<br>y se enciende el cielo"],[7.1,"doce luces bailan,<br>despiertan tu sueño"],[9.6,"Aries de fuego,<br>Tauro de tierra"],[12.1,"Géminis vuela,<br>Cáncer te espera…"],[14.4,"Leo que brilla,<br>Virgo que cuida"],[16.8,"Libra, Escorpio,<br>Sagitario"],[19.5,"Capricornio,<br>Acuario y Piscis"],
+     [22.8,"Mira tu cielo,<br>ahí brilla tu estrella"],[27.6,"gira conmigo,<br>la noche es eterna"],[32.5,"Doce señales<br>te llaman por nombre"],[37.0,"mira tu cielo…<br>el cielo responde"]]},
+ ar:{tit:"شوف سماك",fin:43.8,
+  nom:["الحمل","الثور","الجوزاء","السرطان","الأسد","العذراء","الميزان","العقرب","القوس","الجدي","الدلو","الحوت"],
+  sig:[9.3,10.6,11.9,13.9,15.7,16.9,19.1,20.3,21.1,21.8,22.6,23.3],
+  L:[[3.3,"لمّا يحلّ الليل<br>وتضوي السما"],[6.8,"اثنا عشر نجم<br>ترقص حولنا"],[9.3,"الحمل نار،<br>والثور أرض"],[11.9,"الجوزاء تطير،<br>والسرطان ينتظر…"],[15.7,"الأسد يلمع،<br>والعذراء تحرس"],[19.1,"الميزان، العقرب، القوس"],[21.8,"الجدي، الدلو، والحوت"],
+     [25.0,"شوف سماك،<br>نجمك يلمع"],[30.0,"دور معايا،<br>الليل ما يخلص"],[35.3,"اثنا عشر برج<br>تناديك باسمك"],[39.8,"شوف سماك…<br>والسما تجاوبك"]]},
+ hi:{tit:"देखो अपना आसमाँ",fin:43.8,
+  nom:["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुंभ","मीन"],
+  sig:[10.1,11.3,12.6,13.5,15.0,16.1,17.5,18.1,20.8,21.5,22.1,22.8],
+  L:[[4.3,"जब रात ढले<br>और आसमाँ जागे"],[7.7,"बारह सितारे झूमें,<br>नाचें आगे"],[10.1,"मेष है अग्नि,<br>वृषभ है धरती"],[12.6,"मिथुन उड़े,<br>कर्क राह तकती…"],[15.0,"सिंह चमके,<br>कन्या संभाले"],[17.5,"तुला, वृश्चिक…<br>कन्या संभाले"],[19.9,"तुला, वृश्चिक,<br>धनु, मकर"],[22.1,"कुंभ और मीन निराले"],
+     [24.2,"देखो अपना आसमाँ,<br>चमके तेरा तारा"],[29.3,"संग मेरे झूमो,<br>रात है ये सारी"],[34.1,"बारह राशियाँ<br>पुकारें तेरा नाम"],[38.5,"देखो अपना आसमाँ…<br>आसमाँ देगा जवाब"]]}}[idioma];
+document.body.className=idioma;
+const $=id=>document.getElementById(id);
+$("t1").textContent=D.tit;$("cc").textContent="«"+D.tit+"»";
+$("letra").innerHTML=D.L.map(([t,x],i)=>`<div class="lin" id="l${i}">${x.split("<br>").map(r=>`<div class="r"><div class="base">${r}</div><div class="lleno">${r}</div></div>`).join("")}</div>`).join("");
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.3)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+window.pintar=t0=>{const t=t0+OFF;
+ $("titulo").style.opacity=ven(t0,0.2,1.6,.4);
+ $("t1").style.transform=`scale(${0.9+0.1*su(pr(t0,0.2,1.2))})`;
+ // signos: cada uno destella al nombrarse
+ let k=-1;for(let i=0;i<12;i++)if(t>=D.sig[i]-0.1)k=i;
+ if(k>=0&&t<D.sig[11]+1.4&&!OFF){const a=D.sig[k]-0.1,b=k<11?D.sig[k+1]-0.1:D.sig[11]+1.4;
+  $("sg").textContent=GL[k];$("sn").textContent=D.nom[k];
+  $("signo").style.opacity=Math.min(su(pr(t,a,a+0.15)),k<11?1:1-su(pr(t,b-0.4,b)));
+  const p=rebote(pr(t,a,a+0.35));$("sg").style.transform=`scale(${0.5+0.5*p})`;
+  $("sg").style.textShadow=`0 0 ${40+60*(1-pr(t,a,a+0.6))}px rgba(255,210,120,.95),0 0 90px rgba(241,217,154,.7),0 6px 20px #000`;
+ }else $("signo").style.opacity=0;
+ // letra karaoke
+ for(let i=0;i<D.L.length;i++){const a=D.L[i][0]-0.15,b=i<D.L.length-1?D.L[i+1][0]-0.15:D.fin+0.6;const el=$("l"+i);
+  el.style.opacity=(t0<tCi&&D.L[i][0]>=OFF+0.5)?ven(t,a,b,.2):0;
+  const g=pr(t,a+0.1,Math.min(b-0.25,a+0.1+(b-a)*0.85));const rs=el.querySelectorAll(".lleno");const n=rs.length;
+  rs.forEach((r,j)=>{const f=cl(g*n-j)*100;r.style.clipPath=idioma==="ar"?`inset(0 0 0 ${100-f}%)`:`inset(0 ${100-f}% 0 0)`;});}
+ // cierre
+ const c=su(pr(t0,tCi,tCi+0.8));$("cierre").style.opacity=c;$("sb").style.opacity=1-c;
+ $("cm").style.transform=`scale(${0.85+0.15*su(pr(t0,tCi+0.2,tCi+1.0))})`;
+ $("cs").style.opacity=su(pr(t0,tCi+0.5,tCi+1.0));$("cc").style.opacity=su(pr(t0,tCi+0.8,tCi+1.3));$("cu").style.opacity=su(pr(t0,tCi+1.1,tCi+1.6));
+ $("cz").style.opacity=0.9*su(pr(t0,tCi+0.3,tCi+1.2));
+};
+</script></body></html>
