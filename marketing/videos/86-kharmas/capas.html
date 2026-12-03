@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:HI;src:url(fuentes/NotoSansDevanagari.woff2)}
+@font-face{font-family:Z;src:url(/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+*{box-sizing:border-box}
+canvas{position:absolute;inset:0}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(30,14,10,.45),rgba(14,8,6,.9) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(180deg,rgba(14,8,6,.85),rgba(14,8,6,0))}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000;font-family:HI}
+#titulo{top:190px}
+#t0{font-size:150px;line-height:1.25;color:#fff3d6;text-shadow:0 0 60px rgba(255,180,90,.6),0 6px 24px #000}
+#t1{font-size:58px;color:#ffe2b0;margin-top:4px}
+#t2{display:inline-block;margin-top:24px;padding:12px 40px;border-radius:999px;border:2px solid rgba(255,200,120,.7);font-size:44px;color:#fff3d6;background:rgba(30,14,8,.6)}
+#arriba{top:180px;opacity:0}
+#a0{font-size:44px;color:#ffcf8f}
+#a1{font-size:84px;line-height:1.3;color:#fff3d6}
+#lista{position:absolute;left:110px;right:110px;top:640px;display:flex;flex-direction:column;gap:34px;opacity:0}
+.it{display:flex;align-items:center;gap:30px;padding:26px 34px;border-radius:30px;background:rgba(30,14,8,.8);border:2px solid rgba(255,200,120,.45);box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0}
+.it .e{font-size:84px;width:110px;text-align:center}
+.it .t{font-family:HI;font-size:62px;color:#fff3d6;position:relative}
+.it.no .t::after{content:"";position:absolute;left:-6px;right:-6px;top:52%;height:6px;background:#ff8a6a;border-radius:3px;transform-origin:left;transform:scaleX(var(--x,0))}
+.it.si{border-color:rgba(160,230,170,.6)}
+#cta{top:540px;opacity:0}
+#c0{font-size:96px;line-height:1.3;color:#fff3d6;text-shadow:0 0 60px rgba(255,190,110,.55),0 6px 24px #000}
+#boton{display:inline-block;margin-top:46px;padding:30px 60px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:I;font-size:52px;box-shadow:0 0 60px rgba(241,217,154,.6),0 12px 30px rgba(0,0,0,.5)}
+#c1{margin-top:36px;font-size:46px;color:#ffe2b0}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#ffe9d0;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div>
+<div id="titulo" class="c"><div id="t0">खरमास</div><div id="t1">सूर्य धनु राशि में ☀️</div><div id="t2">16 दिसंबर के आसपास → मकर संक्रांति</div></div>
+<div id="arriba" class="c"><div id="a0"></div><div id="a1"></div></div>
+<div id="lista"></div>
+<div id="cta" class="c"><div id="c0">आपकी कुंडली के लिए<br>खरमास क्या कहता है?</div><div id="boton">miarcana.com/hi/kundli</div><div id="c1">सिबिला आपकी कुंडली पढ़ती है ✨</div></div>
+<span style="position:absolute;left:-9999px;font-family:Z">♈♉♊♋♌♍♎♏♐♑♒♓</span>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #tMakar,tParampara,tShadi,tGriha,tNaye,tPar,tYojana,tPurana,tSankranti,tKundli,fin
+const [tM,tP,t1,t2,t3,tR,u1,u2,u3,tK,tF]=decodeURIComponent(location.hash.slice(1)).split(",").map(Number);
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.35)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+const NO=[["💍","शादी",t1],["🏠","गृह प्रवेश",t2],["🚀","नए बड़े काम",t3]];
+const SI=[["📝","योजना बनाइए",u1],["✅","पुराना पूरा कीजिए",u2],["🌅","संक्रांति पर नई शुरुआत",u3]];
+function lista(items,cls){$("lista").innerHTML=items.map(([e,t],i)=>`<div class="it ${cls}" id="i${i}"><div class="e">${e}</div><div class="t">${t}</div></div>`).join("");}
+let modo="";
+// rueda: el Sol entra en Dhanu
+const GL="♈♉♊♋♌♍♎♏♐♑♒♓".split("");
+const cv=$("cv"),cx=cv.getContext("2d");
+let sem=3;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const EST=[...Array(90)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:.8+rnd()*2,f:rnd()*6.28}));
+function dibujar(t){cx.clearRect(0,0,1080,1920);
+ for(const e of EST){cx.globalAlpha=.2+.45*Math.abs(Math.sin(t*1.1+e.f));cx.fillStyle="#ffe6c0";cx.beginPath();cx.arc(e.x,e.y,e.r,0,6.283);cx.fill();}
+ const k=ven(t,0.3,tM-0.1,.5);if(k<=0){cx.globalAlpha=1;return;}
+ const X=540,Y=1180,R=330;cx.globalAlpha=k;
+ cx.strokeStyle="rgba(255,210,140,.7)";cx.lineWidth=4;cx.beginPath();cx.arc(X,Y,R,0,6.283);cx.stroke();
+ cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,R-80,0,6.283);cx.stroke();
+ cx.font="64px Z";const T=s=>s+"\uFE0E";cx.textAlign="center";cx.textBaseline="middle";
+ for(let i=0;i<12;i++){const a=-Math.PI/2+(i+0.5)*Math.PI/6;const on=i===8;cx.fillStyle=on?`rgba(255,220,150,${0.6+0.4*su(pr(t,3.0,4.0))})`:"rgba(255,235,210,.75)";
+  if(on){cx.save();cx.shadowColor="rgba(255,190,90,.9)";cx.shadowBlur=30*su(pr(t,3.0,4.0));}
+  cx.fillText(T(GL[i]),X+Math.cos(a)*(R-40),Y+Math.sin(a)*(R-40));if(on)cx.restore();
+  const b=-Math.PI/2+i*Math.PI/6;cx.strokeStyle="rgba(255,210,140,.35)";cx.beginPath();cx.moveTo(X+Math.cos(b)*(R-80),Y+Math.sin(b)*(R-80));cx.lineTo(X+Math.cos(b)*R,Y+Math.sin(b)*R);cx.stroke();}
+ // el Sol avanza de Vrishchika (7) a Dhanu (8)
+ const ang=-Math.PI/2+(7.2+1.3*su(pr(t,1.0,4.2)))*Math.PI/6;const sx=X+Math.cos(ang)*(R+70),sy=Y+Math.sin(ang)*(R+70);
+ const g=cx.createRadialGradient(sx,sy,0,sx,sy,90);g.addColorStop(0,"rgba(255,230,150,1)");g.addColorStop(.35,"rgba(255,170,60,.9)");g.addColorStop(1,"rgba(255,140,40,0)");cx.fillStyle=g;cx.beginPath();cx.arc(sx,sy,90,0,6.283);cx.fill();
+ cx.globalAlpha=1;}
+window.pintar=t=>{
+ $("titulo").style.opacity=su(pr(t,0,.4))*(1-su(pr(t,tM-0.35,tM)));
+ $("t0").style.transform=`scale(${0.9+0.1*su(pr(t,0,.8))})`;
+ $("velo").style.opacity=.78*su(pr(t,tM-0.5,tM));
+ // bloque 1 (lo que se pospone) y bloque 2 (lo que sí)
+ const b1=t<tR-0.2;const m=b1?"no":"si";if(m!==modo){modo=m;lista(b1?NO:SI,m);}
+ if(b1){$("a0").textContent="मकर संक्रांति तक · पूरा एक महीना";$("a1").innerHTML="परंपरा में टाले जाते हैं";}
+ else{$("a0").textContent="पर यह रुकने का नहीं…";$("a1").innerHTML="भीतर देखने का समय है ✨";}
+ $("arriba").style.opacity=Math.max(ven(t,tM,tR-0.2,.35),ven(t,tR-0.2,tK-0.05,.35));
+ $("a1").style.opacity=b1?su(pr(t,tP-0.1,tP+0.4)):1;
+ $("lista").style.opacity=Math.max(ven(t,t1-0.3,tR-0.2,.3),ven(t,u1-0.3,tK-0.05,.3));
+ (b1?NO:SI).forEach(([,,ti],i)=>{const el=$("i"+i);if(!el)return;const k=pr(t,ti-0.1,ti+0.4);el.style.opacity=su(k);el.style.transform=`translateX(${(1-rebote(k))*-80}px)`;
+  if(b1)el.style.setProperty("--x",String(su(pr(t,ti+0.5,ti+0.9))));});
+ const c=su(pr(t,tK-0.1,tK+0.4));$("cta").style.opacity=c;$("velo").style.opacity=Math.max(.78*su(pr(t,tM-0.5,tM)),.85*c);
+ $("boton").style.opacity=su(pr(t,tK+0.6,tK+0.9));$("boton").style.transform=`scale(${(0.7+0.3*rebote(pr(t,tK+0.6,tK+1.1)))*(1+0.04*Math.sin((t-tK)*5))})`;
+ $("c1").style.opacity=su(pr(t,tK+1.2,tK+1.6));
+ $("marca").style.opacity=(0.85*(1-ven(t,tM-0.1,tK))).toFixed(3);
+ dibujar(t);
+};
+</script></body></html>

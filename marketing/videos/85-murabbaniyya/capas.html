@@ -1,0 +1,91 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:AR;src:url(fuentes/NotoNaskhArabic.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+*{box-sizing:border-box}
+canvas{position:absolute;inset:0}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(8,10,30,.55),rgba(5,6,18,.93) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(180deg,rgba(6,6,20,.85),rgba(6,6,20,0))}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000;font-family:AR;direction:rtl}
+#titulo{top:200px}
+#t0{font-size:150px;line-height:1.3;color:#fff6df;text-shadow:0 0 60px rgba(160,200,255,.55),0 6px 24px #000}
+#t1{font-size:64px;color:#dfe9ff;margin-top:6px}
+#t2{display:inline-block;margin-top:26px;padding:12px 40px;border-radius:999px;border:2px solid rgba(190,215,255,.7);font-size:48px;color:#e8f0ff;background:rgba(8,12,36,.6)}
+#arriba{top:150px;opacity:0}
+#a0{font-size:46px;color:#bcd2ff}
+#a1{font-size:84px;line-height:1.35;color:#fff6df}
+#etq{position:absolute;inset:0;pointer-events:none}
+.e{position:absolute;transform:translate(-50%,-50%);font-family:AR;font-size:58px;color:#fff6df;text-shadow:0 0 18px rgba(0,0,0,.9),0 0 30px rgba(0,0,0,.8);white-space:nowrap;opacity:0}
+#cal{position:absolute;left:60px;right:60px;top:1420px;display:flex;gap:14px;direction:rtl;opacity:0}
+.seg{flex:1;border-radius:22px;padding:16px 10px;text-align:center;background:rgba(10,14,40,.78);border:2px solid rgba(190,215,255,.35)}
+.seg .n{font-family:AR;font-size:46px;color:#fff6df}
+.seg .d{font-family:AR;font-size:34px;color:#bcd2ff}
+#medio{top:700px;opacity:0}
+#m0{font-size:92px;line-height:1.4;color:#fff6df}
+#cta{top:520px;opacity:0}
+#c0{font-size:110px;line-height:1.35;color:#fff6df;text-shadow:0 0 60px rgba(241,217,154,.6),0 6px 24px #000}
+#c1{font-size:56px;color:#f1d99a;margin-top:10px}
+#boton{display:inline-block;margin-top:46px;padding:30px 60px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:I;font-size:52px;direction:ltr;box-shadow:0 0 60px rgba(241,217,154,.6),0 12px 30px rgba(0,0,0,.5)}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div>
+<div id="titulo" class="c"><div id="t0">المربعانية</div><div id="t1">أربعون ليلة… الأبرد في السنة ❄️</div><div id="t2">٧ ديسمبر ← ١٥ يناير</div></div>
+<div id="arriba" class="c"><div id="a0">في تقويم النجوم القديم</div><div id="a1">ثلاثة نجوم من برج العقرب ♏</div></div>
+<div id="etq"><div class="e" id="e-iklil">الإكليل</div><div class="e" id="e-qalb">القلب</div><div class="e" id="e-shawla">الشولة</div></div>
+<div id="cal"><div class="seg" id="s1"><div class="n">الإكليل</div><div class="d">١٣ ليلة</div></div><div class="seg" id="s2"><div class="n">القلب</div><div class="d">١٣ ليلة</div></div><div class="seg" id="s3"><div class="n">الشولة</div><div class="d">١٣ ليلة</div></div></div>
+<div id="medio" class="c"><div id="m0"></div></div>
+<div id="cta" class="c"><div id="c0">وأنت… ما هو نجمك؟</div><div id="c1">اكتب اسمك وأقرأ لك قيمته بحساب الجمل ✨</div><div id="boton">miarcana.com/ar/abjad</div></div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #tCalendario,tIklil,tQalb,tShawla,tAqrab,tAjdad,tNajmak,tAbjad,fin
+const [tC,tI,tQ,tS,tA,tJ,tN,tB,tF]=decodeURIComponent(location.hash.slice(1)).split(",").map(Number);
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.35)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+// Escorpión (AR en horas, Dec en grados), proyectado a la pantalla
+const S={b:[16.09,-19.8,2.6],d:[16.0,-22.6,2.3],p:[15.98,-26.1,2.9],s:[16.35,-25.6,2.9],a:[16.49,-26.4,1.0],t:[16.6,-28.2,2.8],e:[16.84,-34.3,2.3],m:[16.86,-38.0,3.0],z:[16.91,-42.4,3.6],h:[17.2,-43.2,3.3],th:[17.62,-43.0,1.9],i:[17.79,-40.1,3.0],k:[17.71,-39.0,2.4],l:[17.56,-37.1,1.6],u:[17.51,-37.3,2.7]};
+const P={};for(const k in S){const [ra,de,mg]=S[k];P[k]={x:900-(ra-15.9)*400,y:470+(-de-19)*29,r:Math.max(3,11-mg*2.4)};}
+const LIN=[["b","d"],["d","p"],["d","s"],["s","a"],["a","t"],["t","e"],["e","m"],["m","z"],["z","h"],["h","th"],["th","i"],["i","k"],["k","l"],["l","u"]];
+const GRUPO={iklil:["b","d","p"],qalb:["a"],shawla:["l","u"]};
+let sem=5;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const EST=[...Array(140)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:.8+rnd()*2,f:rnd()*6.28}));
+const cv=$("cv"),cx=cv.getContext("2d");
+function luz(x,y,r,col,k){const g=cx.createRadialGradient(x,y,0,x,y,r*6);g.addColorStop(0,col);g.addColorStop(1,"rgba(0,0,0,0)");cx.globalAlpha=k;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r*6,0,6.283);cx.fill();cx.globalAlpha=1;}
+function dibujar(t){cx.clearRect(0,0,1080,1920);
+ for(const e of EST){cx.globalAlpha=.2+.5*Math.abs(Math.sin(t*1.1+e.f));cx.fillStyle="#dfe9ff";cx.beginPath();cx.arc(e.x,e.y,e.r,0,6.283);cx.fill();}
+ cx.globalAlpha=1;
+ const k=ven(t,tC-0.2,tN-0.1,.5);if(k<=0)return;
+ // líneas que se trazan
+ const kl=su(pr(t,tC,tI));
+ cx.strokeStyle=`rgba(200,225,255,${0.85*k})`;cx.lineWidth=4;
+ LIN.forEach(([a,b],i)=>{const f=cl(kl*LIN.length-i);if(f<=0)return;const A=P[a],B=P[b];cx.beginPath();cx.moveTo(A.x,A.y);cx.lineTo(A.x+(B.x-A.x)*f,A.y+(B.y-A.y)*f);cx.stroke();});
+ for(const kk in P){const p=P[kk];let col="rgba(230,240,255,1)",brillo=.9;
+  const g=kk==="a"?"qalb":GRUPO.iklil.includes(kk)?"iklil":GRUPO.shawla.includes(kk)?"shawla":null;
+  const tg={iklil:tI,qalb:tQ,shawla:tS}[g];
+  if(g){const on=pr(t,tg-0.1,tg+0.4);brillo=.5+1.2*su(on)*(1+0.25*Math.sin(t*4));if(kk==="a")col="rgba(255,120,90,1)";else col="rgba(255,236,170,1)";}
+  luz(p.x,p.y,p.r*(g?1.4:1),col,Math.min(1,brillo)*k);cx.globalAlpha=k;cx.fillStyle=kk==="a"?"#ffb59a":"#fffaf0";cx.beginPath();cx.arc(p.x,p.y,p.r*1.15,0,6.283);cx.fill();cx.globalAlpha=1;}
+}
+const POS={iklil:{x:P.d.x+150,y:P.d.y-10},qalb:{x:P.a.x+170,y:P.a.y},shawla:{x:P.l.x-50,y:P.l.y-90}};
+for(const g in POS){const el=$("e-"+g);el.style.left=POS[g].x+"px";el.style.top=POS[g].y+"px";}
+window.pintar=t=>{
+ $("titulo").style.opacity=su(pr(t,0,.4))*(1-su(pr(t,tC-0.35,tC)));
+ $("t0").style.transform=`scale(${0.9+0.1*su(pr(t,0,.8))})`;
+ $("velo").style.opacity=.8*su(pr(t,tC-0.5,tC));
+ $("arriba").style.opacity=ven(t,tC,tJ-0.05,.4);
+ $("a1").style.opacity=su(pr(t,tA-0.1,tA+0.4));
+ for(const [g,tg] of [["iklil",tI],["qalb",tQ],["shawla",tS]]){const el=$("e-"+g);el.style.opacity=ven(t,tg-0.1,tJ-0.05,.3);el.style.transform=`translate(-50%,-50%) scale(${0.6+0.4*rebote(pr(t,tg-0.1,tg+0.4))})`;}
+ $("cal").style.opacity=ven(t,tI-0.2,tJ-0.05,.4);
+ [["s1",tI],["s2",tQ],["s3",tS]].forEach(([s,tg])=>{const k=su(pr(t,tg-0.1,tg+0.4));$(s).style.borderColor=`rgba(${k?255:190},${k?220:215},${k?150:255},${0.35+0.6*k})`;$(s).style.boxShadow=`0 0 ${30*k}px rgba(241,217,154,${0.5*k})`;});
+ // medio
+ $("m0").innerHTML="أجدادنا كانوا يقرؤون<br>السماء ليعرفوا ما يأتي ✨";
+ $("medio").style.opacity=ven(t,tJ,tN-0.05,.35);
+ const c=su(pr(t,tN-0.1,tN+0.4));$("cta").style.opacity=c;$("velo").style.opacity=Math.max(.8*su(pr(t,tC-0.5,tC)),.85*c);
+ $("c1").style.opacity=su(pr(t,tB-0.1,tB+0.4));
+ $("boton").style.opacity=su(pr(t,tB+0.4,tB+0.8));$("boton").style.transform=`scale(${(0.7+0.3*rebote(pr(t,tB+0.4,tB+0.9)))*(1+0.04*Math.sin((t-tB)*5))})`;
+ $("marca").style.opacity=(0.85*(1-ven(t,tC-0.1,tN))).toFixed(3);
+ dibujar(t);
+};
+</script></body></html>
