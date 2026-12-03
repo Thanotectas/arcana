@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:AR;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:HI;src:url(fuentes/NotoSansDevanagari.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+canvas{position:absolute;inset:0}
+*{font-variant-numeric:lining-nums;box-sizing:border-box}
+body.ar .tx{font-family:AR!important;direction:rtl}
+body.hi .tx{font-family:HI!important}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(16,8,26,.3),rgba(16,8,26,.85) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:720px;background:linear-gradient(180deg,rgba(16,8,26,.85),rgba(16,8,26,.35) 60%,rgba(16,8,26,0))}
+#sb{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(0deg,rgba(16,8,26,.9),rgba(16,8,26,.4) 60%,rgba(16,8,26,0));opacity:0}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+#gancho{top:180px}
+#g1{font-family:C;font-size:118px;line-height:1.05;color:#fff6df;text-shadow:0 0 60px rgba(241,217,154,.5),0 6px 24px #000}
+body.ar #g1,body.hi #g1{font-size:96px;line-height:1.35}
+#gratis{top:190px;opacity:0}
+#r0{font-family:I;font-size:40px;letter-spacing:.3em;color:#f1d99a}
+body.ar #r0,body.hi #r0{letter-spacing:0;font-size:54px}
+#r1{display:inline-block;margin-top:22px;padding:18px 70px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:C;font-size:120px;line-height:1.05;box-shadow:0 0 70px rgba(241,217,154,.6),0 12px 30px rgba(0,0,0,.5)}
+body.ar #r1,body.hi #r1{font-size:96px;line-height:1.4}
+#paso{top:170px;opacity:0;font-family:C;font-size:96px;line-height:1.1;color:#fff6df}
+body.ar #paso,body.hi #paso{font-size:80px;line-height:1.4}
+#mesa{position:absolute;inset:0;opacity:0}
+.carta{position:absolute;left:390px;top:820px;width:300px;height:450px;transform-style:preserve-3d;perspective:1600px}
+.carta .cara{position:absolute;inset:0;border-radius:22px;overflow:hidden;backface-visibility:hidden;box-shadow:0 20px 50px rgba(0,0,0,.7);border:3px solid rgba(241,217,154,.7)}
+.carta .cara img{width:100%;height:100%;object-fit:cover;display:block}
+.carta .frente{transform:rotateY(180deg)}
+#nombre{top:150px;opacity:0}
+#n0{font-family:I;font-size:36px;letter-spacing:.3em;color:#f1d99a}
+body.ar #n0,body.hi #n0{letter-spacing:0;font-size:48px}
+#n1{font-family:C;font-size:130px;line-height:1.05;color:#fff6df;margin-top:10px;text-shadow:0 0 60px rgba(241,217,154,.6),0 6px 24px #000}
+body.ar #n1,body.hi #n1{font-size:110px;line-height:1.35}
+#msg{position:absolute;left:90px;right:90px;top:1440px;opacity:0;border-radius:40px;padding:36px 44px;text-align:center;background:linear-gradient(180deg,rgba(28,16,64,.9),rgba(14,8,34,.93));border:3px solid rgba(241,217,154,.6);box-shadow:0 0 60px rgba(241,217,154,.25),0 20px 60px rgba(0,0,0,.6)}
+#m0{font-family:C;font-size:66px;line-height:1.15;color:#fff3c7}
+body.ar #m0,body.hi #m0{font-size:54px;line-height:1.5}
+#m1{margin-top:18px;font-family:I;font-size:34px;color:#b9a8e6}
+body.ar #m1,body.hi #m1{font-size:40px}
+#cta{top:430px;opacity:0}
+#c0{font-family:C;font-size:104px;line-height:1.08;color:#fff6df}
+body.ar #c0,body.hi #c0{font-size:88px;line-height:1.4}
+#boton{display:inline-block;margin-top:46px;padding:34px 64px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:I;font-size:56px;box-shadow:0 0 60px rgba(241,217,154,.6),0 12px 30px rgba(0,0,0,.5)}
+#c1{margin-top:40px;font-family:I;font-size:42px;color:#fff}
+body.ar #c1,body.hi #c1{font-size:48px}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div><div id="sb"></div>
+<div id="gancho" class="c"><div id="g1" class="tx"></div></div>
+<div id="gratis" class="c"><div id="r0" class="tx"></div><div id="r1" class="tx"></div></div>
+<div id="paso" class="c tx"></div>
+<div id="mesa"></div>
+<div id="nombre" class="c"><div id="n0" class="tx"></div><div id="n1" class="tx"></div></div>
+<div id="msg"><div id="m0" class="tx"></div><div id="m1" class="tx"></div></div>
+<div id="cta" class="c"><div id="c0" class="tx"></div><div id="boton">miarcana.com</div><div id="c1" class="tx"></div></div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #idioma,tGratis,tBaraja,tLeo,tCarta,tCta,fin
+const [idioma,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [tR,tB,tL,tC,tA,tF]=ts.map(Number);
+const TX={
+ es:{g:"Antes de tu café…<br>saca tu carta ☕",r0:"CADA DÍA, 1 CARTA",r1:"GRATIS",p1:"Tú barajas,<br>tú eliges",p2:"Y Sibila<br>te la lee ✨",n0:"TU CARTA DE HOY",n1:"La Estrella",
+  m0:"«Después de la tormenta,<br>vale la pena seguir.»",m1:"esperanza · sanación · confianza",c0:"Saca tu carta<br>de hoy ✨",c1:"Gratis, todos los días 🔮"},
+ ar:{g:"قبل قهوتك…<br>اسحب بطاقتك ☕",r0:"كل يوم، بطاقة واحدة",r1:"مجانًا",p1:"أنت تخلط الأوراق<br>وأنت تختار",p2:"وسيبيلا<br>تقرؤها لك ✨",n0:"بطاقتك اليوم",n1:"النجمة",
+  m0:"«بعد العاصفة،<br>يستحق الأمر أن تكمل.»",m1:"أمل · شفاء · ثقة",c0:"اسحب بطاقتك<br>اليوم ✨",c1:"مجانًا، كل يوم 🔮"},
+ hi:{g:"सुबह की कॉफ़ी से पहले…<br>अपना कार्ड निकालिए ☕",r0:"हर दिन, 1 कार्ड",r1:"मुफ़्त",p1:"आप पत्ते फेंटिए,<br>आप चुनिए",p2:"और सिबिला<br>उसे पढ़ेगी ✨",n0:"आज का आपका कार्ड",n1:"तारा",
+  m0:"«तूफ़ान के बाद,<br>आगे बढ़ते रहना बनता है।»",m1:"आशा · उपचार · भरोसा",c0:"आज का अपना<br>कार्ड निकालिए ✨",c1:"मुफ़्त, हर दिन 🔮"}}[idioma];
+document.body.className=idioma;
+const $=id=>document.getElementById(id);
+for(const k of ["g1:g","r0:r0","r1:r1","n0:n0","n1:n1","m0:m0","m1:m1","c0:c0","c1:c1"]){const [i,c]=k.split(":");$(i).innerHTML=TX[c];}
+const N=7,EL=3;
+$("mesa").innerHTML=[...Array(N)].map((_,i)=>`<div class="carta" id="k${i}"><div class="cara"><img src="dorso.webp"></div><div class="cara frente"><img src="${i===EL?"la-estrella.webp":"dorso.webp"}"></div></div>`).join("");
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.4)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+const mix=(a,b,k)=>a+(b-a)*k;
+let sem=7;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const P=[...Array(80)].map(()=>({x:rnd()*1080,y:rnd()*1920,v:15+rnd()*40,r:1.5+rnd()*3.5,f:rnd()*6.28}));
+const cv=$("cv"),cx=cv.getContext("2d");
+function fondo(t){cx.clearRect(0,0,1080,1920);
+ for(const p of P){const y=((p.y-p.v*t)%1920+1920)%1920;const x=p.x+Math.sin(t*.7+p.f)*24;const tw=.3+.7*Math.abs(Math.sin(t*1.3+p.f));
+  cx.globalAlpha=tw*.8;cx.fillStyle="#ffd98a";cx.beginPath();cx.arc(x,y,p.r,0,6.283);cx.fill();}
+ cx.globalAlpha=1;}
+window.pintar=t=>{
+ $("gancho").style.opacity=su(pr(t,0,.3))*(1-su(pr(t,tR-0.35,tR)));
+ $("g1").style.transform=`scale(${1+0.025*Math.sin(t*2.4)})`;
+ $("gratis").style.opacity=ven(t,tR,tB-0.05,.3);$("r1").style.transform=`scale(${0.6+0.4*rebote(pr(t,tR+0.2,tR+0.7))})`;
+ // texto de pasos
+ const pasoTxt=t<tL-0.2?TX.p1:TX.p2;$("paso").innerHTML=pasoTxt;
+ $("paso").style.opacity=Math.max(ven(t,tB-0.05,tL-0.2,.3),ven(t,tL-0.2,tC-0.05,.3));
+ $("velo").style.opacity=.6*su(pr(t,tB-0.4,tB));
+ // mesa de cartas
+ $("mesa").style.opacity=ven(t,tB-0.1,tA-0.05,.35);
+ const dB=tL-tB;
+ for(let i=0;i<N;i++){const el=$("k"+i);const off=i-(N-1)/2;
+  // abanico
+  const kin=rebote(pr(t,tB+i*0.08,tB+0.5+i*0.08));
+  let x=390+off*95*kin, y=880+Math.abs(off)*18*kin, rot=off*7*kin, ry=0, s=0.9;
+  // barajar: las cartas se cruzan
+  const ks=pr(t,tB+0.8,tB+dB*0.65);const sh=Math.sin(ks*Math.PI*3)*(1-ks)*ks*4;
+  x+=sh*(i%2?1:-1)*110;
+  // elegir: la central sube
+  const ke=su(pr(t,tB+dB*0.7,tL));
+  if(i===EL){y-=ke*120;s=0.9+ke*0.1;}else{el.style.opacity=String(1-0.6*ke);}
+  // girar y crecer
+  if(i===EL){const kf=su(pr(t,tL+0.2,tL+1.2));ry=180*kf;const kg=su(pr(t,tL,tL+1.0));x=mix(x,390,kg);y=mix(y,700,kg);rot=mix(rot,0,kg);s=mix(s,1.75,kg);
+   // al hablar de la carta: un poco más arriba y pequeña para dejar sitio al mensaje
+   const kc=su(pr(t,tC-0.2,tC+0.4));y=mix(y,760,kc);s=mix(s,1.45,kc);
+   el.querySelector('.frente').style.boxShadow=`0 0 ${40+30*Math.sin(t*3)}px rgba(241,217,154,${0.6*kf}),0 20px 50px rgba(0,0,0,.7)`;}
+  else{const kg=su(pr(t,tL,tL+0.8));el.style.opacity=String((1-0.6*ke)*(1-kg));}
+  el.style.transform=`translate(${x-390}px,${y-820}px) rotate(${rot}deg) scale(${s}) perspective(1600px) rotateY(${ry}deg)`;
+  el.style.zIndex=i===EL?10:1;}
+ const no=ven(t,tC-0.1,tA-0.05,.35);$("nombre").style.opacity=no;$("n1").style.transform=`scale(${0.8+0.2*rebote(pr(t,tC-0.1,tC+0.5))})`;
+ if(t>tC-0.3)$("paso").style.opacity=Math.min(Number($("paso").style.opacity),1-su(pr(t,tC-0.3,tC)));
+ const mo=ven(t,tC+0.8,tA-0.05,.4);$("msg").style.opacity=mo;$("msg").style.transform=`translateY(${(1-su(pr(t,tC+0.8,tC+1.3)))*60}px)`;
+ $("m1").style.opacity=su(pr(t,tC+2.0,tC+2.5));
+ $("sb").style.opacity=Math.max(su(pr(t,tC+0.5,tC+0.9))*(1-su(pr(t,tA-0.3,tA))),su(pr(t,tA-0.3,tA)));
+ const c=su(pr(t,tA-0.1,tA+0.4));$("cta").style.opacity=c;$("velo").style.opacity=Math.max(.6*su(pr(t,tB-0.4,tB)),.8*c);
+ $("boton").style.transform=`scale(${(0.7+0.3*rebote(pr(t,tA+0.4,tA+0.9)))*(1+0.04*Math.sin((t-tA)*5))})`;$("boton").style.opacity=su(pr(t,tA+0.4,tA+0.7));
+ $("c1").style.opacity=su(pr(t,tA+1.0,tA+1.4));
+ $("marca").style.opacity=(0.85*(1-ven(t,tB-0.1,tA))).toFixed(3);
+ fondo(t);
+};
+</script></body></html>
