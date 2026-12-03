@@ -1,0 +1,4 @@
+# idioma signo  tarjeta1 tarjeta2 tarjeta3 consejo cta fin   (s, tiempos de palabra de ElevenLabs, sin el retraso de 0,2 s)
+es aries 2.96 8.52 13.72 17.15 20.2 24.4
+ar aries 4.24 10.8 17.2 22.12 26.16 31.04
+hi aries 3.72 9.16 14.12 19.84 23.8 28.8
