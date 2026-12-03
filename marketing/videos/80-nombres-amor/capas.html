@@ -1,0 +1,138 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:AR;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:HI;src:url(fuentes/NotoSansDevanagari.woff2)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+canvas{position:absolute;inset:0}
+*{font-variant-numeric:lining-nums;box-sizing:border-box}
+body.ar .tx{font-family:AR!important;direction:rtl}
+body.hi .tx{font-family:HI!important}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(26,6,22,.35),rgba(20,6,24,.85) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:720px;background:linear-gradient(180deg,rgba(20,6,24,.85),rgba(20,6,24,.35) 60%,rgba(20,6,24,0))}
+#sb{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(0deg,rgba(20,6,24,.9),rgba(20,6,24,.4) 60%,rgba(20,6,24,0));opacity:0}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+#gancho{top:170px}
+#g1{font-family:C;font-size:116px;line-height:1.05;color:#fff6df;text-shadow:0 0 60px rgba(255,170,200,.5),0 6px 24px #000}
+body.ar #g1,body.hi #g1{font-size:92px;line-height:1.35}
+#venus{top:190px;opacity:0}
+#v0{font-family:I;font-size:38px;letter-spacing:.3em;color:#ffc4d6}
+body.ar #v0,body.hi #v0{letter-spacing:0;font-size:50px}
+#v1{font-family:C;font-size:120px;line-height:1.05;color:#fff6df;margin-top:16px;text-shadow:0 0 50px rgba(255,170,200,.55),0 6px 24px #000}
+body.ar #v1,body.hi #v1{font-size:100px;line-height:1.35}
+.tarjeta{position:absolute;left:90px;right:90px;border-radius:44px;padding:44px 50px;background:linear-gradient(180deg,rgba(48,14,46,.9),rgba(22,8,30,.93));border:3px solid rgba(241,217,154,.6);box-shadow:0 0 70px rgba(255,170,200,.25),0 20px 60px rgba(0,0,0,.6);color:#fff;text-align:center}
+#form{top:520px;opacity:0}
+#form .tit{font-family:I;font-size:36px;letter-spacing:.2em;color:#f1d99a;margin-bottom:30px}
+body.ar #form .tit,body.hi #form .tit{letter-spacing:0;font-size:46px}
+.campo{border-radius:26px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);padding:26px 34px;text-align:left;font-family:C;font-size:84px;color:#fff3c7;min-height:140px;display:flex;align-items:center}
+body.ar .campo{text-align:right;justify-content:flex-end}
+.campo .cur{display:inline-block;width:5px;height:80px;background:#f1d99a;margin-left:6px}
+#corazon1{font-size:90px;margin:16px 0;line-height:1}
+#boton1{display:inline-block;margin-top:36px;padding:24px 50px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:I;font-size:40px}
+body.ar #boton1,body.ar .res,body.ar #nivel{font-family:AR}
+body.hi #boton1,body.hi .res,body.hi #nivel{font-family:HI}
+#nums{position:absolute;left:50px;right:50px;top:470px;opacity:0;display:flex;flex-direction:column;gap:70px}
+.fila{border-radius:40px;padding:34px 30px 40px;background:linear-gradient(180deg,rgba(48,14,46,.88),rgba(22,8,30,.92));border:3px solid rgba(241,217,154,.5);box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center}
+.fila .nom{font-family:C;font-size:96px;color:#fff3c7;line-height:1.2}
+body.ar .fila .nom{font-family:AR}
+body.hi .fila .nom{font-family:HI;font-size:84px}
+.letras{display:flex;justify-content:center;gap:16px;margin-top:20px}
+.l{width:112px;border-radius:22px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.2);padding:12px 0 14px;display:flex;flex-direction:column;align-items:center}
+.l .a{font-family:I;font-size:44px;color:#e9dcff}
+.l .n{font-family:C;font-size:72px;color:#f1d99a;line-height:1}
+.l.v{border-color:#ffb3cb;background:rgba(255,140,180,.14)}
+.res{margin-top:24px;font-family:I;font-size:44px;color:#fff}
+.res b{font-family:C;font-size:80px;color:#f1d99a;vertical-align:-6px;margin:0 6px}
+.res i{font-style:normal;color:#ffb3cb}
+#resul{top:440px;opacity:0}
+#cor{position:relative;width:640px;height:580px;margin:0 auto}
+#cor svg{position:absolute;inset:0}
+#pct{position:absolute;left:0;right:0;top:170px;font-family:C;font-size:200px;color:#fff;text-shadow:0 0 40px rgba(255,120,170,.9),0 6px 24px #000}
+#pares{font-family:C;font-size:72px;color:#fff3c7;margin-top:10px}
+body.ar #pares{font-family:AR}
+body.hi #pares{font-family:HI;font-size:64px}
+#nivel{display:inline-block;margin-top:26px;padding:20px 50px;border-radius:999px;border:3px solid #f1d99a;background:rgba(20,6,24,.75);font-family:C;font-size:76px;color:#f1d99a}
+body.ar #nivel,body.hi #nivel{font-size:62px}
+#cta{top:440px;opacity:0}
+#c0{font-family:C;font-size:130px;line-height:1;color:#fff6df;text-shadow:0 0 60px rgba(255,170,200,.6),0 6px 24px #000}
+body.ar #c0,body.hi #c0{font-size:110px;line-height:1.3}
+#c1{font-family:I;font-size:46px;color:#ffc4d6;margin-top:24px}
+#boton{display:inline-block;margin-top:46px;padding:34px 64px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:I;font-size:56px;box-shadow:0 0 60px rgba(241,217,154,.6),0 12px 30px rgba(0,0,0,.5)}
+#c2{margin-top:40px;font-family:I;font-size:42px;color:#fff}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#ffe3ec;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div><div id="sb"></div>
+<div id="gancho" class="c"><div id="g1" class="tx"></div></div>
+<div id="venus" class="c"><div id="v0" class="tx"></div><div id="v1" class="tx"></div></div>
+<div id="form" class="tarjeta"><div class="tit tx" id="ftit"></div><div class="campo" id="f1"></div><div id="corazon1">💞</div><div class="campo" id="f2"></div><div id="boton1" class="tx"></div></div>
+<div id="nums"><div class="fila" id="r0"></div><div class="fila" id="r1"></div></div>
+<div id="resul" class="c"><div id="cor"><svg viewBox="0 0 640 580"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6f9e"/><stop offset="1" stop-color="#b0175a"/></linearGradient><clipPath id="clip"><rect id="lleno" x="0" y="580" width="640" height="580"/></clipPath></defs>
+<path id="hc" d="M320 540 C120 400 20 290 20 170 C20 80 95 20 180 20 C245 20 295 60 320 110 C345 60 395 20 460 20 C545 20 620 80 620 170 C620 290 520 400 320 540 Z" fill="rgba(40,8,30,.75)" stroke="#f1d99a" stroke-width="8"/>
+<path d="M320 540 C120 400 20 290 20 170 C20 80 95 20 180 20 C245 20 295 60 320 110 C345 60 395 20 460 20 C545 20 620 80 620 170 C620 290 520 400 320 540 Z" fill="url(#gr)" clip-path="url(#clip)"/></svg><div id="pct">0%</div></div>
+<div id="pares"></div><div id="nivel"></div></div>
+<div id="cta" class="c"><div id="c0" class="tx"></div><div id="c1" class="tx"></div><div id="boton">miarcana.com</div><div id="c2" class="tx"></div></div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #idioma,tVenus,tEscribe,tConvierte,tEjemplo,tGratis,fin
+const [idioma,...ts]=decodeURIComponent(location.hash.slice(1)).split(",");
+const [tV,tE,tC,tX,tG,tF]=ts.map(Number);
+const TX={
+ es:{g:"¿Tu nombre<br>y el suyo…<br>combinan? 💞",v0:"VIERNES DE VENUS ♀",v1:"Haz la prueba",ft:"COMPATIBILIDAD DE NOMBRES",b1:"Calcular ✨",
+  A:{n:"Laura",l:"L3 A1v U3v R9 A1v",e:8,al:5},B:{n:"Daniel",l:"D4 A1v N5 I9v E5v L3",e:9,al:6},nom:"nombre",alma:"alma",pct:80,niv:"Gran conexión",y:"y",
+  c0:"Es gratis ✨",c1:"Prueba con su nombre",c2:"Compatibilidad de nombres 💞",F:"I"},
+ ar:{g:"هل يتناغم اسمك<br>مع اسم من تحب؟ 💞",v0:"هذه الجمعة ✨",v1:"جرّب بنفسك",ft:"توافق الأسماء",b1:"احسب ✨",
+  A:{n:"ليلى",l:"L3 I9v L3 A1v",e:7,al:1},B:{n:"عمر",l:"A1v M4 R9",e:5,al:1},nom:"الاسم",alma:"الروح",pct:96,niv:"انسجام مشرق",y:"و",
+  c0:"مجانًا ✨",c1:"جرّب باسمه",c2:"توافق الأسماء 💞",F:"AR"},
+ hi:{g:"क्या आपका नाम<br>और उनका नाम<br>मेल खाते हैं? 💞",v0:"इस शुक्रवार ✨",v1:"ख़ुद आज़माइए",ft:"नाम से अनुकूलता",b1:"मिलान करें ✨",
+  A:{n:"प्रिया",l:"P7 R9 I9v Y7 A1v",e:33,al:1},B:{n:"राहुल",l:"R9 A1v H8 U3v L3",e:6,al:4},nom:"नाम",alma:"आत्मा",pct:73,niv:"अच्छी केमिस्ट्री",y:"और",
+  c0:"बिल्कुल मुफ़्त ✨",c1:"उनके नाम से आज़माइए",c2:"नाम से अनुकूलता 💞",F:"HI"}}[idioma];
+document.body.className=idioma;
+const $=id=>document.getElementById(id);
+$("g1").innerHTML=TX.g;$("v0").textContent=TX.v0;$("v1").textContent=TX.v1;$("ftit").textContent=TX.ft;$("boton1").textContent=TX.b1;
+$("c0").textContent=TX.c0;$("c1").textContent=TX.c1;$("c2").textContent=TX.c2;$("nivel").textContent=TX.niv;
+$("pares").innerHTML=idioma==="ar"?`${TX.A.n} ${TX.y}${TX.B.n}`:`${TX.A.n} ${TX.y} ${TX.B.n}`;
+const fila=(P)=>`<div class="nom">${P.n}</div><div class="letras">${P.l.split(" ").map(x=>{const v=x.endsWith("v");const m=x.match(/^(\D+)(\d+)/);return `<div class="l${v?" v":""}"><span class="a">${m[1]}</span><span class="n">${m[2]}</span></div>`}).join("")}</div><div class="res">${TX.nom} <b>${P.e}</b> · <i>${TX.alma}</i> <b>${P.al}</b></div>`;
+$("r0").innerHTML=fila(TX.A);$("r1").innerHTML=fila(TX.B);
+if(idioma==="ar"){$("r0").querySelector(".res").dir="rtl";$("r1").querySelector(".res").dir="rtl";}
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.4)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+let sem=17;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const P=[...Array(70)].map(()=>({x:rnd()*1080,y:rnd()*1920,v:20+rnd()*45,r:1.5+rnd()*3.5,f:rnd()*6.28,c:rnd()<.5}));
+const cv=$("cv"),cx=cv.getContext("2d");
+function fondo(t){cx.clearRect(0,0,1080,1920);
+ for(const p of P){const y=((p.y-p.v*t)%1920+1920)%1920;const x=p.x+Math.sin(t*.7+p.f)*24;const tw=.3+.7*Math.abs(Math.sin(t*1.3+p.f));
+  cx.globalAlpha=tw*.8;cx.fillStyle=p.c?"#ffb3cb":"#ffd98a";cx.beginPath();cx.arc(x,y,p.r,0,6.283);cx.fill();}
+ cx.globalAlpha=1;}
+const escribir=(el,txt,t,a,b)=>{const ch=Array.from(txt);const k=Math.floor(ch.length*pr(t,a,b));const cur=t<b+0.3&&t>=a&&(Math.floor(t*3)%2===0||t<b)?'<span class="cur"></span>':"";el.innerHTML=(idioma==="ar"?cur+ch.slice(0,k).join(""):ch.slice(0,k).join("")+cur)||"&nbsp;";};
+window.pintar=t=>{
+ $("gancho").style.opacity=su(pr(t,0,.3))*(1-su(pr(t,tV-0.35,tV)));
+ $("g1").style.transform=`scale(${1+0.025*Math.sin(t*2.4)})`;
+ const vv=ven(t,tV,tE-0.05,.3);$("venus").style.opacity=vv;$("v1").style.transform=`scale(${0.85+0.15*rebote(pr(t,tV,tV+0.5))})`;
+ $("velo").style.opacity=.7*su(pr(t,tE-0.4,tE));
+ const fo=ven(t,tE-0.1,tC+0.1,.35);$("form").style.opacity=fo;$("form").style.transform=`translateY(${(1-su(pr(t,tE-0.1,tE+0.5)))*80}px)`;
+ const d=(tC-tE);escribir($("f1"),TX.A.n,t,tE+0.2,tE+0.2+d*0.3);escribir($("f2"),TX.B.n,t,tE+0.25+d*0.4,tE+0.25+d*0.7);
+ $("boton1").style.transform=`scale(${1-0.08*Math.max(0,1-Math.abs(t-(tC-0.3))/0.15)})`;
+ $("nums").style.opacity=ven(t,tC,tX-0.05,.35);
+ const dn=tX-tC;
+ ["r0","r1"].forEach((r,ri)=>{const ls=$(r).querySelectorAll(".l");ls.forEach((l,i)=>{const a=tC+0.2+ri*dn*0.3+i*0.22;const k=pr(t,a,a+0.35);l.style.opacity=su(k);l.style.transform=`translateY(${(1-rebote(k))*50}px)`;
+   const nn=l.querySelector(".n");nn.style.opacity=su(pr(t,a+0.25,a+0.5));});
+  const rs=$(r).querySelector(".res");const a2=tC+ri*dn*0.3+dn*0.55;rs.style.opacity=su(pr(t,a2,a2+0.4));
+  $(r).style.opacity=su(pr(t,tC+ri*dn*0.3,tC+ri*dn*0.3+0.35));});
+ const re=ven(t,tX-0.1,tG-0.05,.35);$("resul").style.opacity=re;
+ const k=su(pr(t,tX+0.3,tX+2.1));$("pct").textContent=Math.round(TX.pct*k)+"%";
+ $("lleno").setAttribute("y",String(560-520*TX.pct/100*k));
+ $("cor").style.transform=`scale(${(0.6+0.4*rebote(pr(t,tX-0.1,tX+0.4)))*(1+0.035*Math.sin((t-tX)*7)*su(pr(t,tX+2.1,tX+2.4)))})`;
+ $("nivel").style.opacity=su(pr(t,tX+2.2,tX+2.6));$("nivel").style.transform=`scale(${0.6+0.4*rebote(pr(t,tX+2.2,tX+2.7))})`;
+ $("sb").style.opacity=su(pr(t,tG-0.3,tG));
+ const c=su(pr(t,tG-0.1,tG+0.4));$("cta").style.opacity=c;$("velo").style.opacity=Math.max(.7*su(pr(t,tE-0.4,tE)),.8*c);
+ $("c0").style.transform=`scale(${0.8+0.2*rebote(pr(t,tG-0.1,tG+0.4))})`;
+ $("c1").style.opacity=su(pr(t,tG+0.4,tG+0.8));
+ $("boton").style.transform=`scale(${(0.7+0.3*rebote(pr(t,tG+0.6,tG+1.1)))*(1+0.04*Math.sin((t-tG)*5))})`;$("boton").style.opacity=su(pr(t,tG+0.6,tG+0.9));
+ $("c2").style.opacity=su(pr(t,tG+1.4,tG+1.8));
+ $("marca").style.opacity=(0.85*(1-ven(t,tE-0.1,tG))).toFixed(3);
+ fondo(t);
+};
+</script></body></html>
