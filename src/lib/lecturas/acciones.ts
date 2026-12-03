@@ -790,8 +790,10 @@ async function lecturaPorFoto(formData: FormData, tipo: "cafe" | "huevo", titulo
   const extras = await subirFotosExtra(formData, user.id, tipo, admin);
   let id: string;
   try {
-    const entrada: EntradaFoto = { foto: ruta, pregunta, ...(extras.length ? { fotosExtra: extras } : {}) };
-    id = await crearLectura({ tipo, titulo: pregunta ? `${titulo}: ${pregunta}` : titulo, entrada, resultado: {} });
+    const anioNuevo = tipo === "huevo" && formData.get("anioNuevo") === "1";
+    const tituloFinal = anioNuevo ? "Huevo de Año Nuevo" : titulo;
+    const entrada: EntradaFoto = { foto: ruta, pregunta, ...(extras.length ? { fotosExtra: extras } : {}), ...(anioNuevo ? { anioNuevo: true } : {}) };
+    id = await crearLectura({ tipo, titulo: pregunta ? `${tituloFinal}: ${pregunta}` : tituloFinal, entrada, resultado: {} });
   } catch (e) {
     await admin.storage.from("palmas").remove([ruta, ...extras]);
     return manejarError(e);

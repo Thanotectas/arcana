@@ -8,6 +8,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { alternates: alternativas("/huevo", await getIdioma()), title: t.huevo.titulo, description: t.huevo.intro };
 }
 
-export default function PaginaHuevo() {
-  return <PaginaFotoOraculo tipo="huevo" />;
+// ?anio=1 (los videos de Año Nuevo): llega con «Es mi huevo de Año Nuevo» ya marcado.
+export default async function PaginaHuevo({ searchParams }: { searchParams: Promise<{ anio?: string }> }) {
+  const { anio } = await searchParams;
+  return <PaginaFotoOraculo tipo="huevo" anio={anio === "1"} />;
 }

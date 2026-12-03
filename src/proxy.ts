@@ -88,7 +88,8 @@ export async function proxy(request: NextRequest) {
   if (esPrivada && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
-    url.searchParams.set("volver", pathname);
+    // La consulta viaja con la ruta (p. ej. /huevo?anio=1 o /tarot?tirada=tarot_carta), para volver tal cual tras entrar.
+    url.searchParams.set("volver", pathname + request.nextUrl.search);
     return redirigir(url, response);
   }
 

@@ -6,7 +6,7 @@ import { plantilla } from "@/lib/i18n/formato";
 import { FormularioFotoOraculo } from "./FormularioFotoOraculo";
 
 /** Página de la lectura del café o de la limpia con huevo. */
-export async function PaginaFotoOraculo({ tipo }: { tipo: "cafe" | "huevo" }) {
+export async function PaginaFotoOraculo({ tipo, anio = false }: { tipo: "cafe" | "huevo"; anio?: boolean }) {
   await requerirUsuario();
   const [perfil, t] = await Promise.all([getPerfil(), getT()]);
   const textos = t[tipo];
@@ -36,7 +36,7 @@ export async function PaginaFotoOraculo({ tipo }: { tipo: "cafe" | "huevo" }) {
       </details>
 
       <div className="tarjeta p-6">
-        <FormularioFotoOraculo tipo={tipo} />
+        <FormularioFotoOraculo tipo={tipo} anio={anio} />
       </div>
     </div>
   );

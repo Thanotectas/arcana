@@ -34,7 +34,7 @@ import { TIRADAS_RUNAS, resumenRunas, TRADICION_RUNAS } from "../oraculos/runas"
 import { tiradaPorId, type ResultadoOraculo } from "../oraculos/comun";
 import { resumenPendulo, TRADICION_PENDULO, type EntradaPendulo, type ResultadoPendulo } from "../oraculos/pendulo";
 import { resumenMaya, TRADICION_MAYA, type ResultadoMaya } from "../oraculos/maya";
-import { resumenCafe, resumenHuevo, TRADICION_CAFE, TRADICION_HUEVO, type EntradaFoto } from "../oraculos/foto";
+import { resumenCafe, resumenHuevo, TRADICION_CAFE, TRADICION_HUEVO, TRADICION_HUEVO_ANIO, type EntradaFoto } from "../oraculos/foto";
 import { resumenRevolucion, type ResultadoRevolucion } from "../astro/revolucion";
 import { resumenVidasPasadas, type ResultadoVidasPasadas } from "../astro/vidas-pasadas";
 import { resumenAkashicos, type EntradaAkashicos, type ResultadoAkashicos } from "../akashicos";
@@ -348,12 +348,18 @@ export async function construirPrompt(l: LecturaParaPrompt): Promise<Prompt> {
           `Sé descriptiva y específica: la persona debe poder mirar su taza y reconocer lo que nombras. Extensión: 800 a 1100 palabras.\n\n` +
           instruccionFiguras(true) +
           notaExtras
+        : e.anioNuevo
+        ? `Lee la clara de Año Nuevo de la foto adjunta (el vaso de la noche del 31 de diciembre). Mira la imagen con detalle antes de escribir.\n\n${resumenHuevo(e)}\n\n` +
+          `Estructura: ## Lo que veo en el vaso (cada figura que forma la clara, con su posición: arriba, al centro, al fondo, si sube hacia la superficie), ## Figura por figura (su sentido tradicional en la noche de Año Nuevo y lo que puede decir para esta persona), ## Cómo viene tu año (casa y familia, amor, trabajo y dinero, viajes: solo los temas que las figuras tocan), ${anuncio("## Lo que el vaso anuncia")}, ## Un gesto para empezar el año (qué hacer con el agua y una intención sencilla para enero). ` +
+          `Extensión: 600 a 850 palabras.\n\n` +
+          INSTRUCCION_SENALES +
+          notaExtras
         : `Lee el huevo de esta limpia (foto adjunta del vaso). Mira la imagen con detalle antes de escribir.\n\n${resumenHuevo(e)}\n\n` +
           `Estructura: ## Lo que veo en el vaso (la yema, la clara, burbujas, hilos, manchas y figuras, con su posición: arriba, abajo, alrededor), ## Señal por señal (su sentido tradicional y lo que dice de tu energía), ## Lo que la limpia se llevó (lo que soltaste y cómo puedes sentirte en los próximos días), ${anuncio("## Lo que el huevo anuncia")}, ## Cómo cerrar la limpia (qué hacer con el agua y el huevo, y un gesto de protección sencillo para esta semana). ` +
           `Extensión: 600 a 850 palabras.\n\n` +
           INSTRUCCION_SENALES +
           notaExtras,
-      sistemaExtra: esCafe ? TRADICION_CAFE : TRADICION_HUEVO,
+      sistemaExtra: esCafe ? TRADICION_CAFE : e.anioNuevo ? TRADICION_HUEVO_ANIO : TRADICION_HUEVO,
       opciones: { idioma, effort: esCafe ? "high" : "medium", maxTokens: esCafe ? 4600 : 3900, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manual(esCafe ? "taza" : "huevo") },
     };
   }
