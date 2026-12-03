@@ -1,0 +1,43 @@
+SIBILA MÁS REAL · dic 2026
+Por qué hoy se ve «de IA»: el retrato de referencia (sibila-rostro-gemini.txt) es «pintura al óleo digital», y Flow
+hereda ese acabado: piel lisa sin poros, brillo dorado en todo, fondos de fantasía, luz perfecta de estudio.
+Plan: 1) un retrato de referencia NUEVO, fotográfico, con la misma cara; 2) escenas con lenguaje de cámara real y
+la magia en dosis pequeñas. Sibila sigue presentándose como lectora con IA (no hacerla pasar por una persona real).
+
+══════════ 1 · RETRATO DE REFERENCIA FOTOGRÁFICO (Gemini / Flow imagen) ══════════
+Subir la referencia actual de Sibila y pedir:
+
+Using the woman in the reference image, keep her exact facial identity (face shape, eyes, nose, lips, eyebrows,
+age around 35, warm tan Latina skin, long dark wavy hair parted in the middle, thin golden headpiece with a small
+four-pointed star on the forehead, gold crescent earrings, deep violet robe with gold V trim) but turn it into a real
+PHOTOGRAPH, not a painting: natural skin texture with visible pores, fine lines and tiny imperfections, slight
+asymmetry, a few flyaway hairs, real fabric texture with small wrinkles, subtle under-eye shadows.
+Portrait photo taken with a full-frame camera, 85mm lens at f/1.8, soft window light from the left plus one warm
+candle in the background, natural color grading, slight film grain, shallow depth of field. Plain dim room background
+with soft bokeh. Head and shoulders, looking at the camera with a calm half smile, lips closed.
+No painting, no illustration, no airbrushed or plastic skin, no glow, no text, no watermark.
+
+(Generar 4 y elegir la que más se parezca a la Sibila de siempre. Esa será la nueva sibila-referencia.jpg.)
+
+══════════ 2 · AÑADIR AL FINAL DE CADA PROMPT DE FLOW (Veo) ══════════
+Photorealistic, shot on a real camera: natural skin texture with visible pores, realistic hair strands, real fabric
+with wrinkles and weight, natural motion with slight imperfections, handheld camera with subtle shake, practical
+light sources only (candles, lamps, window, moonlight), realistic shadows, natural color grading, light film grain,
+24fps motion blur. Not CGI, not a video game, not an illustration, no plastic skin, no over-saturated glow.
+
+══════════ 3 · CÓMO DIRIGIR LAS ESCENAS PARA QUE PAREZCAN REALES ══════════
+- Lugares reales antes que cielos de fantasía: una azotea de noche con la ciudad al fondo, una sala con velas de
+  verdad, un mercado de noche, una playa con luna. La magia aparece EN un lugar real.
+- La magia pequeña y física: la vela que tiembla, el polvo dorado que cae y se apaga, los signos como proyección
+  tenue de luz sobre la pared o sobre su mano, cartas de papel reales que el viento mueve. Menos hologramas grandes.
+- Cámara como de persona: a la altura de los ojos, de mano, con un leve movimiento; nada de órbitas perfectas.
+- Movimiento humano: que se acomode el pelo, respire, parpadee, sonría con los ojos, mire a un lado antes de mirar
+  a cámara. Un baile más corto y natural (balancearse, girar una vez) se ve más real que una coreografía larga.
+- Ropa con peso: la túnica de lino o terciopelo que se arruga y cae, no seda que flota sola.
+
+══════════ 4 · EJEMPLO: «Los signos» versión realista ══════════
+Vertical 9:16. The woman from the reference image stands on a rooftop at night, city lights softly out of focus behind
+her, a warm string light and two candles on a low wall. She sways gently to music and turns once; as she turns, faint
+golden zodiac glyphs are projected as soft light on her robe and on the wall behind her, then fade. She tucks her hair
+behind her ear and looks into the camera with a relaxed smile. Handheld camera at eye level, slight shake.
+[+ el bloque del punto 2] No readable text, no logos.
