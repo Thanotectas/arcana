@@ -1,4 +1,6 @@
 SIBILA MÁS REAL · dic 2026
+REFERENCIA ELEGIDA (3 dic): marketing/marca/sibila-real/sibila-real-referencia-joven.jpg (foto, ~38-40 años).
+Usarla en TODAS las escenas nuevas para que la cara sea siempre la misma.
 Por qué hoy se ve «de IA»: el retrato de referencia (sibila-rostro-gemini.txt) es «pintura al óleo digital», y Flow
 hereda ese acabado: piel lisa sin poros, brillo dorado en todo, fondos de fantasía, luz perfecta de estudio.
 Plan: 1) un retrato de referencia NUEVO, fotográfico, con la misma cara; 2) escenas con lenguaje de cámara real y
