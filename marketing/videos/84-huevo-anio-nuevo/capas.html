@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+*{font-variant-numeric:lining-nums;box-sizing:border-box}
+canvas{position:absolute;inset:0}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(14,8,28,.45),rgba(10,6,20,.9) 75%);opacity:0}
+#sa{position:absolute;left:0;right:0;top:0;height:640px;background:linear-gradient(180deg,rgba(10,6,20,.85),rgba(10,6,20,0))}
+.c{position:absolute;left:40px;right:40px;text-align:center;color:#fff;text-shadow:0 4px 22px #000}
+#reloj{top:230px}
+#r0{font-family:I;font-size:40px;letter-spacing:.35em;color:#f1d99a}
+#r1{font-family:I;font-size:170px;color:#fff6df;margin-top:10px;letter-spacing:.02em;text-shadow:0 0 60px rgba(241,217,154,.6),0 6px 24px #000}
+#r2{font-family:C;font-size:72px;color:#fff3c7;margin-top:6px}
+#pregunta{top:220px;opacity:0;font-family:C;font-size:118px;line-height:1.05;color:#fff6df;text-shadow:0 0 60px rgba(241,217,154,.55),0 6px 24px #000}
+#paso{top:190px;opacity:0}
+#p0{font-family:I;font-size:36px;letter-spacing:.3em;color:#f1d99a}
+#p1{font-family:C;font-size:84px;line-height:1.1;color:#fff6df;margin-top:12px}
+#vaso{position:absolute;left:270px;top:640px;width:540px;height:760px;opacity:0}
+#fig{position:absolute;left:0;right:0;top:1440px;text-align:center;opacity:0}
+#f1{display:inline-block;padding:22px 54px;border-radius:999px;background:rgba(14,8,34,.82);border:3px solid rgba(241,217,154,.7);font-family:C;font-size:76px;color:#fff3c7;box-shadow:0 0 50px rgba(241,217,154,.3)}
+#foto{position:absolute;left:110px;right:110px;top:620px;opacity:0;border-radius:44px;padding:50px 40px;text-align:center;background:linear-gradient(180deg,rgba(28,16,64,.9),rgba(14,8,34,.93));border:3px solid rgba(241,217,154,.6);box-shadow:0 0 70px rgba(241,217,154,.25),0 20px 60px rgba(0,0,0,.6)}
+#foto .e{font-size:130px}
+#foto .t{font-family:C;font-size:86px;line-height:1.1;color:#fff3c7;margin-top:10px}
+#foto .s{font-family:I;font-size:40px;color:#e9dcff;margin-top:22px}
+#cta{top:520px;opacity:0}
+#c0{font-family:I;font-size:38px;letter-spacing:.3em;color:#f1d99a}
+#c1{font-family:C;font-size:120px;line-height:1.05;color:#fff6df;margin-top:14px;text-shadow:0 0 60px rgba(241,217,154,.6),0 6px 24px #000}
+#boton{display:inline-block;margin-top:50px;padding:34px 60px;border-radius:999px;background:linear-gradient(180deg,#f6dea0,#d9b45a);color:#1a1036;font-family:I;font-size:52px;box-shadow:0 0 60px rgba(241,217,154,.6),0 12px 30px rgba(0,0,0,.5)}
+#c2{margin-top:44px;font-family:I;font-size:40px;color:#fff}
+#marca{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-family:I;font-size:24px;letter-spacing:.3em;color:#e9dcff;opacity:.85;text-shadow:0 2px 10px #000}
+#marca b{color:#f1d99a}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div id="velo"></div><div id="sa"></div>
+<div id="reloj" class="c"><div id="r0">31 DE DICIEMBRE</div><div id="r1">11:59</div><div id="r2">🎆 la medianoche 🎆</div></div>
+<div id="pregunta" class="c">¿Cómo te irá<br>en 2027?</div>
+<div id="paso" class="c"><div id="p0"></div><div id="p1"></div></div>
+<svg id="vaso" viewBox="0 0 540 760">
+ <defs>
+  <filter id="clara" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="14"/><feGaussianBlur stdDeviation="2.2"/></filter>
+  <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc6ff" stop-opacity=".18"/><stop offset="1" stop-color="#5f7fc0" stop-opacity=".32"/></linearGradient>
+  <linearGradient id="brillo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".15" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="interior"><path d="M70 60 L470 60 L430 720 Q270 740 110 720 Z"/></clipPath>
+ </defs>
+ <g clip-path="url(#interior)">
+  <rect id="nivel" x="0" y="760" width="540" height="760" fill="url(#agua)"/>
+  <g id="g-clara" filter="url(#clara)" fill="#fffdf2">
+   <ellipse id="gota" cx="270" cy="-60" rx="70" ry="48" opacity=".85"/>
+   <g id="s-barco" opacity="0"><path d="M170 300 L370 300 L338 345 L202 345 Z" opacity=".9"/><path d="M272 150 L272 296 L350 284 Z" opacity=".85"/><path d="M265 175 L265 294 L200 284 Z" opacity=".7"/></g>
+   <g id="s-casa" opacity="0"><path d="M185 585 L270 510 L355 585 Z" opacity=".9"/><rect x="203" y="580" width="134" height="100" opacity=".85"/><rect x="253" y="625" width="34" height="55" fill="#7da0d8" opacity=".9"/></g>
+   <g id="s-flores" opacity="0"><circle cx="150" cy="410" r="22"/><circle cx="131" cy="393" r="15"/><circle cx="169" cy="393" r="15"/><circle cx="131" cy="427" r="15"/><circle cx="169" cy="427" r="15"/><path d="M150 432 C145 470 156 500 150 540" stroke="#fffdf2" stroke-width="7" fill="none"/><circle cx="392" cy="420" r="20"/><circle cx="375" cy="404" r="14"/><circle cx="409" cy="404" r="14"/><circle cx="375" cy="436" r="14"/><circle cx="409" cy="436" r="14"/><path d="M392 440 C398 475 386 505 392 545" stroke="#fffdf2" stroke-width="7" fill="none"/></g>
+  </g>
+ </g>
+ <path d="M70 60 L470 60 L430 720 Q270 740 110 720 Z" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="8"/>
+ <path d="M70 60 L470 60 L430 720 Q270 740 110 720 Z" fill="url(#brillo)"/>
+ <ellipse cx="270" cy="60" rx="200" ry="16" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="5"/>
+ <text id="luna" x="455" y="40" font-size="90" opacity="0">🌙</text>
+ <text id="sol" x="455" y="40" font-size="90" opacity="0">☀️</text>
+</svg>
+<div id="fig"><div id="f1"></div></div>
+<div id="foto"><div class="e">📸</div><div class="t">¿No sabes qué ves?<br>Mándame la foto</div><div class="s">y te leo tu año ✨</div></div>
+<div id="cta" class="c"><div id="c0">LA TRADICIÓN DEL 31</div><div id="c1">Huevo de<br>Año Nuevo</div><div id="boton">miarcana.com/huevo</div><div id="c2">Sibila lee las figuras de tu vaso 🥚</div></div>
+<p id="marca"><b>ARCANA</b> · miarcana.com</p>
+<script>
+// #tPregunta,tEcha,tSereno,tManana,tBarco,tCasa,tFlores,tFoto,tWeb,fin
+const [tQ,tE,tS,tM,tB,tH,tFl,tFo,tW,tF]=decodeURIComponent(location.hash.slice(1)).split(",").map(Number);
+const $=id=>document.getElementById(id);
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v);
+const ven=(t,a,b,f=.35)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+const rebote=v=>{const s=1.70158*1.3;v=v-1;return v*v*((s+1)*v+s)+1;};
+// fuegos artificiales
+let sem=11;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
+const COL=["#ffd98a","#ffb3cb","#b9a8ff","#9fe0ff","#fff6df"];
+const FX=[...Array(9)].map((_,i)=>({t:1.7+i*0.55+rnd()*0.3,x:140+rnd()*800,y:200+rnd()*700,c:COL[i%5],n:38}));
+FX.forEach(f=>f.p=[...Array(f.n)].map(()=>({a:rnd()*6.283,v:180+rnd()*260})));
+const EST=[...Array(70)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:1+rnd()*2.5,f:rnd()*6.28}));
+const cv=$("cv"),cx=cv.getContext("2d");
+function fondo(t){cx.clearRect(0,0,1080,1920);
+ for(const e of EST){cx.globalAlpha=.25+.5*Math.abs(Math.sin(t*1.3+e.f));cx.fillStyle="#ffe9b0";cx.beginPath();cx.arc(e.x,e.y,e.r,0,6.283);cx.fill();}
+ for(const f of FX){const d=t-f.t;if(d<0||d>1.8)continue;const k=1-d/1.8;
+  for(const p of f.p){const r=p.v*(1-Math.exp(-d*2.2));const x=f.x+Math.cos(p.a)*r,y=f.y+Math.sin(p.a)*r+60*d*d;
+   cx.globalAlpha=k*k;cx.fillStyle=f.c;cx.beginPath();cx.arc(x,y,3.2*k+1,0,6.283);cx.fill();}}
+ cx.globalAlpha=1;}
+window.pintar=t=>{
+ // reloj: 11:59 → 12:00 al «doce de la noche»
+ const t12=1.95;$("r1").textContent=t<t12?"11:59":"12:00";
+ $("r1").style.transform=`scale(${t<t12?1:1+0.12*(1-pr(t,t12,t12+0.4))})`;
+ $("reloj").style.opacity=su(pr(t,0,.3))*(1-su(pr(t,tQ-0.3,tQ)));
+ $("pregunta").style.opacity=ven(t,tQ,tE-0.05,.3);$("pregunta").style.transform=`scale(${0.85+0.15*rebote(pr(t,tQ,tQ+0.5))})`;
+ // pasos
+ let n="",x="";
+ if(t<tS-0.1){n="1 · A LAS 12";x="La clara en un vaso<br>con agua 🥚";}
+ else if(t<tM-0.1){n="2 · TODA LA NOCHE";x="Al sereno, en la ventana";}
+ else {n="3 · EL 1 DE ENERO";x="Mira las figuras";}
+ $("p0").textContent=n;$("p1").innerHTML=x;
+ $("paso").style.opacity=ven(t,tE-0.1,tB-0.05,.3);
+ $("velo").style.opacity=.72*su(pr(t,tE-0.4,tE));
+ // vaso
+ const vo=ven(t,tE-0.1,tFo-0.05,.4);$("vaso").style.opacity=vo;$("vaso").style.transform=`translateY(${(1-su(pr(t,tE-0.1,tE+0.5)))*80}px)`;
+ $("nivel").setAttribute("y",String(760-650*su(pr(t,tE,tE+0.8))));
+ const kg=pr(t,tE+0.6,tE+2.0);$("gota").setAttribute("cy",String(-60+(470)*su(kg)));$("gota").setAttribute("rx",String(70+50*su(pr(t,tE+1.6,tS))));$("gota").setAttribute("opacity",String(.85*(1-su(pr(t,tM,tM+1.2)))));
+ $("luna").setAttribute("opacity",String(ven(t,tS,tM,.3)));$("sol").setAttribute("opacity",String(ven(t,tM,tFo,.3)));
+ $("s-barco").setAttribute("opacity",String(.9*su(pr(t,tB-0.1,tB+0.6))));
+ $("s-casa").setAttribute("opacity",String(.9*su(pr(t,tH-0.1,tH+0.6))));
+ $("s-flores").setAttribute("opacity",String(.9*su(pr(t,tFl-0.1,tFl+0.6))));
+ // etiqueta de figura
+ let fx="";if(t>=tFl-0.1)fx="🌸 Flores · amor y alegría";else if(t>=tH-0.1)fx="🏠 Casa · hogar nuevo";else if(t>=tB-0.1)fx="⛵ Barco · viajes";
+ $("f1").textContent=fx;$("fig").style.opacity=ven(t,tB-0.1,tFo-0.05,.3);
+ const a=t>=tFl-0.1?tFl:t>=tH-0.1?tH:tB;$("f1").style.transform=`scale(${0.7+0.3*rebote(pr(t,a-0.1,a+0.4))})`;
+ // foto
+ const fo=ven(t,tFo-0.1,tW-0.05,.35);$("foto").style.opacity=fo;$("foto").style.transform=`translateY(${(1-su(pr(t,tFo-0.1,tFo+0.5)))*80}px)`;
+ // cta
+ const c=su(pr(t,tW-0.1,tW+0.4));$("cta").style.opacity=c;$("velo").style.opacity=Math.max(.72*su(pr(t,tE-0.4,tE)),.82*c);
+ $("boton").style.transform=`scale(${(0.7+0.3*rebote(pr(t,tW+0.4,tW+0.9)))*(1+0.04*Math.sin((t-tW)*5))})`;$("boton").style.opacity=su(pr(t,tW+0.4,tW+0.7));
+ $("c2").style.opacity=su(pr(t,tW+1.0,tW+1.4));
+ $("marca").style.opacity=(0.85*(1-ven(t,tE-0.1,tW))).toFixed(3);
+ fondo(t);
+};
+</script></body></html>
