@@ -1,0 +1,35 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter SemiBold,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Inter SemiBold,68,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Inter SemiBold,34,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,6,0,1,3,1,8,80,80,150,1
+Style: Gancho,Cormorant Garamond SemiBold,76,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Inter SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,8,0,1,0,0,5,80,80,0,1
+Style: Fin2,Cormorant Garamond SemiBold,110,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Inter SemiBold,40,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.20,Serie,,0,0,0,,{\fad(200,300)}EL ALMANAQUE DE SIBILA · EPISODIO 2
+Dialogue: 0,0:00:00.00,0:00:04.20,Gancho,,0,0,0,,{\fad(200,300)}Bagdad, año 773
+Dialogue: 0,0:00:00.68,0:00:03.15,Sub,,0,0,0,,Este almanaque empezó\Ncon un viajero…
+Dialogue: 0,0:00:03.30,0:00:06.60,Sub,,0,0,0,,que cruzó el desierto\Ncon el cielo en una bolsa.
+Dialogue: 0,0:00:08.08,0:00:11.50,Sub,,0,0,0,,Bagdad, año 773.
+Dialogue: 0,0:00:11.75,0:00:15.30,Sub,,0,0,0,,Aquí, cientos de manos\Ntraducían el mundo.
+Dialogue: 0,0:00:15.83,0:00:18.00,Dialogo,,0,0,0,,El cielo es el mismo\Npara todos.
+Dialogue: 0,0:00:18.30,0:00:20.40,Dialogo,,0,0,0,,Solo cambian los nombres.
+Dialogue: 0,0:00:24.28,0:00:26.10,Sub,,0,0,0,,Ella lo copió todo.
+Dialogue: 0,0:00:26.28,0:00:29.40,Sub,,0,0,0,,Y después escribió\Nlo que nadie le pidió.
+Dialogue: 0,0:00:37.40,0:00:39.30,Dialogo,,0,0,0,,¿Quién está ahí?
+Dialogue: 0,0:00:40.24,0:00:43.70,Sub,,0,0,0,,Fue la primera en escribir\Nen este almanaque…
+Dialogue: 0,0:00:44.00,0:00:46.00,Sub,,0,0,0,,No sería la última.
+Dialogue: 0,0:00:47.70,0:00:51.00,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}PRÓXIMO EPISODIO
+Dialogue: 0,0:00:47.90,0:00:51.00,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}Toledo, las tres lenguas
+Dialogue: 0,0:00:48.40,0:00:51.00,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}Sígueme para no perdértelo ✦
+Dialogue: 0,0:00:48.40,0:00:51.00,Fin1,,0,0,0,,{\pos(540,1700)\fad(400,0)\fs30}ARCANA · miarcana.com/sibila

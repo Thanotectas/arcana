@@ -1,0 +1,36 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Noto Sans Devanagari SemiBold,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Noto Sans Devanagari SemiBold,72,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Noto Sans Devanagari SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,3,1,8,80,80,150,1
+Style: Gancho,Noto Sans Devanagari SemiBold,74,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Noto Sans Devanagari SemiBold,46,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin2,Noto Sans Devanagari SemiBold,104,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Noto Sans Devanagari SemiBold,44,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Url,Inter SemiBold,30,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,6,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.20,Serie,,0,0,0,,{\fad(200,300)}सिबिला का पंचांग · एपिसोड 2
+Dialogue: 0,0:00:00.00,0:00:04.20,Gancho,,0,0,0,,{\fad(200,300)}बग़दाद, सन 773
+Dialogue: 0,0:00:00.76,0:00:03.80,Sub,,0,0,0,,यह पंचांग एक यात्री\Nसे शुरू हुआ…
+Dialogue: 0,0:00:03.84,0:00:07.60,Sub,,0,0,0,,जो आकाश को झोले में लेकर\Nरेगिस्तान पार कर आया।
+Dialogue: 0,0:00:08.16,0:00:11.20,Sub,,0,0,0,,बग़दाद, सन 773।
+Dialogue: 0,0:00:11.44,0:00:15.00,Sub,,0,0,0,,यहाँ सैकड़ों हाथ\Nदुनिया का अनुवाद करते थे।
+Dialogue: 0,0:00:16.26,0:00:18.90,Dialogo,,0,0,0,,आकाश सबके लिए एक है।
+Dialogue: 0,0:00:18.98,0:00:21.30,Dialogo,,0,0,0,,बस नाम बदल जाते हैं।
+Dialogue: 0,0:00:24.36,0:00:26.55,Sub,,0,0,0,,उसने सब कुछ उतार लिया।
+Dialogue: 0,0:00:26.60,0:00:30.00,Sub,,0,0,0,,और फिर वह लिखा,\Nजो किसी ने नहीं माँगा था।
+Dialogue: 0,0:00:37.35,0:00:39.10,Dialogo,,0,0,0,,कौन है वहाँ?
+Dialogue: 0,0:00:40.16,0:00:44.10,Sub,,0,0,0,,इस पंचांग में\Nसबसे पहले उसी ने लिखा…
+Dialogue: 0,0:00:44.40,0:00:46.40,Sub,,0,0,0,,और वह आख़िरी नहीं थी।
+Dialogue: 0,0:00:47.70,0:00:51.00,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}अगला एपिसोड
+Dialogue: 0,0:00:47.90,0:00:51.00,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}टोलेडो, तीन भाषाएँ
+Dialogue: 0,0:00:48.40,0:00:51.00,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}फ़ॉलो कीजिए, ताकि छूट न जाए ✦
+Dialogue: 0,0:00:48.40,0:00:51.00,Url,,0,0,0,,{\pos(540,1700)\fad(400,0)}ARCANA · miarcana.com/hi/sibila

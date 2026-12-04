@@ -1,0 +1,36 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Noto Naskh Arabic SemiBold,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Noto Naskh Arabic SemiBold,72,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Noto Naskh Arabic SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,3,1,8,80,80,150,1
+Style: Gancho,Noto Naskh Arabic SemiBold,74,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Noto Naskh Arabic SemiBold,46,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin2,Noto Naskh Arabic SemiBold,104,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Noto Naskh Arabic SemiBold,44,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Url,Inter SemiBold,30,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,6,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.20,Serie,,0,0,0,,{\fad(200,300)}‏تقويم سيبيلا · الحلقة 2‏
+Dialogue: 0,0:00:00.00,0:00:04.20,Gancho,,0,0,0,,{\fad(200,300)}‏بغداد، عام 773‏
+Dialogue: 0,0:00:00.76,0:00:03.30,Sub,,0,0,0,,‏بدأ هذا التقويم مع رحّالة…‏
+Dialogue: 0,0:00:03.45,0:00:06.60,Sub,,0,0,0,,‏عبر الصحراء‏\N‏والسماء في حقيبته.‏
+Dialogue: 0,0:00:08.08,0:00:11.85,Sub,,0,0,0,,‏بغداد، عام 773.‏
+Dialogue: 0,0:00:12.15,0:00:16.05,Sub,,0,0,0,,‏هنا، كانت مئات الأيدي‏\N‏تترجم العالم.‏
+Dialogue: 0,0:00:16.30,0:00:18.85,Dialogo,,0,0,0,,‏السماء واحدة للجميع.‏
+Dialogue: 0,0:00:18.95,0:00:21.20,Dialogo,,0,0,0,,‏الأسماء فقط تتغيّر.‏
+Dialogue: 0,0:00:24.20,0:00:26.15,Sub,,0,0,0,,‏نسخت كل شيء.‏
+Dialogue: 0,0:00:26.25,0:00:29.40,Sub,,0,0,0,,‏ثم كتبت‏\N‏ما لم يطلبه منها أحد.‏
+Dialogue: 0,0:00:37.45,0:00:39.30,Dialogo,,0,0,0,,‏من هناك؟‏
+Dialogue: 0,0:00:40.16,0:00:43.70,Sub,,0,0,0,,‏كانت أول من كتب‏\N‏في هذا التقويم…‏
+Dialogue: 0,0:00:43.90,0:00:46.00,Sub,,0,0,0,,‏ولن تكون الأخيرة.‏
+Dialogue: 0,0:00:47.70,0:00:51.00,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}‏الحلقة القادمة‏
+Dialogue: 0,0:00:47.90,0:00:51.00,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}‏طليطلة، اللغات الثلاث‏
+Dialogue: 0,0:00:48.40,0:00:51.00,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}‏تابعني حتى لا تفوتك ✦‏
+Dialogue: 0,0:00:48.40,0:00:51.00,Url,,0,0,0,,{\pos(540,1700)\fad(400,0)}ARCANA · miarcana.com/ar/sibila
