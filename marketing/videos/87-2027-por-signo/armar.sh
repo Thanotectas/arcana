@@ -9,13 +9,16 @@ read -r T1 T2 T3 TK TC FIN <<< "$(awk -v i="$IDIOMA" -v s="$SIGNO" '$1==i && $2=
 read -r F CAPAS C1 C2 C3 <<< "$(python3 -c "
 v=[float(x)+0.2 for x in '$T1 $T2 $T3 $TK $TC $FIN'.split()];F=round(v[5]+1.3,2)
 print(F, ','.join(f'{x:.2f}' for x in v[:5]+[F]), round(v[0],2), round(v[2],2), round(v[4],2))")"
+# 8 escenas: A-D (realistas de Flow, 4 s) y V1-V4 (Gemini: almanaque, vela, estrella, astrolabio; 10 s, recortadas a
+# vertical). Cada signo toma 4 distintas, en un orden fijo por signo, con al menos dos de las nuevas.
 ORDEN=$(python3 -c "
-import itertools;o=list(itertools.permutations('ABCD'))[sum(map(ord,'$SIGNO'))%24];print(' '.join(o))")
+import random;r=random.Random('$SIGNO');n=['V1','V2','V3','V4'];v=['A','B','C','D'];o=r.sample(n,2)+r.sample(v,1)+r.sample([x for x in n+v if x not in []],8)
+s=[];[s.append(x) for x in o if x not in s];print(' '.join(s[:4]))")
 X=0.6; i=0
 LARGOS=$(python3 -c "c=[0,$C1,$C2,$C3,$F];print(' '.join(str(round(c[i+1]-c[i]+($X if i<3 else 0),3)) for i in range(4)))")
 for LG in $LARGOS; do
   CL=$(echo $ORDEN | cut -d' ' -f$((i+1)))
-  DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$DIR/clips/$CL.mp4"); FAC=$(python3 -c "print(round($LG/$DUR,4))")
+  DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$DIR/clips/$CL.mp4"); FAC=$(python3 -c "print(round(max(1.0,$LG/$DUR),4))")
   ffmpeg -nostdin -loglevel error -y -i "$DIR/clips/$CL.mp4" -an -vf "scale=1080:1920:flags=lanczos,setpts=$FAC*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,format=yuv420p,trim=0:$LG,setpts=PTS-STARTPTS" -c:v libx264 -crf 14 -preset fast "$T/s$i.mp4" &
   i=$((i+1))
 done; wait
