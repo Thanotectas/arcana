@@ -1,0 +1,36 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter SemiBold,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Inter SemiBold,68,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Inter SemiBold,34,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,6,0,1,3,1,8,80,80,150,1
+Style: Gancho,Cormorant Garamond SemiBold,76,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Inter SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,8,0,1,0,0,5,80,80,0,1
+Style: Fin2,Cormorant Garamond SemiBold,110,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Inter SemiBold,40,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.20,Serie,,0,0,0,,{\fad(200,300)}EL ALMANAQUE DE SIBILA · EPISODIO 4
+Dialogue: 0,0:00:00.00,0:00:04.20,Gancho,,0,0,0,,{\fad(200,300)}Las lectoras
+Dialogue: 0,0:00:00.50,0:00:05.10,Sub,,0,0,0,,El almanaque sobrevivió\Nporque siempre hubo una mujer\Nque lo escondía.
+Dialogue: 0,0:00:05.37,0:00:08.20,Sub,,0,0,0,,Leonor huyó con él\Nesa misma noche.
+Dialogue: 0,0:00:10.00,0:00:11.41,Sub,,0,0,0,,De mano en mano.
+Dialogue: 0,0:00:11.75,0:00:13.18,Sub,,0,0,0,,De madre a hija.
+Dialogue: 0,0:00:13.43,0:00:15.12,Sub,,0,0,0,,De amiga a amiga.
+Dialogue: 0,0:00:18.70,0:00:19.85,Dialogo,,0,0,0,,Mira.
+Dialogue: 0,0:00:21.28,0:00:24.25,Dialogo,,0,0,0,,Nunca está donde la buscas.
+Dialogue: 0,0:00:28.00,0:00:30.34,Sub,,0,0,0,,Esa niña… era yo.
+Dialogue: 0,0:00:33.60,0:00:35.36,Sub,,0,0,0,,Ella me enseñó a mirar.
+Dialogue: 0,0:00:35.76,0:00:37.27,Sub,,0,0,0,,Nunca me dijo por qué.
+Dialogue: 0,0:00:43.20,0:00:44.60,Sub,,0,0,0,,Y el libro…
+Dialogue: 0,0:00:44.63,0:00:47.34,Sub,,0,0,0,,se había quedado sin páginas.
+Dialogue: 0,0:00:48.30,0:00:52.00,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}PRÓXIMO EPISODIO
+Dialogue: 0,0:00:48.50,0:00:52.00,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}Hoy
+Dialogue: 0,0:00:49.00,0:00:52.00,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}Sígueme para no perdértelo ✦
+Dialogue: 0,0:00:49.00,0:00:52.00,Fin1,,0,0,0,,{\pos(540,1700)\fad(400,0)\fs30}ARCANA · miarcana.com/sibila
