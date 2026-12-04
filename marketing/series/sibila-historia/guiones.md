@@ -28,7 +28,7 @@ Vertical 9:16, 5 episodios de unos 55 s. Cada uno tiene 6 planos de Veo de 8 s, 
 |---|---|---|---|
 | 1 | ABUELA | Flashback, warm faded colors: the elderly woman in bed, holds a leather book wrapped in cloth and presses it into the viewer's hands, whispering. Close-up, candlelight. | Abuela: «Nunca de noche, ¿me oyes? Nunca.» |
 | 2 | SIBILA | Present day, night, rain on the window of an old stone house. The woman walks down a narrow staircase holding a candle and the cloth-wrapped book. Handheld, tense, 9:16. | VO: «Se fue hace un mes. Desde entonces el libro no me deja dormir.» |
-| 3 | SIBILA | Close-up of her hands untying the cloth. Brass astrolabe embossed on the leather cover. A wall clock behind her shows 11:58. She hesitates, breath visible in the cold air. | VO: «Eran las doce menos dos.» |
+| 3 | SIBILA | Close-up of her hands untying the cloth. Brass astrolabe embossed on the leather cover. A wall clock behind her shows 10:58. She hesitates, breath visible in the cold air. | VO: «Eran las once menos dos.» |
 | 4 | SIBILA | She opens the book. Warm golden light rises from the pages, faint zodiac glyphs float up and circle her face. Her eyes widen. Slow push-in. | Sibila (susurra): «…Abuela, ¿qué es esto?» |
 | 5 | — | Insert: pages turning by themselves, old hand-drawn sky maps, notes in Arabic, Sanskrit and Old Spanish in different handwritings, ink of different centuries. | VO: «Cientos de letras distintas. Cientos de manos.» |
 | 6 | SIBILA | The pages stop. A handwritten line glows: her face lit from below as she reads her own name in ancient ink. She looks up at the camera, shocked. Hard cut to black. | VO: «Y en la primera página… estaba mi nombre.» |
