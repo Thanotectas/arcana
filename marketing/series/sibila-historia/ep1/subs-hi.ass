@@ -1,0 +1,36 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Noto Sans Devanagari SemiBold,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Noto Sans Devanagari SemiBold,72,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Noto Sans Devanagari SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,3,1,8,80,80,150,1
+Style: Gancho,Noto Sans Devanagari SemiBold,74,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Noto Sans Devanagari SemiBold,46,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin2,Noto Sans Devanagari SemiBold,104,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Noto Sans Devanagari SemiBold,44,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Url,Inter SemiBold,30,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,6,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.20,Serie,,0,0,0,,{\fad(200,300)}सिबिला का पंचांग · एपिसोड 1
+Dialogue: 0,0:00:00.00,0:00:04.20,Gancho,,0,0,0,,{\fad(200,300)}दादी ने मुझसे आख़िरी बात यही कही थी…
+Dialogue: 0,0:00:00.30,0:00:02.10,Dialogo,,0,0,0,,रात में कभी नहीं…
+Dialogue: 0,0:00:02.20,0:00:03.30,Dialogo,,0,0,0,,सुन रही हो?
+Dialogue: 0,0:00:03.35,0:00:04.60,Dialogo,,0,0,0,,कभी नहीं।
+Dialogue: 0,0:00:09.70,0:00:12.10,Sub,,0,0,0,,दादी को गए एक महीना हो गया।
+Dialogue: 0,0:00:12.10,0:00:14.90,Sub,,0,0,0,,तब से यह किताब\Nमुझे सोने नहीं देती।
+Dialogue: 0,0:00:18.20,0:00:21.30,Sub,,0,0,0,,ग्यारह बजने में\Nदो मिनट बाकी थे।
+Dialogue: 0,0:00:26.55,0:00:28.90,Dialogo,,0,0,0,,दादी… यह क्या है?
+Dialogue: 0,0:00:31.50,0:00:34.10,Sub,,0,0,0,,सैकड़ों अलग-अलग लिखावटें।
+Dialogue: 0,0:00:34.15,0:00:35.90,Sub,,0,0,0,,सैकड़ों हाथ।
+Dialogue: 0,0:00:39.75,0:00:42.40,Sub,,0,0,0,,और पहले पन्ने पर…
+Dialogue: 0,0:00:42.45,0:00:44.70,Sub,,0,0,0,,मेरा नाम लिखा था।
+Dialogue: 0,0:00:45.90,0:00:49.20,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}अगला एपिसोड
+Dialogue: 0,0:00:46.10,0:00:49.20,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}बग़दाद, सन 773
+Dialogue: 0,0:00:46.60,0:00:49.20,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}फ़ॉलो कीजिए, ताकि छूट न जाए ✦
+Dialogue: 0,0:00:46.60,0:00:49.20,Url,,0,0,0,,{\pos(540,1700)\fad(400,0)}ARCANA · miarcana.com/hi/sibila
