@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Episodio 1 de «El almanaque de Sibila»: une los 6 planos de Veo, la voz de Sibila (Marcela), música y subtítulos.
+# Uso: ./armar.sh [es]  → ep1-<idioma>.mp4 (< 10 MB)
+set -e
+cd "$(dirname "$0")"
+L=${1:-es}; R=../../../..; T=$(mktemp -d)
+D=7.916667
+# 1) video: 6 planos a 1080x1920, fundido a negro al final del 6 y tarjeta negra de 3,5 s
+ffmpeg -nostdin -v error -y -i clips/plano1.mp4 -i clips/plano2.mp4 -i clips/plano3.mp4 -i clips/plano4.mp4 -i clips/plano5.mp4 -i clips/plano6.mp4 \
+ -f lavfi -i color=black:s=1080x1920:r=24:d=3.5 -filter_complex "\
+[0:v][1:v][2:v][3:v][4:v][5:v]concat=n=6:v=1:a=0,fps=24,scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,setsar=1,fade=t=out:st=46.6:d=0.9[a];\
+[a][6:v]concat=n=2:v=1:a=0,format=yuv420p,subtitles=subs-$L.ass:fontsdir=$R/src/app/fuentes[v]" -map "[v]" -c:v libx264 -crf 12 -preset fast $T/v.mp4
+# 2) audio: ambiente de Veo (plano 1 entero por el diálogo de la abuela; en el 4 se quita la voz de Veo), voz y música
+ffmpeg -nostdin -v error -y -i clips/plano1.mp4 -i clips/plano2.mp4 -i clips/plano3.mp4 -i clips/plano4.mp4 -i clips/plano5.mp4 -i clips/plano6.mp4 \
+ -i voz/$L/v2.mp3 -i voz/$L/v3.mp3 -i voz/$L/v4.mp3 -i voz/$L/v5.mp3 -i voz/$L/v6.mp3 -i $R/public/marca/musica/arcana-escenario.mp3 -filter_complex "\
+[0:a]volume=1.0[a1];[1:a]volume=0.45[a2];[2:a]volume='if(lt(t,6.3),0.45,0)':eval=frame[a3];[3:a]volume='if(lt(t,4.4),0.45,0)':eval=frame[a4];[4:a]volume=0.45[a5];[5:a]volume='if(between(t,0.7,1.7),0,0.45)':eval=frame,afade=t=out:st=7:d=0.9[a6];\
+[a1][a2][a3][a4][a5][a6]concat=n=6:v=0:a=1,apad=whole_dur=51[amb];\
+[6:a]adelay=9000|9000[v2];[7:a]adelay=18000|18000[v3];[8:a]volume=1.7,adelay=28200|28200[v4];[9:a]adelay=33000|33000[v5];[10:a]adelay=41400|41400[v6];\
+[v2][v3][v4][v5][v6]amix=inputs=5:normalize=0,volume=1.6[voz];\
+[11:a]atrim=0:51,volume=0.16,afade=t=in:d=2,afade=t=out:st=48.5:d=2.5[mus];\
+[amb][voz][mus]amix=inputs=3:normalize=0,alimiter=limit=0.95,atrim=0:51[out]" -map "[out]" -c:a aac -b:a 128k $T/a.m4a
+# 3) dos pasadas para quedar bajo 10 MB
+for p in 1 2; do ffmpeg -nostdin -v error -y -i $T/v.mp4 -i $T/a.m4a -map 0:v -map 1:a -c:v libx264 -preset slow -b:v 1350k -pass $p -passlogfile $T/log -c:a copy -movflags +faststart -t 51 $( [ $p = 1 ] && echo "-f mp4 /dev/null" || echo "ep1-$L.mp4" ); done
+rm -rf "$T"; ls -la ep1-$L.mp4
