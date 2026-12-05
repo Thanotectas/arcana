@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { resolverPagina, type PaginaResuelta } from "./pagina";
 import { sinEnlaces } from "./sin-enlaces";
 
@@ -43,8 +44,49 @@ export function firmaValidaMeta(cuerpo: string, cabecera: string | null) {
   return esperada.length === recibida.length && timingSafeEqual(Buffer.from(esperada), Buffer.from(recibida));
 }
 
-/** Página de Arcana con su token, deducida del token configurado. */
-export function paginaMeta() {
+/**
+ * Páginas de Facebook por idioma («Mi Arcana عربي», «Mi Arcana India») con su token FB_PAGE_TOKEN_AR / FB_PAGE_TOKEN_HI
+ * (y FB_PAGE_ID_AR / FB_PAGE_ID_HI si el token es de usuario). Sus comentarios llegan al mismo webhook y se responden
+ * con el token de esa página: el aviso trae el id de la página (entry.id) y se atiende dentro de `conPagina`.
+ * Para que lleguen, la página se conecta una vez desde /admin/redes, y su token tiene que ser de la misma app de Meta.
+ */
+export const IDIOMAS_PAGINA = ["ar", "hi"] as const;
+export type IdiomaPagina = (typeof IDIOMAS_PAGINA)[number];
+
+function tokenIdioma(idioma: IdiomaPagina) {
+  return (process.env[`FB_PAGE_TOKEN_${idioma.toUpperCase()}`] ?? "").trim();
+}
+
+export function paginasIdiomaConToken(): IdiomaPagina[] {
+  return IDIOMAS_PAGINA.filter((i) => tokenIdioma(i));
+}
+
+export function paginaDeIdioma(idioma: IdiomaPagina) {
+  return resolverPagina(tokenIdioma(idioma), process.env[`FB_PAGE_ID_${idioma.toUpperCase()}`]);
+}
+
+/** Id de página de Facebook del aviso que se está atendiendo (ninguno: la principal). */
+const paginaEnCurso = new AsyncLocalStorage<string>();
+
+/** Corre `fn` con el token de la página `paginaId` (la de un idioma, si coincide; si no, la principal). */
+export function conPagina<T>(paginaId: string | null | undefined, fn: () => Promise<T>): Promise<T> {
+  return paginaId ? paginaEnCurso.run(paginaId, fn) : fn();
+}
+
+/** En Facebook, el id de una publicación es «página_publicación»: de ahí sale la página. */
+export function paginaDeObjeto(objetoId: string | null | undefined) {
+  return objetoId?.includes("_") ? objetoId.split("_")[0] : undefined;
+}
+
+/** Página de Arcana con su token: la del aviso en curso si es la de un idioma; si no, la del token principal. */
+export async function paginaMeta(): Promise<PaginaResuelta> {
+  const id = paginaEnCurso.getStore();
+  if (id) {
+    for (const idioma of paginasIdiomaConToken()) {
+      const p = await paginaDeIdioma(idioma).catch(() => null);
+      if (p?.id === id) return p;
+    }
+  }
   return resolverPagina(tokenMeta());
 }
 
@@ -118,16 +160,22 @@ export interface EstadoSuscripcion {
 }
 
 /** ¿La página está suscrita a los avisos de esta app (feed y mensajes)? */
-export async function estadoSuscripcion(): Promise<EstadoSuscripcion> {
+export async function estadoSuscripcion(idioma?: IdiomaPagina): Promise<EstadoSuscripcion> {
   let pagina: PaginaResuelta | undefined;
   try {
-    pagina = await paginaMeta();
-    const r = await llamar<{ data?: { id?: string; subscribed_fields?: string[] }[] }>(`${pagina.id}/subscribed_apps`);
-    const campos = r.data?.flatMap((a) => a.subscribed_fields ?? []) ?? [];
-    return { suscrita: campos.includes("feed") && campos.includes("messages"), campos, pagina: { id: pagina.id, nombre: pagina.nombre, instagram: pagina.instagram }, tokenDeUsuario: pagina.tokenDeUsuario };
+    pagina = idioma ? await paginaDeIdioma(idioma) : await paginaMeta();
+    if (idioma) return await conPagina(pagina.id, () => leerSuscripcion(pagina!));
+    return await leerSuscripcion(pagina);
   } catch (e) {
     return { suscrita: false, campos: [], pagina: pagina && { id: pagina.id, nombre: pagina.nombre, instagram: pagina.instagram }, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+
+async function leerSuscripcion(pagina: PaginaResuelta): Promise<EstadoSuscripcion> {
+  const r = await llamar<{ data?: { id?: string; subscribed_fields?: string[] }[] }>(`${pagina.id}/subscribed_apps`);
+  const campos = r.data?.flatMap((a) => a.subscribed_fields ?? []) ?? [];
+  return { suscrita: campos.includes("feed") && campos.includes("messages"), campos, pagina: { id: pagina.id, nombre: pagina.nombre, instagram: pagina.instagram }, tokenDeUsuario: pagina.tokenDeUsuario };
 }
 
 /**
@@ -150,7 +198,11 @@ export async function diagnosticoMensajesInstagram(): Promise<{ ok: boolean; con
  * solo para que al menos los comentarios funcionen. Devuelve lo suscrito y
  * los errores de lo que no se pudo.
  */
-export async function suscribirPagina(): Promise<{ suscritos: string[]; errores: string[] }> {
+export async function suscribirPagina(idioma?: IdiomaPagina): Promise<{ suscritos: string[]; errores: string[] }> {
+  if (idioma) {
+    const p = await paginaDeIdioma(idioma);
+    return conPagina(p.id, () => suscribirPagina());
+  }
   const { id } = await paginaMeta();
   try {
     await llamar(`${id}/subscribed_apps`, { subscribed_fields: ["feed", "messages"] });
@@ -182,6 +234,8 @@ export interface Interaccion {
   texto: string;
   /** URL de la foto que acompaña el comentario o el mensaje (la primera), si la hay. */
   imagen?: string;
+  /** Facebook: id de la página que recibió el aviso (la principal o la de un idioma). */
+  pagina?: string;
 }
 
 interface Cambio {
@@ -233,14 +287,14 @@ export function extraerInteracciones(aviso: AvisoMeta): Interaccion[] {
         lista.push({ red, tipo: "comentario", idMeta: v.id, remitenteId: v.from.id, remitente: v.from.username ?? null, objetoId: v.media?.id ?? null, texto: v.text });
       }
       if (red === "facebook" && c.field === "feed" && v.item === "comment" && v.verb === "add" && v.comment_id && (v.message || v.photo) && v.from?.id && !propios.has(v.from.id)) {
-        lista.push({ red, tipo: "comentario", idMeta: v.comment_id, remitenteId: v.from.id, remitente: v.from.name ?? null, objetoId: v.post_id ?? null, texto: v.message ?? "", ...(v.photo ? { imagen: v.photo } : {}) });
+        lista.push({ red, tipo: "comentario", idMeta: v.comment_id, remitenteId: v.from.id, remitente: v.from.name ?? null, objetoId: v.post_id ?? null, texto: v.message ?? "", pagina: entrada.id, ...(v.photo ? { imagen: v.photo } : {}) });
       }
     }
     for (const m of entrada.messaging ?? []) {
       const texto = m.message?.text?.trim() ?? "";
       const imagen = m.message?.attachments?.find((a) => a.type === "image" && a.payload?.url)?.payload?.url;
       if (!m.message?.mid || (!texto && !imagen) || m.message.is_echo || !m.sender?.id || propios.has(m.sender.id)) continue;
-      lista.push({ red, tipo: "mensaje", idMeta: m.message.mid, remitenteId: m.sender.id, remitente: null, objetoId: null, texto, ...(imagen ? { imagen } : {}) });
+      lista.push({ red, tipo: "mensaje", idMeta: m.message.mid, remitenteId: m.sender.id, remitente: null, objetoId: null, texto, ...(red === "facebook" && entrada.id ? { pagina: entrada.id } : {}), ...(imagen ? { imagen } : {}) });
     }
   }
   return lista;

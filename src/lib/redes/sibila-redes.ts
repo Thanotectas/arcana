@@ -17,7 +17,7 @@ import { hechos } from "@/lib/whatsapp/sibila";
 import { enviarCorreo, escaparHtml, sitio } from "@/lib/correo";
 import { correosAdmin } from "@/lib/admin";
 import { fechaBogota } from "./carta-dia";
-import { enviarImagenDirecta, enviarMensajeDirecto, responderComentario, textoDePublicacion, type Interaccion, type RedSibila } from "./meta";
+import { conPagina, enviarImagenDirecta, enviarMensajeDirecto, paginaDeObjeto, responderComentario, textoDePublicacion, type Interaccion, type RedSibila } from "./meta";
 import { responderComentarioYoutube, textoDeVideo } from "./youtube";
 import { idiomaDePublicacion } from "./abjad-comentarios";
 import { respuestaLetra } from "./letra-comentarios";
@@ -648,19 +648,21 @@ export async function reenviarLetras(admin: SupabaseClient<Database>, maximo = 5
     const { data: tomada } = await admin.from("interacciones_redes").update({ detalle: "reenviando-letra" }).eq("id", f.id).eq("detalle", "reenviar-letra").select("id").maybeSingle();
     if (!tomada || f.red === "youtube") continue;
     const red = f.red as "instagram" | "facebook";
-    const publicacion = f.objeto_id ? await textoDePublicacion(red, f.objeto_id).catch(() => "") : "";
-    const texto = respuestaLetra(f.texto, publicacion);
-    if (!texto) {
-      await admin.from("interacciones_redes").update({ estado: "omitida", detalle: "reenvío: no es una letra" }).eq("id", f.id);
-      continue;
-    }
-    try {
-      await responderComentario(red, f.id_meta, texto);
-      await admin.from("interacciones_redes").update({ estado: "respondida", respuesta: texto, detalle: "reenviada: juego de la inicial" }).eq("id", f.id);
-      hechas.push(`${f.id}: ${texto.slice(0, 40)}`);
-    } catch (e) {
-      await admin.from("interacciones_redes").update({ estado: "error", detalle: `reenvío: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) }).eq("id", f.id);
-    }
+    await conPagina(red === "facebook" ? paginaDeObjeto(f.objeto_id) : undefined, async () => {
+      const publicacion = f.objeto_id ? await textoDePublicacion(red, f.objeto_id).catch(() => "") : "";
+      const texto = respuestaLetra(f.texto, publicacion);
+      if (!texto) {
+        await admin.from("interacciones_redes").update({ estado: "omitida", detalle: "reenvío: no es una letra" }).eq("id", f.id);
+        return;
+      }
+      try {
+        await responderComentario(red, f.id_meta, texto);
+        await admin.from("interacciones_redes").update({ estado: "respondida", respuesta: texto, detalle: "reenviada: juego de la inicial" }).eq("id", f.id);
+        hechas.push(`${f.id}: ${texto.slice(0, 40)}`);
+      } catch (e) {
+        await admin.from("interacciones_redes").update({ estado: "error", detalle: `reenvío: ${e instanceof Error ? e.message : String(e)}`.slice(0, 500) }).eq("id", f.id);
+      }
+    });
   }
   return hechas;
 }

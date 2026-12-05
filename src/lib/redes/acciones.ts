@@ -8,7 +8,7 @@ import { publicarProgramada } from "./publicar";
 import { fechaBogota } from "./carta-dia";
 import { reelCartaDelDia } from "./reel";
 import { reelPublicacion } from "./reel-publicacion";
-import { metaConfigurado, suscribirPagina } from "./meta";
+import { IDIOMAS_PAGINA, metaConfigurado, suscribirPagina, type IdiomaPagina } from "./meta";
 import { actualizarMetricas } from "./metricas";
 import { carruselSemanal, historiaDelDia, kitCanal, kitTiktok } from "./automaticas";
 import { probarVoz } from "./voz";
@@ -126,11 +126,13 @@ export async function accionProbarVoz(): Promise<EstadoReel> {
 }
 
 /** Suscribe la página de Facebook (y el Instagram vinculado) a los avisos de comentarios y mensajes de la app. */
-export async function accionSuscribirMeta(): Promise<EstadoAdminRedes> {
+export async function accionSuscribirMeta(_previo: EstadoAdminRedes, datos: FormData): Promise<EstadoAdminRedes> {
   await requerirAdmin();
-  if (!metaConfigurado()) return { error: "Falta META_PAGE_TOKEN (o FB_PAGE_TOKEN) en Vercel." };
+  const valor = String(datos.get("idioma") ?? "");
+  const idioma = (IDIOMAS_PAGINA as readonly string[]).includes(valor) ? (valor as IdiomaPagina) : undefined;
+  if (!idioma && !metaConfigurado()) return { error: "Falta META_PAGE_TOKEN (o FB_PAGE_TOKEN) en Vercel." };
   try {
-    const r = await suscribirPagina();
+    const r = await suscribirPagina(idioma);
     revalidatePath("/admin/redes");
     if (r.errores.length) {
       return { error: `Quedó suscrita solo a ${r.suscritos.map((c) => (c === "feed" ? "comentarios" : "mensajes")).join(" y ")}. Falta: ${r.errores.join(" · ")}` };

@@ -1,6 +1,6 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { extraerInteracciones, firmaValidaMeta, metaConfigurado, tokenVerificacionMeta, type AvisoMeta } from "@/lib/redes/meta";
+import { conPagina, extraerInteracciones, firmaValidaMeta, metaConfigurado, tokenVerificacionMeta, type AvisoMeta } from "@/lib/redes/meta";
 import { atenderInteraccion, reenviarLetras } from "@/lib/redes/sibila-redes";
 import { revisarComentariosYoutube } from "@/lib/redes/youtube-comentarios";
 import { atenderAvisoWhatsapp } from "@/lib/whatsapp/webhook";
@@ -53,7 +53,8 @@ export async function POST(request: Request) {
     const admin = getSupabaseAdmin();
     for (const i of interacciones) {
       try {
-        const r = await atenderInteraccion(admin, i);
+        // Facebook: se responde con el token de la página que recibió el comentario (la principal o la de un idioma).
+        const r = await conPagina(i.pagina, () => atenderInteraccion(admin, i));
         console.info(`[meta ${i.red} ${i.tipo}] ${i.idMeta}: ${r}`);
       } catch (e) {
         console.error(`[meta ${i.red} ${i.tipo}]`, i.idMeta, e instanceof Error ? e.message : e);

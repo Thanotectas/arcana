@@ -14,7 +14,7 @@ import { ConexionMeta } from "@/components/admin/ConexionMeta";
 import { BotonMetricas } from "@/components/admin/BotonMetricas";
 import { BotonesAutomaticas } from "@/components/admin/BotonesAutomaticas";
 import { interacciones, promediosPorTipo, type MetricaRed } from "@/lib/redes/metricas";
-import { diagnosticoMensajesInstagram, estadoSuscripcion, metaConfigurado } from "@/lib/redes/meta";
+import { diagnosticoMensajesInstagram, estadoSuscripcion, metaConfigurado, paginasIdiomaConToken } from "@/lib/redes/meta";
 import { cuentaTiktok, tiktokConfigurado } from "@/lib/redes/tiktok";
 import { vozConfigurada } from "@/lib/redes/voz";
 import { cuentaYoutube, privacidadYoutube, youtubeConfigurado } from "@/lib/redes/youtube";
@@ -71,6 +71,8 @@ export default async function PaginaAdminRedes({ searchParams }: { searchParams:
     getSupabaseAdmin().from("metricas_redes").select("*").gte("fecha", sumarDias(hoy, -14)).order("fecha", { ascending: false }).limit(80),
     metaConfigurado() ? diagnosticoMensajesInstagram() : Promise.resolve(null),
   ]);
+  // Páginas por idioma («Mi Arcana عربي»…): sus comentarios llegan al mismo webhook si la página está conectada.
+  const paginasIdioma = await Promise.all(paginasIdiomaConToken().map(async (idioma) => ({ idioma, estado: await estadoSuscripcion(idioma) })));
   const [youtube, { data: subidasYoutube }] = await Promise.all([
     youtubeConfigurado() ? cuentaYoutube(getSupabaseAdmin()) : Promise.resolve(null),
     getSupabaseAdmin().from("publicaciones_youtube").select("id, video_id, titulo, privacidad, estado, detalle, creado_en").order("creado_en", { ascending: false }).limit(8),
@@ -326,6 +328,21 @@ export default async function PaginaAdminRedes({ searchParams }: { searchParams:
           </p>
         )}
         {metaConfigurado() && <ConexionMeta suscrita={Boolean(suscripcion?.suscrita)} />}
+        {paginasIdioma.map(({ idioma, estado }) => (
+          <div key={idioma} className="space-y-2 rounded-xl border border-borde p-3">
+            <p className={`text-sm ${estado.suscrita ? "text-exito" : estado.error ? "text-peligro" : "text-oro-suave"}`}>
+              Página {idioma === "ar" ? "en árabe" : "en hindi"}{estado.pagina?.nombre ? ` «${estado.pagina.nombre}»` : ""}:{" "}
+              {estado.error
+                ? `no se pudo leer la suscripción: ${estado.error}`
+                : estado.suscrita
+                  ? "Sibila responde sus comentarios y mensajes."
+                  : estado.campos.length
+                    ? `suscrita en parte (${estado.campos.includes("feed") ? "comentarios ✓" : "comentarios ✗"} · ${estado.campos.includes("messages") ? "mensajes ✓" : "mensajes ✗"}).`
+                    : "aún no está conectada: Sibila no ve sus comentarios."}
+            </p>
+            <ConexionMeta suscrita={estado.suscrita} idioma={idioma} nombre={estado.pagina?.nombre} />
+          </div>
+        ))}
         <h3 className="pt-3 font-semibold">Últimas interacciones</h3>
         {ultimasInteracciones?.length ? (
           <ul className="space-y-2 text-sm">
