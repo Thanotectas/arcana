@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:I;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:NA;src:url(fuentes/NotoNaskhArabic.woff2)}
+@font-face{font-family:DV;src:url(fuentes/NotoSansDevanagari.woff2)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+#fondo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#41206a 0%,#200d38 48%,#0b0516 100%)}
+#estrellas i{position:absolute;background:#fff;border-radius:50%}
+#velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,24,.85),rgba(10,6,24,.2) 30%,rgba(10,6,24,.2) 60%,rgba(10,6,24,.9))}
+.t{position:absolute;left:60px;right:60px;text-align:center;color:#f6ecd6;text-shadow:0 4px 22px #000}
+#titulo{top:200px;font-size:104px;line-height:1.1}
+#sub{top:345px;font-size:46px;color:#e9dcff;line-height:1.3}
+#colectiva{top:282px;font-size:38px;color:#f1d99a;opacity:0}
+#rueda{position:absolute;inset:0;transform-origin:540px 930px}
+.carta{position:absolute;width:140px;height:210px;transform-style:preserve-3d;perspective:900px}
+.carta .in{position:absolute;inset:0;transform-style:preserve-3d}
+.carta img{position:absolute;inset:0;width:100%;height:100%;border-radius:10px;backface-visibility:hidden;box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 2px rgba(241,217,154,.6)}
+.carta img.dorso{transform:rotateY(180deg)}
+.mes{position:absolute;left:-40px;right:-40px;top:-36px;text-align:center;font-size:24px;letter-spacing:.12em;color:#f1d99a;text-shadow:0 2px 8px #000}
+#centro{width:250px;height:375px}
+.carta{transform-origin:50% 50%}
+#pie{position:absolute;left:60px;right:60px;top:1470px;text-align:center;color:#fff;opacity:0}
+#p1{font-size:44px;color:#f1d99a;letter-spacing:.06em}
+#p2{font-size:76px;line-height:1.15;text-shadow:0 0 30px rgba(241,217,154,.5),0 4px 18px #000}
+#p3{font-size:48px;color:#e9dcff;margin-top:4px}
+#panel{position:absolute;left:60px;right:60px;top:300px;text-align:center;color:#fff;opacity:0}
+#q0{font-size:84px;color:#f1d99a}
+#q1,#q2,#q3{font-size:54px;margin-top:22px;opacity:0;direction:ltr}
+#q1{color:#e9dcff}
+#q3{color:#f1d99a;font-size:64px}
+#grande{position:absolute;left:390px;top:880px;width:300px;height:450px;opacity:0;transform-style:preserve-3d}
+#grande img{width:100%;height:100%;border-radius:16px;box-shadow:0 0 80px rgba(241,217,154,.7),0 0 0 3px #f1d99a}
+#qn{position:absolute;left:60px;right:60px;top:1370px;text-align:center;font-size:72px;color:#fff;opacity:0;text-shadow:0 0 30px rgba(241,217,154,.6),0 4px 18px #000}
+#cta{position:absolute;left:60px;right:60px;top:250px;text-align:center;color:#fff;opacity:0}
+#c1{font-size:104px;line-height:1.15;color:#f1d99a;text-shadow:0 0 40px rgba(241,217,154,.5),0 6px 22px #000}
+#c2{font-size:56px;line-height:1.3;margin-top:22px;text-shadow:0 4px 18px #000}
+#c3{font-size:46px;margin-top:30px;color:#e9dcff;text-shadow:0 4px 18px #000}
+#marca{position:absolute;left:0;right:0;bottom:110px;text-align:center;font-family:I;font-size:24px;letter-spacing:.35em;color:#f1d99a;opacity:.8;direction:ltr}
+</style></head><body>
+<div id="fondo"><div id="estrellas"></div></div><div id="velo"></div>
+<div id="titulo" class="t"></div><div id="sub" class="t"></div><div id="colectiva" class="t"></div>
+<div id="rueda"></div>
+<div id="pie"><div id="p1"></div><div id="p2"></div><div id="p3"></div></div>
+<div id="panel"><div id="q0"></div><div id="q1"></div><div id="q2"></div><div id="q3"></div></div>
+<div id="grande"><img src="../../../public/cartas/arcana/la-rueda-del-cielo.webp"></div><div id="qn"></div>
+<div id="cta"><div id="c1"></div><div id="c2"></div><div id="c3"></div></div>
+<div id="marca">ARCANA · SIBILA</div>
+<script src="datos.js"></script>
+<script>
+const P=JSON.parse(decodeURIComponent(location.hash.slice(1)));const L=IDIOMAS[P.idioma];const T=P.t;
+const $=id=>document.getElementById(id);
+document.body.style.direction=L.dir;
+document.querySelectorAll(".t,#pie,#panel,#cta,#qn,.mes").forEach(e=>e.style.fontFamily=L.fuente);
+$("p1").style.fontFamily=$("colectiva").style.fontFamily=L.fuente2;
+$("titulo").textContent=L.titulo;$("sub").textContent=L.gancho;$("colectiva").textContent=L.colectiva;
+$("q0").textContent=L.propia;$("q1").textContent=L.formula;$("q2").textContent=L.ejemplo;$("q3").textContent=L.suma;$("qn").textContent=L.rueda;
+$("c1").textContent=L.cta1;$("c2").textContent=L.cta2;$("c3").textContent=L.cta3;
+// Estrellas fijas (pseudoaleatorias).
+$("estrellas").innerHTML=Array.from({length:160},(_,i)=>{const x=(i*7919)%1080,y=(i*104729)%1920,s=1+i%3;return `<i style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;opacity:${.2+(i%5)/8}"></i>`}).join("");
+// Cartas: 12 en óvalo + centro.
+const CX=540,CY=930,RX=400,RY=410,W=140,H=210;
+const pos=i=>{const a=-Math.PI/2+i*2*Math.PI/12;return [CX+RX*Math.cos(a)-W/2,CY+RY*Math.sin(a)-H/2]};
+const html=(id,img,cls="",mes="")=>`<div class="carta ${cls}" id="${id}"><div class="in"><img src="../../../public/cartas/arcana/${img}.webp"><img class="dorso" src="../../../public/cartas/arcana/dorso.webp"></div>${mes?`<div class="mes">${mes}</div>`:""}</div>`;
+$("rueda").innerHTML=TIRADA.map((c,i)=>html("m"+i,c,"",L.cortos[i])).join("")+html("centro","la-balanza");
+const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),pr=(t,a,b)=>cl((t-a)/(b-a)),su=v=>v*v*(3-2*v),ven=(t,a,b,f=.35)=>Math.min(su(pr(t,a,a+f)),1-su(pr(t,b-f,b)));
+window.pintar=t=>{
+ // Fondo: transparente en el gancho y en el cierre (se ve el clip de Sibila).
+ const opaco=su(pr(t,T.ganchoFin-1.0,T.ganchoFin))*(1-su(pr(t,T.v4,T.v4+0.8)));
+ $("fondo").style.opacity=opaco;$("velo").style.opacity=1-opaco;
+ $("titulo").style.opacity=su(pr(t,0.1,0.5))*(1-su(pr(t,T.v3-0.4,T.v3)));
+ $("titulo").style.transform=`translateY(${-60*su(pr(t,T.ganchoFin-1,T.ganchoFin))}px) scale(${1-0.25*su(pr(t,T.ganchoFin-1,T.ganchoFin))})`;
+ $("sub").style.opacity=ven(t,0.4,T.ganchoFin-0.6);
+ $("colectiva").style.opacity=ven(t,T.reparto+0.4,T.v2);
+ // Reparto: del centro a su lugar, de a una.
+ const atenuar=1-0.82*su(pr(t,T.v3,T.v3+0.6));
+ $("rueda").style.opacity=su(pr(t,T.reparto-0.2,T.reparto+0.2))*atenuar*(1-su(pr(t,T.v4-0.3,T.v4+0.3)));
+ TIRADA.forEach((c,i)=>{
+  const el=$("m"+i),[x,y]=pos(i),k=su(pr(t,T.reparto+i*0.09,T.reparto+i*0.09+0.6));
+  const x0=CX-W/2,y0=CY-H/2;
+  const a=T.giros+i, act=ven(t,a,a+1.05,.25);
+  el.style.left=(x0+(x-x0)*k)+"px";el.style.top=(y0+(y-y0)*k)+"px";
+  el.style.zIndex=act>0.05?50:1;
+  el.querySelector(".in").style.transform=`rotateY(${180-180*su(pr(t,a,a+0.45))}deg)`;
+  el.style.transform=`scale(${(0.4+0.6*k)*(1+0.55*act)})`;
+  el.querySelector("img").style.boxShadow=`0 8px 24px rgba(0,0,0,.6),0 0 0 2px rgba(241,217,154,.6),0 0 ${70*act}px rgba(241,217,154,${.9*act})`;
+ });
+ // Centro.
+ const ce=$("centro"),kc=su(pr(t,T.reparto+1.1,T.reparto+1.7));
+ ce.style.left=(CX-125)+"px";ce.style.top=(CY-187)+"px";ce.style.transform=`scale(${0.3+0.7*kc})`;ce.style.opacity=kc;
+ ce.querySelector(".in").style.transform=`rotateY(${180-180*su(pr(t,T.balanza,T.balanza+0.6))}deg)`;
+ ce.querySelector("img").style.boxShadow=`0 0 0 3px #f1d99a,0 0 ${30+90*ven(t,T.balanza,T.v3,.5)}px rgba(241,217,154,.85)`;
+ // Pie: mes activo o carta del año.
+ let mes=-1;for(let i=0;i<12;i++) if(t>=T.giros+i&&t<T.giros+i+1) mes=i;
+ if(mes>=0){$("p1").textContent=L.meses[mes].toUpperCase();$("p2").textContent=L.nombres[mes];$("p3").textContent=L.claves[mes];}
+ else if(t>=T.balanza-0.2){$("p1").textContent=L.centro;$("p2").textContent=L.balanza;$("p3").textContent=L.balanzaClave;}
+ const pieVis=t>=T.giros&&t<T.giros+12?1:ven(t,T.balanza,T.v3-0.1);
+ $("pie").style.opacity=pieVis;
+ // Carta personal.
+ $("panel").style.opacity=ven(t,T.v3,T.v4);
+ $("q1").style.opacity=su(pr(t,T.formula,T.formula+.4));$("q2").style.opacity=su(pr(t,T.ejemplo,T.ejemplo+.4));$("q3").style.opacity=su(pr(t,T.suma,T.suma+.4));
+ const g=su(pr(t,T.diez-0.2,T.diez+0.5));$("grande").style.opacity=g*(1-su(pr(t,T.v4-0.3,T.v4+0.3)));
+ $("grande").style.transform=`rotateY(${90-90*g}deg) scale(${0.8+0.2*g})`;$("qn").style.opacity=$("grande").style.opacity;
+ // Cierre.
+ $("cta").style.opacity=su(pr(t,T.v4+0.2,T.v4+0.7));$("c1").style.transform=`scale(${1+0.05*Math.sin((t-T.v4)*4)})`;
+ $("c3").style.opacity=su(pr(t,T.guardar,T.guardar+0.4));
+};
+window.pintar(0);
+</script></body></html>
