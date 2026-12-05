@@ -216,8 +216,59 @@ export interface Encargo {
   pie: string;
 }
 
+/**
+ * Aprendizaje: de las cuatro ranuras de función de la semana, las impares
+ * (miércoles y viernes) repiten lo que mejor funcionó en Instagram y Facebook;
+ * las pares siguen la rotación para seguir probando funciones. REDES_APRENDER=0
+ * vuelve a la rotación pura.
+ */
+const DIAS_APRENDIZAJE = 60;
+/** Semanas sin repetir una función elegida por rendimiento. */
+const DIAS_SIN_REPETIR = 21;
+/** Publicaciones medidas que hacen falta antes de confiar en las cifras. */
+const MINIMO_MEDIDAS = 10;
+
+function nombreFuncion(f: Funcion, modulos: Record<string, { titulo: string } | undefined>) {
+  return modulos[claveModulo(f)]?.titulo ?? f.nombre ?? claveModulo(f);
+}
+
+/**
+ * Puntaje por nombre de función: interacciones medias por publicación
+ * (me gusta + comentarios + guardados + compartidos), suavizadas hacia la
+ * media general para que una sola publicación con suerte no gane.
+ */
+export function puntajesPorEtiqueta(filas: { tipo: string; interacciones: number }[]): Map<string, number> {
+  const grupos = new Map<string, { suma: number; n: number }>();
+  let total = 0;
+  for (const f of filas) {
+    const [clase, etiqueta] = f.tipo.split(" · ");
+    if (!etiqueta || (clase !== NOMBRE_TIPO.producto && clase !== NOMBRE_TIPO.guia)) continue;
+    const g = grupos.get(etiqueta) ?? { suma: 0, n: 0 };
+    g.suma += f.interacciones;
+    g.n++;
+    grupos.set(etiqueta, g);
+    total += f.interacciones;
+  }
+  const medidas = [...grupos.values()].reduce((a, g) => a + g.n, 0);
+  const puntajes = new Map<string, number>();
+  if (medidas < MINIMO_MEDIDAS) return puntajes;
+  const media = total / medidas;
+  const PESO = 2;
+  for (const [etiqueta, g] of grupos) puntajes.set(etiqueta, (g.suma + media * PESO) / (g.n + PESO));
+  return puntajes;
+}
+
+async function aprendizaje(admin: SupabaseClient<Database>, lunes: string) {
+  const [{ data: metricas }, { data: recientes }] = await Promise.all([
+    admin.from("metricas_redes").select("tipo, me_gusta, comentarios, guardados, compartidos").eq("origen", "programada").gte("fecha", sumarDias(lunes, -DIAS_APRENDIZAJE)),
+    admin.from("publicaciones_programadas").select("etiqueta").gte("fecha", sumarDias(lunes, -DIAS_SIN_REPETIR)).lt("fecha", lunes),
+  ]);
+  const filas = (metricas ?? []).map((m) => ({ tipo: m.tipo, interacciones: (m.me_gusta ?? 0) + (m.comentarios ?? 0) + (m.guardados ?? 0) + (m.compartidos ?? 0) }));
+  return { puntajes: puntajesPorEtiqueta(filas), recientes: new Set((recientes ?? []).map((r) => r.etiqueta)) };
+}
+
 /** Los siete encargos de la semana que empieza en `lunes`. */
-export async function encargosSemana(lunes: string): Promise<Encargo[]> {
+export async function encargosSemana(lunes: string, admin?: SupabaseClient<Database>): Promise<Encargo[]> {
   const t = diccionario("es");
   const modulos = t.portada.modulos as Record<string, { titulo: string; texto: string }>;
   const n = indiceSemana(lunes);
@@ -227,17 +278,30 @@ export async function encargosSemana(lunes: string): Promise<Encargo[]> {
   const fundadores = await estadoOfertaFundadores();
   let ranura = 0;
 
+  // Si falla la consulta, la semana sale con la rotación de siempre.
+  const aprendido = admin && process.env.REDES_APRENDER !== "0" ? await aprendizaje(admin, lunes).catch(() => null) : null;
+  const rotacion = (r: number) => FUNCIONES[(((n * RANURAS_POR_SEMANA + r) % FUNCIONES.length) + FUNCIONES.length) % FUNCIONES.length];
+  const enLaSemana = new Set(Array.from({ length: RANURAS_POR_SEMANA }, (_, r) => nombreFuncion(rotacion(r), modulos)));
+  const mejores = aprendido
+    ? FUNCIONES.filter((f, i, todas) => {
+        const nombre = nombreFuncion(f, modulos);
+        // Una por nombre (hay guía y lectura con el mismo título), con cifras, sin repetir lo reciente ni lo de esta semana.
+        return todas.findIndex((g) => nombreFuncion(g, modulos) === nombre) === i && aprendido.puntajes.has(nombre) && !aprendido.recientes.has(nombre) && !enLaSemana.has(nombre);
+      }).sort((a, b) => aprendido.puntajes.get(nombreFuncion(b, modulos))! - aprendido.puntajes.get(nombreFuncion(a, modulos))!)
+    : [];
+
   for (let i = 0; i < 7; i++) {
     const fecha = sumarDias(lunes, i);
     let tipo = TIPO_POR_DIA[i];
     // El jueves anuncia la oferta de fundadores mientras esté activa (y no haya vencido ese día).
     if (tipo === "funcion" && i === 3 && fundadores.activa && fecha <= OFERTA_FUNDADORES.hasta.slice(0, 10)) tipo = "oferta";
     if (tipo === "funcion") {
-      const f = FUNCIONES[(((n * RANURAS_POR_SEMANA + ranura) % FUNCIONES.length) + FUNCIONES.length) % FUNCIONES.length];
+      // Ranuras impares: la mejor función medida que quede; si no hay cifras, la rotación.
+      const f = (ranura % 2 === 1 && mejores.shift()) || rotacion(ranura);
       ranura++;
       const clave = claveModulo(f);
       const m = modulos[clave];
-      const nombre = m?.titulo ?? f.nombre ?? clave;
+      const nombre = nombreFuncion(f, modulos);
       const visual = visualDe(f, n, fecha);
       if (f.tipo === "guia") {
         const guia = guias[clave];
@@ -343,7 +407,7 @@ export async function generarSemana(admin: SupabaseClient<Database>, lunes: stri
   if (error) throw new Error(`publicaciones: ${error.message}`);
   // Un día ya cubierto no se vuelve a redactar aunque el calendario le asigne otro tipo.
   const ocupadas = new Set((existentes ?? []).map((e) => e.fecha));
-  const encargos = (await encargosSemana(lunes)).filter((e) => e.fecha >= desde && !ocupadas.has(e.fecha));
+  const encargos = (await encargosSemana(lunes, admin)).filter((e) => e.fecha >= desde && !ocupadas.has(e.fecha));
   if (!encargos.length) return { semana: lunes, creadas: 0, omitidas: 7 };
 
   const redacciones = await redactar(encargos);

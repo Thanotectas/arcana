@@ -21,6 +21,7 @@ Lo de abajo es historia acumulada desde septiembre; esto es lo vigente.
   - Los tiempos de la voz salen de faster-whisper.
   - Videos de menos de 10 MB.
   - Los últimos son el 66 (nombre completo), el 67 (Black Friday / الجمعة البيضاء), el 68 (anuncio del vivo en árabe) y el 69 (comunidad entre idiomas).
+- **Redes que aprenden** (5 dic 2026, rama `redes-aprendizaje`): el agente de redes reparte las cuatro funciones de la semana entre la rotación (lunes y jueves) y las que más interacciones medias tuvieron en Instagram y Facebook en 60 días, sin repetir lo de las 3 semanas anteriores (miércoles y viernes; `puntajesPorEtiqueta` en `calendario.ts`, necesita 10 publicaciones medidas; `REDES_APRENDER=0` lo apaga). Las métricas de Facebook de la carta del día fallaban con «nonexisting field (reactions)»: ahora se prueba con `likes` y con el id del objeto (`metricas.ts`). Las de Instagram siguen sin alcance hasta renovar el token con `instagram_manage_insights`.
 - **Reglas de trabajo:** responder en español; no pedir ni mostrar secretos; no comprar nada sin confirmación; sin resultados garantizados ni temas de salud; el contenido se escribe desde dentro de la tradición; nada religioso en lo dirigido al público árabe; no usar el nombre ni el correo del dueño en contenidos.
 
 ## Qué es

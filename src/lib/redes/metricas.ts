@@ -60,17 +60,39 @@ async function cifrasInstagram(mediaId: string, token: string): Promise<Cifras> 
   return cifras;
 }
 
+type Resumen = { summary?: { total_count?: number } };
+type RespuestaFacebook = { reactions?: Resumen; likes?: Resumen; comments?: Resumen; shares?: { count?: number } };
+
+/**
+ * Consultas de Facebook de la más completa a la más básica. La carta del día
+ * se publica como foto o video y Meta responde «nonexisting field (reactions)»
+ * para ese objeto; entonces se piden los "me gusta" (`likes`), que sí existen.
+ */
+const CONSULTAS_FACEBOOK = [
+  "reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares",
+  "reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)",
+  "likes.summary(true).limit(0),comments.summary(true).limit(0)",
+];
+
 async function cifrasFacebook(postId: string, token: string): Promise<Cifras> {
-  const campos = "reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0)";
-  type Respuesta = { reactions?: { summary?: { total_count?: number } }; comments?: { summary?: { total_count?: number } }; shares?: { count?: number } };
-  let r: Respuesta;
-  try {
-    r = await consultar<Respuesta>(`${postId}?fields=${campos},shares`, token);
-  } catch {
-    // Los videos no tienen el campo shares.
-    r = await consultar<Respuesta>(`${postId}?fields=${campos}`, token);
+  // El id guardado suele ser el de la publicación («página_objeto»); si ninguna consulta sirve, se prueba con el objeto (foto o video).
+  const ids = postId.includes("_") ? [postId, postId.split("_").pop()!] : [postId];
+  let ultimo: unknown = null;
+  for (const id of ids) {
+    for (const campos of CONSULTAS_FACEBOOK) {
+      try {
+        const r = await consultar<RespuestaFacebook>(`${id}?fields=${campos}`, token);
+        return {
+          me_gusta: r.reactions?.summary?.total_count ?? r.likes?.summary?.total_count ?? null,
+          comentarios: r.comments?.summary?.total_count ?? null,
+          compartidos: r.shares?.count ?? null,
+        };
+      } catch (e) {
+        ultimo = e;
+      }
+    }
   }
-  return { me_gusta: r.reactions?.summary?.total_count ?? null, comentarios: r.comments?.summary?.total_count ?? null, compartidos: r.shares?.count ?? null };
+  throw ultimo instanceof Error ? ultimo : new Error(String(ultimo));
 }
 
 function tokenInstagram() {
