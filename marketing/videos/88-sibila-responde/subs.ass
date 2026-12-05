@@ -1,0 +1,20 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Etiqueta,Noto Naskh Arabic SemiBold,42,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,1,8,80,80,225,1
+Style: Burbuja,Noto Naskh Arabic SemiBold,72,&H00301A26,&H00FFFFFF,&H00F6F6F6,&H00F6F6F6,0,0,0,0,100,100,0,0,3,38,0,2,150,150,760,1
+Style: Usuario,Inter SemiBold,40,&H00707070,&H00FFFFFF,&H00F4F4F4,&H00F4F4F4,0,0,0,0,100,100,0,0,3,30,0,8,160,160,330,1
+Style: Sub,Noto Naskh Arabic SemiBold,84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.20,0:00:04.30,Burbuja,,0,0,0,,{\fad(200,200)}{\fnInter SemiBold\fs46\c&H8A3FA0&}ردّ على @fatima.r\N{\fnNoto Naskh Arabic SemiBold\fs96\c&H301A26&}‏ماذا يقول اسمي؟‏
+Dialogue: 0,0:00:00.24,0:00:01.40,Sub,,0,0,0,,‏فاطمة…‏
+Dialogue: 0,0:00:01.28,0:00:04.40,Sub,,0,0,0,,‏اسمكِ يساوي مئة وخمسة وثلاثين.‏
+Dialogue: 0,0:00:14.92,0:00:16.90,Sub,,0,0,0,,‏اكتبي اسمكِ في التعليقات…‏
+Dialogue: 0,0:00:16.92,0:00:19.60,Sub,,0,0,0,,‏وربما أجيبكِ‏\N‏في الفيديو القادم.‏
