@@ -27,6 +27,7 @@ import { esPublicacionNumeroVida, respuestaNumeroVida } from "./numero-vida-come
 import { esPublicacionBiorritmo, respuestaBiorritmo } from "./biorritmo-comentarios";
 import { esPublicacionYildizname, respuestaYildizname } from "./yildizname-comentarios";
 import { esPublicacionCartaNacimiento, respuestaCartaNacimiento } from "./nacimiento-comentarios";
+import { esPublicacionTarotAnio, respuestaTarotAnio } from "./tarot-anio-comentarios";
 import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
 import { anotarFoto, leerMarcas, type MarcaFoto } from "./foto-anotada";
 import { BUCKET } from "./reel";
@@ -414,7 +415,9 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   if (!respuestaDirecto && i.tipo === "comentario" && i.objetoId) {
     const objeto = i.objetoId;
     publicacion = await (i.red === "youtube" ? textoDeVideo(admin, objeto) : textoDePublicacion(i.red, objeto)).catch(() => "");
-    if (esPublicacionYildizname(publicacion)) respuestaAbjad = respuestaYildizname(i.texto, publicacion, redPlantilla(i.red));
+    // El tarot de 2027 va primero: su texto pide la fecha de nacimiento y podría parecer el de la carta de nacimiento.
+    if (esPublicacionTarotAnio(publicacion)) respuestaAbjad = respuestaTarotAnio(i.texto, publicacion, redPlantilla(i.red));
+    else if (esPublicacionYildizname(publicacion)) respuestaAbjad = respuestaYildizname(i.texto, publicacion, redPlantilla(i.red));
     else if (esPublicacionCompatibilidad(publicacion)) respuestaAbjad = respuestaCompatibilidad(i.texto, publicacion, redPlantilla(i.red));
     else if (esPublicacionCartaNacimiento(publicacion)) respuestaAbjad = respuestaCartaNacimiento(i.texto, publicacion, redPlantilla(i.red));
     else if (esPublicacionBiorritmo(publicacion)) respuestaAbjad = respuestaBiorritmo(i.texto, publicacion, redPlantilla(i.red));
