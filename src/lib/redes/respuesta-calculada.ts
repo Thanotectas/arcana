@@ -1,0 +1,35 @@
+import { esPublicacionAbjad, nombreDelComentario, respuestaNombreAbjad } from "./abjad-comentarios";
+import { esPublicacionLetra, letraDelComentario, respuestaLetra } from "./letra-comentarios";
+import { esPublicacionNumeroVida, respuestaNumeroVida } from "./numero-vida-comentarios";
+import { esPublicacionBiorritmo, respuestaBiorritmo } from "./biorritmo-comentarios";
+import { esPublicacionYildizname, respuestaYildizname } from "./yildizname-comentarios";
+import { esPublicacionCartaNacimiento, respuestaCartaNacimiento } from "./nacimiento-comentarios";
+import { esPublicacionTarotAnio, respuestaTarotAnio } from "./tarot-anio-comentarios";
+import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
+
+/**
+ * Respuesta con la cuenta hecha (abjad, número de vida, carta de nacimiento, tarot del año, inicial…) para un comentario,
+ * según el texto de la publicación. Sin el modelo: tablas fijas. La usan las respuestas automáticas de Instagram y
+ * Facebook y el panel de TikTok (/admin/tiktok), donde la respuesta se copia y se pega a mano.
+ *
+ * `plantilla` dice dónde está el enlace: "instagram" → «en la bio» (sirve también para TikTok), "facebook" → «en nuestra página».
+ * Devuelve null si el comentario no trae lo que la publicación pide (o la publicación no es de un juego con cuenta).
+ */
+export function respuestaCalculada(comentario: string, publicacion: string, plantilla: "instagram" | "facebook"): string | null {
+  // El tarot de 2027 va primero: su texto pide la fecha de nacimiento y podría parecer el de la carta de nacimiento.
+  // El Yıldızname va antes que el abjad porque su texto también habla de ebced y حساب الجمل.
+  if (esPublicacionTarotAnio(publicacion)) return respuestaTarotAnio(comentario, publicacion, plantilla);
+  if (esPublicacionYildizname(publicacion)) return respuestaYildizname(comentario, publicacion, plantilla);
+  if (esPublicacionCompatibilidad(publicacion)) return respuestaCompatibilidad(comentario, publicacion, plantilla);
+  if (esPublicacionCartaNacimiento(publicacion)) return respuestaCartaNacimiento(comentario, publicacion, plantilla);
+  if (esPublicacionBiorritmo(publicacion)) return respuestaBiorritmo(comentario, publicacion, plantilla);
+  if (esPublicacionNumeroVida(publicacion)) return respuestaNumeroVida(comentario, publicacion, plantilla);
+  // Un comentario de una sola letra es el juego de la inicial, aunque no se haya podido leer el texto de la publicación
+  // (Instagram a veces lo devuelve vacío en los primeros minutos): una letra suelta no tiene otra lectura.
+  if (letraDelComentario(comentario)) {
+    if (!esPublicacionLetra(publicacion)) console.info(`[redes letra] letra sin texto de la publicación reconocido (${publicacion.length} caracteres)`);
+    return respuestaLetra(comentario, publicacion);
+  }
+  if (nombreDelComentario(comentario) && esPublicacionAbjad(publicacion)) return respuestaNombreAbjad(comentario, publicacion, plantilla);
+  return null;
+}

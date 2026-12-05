@@ -19,16 +19,11 @@ import { correosAdmin } from "@/lib/admin";
 import { fechaBogota } from "./carta-dia";
 import { enviarImagenDirecta, enviarMensajeDirecto, responderComentario, textoDePublicacion, type Interaccion, type RedSibila } from "./meta";
 import { responderComentarioYoutube, textoDeVideo } from "./youtube";
-import { esPublicacionAbjad, idiomaDePublicacion, nombreDelComentario, respuestaNombreAbjad } from "./abjad-comentarios";
-import { esPublicacionLetra, letraDelComentario, respuestaLetra } from "./letra-comentarios";
+import { idiomaDePublicacion } from "./abjad-comentarios";
+import { respuestaLetra } from "./letra-comentarios";
+import { respuestaCalculada } from "./respuesta-calculada";
 import { invitacionPalabraClave, palabraClave, respuestaPalabraClave } from "./palabra-clave";
 import { invitacionVivoInstagram } from "@/lib/marca/vivo-instagram";
-import { esPublicacionNumeroVida, respuestaNumeroVida } from "./numero-vida-comentarios";
-import { esPublicacionBiorritmo, respuestaBiorritmo } from "./biorritmo-comentarios";
-import { esPublicacionYildizname, respuestaYildizname } from "./yildizname-comentarios";
-import { esPublicacionCartaNacimiento, respuestaCartaNacimiento } from "./nacimiento-comentarios";
-import { esPublicacionTarotAnio, respuestaTarotAnio } from "./tarot-anio-comentarios";
-import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
 import { anotarFoto, leerMarcas, type MarcaFoto } from "./foto-anotada";
 import { BUCKET } from "./reel";
 import { sinEnlaces } from "./sin-enlaces";
@@ -415,20 +410,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   if (!respuestaDirecto && i.tipo === "comentario" && i.objetoId) {
     const objeto = i.objetoId;
     publicacion = await (i.red === "youtube" ? textoDeVideo(admin, objeto) : textoDePublicacion(i.red, objeto)).catch(() => "");
-    // El tarot de 2027 va primero: su texto pide la fecha de nacimiento y podría parecer el de la carta de nacimiento.
-    if (esPublicacionTarotAnio(publicacion)) respuestaAbjad = respuestaTarotAnio(i.texto, publicacion, redPlantilla(i.red));
-    else if (esPublicacionYildizname(publicacion)) respuestaAbjad = respuestaYildizname(i.texto, publicacion, redPlantilla(i.red));
-    else if (esPublicacionCompatibilidad(publicacion)) respuestaAbjad = respuestaCompatibilidad(i.texto, publicacion, redPlantilla(i.red));
-    else if (esPublicacionCartaNacimiento(publicacion)) respuestaAbjad = respuestaCartaNacimiento(i.texto, publicacion, redPlantilla(i.red));
-    else if (esPublicacionBiorritmo(publicacion)) respuestaAbjad = respuestaBiorritmo(i.texto, publicacion, redPlantilla(i.red));
-    else if (esPublicacionNumeroVida(publicacion)) respuestaAbjad = respuestaNumeroVida(i.texto, publicacion, redPlantilla(i.red));
-    // Un comentario de una sola letra es el juego de la inicial, aunque no se haya podido leer el texto de la publicación
-    // (Instagram a veces lo devuelve vacío en los primeros minutos): una letra suelta no tiene otra lectura.
-    else if (letraDelComentario(i.texto)) {
-      if (!esPublicacionLetra(publicacion)) console.info(`[redes letra] ${i.red} ${i.objetoId}: letra sin texto de la publicación reconocido (${publicacion.length} caracteres)`);
-      respuestaAbjad = respuestaLetra(i.texto, publicacion);
-    }
-    else if (nombreDelComentario(i.texto) && esPublicacionAbjad(publicacion)) respuestaAbjad = respuestaNombreAbjad(i.texto, publicacion, redPlantilla(i.red));
+    respuestaAbjad = respuestaCalculada(i.texto, publicacion, redPlantilla(i.red));
     // Si los mensajes directos de esa red llegan, se invita a escribir la palabra clave: por mensaje el enlace sí se toca.
     if (respuestaAbjad && i.red !== "youtube" && (await mensajesDirectosActivos(admin, i.red))) {
       const idiomaClave = publicacion ? idiomaDePublicacion(publicacion) : idiomaConversacion(i.texto);
