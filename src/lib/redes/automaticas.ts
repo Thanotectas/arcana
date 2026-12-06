@@ -2,7 +2,7 @@ import { publicaIdiomaEn } from "@/lib/redes/idioma-red";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { instagramConfigurado, publicarCarrusel, publicarHistoria, publicarImagen } from "./instagram";
+import { instagramConfigurado, instagramDeIdioma, publicarCarrusel, publicarHistoria, publicarImagen } from "./instagram";
 import { facebookConfigurado, publicarFotoFacebook, publicarHistoriaFacebook, publicarVariasFotosFacebook } from "./facebook";
 import { MAX_INTENTOS, cartaDelJuego, numeroDeJuego } from "@/lib/juego/carta-escondida";
 import { publicarUnaVez, type Resultado } from "./reservas";
@@ -35,7 +35,7 @@ export async function historiaDelDia(admin: SupabaseClient<Database>, fecha = fe
   if (process.env.REDES_HISTORIA === "0") return { apagada: true };
   const imagen = `${sitio()}/api/redes/historia-dia?fecha=${fecha}`;
   const [instagram, facebook] = await Promise.all([
-    instagramConfigurado() && publicaIdiomaEn("instagram", "es") ? publicarUnaVez(admin, "instagram", "historia", fecha, () => publicarHistoria(imagen)) : sinConfigurar,
+    instagramConfigurado() && (await instagramDeIdioma("es")) ? publicarUnaVez(admin, "instagram", "historia", fecha, () => publicarHistoria(imagen, "es")) : sinConfigurar,
     facebookConfigurado() && publicaIdiomaEn("facebook", "es") ? publicarUnaVez(admin, "facebook", "historia", fecha, () => publicarHistoriaFacebook(imagen)) : sinConfigurar,
   ]);
   return { fecha, instagram, facebook };
@@ -68,7 +68,7 @@ export async function juegoEnRedes(admin: SupabaseClient<Database>, fecha = fech
   if (process.env.REDES_JUEGO === "0") return { apagada: true };
   const imagen = `${sitio()}/api/juego/reto?fecha=${fecha}`;
   const [instagram, facebook] = await Promise.all([
-    instagramConfigurado() && publicaIdiomaEn("instagram", "es") ? publicarUnaVez(admin, "instagram", "juego", fecha, () => publicarImagen(imagen, textoJuegoDelDia(fecha, "instagram"))) : sinConfigurar,
+    instagramConfigurado() && (await instagramDeIdioma("es")) ? publicarUnaVez(admin, "instagram", "juego", fecha, () => publicarImagen(imagen, textoJuegoDelDia(fecha, "instagram"), "es")) : sinConfigurar,
     facebookConfigurado() && publicaIdiomaEn("facebook", "es") ? publicarUnaVez(admin, "facebook", "juego", fecha, () => publicarFotoFacebook(imagen, textoJuegoDelDia(fecha, "facebook"))) : sinConfigurar,
   ]);
   return { fecha, instagram, facebook };
@@ -84,7 +84,7 @@ export async function carruselSemanal(admin: SupabaseClient<Database>, hoy = fec
   const semana = semanaDelCarrusel(hoy);
   const contenido = (await contenidoGuardado(admin, semana)) ?? (await redactarCarrusel(semana));
   const laminas = urlsLaminas(semana, String(Date.now()).slice(-6));
-  const instagram = instagramConfigurado() && publicaIdiomaEn("instagram", "es") ? await publicarUnaVez(admin, "instagram", "carrusel", semana, () => publicarCarrusel(laminas, contenido.texto), contenido) : sinConfigurar;
+  const instagram = instagramConfigurado() && (await instagramDeIdioma("es")) ? await publicarUnaVez(admin, "instagram", "carrusel", semana, () => publicarCarrusel(laminas, contenido.texto, "es"), contenido) : sinConfigurar;
   const facebook = facebookConfigurado() && publicaIdiomaEn("facebook", "es") ? await publicarUnaVez(admin, "facebook", "carrusel", semana, () => publicarVariasFotosFacebook(laminas, contenido.texto), contenido) : sinConfigurar;
   return { semana, titulo: contenido.titulo, instagram, facebook };
 }

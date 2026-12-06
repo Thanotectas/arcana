@@ -61,7 +61,7 @@ export function paginaDeIdioma(idioma: IdiomaPagina) {
   return resolverPagina(tokenPaginaDeIdioma(idioma), idPaginaDeIdioma(idioma));
 }
 
-/** Id de página de Facebook del aviso que se está atendiendo (ninguno: la principal). */
+/** Id de la página de Facebook (o de la cuenta de Instagram) del aviso que se está atendiendo (ninguno: la principal). */
 const paginaEnCurso = new AsyncLocalStorage<string>();
 
 /** Corre `fn` con el token de la página `paginaId` (la de un idioma, si coincide; si no, la principal). */
@@ -80,7 +80,8 @@ export async function paginaMeta(): Promise<PaginaResuelta> {
   if (id) {
     for (const idioma of paginasIdiomaConToken()) {
       const p = await paginaDeIdioma(idioma).catch(() => null);
-      if (p?.id === id) return p;
+      // Facebook: el aviso trae el id de la página; Instagram: el de la cuenta, vinculada a una de las páginas.
+      if (p?.id === id || p?.instagram === id) return p;
     }
   }
   return resolverPagina(tokenMeta());
@@ -230,7 +231,7 @@ export interface Interaccion {
   texto: string;
   /** URL de la foto que acompaña el comentario o el mensaje (la primera), si la hay. */
   imagen?: string;
-  /** Facebook: id de la página que recibió el aviso (la principal o la de un idioma). */
+  /** Id de la página de Facebook o de la cuenta de Instagram que recibió el aviso (para responder con su token). */
   pagina?: string;
 }
 
@@ -280,7 +281,7 @@ export function extraerInteracciones(aviso: AvisoMeta): Interaccion[] {
     for (const c of entrada.changes ?? []) {
       const v = c.value ?? {};
       if (red === "instagram" && c.field === "comments" && v.id && v.text && v.from?.id && !propios.has(v.from.id)) {
-        lista.push({ red, tipo: "comentario", idMeta: v.id, remitenteId: v.from.id, remitente: v.from.username ?? null, objetoId: v.media?.id ?? null, texto: v.text });
+        lista.push({ red, tipo: "comentario", idMeta: v.id, remitenteId: v.from.id, remitente: v.from.username ?? null, objetoId: v.media?.id ?? null, texto: v.text, pagina: entrada.id });
       }
       if (red === "facebook" && c.field === "feed" && v.item === "comment" && v.verb === "add" && v.comment_id && (v.message || v.photo) && v.from?.id && !propios.has(v.from.id)) {
         lista.push({ red, tipo: "comentario", idMeta: v.comment_id, remitenteId: v.from.id, remitente: v.from.name ?? null, objetoId: v.post_id ?? null, texto: v.message ?? "", pagina: entrada.id, ...(v.photo ? { imagen: v.photo } : {}) });
@@ -290,7 +291,7 @@ export function extraerInteracciones(aviso: AvisoMeta): Interaccion[] {
       const texto = m.message?.text?.trim() ?? "";
       const imagen = m.message?.attachments?.find((a) => a.type === "image" && a.payload?.url)?.payload?.url;
       if (!m.message?.mid || (!texto && !imagen) || m.message.is_echo || !m.sender?.id || propios.has(m.sender.id)) continue;
-      lista.push({ red, tipo: "mensaje", idMeta: m.message.mid, remitenteId: m.sender.id, remitente: null, objetoId: null, texto, ...(red === "facebook" && entrada.id ? { pagina: entrada.id } : {}), ...(imagen ? { imagen } : {}) });
+      lista.push({ red, tipo: "mensaje", idMeta: m.message.mid, remitenteId: m.sender.id, remitente: null, objetoId: null, texto, ...(entrada.id ? { pagina: entrada.id } : {}), ...(imagen ? { imagen } : {}) });
     }
   }
   return lista;

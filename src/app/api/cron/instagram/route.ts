@@ -3,7 +3,7 @@ import { cronAutorizado } from "@/lib/cron";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { instagramConfigurado, publicarImagen, publicarReel } from "@/lib/redes/instagram";
+import { instagramConfigurado, instagramDeIdioma, publicarImagen, publicarReel } from "@/lib/redes/instagram";
 import { facebookConfigurado, publicarFotoFacebook, publicarVideoFacebook } from "@/lib/redes/facebook";
 import { reelCartaDelDia } from "@/lib/redes/reel";
 import { cartaDelDia, fechaBogota, textoCartaDelDia } from "@/lib/redes/carta-dia";
@@ -92,8 +92,9 @@ export async function GET(request: Request) {
     return foto();
   };
 
-  const instagram: Resultado = instagramConfigurado() && publicaIdiomaEn("instagram", "es")
-    ? await publicarEn(admin, "instagram", fecha, () => conRespaldo("instagram", (url) => publicarReel(url, texto), () => publicarImagen(imagen, texto)))
+  // Instagram en español: la cuenta vinculada a «Mi Arcana» (@miarcana.es), si ya no es la de árabe.
+  const instagram: Resultado = instagramConfigurado() && (await instagramDeIdioma("es"))
+    ? await publicarEn(admin, "instagram", fecha, () => conRespaldo("instagram", (url) => publicarReel(url, texto, "es"), () => publicarImagen(imagen, texto, "es")))
     : { omitida: "sin_configurar" };
   const facebook: Resultado = facebookConfigurado() && publicaIdiomaEn("facebook", "es")
     ? await publicarEn(admin, "facebook", fecha, () => conRespaldo("facebook", (url) => publicarVideoFacebook(url, textoFacebook), () => publicarFotoFacebook(imagen, textoFacebook)))

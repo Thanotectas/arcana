@@ -1,7 +1,7 @@
 import { publicaIdiomaEn } from "@/lib/redes/idioma-red";
 import { cronAutorizado, ejecutarRutas, respuestaOrquestador } from "@/lib/cron";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { instagramConfigurado, publicarReel } from "@/lib/redes/instagram";
+import { instagramConfigurado, instagramDeIdioma, publicarReel, type IdiomaInstagram } from "@/lib/redes/instagram";
 import { facebookConfigurado, paginaIdiomaConfigurada, publicarVideoFacebook } from "@/lib/redes/facebook";
 import { reelCartaDelDia } from "@/lib/redes/reel";
 import { fechaBogota } from "@/lib/redes/carta-dia";
@@ -48,10 +48,11 @@ export async function GET(request: Request) {
         const url = await reelCartaDelDia(admin, fecha, { textos: textosReelIdioma(fecha, idioma, traduccion) });
         return { url, traduccion };
       })());
-    const instagram: Resultado = instagramConfigurado() && publicaIdiomaEn("instagram", idioma)
+    // Instagram de cada idioma: árabe @miarcana.oficial, hindi @miarcana.india (el turco no tiene cuenta).
+    const instagram: Resultado = instagramConfigurado() && (await instagramDeIdioma(idioma))
       ? await publicarUnaVez(admin, "instagram", tipo, fecha, async () => {
           const p = await preparar();
-          return publicarReel(p.url, textoCartaIdioma(fecha, idioma, "instagram", p.traduccion));
+          return publicarReel(p.url, textoCartaIdioma(fecha, idioma, "instagram", p.traduccion), idioma as IdiomaInstagram);
         })
       : { omitida: "sin_configurar" };
     const facebook: Resultado = facebookConfigurado() && publicaIdiomaEn("facebook", idioma)
