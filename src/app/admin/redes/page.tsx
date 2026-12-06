@@ -328,6 +328,11 @@ export default async function PaginaAdminRedes({ searchParams }: { searchParams:
           </p>
         )}
         {metaConfigurado() && <ConexionMeta suscrita={Boolean(suscripcion?.suscrita)} />}
+        {!paginasIdiomaConToken().includes("ar") && (
+          <p className="rounded-xl border border-borde p-3 text-sm text-oro-suave">
+            Página en árabe («Mi Arcana عربي»): falta FB_PAGE_TOKEN_AR en Vercel (token de esa página, de la app «Thanotectas Automation»). Sin él, Sibila no ve sus comentarios.
+          </p>
+        )}
         {paginasIdioma.map(({ idioma, estado }) => (
           <div key={idioma} className="space-y-2 rounded-xl border border-borde p-3">
             <p className={`text-sm ${estado.suscrita ? "text-exito" : estado.error ? "text-peligro" : "text-oro-suave"}`}>
