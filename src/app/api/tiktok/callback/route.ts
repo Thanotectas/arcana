@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { requerirAdmin } from "@/lib/admin";
 import { sitio } from "@/lib/correo";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { conectarTiktok } from "@/lib/redes/tiktok";
+import { conectarTiktok, idCuentaTiktok } from "@/lib/redes/tiktok";
 
 /** Vuelta de TikTok tras autorizar: canjea el código y guarda la cuenta. */
 export async function GET(request: NextRequest) {
@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
     return volver({ tiktok: "error", motivo: "La autorización expiró o no coincide; vuelve a intentarlo." });
   }
   try {
-    await conectarTiktok(getSupabaseAdmin(), codigo);
+    // El estado termina en «.1» (español) o «.2» (árabe): así se sabe qué cuenta se está conectando.
+    await conectarTiktok(getSupabaseAdmin(), codigo, idCuentaTiktok(estado.split(".").pop()));
     return volver({ tiktok: "conectada" });
   } catch (e) {
     console.error("[tiktok callback]", e instanceof Error ? e.message : e);

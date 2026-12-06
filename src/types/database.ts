@@ -224,6 +224,8 @@ type PublicacionTiktokRow = {
   estado: "enviando" | "procesando" | "en_borradores" | "publicada" | "error";
   post_id: string | null;
   detalle: string | null;
+  /** 1 = cuenta en español, 2 = cuenta en árabe. */
+  cuenta: number;
   creado_en: string;
   actualizado_en: string;
 };
@@ -698,7 +700,7 @@ export type Database = {
       };
       publicaciones_tiktok: {
         Row: PublicacionTiktokRow;
-        Insert: Insertable<PublicacionTiktokRow, "id" | "publish_id" | "titulo" | "privacidad" | "estado" | "post_id" | "detalle" | "creado_en" | "actualizado_en">;
+        Insert: Insertable<PublicacionTiktokRow, "id" | "publish_id" | "titulo" | "privacidad" | "estado" | "post_id" | "detalle" | "cuenta" | "creado_en" | "actualizado_en">;
         Update: Partial<PublicacionTiktokRow>;
         Relationships: [];
       };

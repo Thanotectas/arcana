@@ -7,6 +7,7 @@ import { reelCartaDelDia } from "@/lib/redes/reel";
 import { fechaBogota } from "@/lib/redes/carta-dia";
 import { IDIOMAS_CARTA, textoCartaIdioma, textosReelIdioma, traducirCarta, type IdiomaCarta } from "@/lib/redes/carta-dia-idiomas";
 import { publicarUnaVez, type Resultado } from "@/lib/redes/reservas";
+import { enviarABorradores, tiktokListo } from "@/lib/redes/tiktok";
 
 // Un reel por idioma que alguna cuenta necesite (árabe e hindi), cada uno con su voz: generar y que Meta los procese toma tiempo.
 export const maxDuration = 300;
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
 
   const fecha = fechaBogota();
   const admin = getSupabaseAdmin();
-  const resultados: Record<string, { instagram: Resultado; facebook: Resultado; pagina: Resultado }> = {};
+  const resultados: Record<string, { instagram: Resultado; facebook: Resultado; pagina: Resultado; tiktok: Resultado }> = {};
 
   for (const idioma of idiomas as IdiomaCarta[]) {
     const tipo = `carta_dia_${idioma}` as const;
@@ -66,9 +67,21 @@ export async function GET(request: Request) {
           return publicarVideoFacebook(p.url, textoCartaIdioma(fecha, idioma, "facebook", p.traduccion), idioma);
         })
       : { omitida: "sin_configurar" };
-    resultados[idioma] = { instagram, facebook, pagina };
+    // TikTok en árabe: el reel llega a los borradores de esa cuenta (TikTok no deja publicarlo solo; se termina en la app).
+    // Una sola vez por video y cuenta; REDES_TIKTOK_BORRADORES=0 lo apaga, como en la cuenta en español.
+    let tiktok: Resultado = { omitida: "sin_configurar" };
+    if (idioma === "ar" && process.env.REDES_TIKTOK_BORRADORES !== "0" && (await tiktokListo(admin, 2).catch(() => false))) {
+      try {
+        const p = await preparar();
+        const r = await enviarABorradores(admin, [{ titulo: `Carta del día ${fecha} (árabe)`, video: p.url }], 2);
+        tiktok = r.errores.length ? { error: r.errores[0] } : r.enviados.length ? { publicada: "borradores" } : { omitida: "ya_enviado" };
+      } catch (e) {
+        tiktok = { error: e instanceof Error ? e.message : String(e) };
+      }
+    }
+    resultados[idioma] = { instagram, facebook, pagina, tiktok };
   }
 
-  const fallo = Object.values(resultados).some((r) => "error" in r.instagram || "error" in r.facebook || "error" in r.pagina);
+  const fallo = Object.values(resultados).some((r) => "error" in r.instagram || "error" in r.facebook || "error" in r.pagina || "error" in r.tiktok);
   return Response.json({ fecha, resultados }, { status: fallo ? 502 : 200 });
 }

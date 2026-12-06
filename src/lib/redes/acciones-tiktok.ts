@@ -6,13 +6,15 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { requerirAdmin } from "@/lib/admin";
 import { BUCKET, asegurarBucket } from "./reel";
 import { videoDeFuente } from "./fuentes-video";
-import { desconectarTiktok, refrescarEstadosTiktok, enviarVideoTiktok, infoCreador, videoPermitido, type InfoCreador } from "./tiktok";
+import { desconectarTiktok, idCuentaTiktok, refrescarEstadosTiktok, enviarVideoTiktok, infoCreador, videoPermitido, type InfoCreador } from "./tiktok";
 
 export interface EstadoPrepararTiktok {
   error?: string;
   video?: string;
   texto?: string;
   creador?: InfoCreador;
+  /** Cuenta a la que se prepara: 1 = español, 2 = árabe. */
+  cuenta?: 1 | 2;
 }
 
 /**
@@ -23,11 +25,12 @@ export interface EstadoPrepararTiktok {
 export async function accionPrepararTiktok(_prev: EstadoPrepararTiktok, formData: FormData): Promise<EstadoPrepararTiktok> {
   await requerirAdmin();
   const fuente = String(formData.get("fuente") ?? "");
+  const cuenta = idCuentaTiktok(formData.get("cuenta"));
   const admin = getSupabaseAdmin();
   try {
     const { video, texto } = await videoDeFuente(admin, fuente);
-    const creador = await infoCreador(admin);
-    return { video, texto, creador };
+    const creador = await infoCreador(admin, cuenta);
+    return { video, texto, creador, cuenta };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "No se pudo preparar el video." };
   }
@@ -62,15 +65,16 @@ export async function accionEnviarTiktok(_prev: EstadoEnvioTiktok, formData: For
   await requerirAdmin();
   const admin = getSupabaseAdmin();
   const modo = formData.get("modo") === "directo" ? "directo" : "borrador";
+  const cuenta = idCuentaTiktok(formData.get("cuenta"));
   const video = String(formData.get("video") ?? "");
   if (!videoPermitido(video)) return { error: "Ese video no es del almacenamiento de Arcana." };
   try {
     if (modo === "borrador") {
-      await enviarVideoTiktok(admin, video, "borrador");
+      await enviarVideoTiktok(admin, video, "borrador", undefined, undefined, cuenta);
       revalidatePath("/admin/redes");
       return { mensaje: "Enviado a tus borradores: abre TikTok, toca la notificación (o Perfil → Bandeja) y termina de publicarlo. Puede tardar un par de minutos en llegar." };
     }
-    const creador = await infoCreador(admin);
+    const creador = await infoCreador(admin, cuenta);
     const titulo = String(formData.get("titulo") ?? "").trim().slice(0, 2200);
     const privacidad = String(formData.get("privacidad") ?? "");
     const divulgar = formData.get("divulgar") === "on";
@@ -87,7 +91,7 @@ export async function accionEnviarTiktok(_prev: EstadoEnvioTiktok, formData: For
       stitch: !creador.stitch_disabled && formData.get("stitch") === "on",
       tuMarca,
       contenidoDeMarca,
-    });
+    }, undefined, cuenta);
     revalidatePath("/admin/redes");
     return { mensaje: "Enviado. TikTok tarda unos minutos en procesar el video antes de que aparezca en tu perfil; el estado se actualiza abajo." };
   } catch (e) {
@@ -104,9 +108,9 @@ export async function accionEstadosTiktok(): Promise<EstadoEnvioTiktok> {
   return { mensaje: revisados ? `${revisados} envío${revisados === 1 ? "" : "s"} revisado${revisados === 1 ? "" : "s"}.` : "No hay envíos en proceso." };
 }
 
-export async function accionDesconectarTiktok(): Promise<EstadoEnvioTiktok> {
+export async function accionDesconectarTiktok(cuenta: 1 | 2 = 1): Promise<EstadoEnvioTiktok> {
   await requerirAdmin();
-  await desconectarTiktok(getSupabaseAdmin());
+  await desconectarTiktok(getSupabaseAdmin(), idCuentaTiktok(cuenta));
   revalidatePath("/admin/redes");
   return { mensaje: "TikTok desconectado." };
 }

@@ -24,6 +24,19 @@ const API = "https://open.tiktokapis.com/v2";
 export const SCOPES_TIKTOK = ["user.info.basic", "user.info.stats", "video.upload", "video.publish"];
 
 export type CuentaTiktok = Database["public"]["Tables"]["tiktok_cuenta"]["Row"];
+
+/**
+ * Cuentas de la marca: 1 = español (@miarcana4), 2 = árabe. Cada una se conecta aparte desde /admin/redes
+ * (TikTok autoriza la cuenta con la que esté iniciada la sesión en el navegador) y guarda su propio permiso.
+ */
+export type IdCuentaTiktok = 1 | 2;
+export const CUENTAS_TIKTOK: { id: IdCuentaTiktok; idioma: "es" | "ar"; nombre: string }[] = [
+  { id: 1, idioma: "es", nombre: "español" },
+  { id: 2, idioma: "ar", nombre: "árabe" },
+];
+export function idCuentaTiktok(valor: unknown): IdCuentaTiktok {
+  return String(valor) === "2" ? 2 : 1;
+}
 export type PublicacionTiktok = Database["public"]["Tables"]["publicaciones_tiktok"]["Row"];
 type Admin = SupabaseClient<Database>;
 
@@ -94,15 +107,18 @@ async function api<T>(ruta: string, token: string, cuerpo?: unknown): Promise<T>
   return d.data as T;
 }
 
-/** Canjea el código del callback, lee el perfil y guarda la cuenta (reemplaza la anterior). */
-export async function conectarTiktok(admin: Admin, codigo: string) {
+/** Canjea el código del callback, lee el perfil y guarda la cuenta (reemplaza la anterior de ese idioma). */
+export async function conectarTiktok(admin: Admin, codigo: string, cuenta: IdCuentaTiktok = 1) {
   const t = await pedirToken({ code: codigo, grant_type: "authorization_code", redirect_uri: redirectTiktok() });
   const perfil = await api<{ user?: { display_name?: string; username?: string; avatar_url?: string } }>("user/info/?fields=open_id,display_name,avatar_url,username", t.access_token).catch(() =>
     // username pide user.info.profile; sin él, lo básico.
     api<{ user?: { display_name?: string; avatar_url?: string; username?: string } }>("user/info/?fields=open_id,display_name,avatar_url", t.access_token),
   );
+  // La misma cuenta no puede quedar en los dos idiomas: los borradores de uno llegarían al otro.
+  const { data: otra } = await admin.from("tiktok_cuenta").select("id").eq("open_id", t.open_id).neq("id", cuenta).maybeSingle();
+  if (otra) throw new Error("Esa cuenta de TikTok ya está conectada en el otro idioma. Inicia sesión en TikTok con la otra cuenta y vuelve a intentarlo.");
   const fila = {
-    id: 1,
+    id: cuenta,
     open_id: t.open_id,
     nombre: perfil.user?.display_name ?? null,
     usuario: perfil.user?.username ?? null,
@@ -121,32 +137,32 @@ export async function conectarTiktok(admin: Admin, codigo: string) {
 }
 
 /** La cuenta conectada, sin los tokens (para mostrar en el panel). */
-export async function cuentaTiktok(admin: Admin) {
-  const { data } = await admin.from("tiktok_cuenta").select("open_id, nombre, usuario, avatar, scopes, expira_en, refresh_expira_en, conectada_en").eq("id", 1).maybeSingle();
+export async function cuentaTiktok(admin: Admin, cuenta: IdCuentaTiktok = 1) {
+  const { data } = await admin.from("tiktok_cuenta").select("open_id, nombre, usuario, avatar, scopes, expira_en, refresh_expira_en, conectada_en").eq("id", cuenta).maybeSingle();
   return data;
 }
 
 /** Token vigente: si vence en menos de 5 minutos, lo renueva con el refresh token. */
-export async function tokenVigenteTiktok(admin: Admin): Promise<string> {
-  return tokenVigente(admin);
+export async function tokenVigenteTiktok(admin: Admin, cuenta: IdCuentaTiktok = 1): Promise<string> {
+  return tokenVigente(admin, cuenta);
 }
 
-async function tokenVigente(admin: Admin): Promise<string> {
-  const { data: c } = await admin.from("tiktok_cuenta").select("*").eq("id", 1).maybeSingle();
-  if (!c) throw new Error("TikTok no está conectado: usa «Conectar TikTok» en /admin/redes.");
+async function tokenVigente(admin: Admin, cuenta: IdCuentaTiktok = 1): Promise<string> {
+  const { data: c } = await admin.from("tiktok_cuenta").select("*").eq("id", cuenta).maybeSingle();
+  if (!c) throw new Error(`TikTok ${cuenta === 2 ? "en árabe " : ""}no está conectado: usa «Conectar» en /admin/redes.`);
   if (Date.parse(c.expira_en) - Date.now() > 5 * 60_000) return c.access_token;
   if (c.refresh_expira_en && Date.parse(c.refresh_expira_en) < Date.now()) throw new Error("El permiso de TikTok venció: vuelve a conectar la cuenta.");
   const t = await pedirToken({ grant_type: "refresh_token", refresh_token: c.refresh_token });
   await admin
     .from("tiktok_cuenta")
     .update({ access_token: t.access_token, refresh_token: t.refresh_token, expira_en: enSegundos(t.expires_in) ?? c.expira_en, refresh_expira_en: enSegundos(t.refresh_expires_in) ?? c.refresh_expira_en, scopes: t.scope ?? c.scopes, actualizado_en: new Date().toISOString() })
-    .eq("id", 1);
+    .eq("id", cuenta);
   return t.access_token;
 }
 
 /** Revoca el permiso en TikTok (si se puede) y borra la cuenta guardada. */
-export async function desconectarTiktok(admin: Admin) {
-  const { data: c } = await admin.from("tiktok_cuenta").select("access_token").eq("id", 1).maybeSingle();
+export async function desconectarTiktok(admin: Admin, cuenta: IdCuentaTiktok = 1) {
+  const { data: c } = await admin.from("tiktok_cuenta").select("access_token").eq("id", cuenta).maybeSingle();
   if (c) {
     await fetch(`${API}/oauth/revoke/`, {
       method: "POST",
@@ -155,7 +171,7 @@ export async function desconectarTiktok(admin: Admin) {
       cache: "no-store",
     }).catch(() => null);
   }
-  await admin.from("tiktok_cuenta").delete().eq("id", 1);
+  await admin.from("tiktok_cuenta").delete().eq("id", cuenta);
 }
 
 export interface InfoCreador {
@@ -170,8 +186,8 @@ export interface InfoCreador {
 }
 
 /** Lo que TikTok permite hoy a esa cuenta (privacidades, interacciones). Se consulta al abrir el formulario y al publicar. */
-export async function infoCreador(admin: Admin): Promise<InfoCreador> {
-  const d = await api<Partial<InfoCreador>>("post/publish/creator_info/query/", await tokenVigente(admin), {});
+export async function infoCreador(admin: Admin, cuenta: IdCuentaTiktok = 1): Promise<InfoCreador> {
+  const d = await api<Partial<InfoCreador>>("post/publish/creator_info/query/", await tokenVigente(admin, cuenta), {});
   return {
     ...d,
     privacy_level_options: d.privacy_level_options ?? [],
@@ -202,9 +218,9 @@ export interface OpcionesDirecto {
  * borradores o directa), sube el archivo en un solo trozo (hasta 64 MB) y
  * registra el envío. Devuelve la fila guardada.
  */
-export async function enviarVideoTiktok(admin: Admin, video: string, modo: "borrador" | "directo", opciones?: OpcionesDirecto, etiqueta?: string): Promise<PublicacionTiktok> {
+export async function enviarVideoTiktok(admin: Admin, video: string, modo: "borrador" | "directo", opciones?: OpcionesDirecto, etiqueta?: string, cuenta: IdCuentaTiktok = 1): Promise<PublicacionTiktok> {
   if (!videoPermitido(video)) throw new Error("Ese video no es del almacenamiento de Arcana.");
-  const token = await tokenVigente(admin);
+  const token = await tokenVigente(admin, cuenta);
   const res = await fetch(video.split("?")[0], { cache: "no-store" });
   if (!res.ok) throw new Error(`No se pudo leer el video (${res.status}).`);
   const archivo = Buffer.from(await res.arrayBuffer());
@@ -234,7 +250,7 @@ export async function enviarVideoTiktok(admin: Admin, video: string, modo: "borr
 
   const { data: fila, error } = await admin
     .from("publicaciones_tiktok")
-    .insert({ publish_id: inicio.publish_id, modo, titulo: opciones?.titulo ?? etiqueta ?? null, video: video.split("?")[0], privacidad: opciones?.privacidad ?? null, estado: "enviando" })
+    .insert({ publish_id: inicio.publish_id, modo, titulo: opciones?.titulo ?? etiqueta ?? null, video: video.split("?")[0], privacidad: opciones?.privacidad ?? null, estado: "enviando", cuenta })
     .select("*")
     .single();
   if (error) throw new Error(`registrar envío: ${error.message}`);
@@ -254,9 +270,9 @@ export async function enviarVideoTiktok(admin: Admin, video: string, modo: "borr
 }
 
 /** Pregunta a TikTok cómo va un envío y actualiza la fila. */
-export async function actualizarEstadoTiktok(admin: Admin, p: Pick<PublicacionTiktok, "id" | "publish_id">) {
+export async function actualizarEstadoTiktok(admin: Admin, p: Pick<PublicacionTiktok, "id" | "publish_id" | "cuenta">) {
   if (!p.publish_id) return null;
-  const d = await api<{ status?: string; fail_reason?: string; publicaly_available_post_id?: (string | number)[] }>("post/publish/status/fetch/", await tokenVigente(admin), { publish_id: p.publish_id });
+  const d = await api<{ status?: string; fail_reason?: string; publicaly_available_post_id?: (string | number)[] }>("post/publish/status/fetch/", await tokenVigente(admin, idCuentaTiktok(p.cuenta)), { publish_id: p.publish_id });
   const estado: PublicacionTiktok["estado"] =
     d.status === "PUBLISH_COMPLETE" ? "publicada" : d.status === "SEND_TO_USER_INBOX" ? "en_borradores" : d.status === "FAILED" ? "error" : "procesando";
   const cambios = {
@@ -269,24 +285,24 @@ export async function actualizarEstadoTiktok(admin: Admin, p: Pick<PublicacionTi
   return cambios;
 }
 
-/** La app está configurada y la cuenta de la marca conectada. */
-export async function tiktokListo(admin: Admin) {
-  return tiktokConfigurado() && Boolean(await cuentaTiktok(admin));
+/** La app está configurada y esa cuenta de la marca conectada. */
+export async function tiktokListo(admin: Admin, cuenta: IdCuentaTiktok = 1) {
+  return tiktokConfigurado() && Boolean(await cuentaTiktok(admin, cuenta));
 }
 
 /**
  * Manda cada video a los borradores de TikTok una sola vez: si ese archivo
  * ya se envió (y no falló), no se repite aunque la rutina corra dos veces.
  */
-export async function enviarABorradores(admin: Admin, piezas: { titulo: string; video: string }[]) {
+export async function enviarABorradores(admin: Admin, piezas: { titulo: string; video: string }[], cuenta: IdCuentaTiktok = 1) {
   const enviados: string[] = [];
   const errores: string[] = [];
   for (const p of piezas) {
     const video = p.video.split("?")[0];
-    const { data: previo } = await admin.from("publicaciones_tiktok").select("id").eq("video", video).neq("estado", "error").limit(1);
+    const { data: previo } = await admin.from("publicaciones_tiktok").select("id").eq("video", video).eq("cuenta", cuenta).neq("estado", "error").limit(1);
     if (previo?.length) continue;
     try {
-      await enviarVideoTiktok(admin, video, "borrador", undefined, p.titulo);
+      await enviarVideoTiktok(admin, video, "borrador", undefined, p.titulo, cuenta);
       enviados.push(p.titulo);
     } catch (e) {
       errores.push(`${p.titulo}: ${e instanceof Error ? e.message : String(e)}`);
@@ -298,7 +314,7 @@ export async function enviarABorradores(admin: Admin, piezas: { titulo: string; 
 /** Pregunta a TikTok por los envíos de la última semana que siguen en proceso. */
 export async function refrescarEstadosTiktok(admin: Admin) {
   const desde = new Date(Date.now() - 7 * 86_400_000).toISOString();
-  const { data } = await admin.from("publicaciones_tiktok").select("id, publish_id").in("estado", ["enviando", "procesando"]).gte("creado_en", desde).limit(20);
+  const { data } = await admin.from("publicaciones_tiktok").select("id, publish_id, cuenta").in("estado", ["enviando", "procesando"]).gte("creado_en", desde).limit(20);
   const errores: string[] = [];
   for (const p of data ?? []) {
     try {

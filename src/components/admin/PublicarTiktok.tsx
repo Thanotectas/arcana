@@ -33,8 +33,9 @@ export interface FuenteTiktok {
  * que la cuenta tenga desactivado, y está la divulgación de contenido
  * comercial con su declaración.
  */
-export function PublicarTiktok({ fuentes, directo }: { fuentes: FuenteTiktok[]; directo: boolean }) {
+export function PublicarTiktok({ fuentes, directo, cuentas = [{ id: 1, nombre: "Español" }] }: { fuentes: FuenteTiktok[]; directo: boolean; cuentas?: { id: 1 | 2; nombre: string }[] }) {
   const [fuente, setFuente] = useState(fuentes[0]?.valor ?? "subida");
+  const [cuenta, setCuenta] = useState<1 | 2>(cuentas[0]?.id ?? 1);
   const [subiendo, setSubiendo] = useState(false);
   const [preparado, preparar] = useActionState<EstadoPrepararTiktok, FormData>(async (prev, fd) => {
     const error = await prepararSubida(fd, setSubiendo);
@@ -45,6 +46,20 @@ export function PublicarTiktok({ fuentes, directo }: { fuentes: FuenteTiktok[]; 
   return (
     <div className="space-y-4">
       <form action={preparar} className="flex flex-wrap items-end gap-3">
+        {cuentas.length > 1 ? (
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="text-texto-suave">Cuenta</span>
+            <select name="cuenta" value={cuenta} onChange={(e) => setCuenta(e.target.value === "2" ? 2 : 1)} className="campo">
+              {cuentas.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <input type="hidden" name="cuenta" value={cuenta} />
+        )}
         <label className="flex flex-col gap-1 text-sm">
           <span className="text-texto-suave">Video</span>
           <select name="fuente" value={fuente} onChange={(e) => setFuente(e.target.value)} className="campo min-w-64">
@@ -62,13 +77,13 @@ export function PublicarTiktok({ fuentes, directo }: { fuentes: FuenteTiktok[]; 
         </BotonEnviar>
       </form>
       {preparado.error && <Aviso>{preparado.error}</Aviso>}
-      {preparado.video && preparado.creador && <FormularioTiktok key={preparado.video} video={preparado.video} texto={preparado.texto ?? ""} creador={preparado.creador} directo={directo} />}
+      {preparado.video && preparado.creador && <FormularioTiktok key={`${preparado.cuenta}-${preparado.video}`} video={preparado.video} texto={preparado.texto ?? ""} creador={preparado.creador} directo={directo} cuenta={preparado.cuenta ?? 1} />}
     </div>
   );
 }
 
 /** Sin el permiso video.publish (app aprobada solo con borradores) queda únicamente «Enviar a mis borradores». */
-function FormularioTiktok({ video, texto, creador, directo }: { video: string; texto: string; creador: NonNullable<EstadoPrepararTiktok["creador"]>; directo: boolean }) {
+function FormularioTiktok({ video, texto, creador, directo, cuenta }: { video: string; texto: string; creador: NonNullable<EstadoPrepararTiktok["creador"]>; directo: boolean; cuenta: 1 | 2 }) {
   const [estado, enviar] = useActionState<EstadoEnvioTiktok, FormData>(accionEnviarTiktok, {});
   const [privacidad, setPrivacidad] = useState("");
   const [divulgar, setDivulgar] = useState(false);
@@ -87,6 +102,7 @@ function FormularioTiktok({ video, texto, creador, directo }: { video: string; t
   return (
     <form action={enviar} className="space-y-4 rounded-2xl border border-borde p-4">
       <input type="hidden" name="video" value={video} />
+      <input type="hidden" name="cuenta" value={cuenta} />
       <div className="flex items-center gap-3">
         {creador.creator_avatar_url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -222,8 +238,8 @@ export function BotonEstadosTiktok() {
   );
 }
 
-export function BotonDesconectarTiktok() {
-  const [estado, enviar] = useActionState<EstadoEnvioTiktok, FormData>(() => accionDesconectarTiktok(), {});
+export function BotonDesconectarTiktok({ cuenta = 1 }: { cuenta?: 1 | 2 }) {
+  const [estado, enviar] = useActionState<EstadoEnvioTiktok, FormData>(() => accionDesconectarTiktok(cuenta), {});
   return (
     <form action={enviar}>
       <BotonEnviar className="boton boton-fantasma text-sm" cargando="Desconectando…">
