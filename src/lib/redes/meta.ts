@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { resolverPagina, type PaginaResuelta } from "./pagina";
+import { idPaginaDeIdioma, resolverPagina, tokenPaginaDeIdioma, type PaginaResuelta } from "./pagina";
 import { sinEnlaces } from "./sin-enlaces";
 
 /**
@@ -53,16 +53,12 @@ export function firmaValidaMeta(cuerpo: string, cabecera: string | null) {
 export const IDIOMAS_PAGINA = ["ar", "hi"] as const;
 export type IdiomaPagina = (typeof IDIOMAS_PAGINA)[number];
 
-function tokenIdioma(idioma: IdiomaPagina) {
-  return (process.env[`FB_PAGE_TOKEN_${idioma.toUpperCase()}`] ?? "").trim();
-}
-
 export function paginasIdiomaConToken(): IdiomaPagina[] {
-  return IDIOMAS_PAGINA.filter((i) => tokenIdioma(i));
+  return IDIOMAS_PAGINA.filter((i) => tokenPaginaDeIdioma(i));
 }
 
 export function paginaDeIdioma(idioma: IdiomaPagina) {
-  return resolverPagina(tokenIdioma(idioma), process.env[`FB_PAGE_ID_${idioma.toUpperCase()}`]);
+  return resolverPagina(tokenPaginaDeIdioma(idioma), idPaginaDeIdioma(idioma));
 }
 
 /** Id de página de Facebook del aviso que se está atendiendo (ninguno: la principal). */

@@ -1,5 +1,5 @@
 import "server-only";
-import { resolverPagina } from "./pagina";
+import { idPaginaDeIdioma, resolverPagina, tokenPaginaDeIdioma } from "./pagina";
 import { sinEnlaces } from "./sin-enlaces";
 
 /**
@@ -33,7 +33,7 @@ export type PaginaIdioma = "ar" | "hi";
 export const PAGINAS_IDIOMA: PaginaIdioma[] = ["ar", "hi"];
 
 export function tokenPaginaIdioma(idioma: PaginaIdioma) {
-  return (process.env[`FB_PAGE_TOKEN_${idioma.toUpperCase()}`] ?? "").trim();
+  return tokenPaginaDeIdioma(idioma);
 }
 
 export function paginaIdiomaConfigurada(idioma: string): idioma is PaginaIdioma {
@@ -42,7 +42,7 @@ export function paginaIdiomaConfigurada(idioma: string): idioma is PaginaIdioma 
 
 /** El token y el id de la página: la principal (español) o la de un idioma. */
 function paginaDe(idioma?: PaginaIdioma) {
-  return idioma ? resolverPagina(tokenPaginaIdioma(idioma), process.env[`FB_PAGE_ID_${idioma.toUpperCase()}`]) : resolverPagina(tokenFacebook());
+  return idioma ? resolverPagina(tokenPaginaIdioma(idioma), idPaginaDeIdioma(idioma)) : resolverPagina(tokenFacebook());
 }
 
 /** Publica una imagen (URL pública) con texto en la página y devuelve el id de la publicación. */
