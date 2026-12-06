@@ -1,5 +1,5 @@
 import { publicaIdiomaEn } from "@/lib/redes/idioma-red";
-import { cronAutorizado } from "@/lib/cron";
+import { cronAutorizado, ejecutarRutas, respuestaOrquestador } from "@/lib/cron";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { instagramConfigurado, publicarReel } from "@/lib/redes/instagram";
 import { facebookConfigurado, paginaIdiomaConfigurada, publicarVideoFacebook } from "@/lib/redes/facebook";
@@ -16,13 +16,21 @@ export const maxDuration = 300;
  * aparte por idioma en las cuentas principales (según REDES_IDIOMAS) y en la página de Facebook de ese idioma
  * («Mi Arcana عربي», «Mi Arcana India»: FB_PAGE_TOKEN_AR / FB_PAGE_TOKEN_HI), que lo lleva a su grupo. Si algo falla no se publica la imagen en español: ese día se omite y
  * queda el error en publicaciones_redes. CARTA_IDIOMAS (p. ej. «tr» o «tr,ar») limita los idiomas; «0» lo apaga.
+ *
+ * Sin ?idioma=, la ruta solo reparte: llama a ?idioma=tr, ?idioma=ar e ?idioma=hi en paralelo, cada una con sus 300 s
+ * (generar dos reels con voz en una sola llamada pasaba del límite y el hindi quedaba sin publicar). El orquestador de la
+ * mañana la vuelve a llamar: lo ya publicado se omite y lo que falló o quedó colgado se retoma.
  */
 export async function GET(request: Request) {
   const rechazo = cronAutorizado(request);
   if (rechazo) return rechazo;
   const config = (process.env.CARTA_IDIOMAS ?? "").trim();
   if (config === "0") return Response.json({ omitida: "apagada" });
-  const idiomas = IDIOMAS_CARTA.filter((i) => !config || config.split(",").map((x) => x.trim()).includes(i));
+  const activos = IDIOMAS_CARTA.filter((i) => !config || config.split(",").map((x) => x.trim()).includes(i));
+  const pedido = new URL(request.url).searchParams.get("idioma");
+  if (!pedido) return respuestaOrquestador(await ejecutarRutas(request, activos.map((i) => `/api/cron/carta-idiomas?idioma=${i}`)));
+  const idiomas = activos.filter((i) => i === pedido);
+  if (!idiomas.length) return Response.json({ omitida: `idioma_no_activo:${pedido}` });
   if (!instagramConfigurado() && !facebookConfigurado() && !idiomas.some((i) => paginaIdiomaConfigurada(i))) return Response.json({ error: "redes_sin_configurar" }, { status: 503 });
 
   const fecha = fechaBogota();
