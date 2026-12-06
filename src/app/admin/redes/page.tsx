@@ -42,6 +42,8 @@ function vista(p: PublicacionProgramada): PublicacionVista {
     estado: p.estado,
     detalle: p.detalle,
     resultados: p.resultados,
+    motivo: p.motivo ?? null,
+    puntaje: p.puntaje ?? null,
     imagen: urlImagenPublicacion(p),
   };
 }

@@ -214,6 +214,9 @@ export interface Encargo {
   simbolos: string[];
   carta: string | null;
   pie: string;
+  /** Solo en los días de función: si se eligió por rendimiento o por rotación. */
+  motivo?: "rendimiento" | "rotacion";
+  puntaje?: number;
 }
 
 /**
@@ -297,22 +300,24 @@ export async function encargosSemana(lunes: string, admin?: SupabaseClient<Datab
     if (tipo === "funcion" && i === 3 && fundadores.activa && fecha <= OFERTA_FUNDADORES.hasta.slice(0, 10)) tipo = "oferta";
     if (tipo === "funcion") {
       // Ranuras impares: la mejor función medida que quede; si no hay cifras, la rotación.
-      const f = (ranura % 2 === 1 && mejores.shift()) || rotacion(ranura);
+      const elegida = ranura % 2 === 1 ? mejores.shift() : undefined;
+      const f = elegida ?? rotacion(ranura);
       ranura++;
       const clave = claveModulo(f);
       const m = modulos[clave];
       const nombre = nombreFuncion(f, modulos);
+      const motivo = elegida ? { motivo: "rendimiento" as const, puntaje: Math.round(aprendido!.puntajes.get(nombre)! * 100) / 100 } : { motivo: "rotacion" as const };
       const visual = visualDe(f, n, fecha);
       if (f.tipo === "guia") {
         const guia = guias[clave];
         const detalle = guia ? `Intro de la guía: ${guia.intro} Consejo: ${guia.consejo}` : m?.texto ?? "";
-        encargos.push({ tipo: "guia", fecha, etiqueta: nombre, contexto: `Guía gratuita "${nombre}" en miarcana.com${f.ruta}. ${detalle} No exige registro.`, enlace: `miarcana.com${f.ruta.split("#")[0]}`, simbolos: f.simbolos, carta: visual, pie: "Guía gratis, sin registro" });
+        encargos.push({ tipo: "guia", fecha, etiqueta: nombre, contexto: `Guía gratuita "${nombre}" en miarcana.com${f.ruta}. ${detalle} No exige registro.`, enlace: `miarcana.com${f.ruta.split("#")[0]}`, simbolos: f.simbolos, carta: visual, pie: "Guía gratis, sin registro", ...motivo });
       } else {
         const costo = f.costo ?? 1;
         // Las lecturas sin costo (el péndulo) se presentan como gratis una vez al día.
         const precio = costo === 0 ? "Es gratis, una vez al día, con tu cuenta" : `Cuesta ${costo} crédito${costo === 1 ? "" : "s"} (un crédito desde ${tresMonedas(PAQUETE_PRUEBA.precioCOP, PAQUETE_PRUEBA.precioUSDCentavos)})`;
         const pie = costo === 0 ? "Gratis una vez al día" : `${costo} crédito${costo === 1 ? "" : "s"} · 3 de regalo al registrarte`;
-        encargos.push({ tipo: "producto", fecha, etiqueta: nombre, contexto: `Lectura "${nombre}": ${m?.texto ?? ""} ${precio}. Enlace miarcana.com${f.ruta}.`, enlace: `miarcana.com${f.ruta}`, simbolos: f.simbolos, carta: visual, pie });
+        encargos.push({ tipo: "producto", fecha, etiqueta: nombre, contexto: `Lectura "${nombre}": ${m?.texto ?? ""} ${precio}. Enlace miarcana.com${f.ruta}.`, enlace: `miarcana.com${f.ruta}`, simbolos: f.simbolos, carta: visual, pie, ...motivo });
       }
       continue;
     }
@@ -415,7 +420,7 @@ export async function generarSemana(admin: SupabaseClient<Database>, lunes: stri
   for (const e of encargos) {
     const r = redacciones.find((x) => x.fecha === e.fecha);
     if (!r) continue;
-    filas.push({ estado: autoAprobar() ? "aprobada" : "borrador", semana: lunes, fecha: e.fecha, tipo: e.tipo, etiqueta: e.etiqueta, titulo: r.titulo, extracto: r.extracto, texto: r.texto, simbolos: e.simbolos, carta: e.carta, enlace: e.enlace, pie: e.pie });
+    filas.push({ estado: autoAprobar() ? "aprobada" : "borrador", semana: lunes, fecha: e.fecha, tipo: e.tipo, etiqueta: e.etiqueta, titulo: r.titulo, extracto: r.extracto, texto: r.texto, simbolos: e.simbolos, carta: e.carta, enlace: e.enlace, pie: e.pie, motivo: e.motivo ?? null, puntaje: e.puntaje ?? null });
   }
   if (!filas.length) throw new Error("Sibila no redactó ninguna publicación");
   // upsert por si dos corridas coinciden: la unicidad (fecha, tipo) protege.

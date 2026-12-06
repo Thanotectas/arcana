@@ -194,6 +194,10 @@ type PublicacionProgramadaRow = {
   estado: "borrador" | "aprobada" | "publicando" | "publicada" | "descartada" | "error";
   resultados: Record<string, { id?: string; error?: string; formato?: "reel" | "imagen" }>;
   detalle: string | null;
+  /** Por qué el agente eligió la función: por rendimiento o por rotación (migración 0092). */
+  motivo: "rendimiento" | "rotacion" | null;
+  /** Interacciones medias suavizadas con que se eligió, si fue por rendimiento. */
+  puntaje: number | null;
   creado_en: string;
   actualizado_en: string;
   publicado_en: string | null;
@@ -830,7 +834,7 @@ export type Database = {
       };
       publicaciones_programadas: {
         Row: PublicacionProgramadaRow;
-        Insert: Insertable<PublicacionProgramadaRow, "id" | "redes" | "simbolos" | "carta" | "enlace" | "pie" | "estado" | "resultados" | "detalle" | "creado_en" | "actualizado_en" | "publicado_en">;
+        Insert: Insertable<PublicacionProgramadaRow, "id" | "redes" | "simbolos" | "carta" | "enlace" | "pie" | "estado" | "resultados" | "detalle" | "motivo" | "puntaje" | "creado_en" | "actualizado_en" | "publicado_en">;
         Update: Partial<PublicacionProgramadaRow>;
         Relationships: [];
       };

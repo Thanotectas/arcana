@@ -32,6 +32,9 @@ export interface PublicacionVista {
   estado: string;
   detalle: string | null;
   resultados: Record<string, { id?: string; error?: string; formato?: string }>;
+  /** Por qué el agente eligió esta función (solo en los días de función). */
+  motivo: "rendimiento" | "rotacion" | null;
+  puntaje: number | null;
   imagen: string;
 }
 
@@ -79,6 +82,13 @@ export function TarjetaPublicacion({ p }: { p: PublicacionVista }) {
             <span className={`text-xs uppercase tracking-[0.2em] ${colorEstado}`}>{ESTADO[p.estado] ?? p.estado}</span>
           </div>
           <p className="text-xs uppercase tracking-[0.2em] text-texto-suave">{p.tipoNombre} · {p.etiqueta}</p>
+          {p.motivo === "rendimiento" ? (
+            <p className="inline-block rounded-full border border-oro/40 bg-oro/10 px-3 py-1 text-xs text-oro-suave">
+              Elegida por rendimiento{p.puntaje !== null ? ` · ${p.puntaje.toLocaleString("es-CO")} interacciones medias` : ""}
+            </p>
+          ) : p.motivo === "rotacion" ? (
+            <p className="inline-block rounded-full border border-borde px-3 py-1 text-xs text-texto-suave">Rotación</p>
+          ) : null}
           {estado.error && <Aviso>{estado.error}</Aviso>}
           {estado.mensaje && <Aviso tipo="exito">{estado.mensaje}</Aviso>}
           {p.detalle && <Aviso tipo={p.estado === "error" ? "error" : "info"}>{p.detalle}</Aviso>}

@@ -44,6 +44,11 @@ export interface ResumenSemanal {
     agente: { publicadas: number; errores: number; borradores: number };
     /** Cifras de Meta de lo publicado en la semana (si el cron de métricas ya corrió). */
     rendimiento: { porTipo: PromedioTipo[]; mejor: { tipo: string; red: string; fecha: string; vistas: number | null; interacciones: number } | null; interaccionesTotal: number; vistasTotal: number };
+    /**
+     * ¿Aprende el agente? Interacciones medias (60 días) de las funciones que eligió
+     * por rendimiento frente a las de la rotación, y las próximas que eligió por rendimiento.
+     */
+    aprendizaje?: { rendimiento: { publicaciones: number; media: number }; rotacion: { publicaciones: number; media: number }; proximas: { fecha: string; etiqueta: string; puntaje: number | null }[] };
     sibila: { respondidas: number; humano: number; visitantes: number };
   };
   /**
@@ -167,6 +172,26 @@ export async function calcularResumen(admin: SupabaseClient<Database>, hoy = fec
   const mejor = [...(metricas ?? [])].sort((a, b) => interacciones(b) - interacciones(a) || (b.vistas ?? 0) - (a.vistas ?? 0))[0];
   const borradores = (agente ?? []).filter((p) => p.estado === "borrador" && p.fecha >= hoy).length;
 
+  // Aprendizaje del agente (migración 0092): si falla, el bloque no aparece.
+  const aprendizaje = await (async () => {
+    const [{ data: medidas, error: e1 }, { data: elegidas, error: e2 }, { data: proximas, error: e3 }] = await Promise.all([
+      admin.from("metricas_redes").select("referencia, me_gusta, comentarios, guardados, compartidos").eq("origen", "programada").gte("fecha", sumarDias(hoy, -60)).limit(1000),
+      admin.from("publicaciones_programadas").select("id, motivo").gte("fecha", sumarDias(hoy, -61)).not("motivo", "is", null).limit(1000),
+      admin.from("publicaciones_programadas").select("fecha, etiqueta, puntaje").eq("motivo", "rendimiento").gte("fecha", hoy).neq("estado", "descartada").order("fecha").limit(10),
+    ]);
+    if (e1 || e2 || e3) return undefined;
+    const motivoPor = new Map((elegidas ?? []).map((p) => [p.id, p.motivo]));
+    const grupos = { rendimiento: { publicaciones: 0, suma: 0 }, rotacion: { publicaciones: 0, suma: 0 } };
+    for (const m of medidas ?? []) {
+      const motivo = motivoPor.get(m.referencia);
+      if (motivo !== "rendimiento" && motivo !== "rotacion") continue;
+      grupos[motivo].publicaciones++;
+      grupos[motivo].suma += interacciones(m);
+    }
+    const media = (g: { publicaciones: number; suma: number }) => ({ publicaciones: g.publicaciones, media: g.publicaciones ? Math.round((g.suma / g.publicaciones) * 10) / 10 : 0 });
+    return { rendimiento: media(grupos.rendimiento), rotacion: media(grupos.rotacion), proximas: (proximas ?? []).map((p) => ({ fecha: p.fecha, etiqueta: p.etiqueta, puntaje: p.puntaje })) };
+  })().catch(() => undefined);
+
   // Embudo: cuentas nuevas de la semana → primera lectura → sin créditos de regalo; órdenes abiertas → pagadas.
   const { data: nuevasPerfiles } = await admin.from("perfiles").select("id, creditos, ilimitado").gte("creado_en", iso(desde)).lt("creado_en", iso(hasta)).limit(5000);
   const idsNuevas = new Set((nuevasPerfiles ?? []).map((p) => p.id));
@@ -272,6 +297,7 @@ export async function calcularResumen(admin: SupabaseClient<Database>, hoy = fec
         interaccionesTotal: (metricas ?? []).reduce((s, m) => s + interacciones(m), 0),
         vistasTotal: (metricas ?? []).reduce((s, m) => s + (m.vistas ?? 0), 0),
       },
+      aprendizaje,
       sibila: { respondidas: cuenta(interaccionesSibila, "respondida"), humano: (interaccionesSibila ?? []).filter((i) => i.humano).length, visitantes: visitantes ?? 0 },
     },
     embudo,
@@ -441,6 +467,20 @@ export function filasResumen(r: ResumenSemanal): { titulo: string; filas: [strin
           ]
         : [["Sin cifras todavía", "—", "el cron de métricas corre a mediodía"]],
     },
+    ...(r.redes.aprendizaje
+      ? [
+          {
+            titulo: "¿Aprende el agente de redes?",
+            filas: [
+              ["Elegidas por rendimiento", r.redes.aprendizaje.rendimiento.publicaciones ? `${r.redes.aprendizaje.rendimiento.media} por publicación` : "—", `${r.redes.aprendizaje.rendimiento.publicaciones} medidas en 60 días (miércoles y viernes)`],
+              ["Elegidas por rotación", r.redes.aprendizaje.rotacion.publicaciones ? `${r.redes.aprendizaje.rotacion.media} por publicación` : "—", `${r.redes.aprendizaje.rotacion.publicaciones} medidas en 60 días`],
+              ...(r.redes.aprendizaje.proximas.length
+                ? r.redes.aprendizaje.proximas.map((p): [string, string, string] => [`  ${fechaLargaEs(p.fecha)}`, p.etiqueta, p.puntaje !== null ? `elegida con ${p.puntaje} interacciones medias` : "elegida por rendimiento"])
+                : [["  Próximas elegidas por rendimiento", "—", "se eligen al generar la semana"] as [string, string, string]]),
+            ] as [string, string, string?][],
+          },
+        ]
+      : []),
   ];
 }
 
