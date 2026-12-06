@@ -6,6 +6,7 @@ import { esPublicacionYildizname, respuestaYildizname } from "./yildizname-comen
 import { esPublicacionCartaNacimiento, respuestaCartaNacimiento } from "./nacimiento-comentarios";
 import { esPublicacionTarotAnio, respuestaTarotAnio } from "./tarot-anio-comentarios";
 import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
+import { esPublicacionAlineacion, respuestaAlineacion } from "./alineacion-comentarios";
 
 /**
  * Respuesta con la cuenta hecha (abjad, número de vida, carta de nacimiento, tarot del año, inicial…) para un comentario,
@@ -16,8 +17,10 @@ import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatib
  * Devuelve null si el comentario no trae lo que la publicación pide (o la publicación no es de un juego con cuenta).
  */
 export function respuestaCalculada(comentario: string, publicacion: string, plantilla: "instagram" | "facebook"): string | null {
-  // El tarot de 2027 va primero: su texto pide la fecha de nacimiento y podría parecer el de la carta de nacimiento.
+  // «La alineación» (escribe tu signo → sus planetas de 2027) va antes que el tarot de 2027, que también busca «2027».
+  // El tarot de 2027 va antes que la carta de nacimiento: su texto pide la fecha de nacimiento y podría parecerse.
   // El Yıldızname va antes que el abjad porque su texto también habla de ebced y حساب الجمل.
+  if (esPublicacionAlineacion(publicacion)) return respuestaAlineacion(comentario, publicacion, plantilla);
   if (esPublicacionTarotAnio(publicacion)) return respuestaTarotAnio(comentario, publicacion, plantilla);
   if (esPublicacionYildizname(publicacion)) return respuestaYildizname(comentario, publicacion, plantilla);
   if (esPublicacionCompatibilidad(publicacion)) return respuestaCompatibilidad(comentario, publicacion, plantilla);

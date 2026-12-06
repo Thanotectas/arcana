@@ -8,6 +8,7 @@ export const VIDEOS_TIKTOK: { id: string; titulo: string; texto: string; pide: s
   { id: "inicial", titulo: "65 · أول حرف (primera letra)", pide: "una letra", texto: "اكتب أول حرف فقط من اسم الشخص الذي يشغل بالك 👇 #علم_الحروف" },
   { id: "talento", titulo: "89 · موهبتك الخفية (talento oculto)", pide: "un nombre", texto: "اسمك يخفي موهبة لا يعرفها أحد ✨ اكتب اسمك في التعليقات 👇 وسيبيلا تحسب جذره بحساب الجُمَّل" },
   { id: "pareja", titulo: "61 · توافق (compatibilidad de nombres)", pide: "dos nombres", texto: "ليلى وقيس = 7 · روحان متصلتان 💞 اكتب اسمك واسم من تحب في التعليقات وسيبيلا تحسب توافقكما بحساب الجُمَّل #توافق" },
+  { id: "alineacion", titulo: "92 · السماء تصطفّ (la alineación: signo → planetas 2027)", pide: "un signo", texto: "السماء تصطفّ الآن… وعامك أيضًا 🪐 اكتب برجك وأخبرك أيّ كوكب يرافقك في ٢٠٢٧" },
   { id: "tarot-2027", titulo: "91 · تاروتك لعام 2027 (tarot del año)", pide: "fecha de nacimiento", texto: "تاروتك لعام 2027 🃏 اكتب تاريخ ميلادك في التعليقات وسيبيلا تخبرك ببطاقتك لعام 2027" },
 ];
 
