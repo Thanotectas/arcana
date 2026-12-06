@@ -7,6 +7,7 @@ import { esPublicacionCartaNacimiento, respuestaCartaNacimiento } from "./nacimi
 import { esPublicacionTarotAnio, respuestaTarotAnio } from "./tarot-anio-comentarios";
 import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
 import { esPublicacionAlineacion, respuestaAlineacion } from "./alineacion-comentarios";
+import { esPublicacionVelitas, respuestaVelitas } from "./velitas-comentarios";
 
 /**
  * Respuesta con la cuenta hecha (abjad, número de vida, carta de nacimiento, tarot del año, inicial…) para un comentario,
@@ -20,6 +21,8 @@ export function respuestaCalculada(comentario: string, publicacion: string, plan
   // «La alineación» (escribe tu signo → sus planetas de 2027) va antes que el tarot de 2027, que también busca «2027».
   // El tarot de 2027 va antes que la carta de nacimiento: su texto pide la fecha de nacimiento y podría parecerse.
   // El Yıldızname va antes que el abjad porque su texto también habla de ebced y حساب الجمل.
+  // Velitas (signo → color de vela e intención): su texto también puede nombrar 2027.
+  if (esPublicacionVelitas(publicacion)) return respuestaVelitas(comentario, plantilla);
   if (esPublicacionAlineacion(publicacion)) return respuestaAlineacion(comentario, publicacion, plantilla);
   if (esPublicacionTarotAnio(publicacion)) return respuestaTarotAnio(comentario, publicacion, plantilla);
   if (esPublicacionYildizname(publicacion)) return respuestaYildizname(comentario, publicacion, plantilla);

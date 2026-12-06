@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Corm;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:CormI;src:url(../../../src/app/fuentes/CormorantGaramond-Italic.ttf)}
+@font-face{font-family:Inter;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:Astro;src:url(../../../src/app/fuentes/NotoSansSymbols-Astro.woff2)}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#velo{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(14,8,32,.62),rgba(6,3,14,.86));opacity:0}
+.t{position:absolute;left:60px;right:60px;text-align:center;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.85),0 0 2px #000;opacity:0}
+.oro{color:#ffd98a}
+#g1{top:160px;font:600 96px/1.05 Corm}
+#g2{top:380px;font:600 74px/1.1 Corm;color:#ffd98a}
+#titulo{top:215px;font:600 86px/1.05 Corm}
+#sub{top:318px;font:400 44px/1.2 CormI;color:#ffd98a}
+#rej{position:absolute;left:30px;top:415px;width:1020px;display:grid;grid-template-columns:repeat(3,340px);row-gap:30px}
+.c{height:262px;position:relative;opacity:0}
+.vela{position:absolute;left:146px;top:70px;width:48px;height:92px;border-radius:8px 8px 6px 6px}
+.vela:before{content:"";position:absolute;left:5px;top:6px;width:10px;bottom:10px;border-radius:5px;background:rgba(255,255,255,.35)}
+.mecha{position:absolute;left:168px;top:60px;width:4px;height:12px;background:#2a1a10;border-radius:2px}
+.llama{position:absolute;left:156px;top:10px;width:28px;height:54px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+ background:radial-gradient(ellipse at 50% 70%,#fff 0 22%,#ffe9a0 34%,#ffb238 62%,rgba(255,120,20,0) 80%);transform-origin:50% 90%}
+.halo{position:absolute;left:90px;top:-20px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,200,110,.5),rgba(255,160,60,0) 65%)}
+.n{position:absolute;left:0;right:0;top:170px;text-align:center;color:#fff;font:600 44px/1 Corm;text-shadow:0 3px 10px #000}
+.n b{font:400 40px/1 Astro;margin-right:8px;color:#ffd98a}
+.i{position:absolute;left:0;right:0;top:220px;text-align:center;font:600 31px/1 Inter;color:#fff;text-shadow:0 2px 8px #000}
+#cta1{top:840px;font:600 110px/1 Corm}
+#cta2{top:975px;font:600 62px/1.15 Corm;color:#ffd98a}
+#flecha{top:1150px;font:400 80px/1 Inter;color:#fff}
+#guarda{top:1600px;font:600 40px/1.2 Inter;color:#fff;left:80px;right:80px;text-shadow:0 2px 10px #000}
+#logo{position:absolute;left:300px;top:1440px;width:480px;opacity:0}
+</style></head><body>
+<div id="velo"></div>
+<div class="t" id="g1">Esta noche es<br>de velitas</div>
+<div class="t" id="g2">¿De qué color<br>es la tuya?</div>
+<div class="t" id="titulo">Tu vela según tu signo</div>
+<div class="t" id="sub">7 de diciembre · enciéndela con una intención</div>
+<div id="rej"></div>
+<div class="t" id="guarda">Guarda este video para esta noche</div>
+<div class="t" id="cta1">Comenta tu signo</div>
+<div class="t" id="cta2">y Sibila te dice tu intención<br>para 2027</div>
+<div class="t" id="flecha">↓</div>
+<img id="logo" src="logo.png">
+<script src="datos.js"></script>
+<script>
+const T = JSON.parse(decodeURIComponent(location.hash.slice(1) || "%7B%7D"));
+const rej = document.getElementById("rej");
+VELAS.forEach((v) => {
+  const d = document.createElement("div"); d.className = "c";
+  d.innerHTML = `<div class="halo"></div><div class="vela" style="background:linear-gradient(90deg,${v.c2},${v.c1} 45%,${v.c2})"></div><div class="mecha"></div><div class="llama"></div>
+  <div class="n"><b>${v.s}</b>${v.n}</div><div class="i"><span style="color:${v.c1}">${v.color}</span> · ${v.i}</div>`;
+  rej.appendChild(d);
+});
+const $ = (id) => document.getElementById(id);
+const ent = (t, a, d = 0.5) => Math.max(0, Math.min(1, (t - a) / d));
+const sal = (t, b, d = 0.4) => 1 - Math.max(0, Math.min(1, (t - b) / d));
+window.pintar = (t) => {
+  const g = T.grid, c = T.cta;
+  $("g1").style.opacity = ent(t, 0.2) * sal(t, g - 0.5);
+  $("g2").style.opacity = ent(t, T.g2) * sal(t, g - 0.5);
+  $("velo").style.opacity = 0.0 + ent(t, g - 0.4, 0.8);
+  $("titulo").style.opacity = ent(t, g) * sal(t, c - 0.5);
+  $("sub").style.opacity = ent(t, g + 0.3) * sal(t, c - 0.5);
+  $("guarda").style.opacity = ent(t, T.reparto + 3.6) * sal(t, c - 0.5);
+  [...rej.children].forEach((el, k) => {
+    const a = T.reparto + k * 0.24;
+    const o = ent(t, a, 0.35) * sal(t, c - 0.5);
+    el.style.opacity = o;
+    el.style.transform = `translateY(${(1 - ent(t, a, 0.35)) * 30}px)`;
+    const fl = el.querySelector(".llama");
+    const f = Math.sin(t * 9 + k * 1.7) * 0.06 + Math.sin(t * 15.3 + k) * 0.04;
+    fl.style.transform = `scale(${1 + f},${1 + f * 1.5}) rotate(${Math.sin(t * 6 + k) * 3}deg)`;
+    el.querySelector(".halo").style.opacity = 0.75 + f * 2;
+  });
+  $("cta1").style.opacity = ent(t, c);
+  $("cta2").style.opacity = ent(t, c + 0.4);
+  $("flecha").style.opacity = ent(t, c + 0.8) * (0.6 + 0.4 * Math.sin(t * 5));
+  $("flecha").style.transform = `translateY(${Math.sin(t * 5) * 10}px)`;
+  $("logo").style.opacity = ent(t, c + 0.6, 0.8);
+  $("velo").style.opacity = ent(t, g - 0.4, 0.8) * (1 - 0.55 * ent(t, c - 0.3, 1));
+};
+</script></body></html>
