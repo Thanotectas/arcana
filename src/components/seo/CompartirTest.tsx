@@ -3,14 +3,26 @@
 import { useState } from "react";
 
 /** Botones para compartir el resultado del test (WhatsApp, Facebook, copiar e imagen para historias). */
-export function CompartirTest({ url, texto, imagen }: { url: string; texto: string; imagen: string }) {
+const TEXTOS_ES = { titulo: "¿Qué carta del tarot eres?", whatsapp: "Compartir por WhatsApp", imagenHistorias: "Imagen para historias", copiar: "Copiar enlace", copiado: "¡Enlace copiado!" };
+
+export function CompartirTest({
+  url,
+  texto,
+  imagen,
+  textos = TEXTOS_ES,
+}: {
+  url: string;
+  texto: string;
+  imagen: string;
+  textos?: { titulo: string; whatsapp: string; imagenHistorias: string; copiar: string; copiado: string };
+}) {
   const [copiado, setCopiado] = useState(false);
   const mensaje = `${texto} ${url}`;
 
   async function compartirNativo() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "¿Qué carta del tarot eres?", text: texto, url });
+        await navigator.share({ title: textos.titulo, text: texto, url });
         return;
       } catch {
         /* cancelado: seguimos con copiar */
@@ -32,16 +44,16 @@ export function CompartirTest({ url, texto, imagen }: { url: string; texto: stri
   return (
     <div className="flex flex-wrap justify-center gap-2">
       <a href={`https://wa.me/?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noopener noreferrer" className="boton boton-primario">
-        Compartir por WhatsApp
+        {textos.whatsapp}
       </a>
       <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className="boton boton-secundario">
         Facebook
       </a>
       <a href={imagen} download className="boton boton-secundario">
-        Imagen para historias
+        {textos.imagenHistorias}
       </a>
       <button type="button" onClick={compartirNativo} className="boton boton-secundario">
-        {copiado ? "¡Enlace copiado!" : "Copiar enlace"}
+        {copiado ? textos.copiado : textos.copiar}
       </button>
     </div>
   );

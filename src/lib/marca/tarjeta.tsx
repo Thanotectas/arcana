@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { simboloDataUri } from "./simbolo";
+import { textoPango } from "./texto-pango";
 
 export const TAMANO_TARJETA = { width: 1080, height: 1350 };
 /** Historia de Instagram, Facebook o estado de WhatsApp (9:16). */
@@ -39,6 +40,8 @@ export interface DatosTarjeta {
   foto?: { src: string; ancho: number; alto: number; marcas?: { x: number; y: number; etiqueta: string }[] };
   /** "historia" = 1080×1920 con márgenes para los controles de Instagram; por defecto publicación 1080×1350. */
   formato?: "publicacion" | "historia";
+  /** Árabe o hindi: la etiqueta, el título, el extracto y el pie se dibujan con Pango (ImageResponse no une esas letras). */
+  escritura?: "ar" | "hi";
 }
 
 /** Recorta el Markdown a una frase limpia para la tarjeta. */
@@ -67,6 +70,20 @@ export async function imagenTarjeta(d: DatosTarjeta) {
   const ladoMoneda = Math.round((unaImagen ? 260 : 220) * escala);
   const anchoCarta = Math.round((unaImagen ? 300 : 230) * escala);
   const altoCarta = Math.round(anchoCarta * (d.proporcion ?? 527 / 300));
+  // Árabe o hindi: cada texto llega como imagen ya compuesta (con su tamaño real) en lugar de <span>.
+  // La letra árabe de Pango se ve más chica que la latina al mismo tamaño.
+  const k = d.escritura === "ar" ? 1.35 : 1;
+  const pango = d.escritura
+    ? await Promise.all([
+        textoPango(d.etiqueta, Math.round(22 * k), "#b7a5ff", 520, d.escritura),
+        textoPango(d.titulo, Math.round(tamanoTitulo * 0.8 * k), "#ffffff", 900, d.escritura),
+        textoPango(`«${d.extracto}»`, Math.round(28 * escala * k), "#d9d2ea", 880, d.escritura),
+        textoPango(d.pie, Math.round((historia ? 26 : 21) * k), "#a89fc0", 900, d.escritura),
+      ]).catch(() => null)
+    : null;
+  /* eslint-disable @next/next/no-img-element -- ImageResponse no usa next/image */
+  const comoImagen = (t: { uri: string; ancho: number; alto: number }) => <img src={t.uri} width={t.ancho} height={t.alto} alt="" />;
+  /* eslint-enable @next/next/no-img-element */
   return new ImageResponse(
     (
       <div
@@ -89,7 +106,7 @@ export async function imagenTarjeta(d: DatosTarjeta) {
             <img src={simboloDataUri()} width={64} height={64} alt="" />
             <span style={{ fontFamily: "Cormorant", fontSize: 48, color: "#f1d99a", letterSpacing: 2 }}>Arcana</span>
           </div>
-          <span style={{ fontSize: 22, color: "#b7a5ff", letterSpacing: 5, textTransform: "uppercase" }}>{d.etiqueta}</span>
+          {pango ? comoImagen(pango[0]) : <span style={{ fontSize: 22, color: "#b7a5ff", letterSpacing: 5, textTransform: "uppercase" }}>{d.etiqueta}</span>}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 36, textAlign: "center" }}>
@@ -163,8 +180,8 @@ export async function imagenTarjeta(d: DatosTarjeta) {
               ))}
             </div>
           )}
-          <div style={{ fontFamily: "Cormorant", fontSize: tamanoTitulo, lineHeight: 1.1, color: "#ffffff", maxWidth: 900 }}>{d.titulo}</div>
-          <div style={{ fontSize: Math.round(30 * escala), lineHeight: 1.45, color: "#d9d2ea", maxWidth: 880, fontStyle: "italic" }}>{`“${d.extracto}”`}</div>
+          {pango ? comoImagen(pango[1]) : <div style={{ fontFamily: "Cormorant", fontSize: tamanoTitulo, lineHeight: 1.1, color: "#ffffff", maxWidth: 900 }}>{d.titulo}</div>}
+          {pango ? comoImagen(pango[2]) : <div style={{ fontSize: Math.round(30 * escala), lineHeight: 1.45, color: "#d9d2ea", maxWidth: 880, fontStyle: "italic" }}>{`“${d.extracto}”`}</div>}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 28 }}>
@@ -173,7 +190,7 @@ export async function imagenTarjeta(d: DatosTarjeta) {
           ) : (
             <span style={{ fontSize: 30, color: "#f1d99a" }}>{d.enlace}</span>
           )}
-          <span style={{ fontSize: historia ? 28 : 22, color: "#a89fc0", marginTop: historia ? 8 : 0 }}>{d.pie}</span>
+          {pango ? comoImagen(pango[3]) : <span style={{ fontSize: historia ? 28 : 22, color: "#a89fc0", marginTop: historia ? 8 : 0 }}>{d.pie}</span>}
         </div>
       </div>
     ),

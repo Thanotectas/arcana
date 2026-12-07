@@ -3,6 +3,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { cartaPorId } from "@/lib/tarot/deck";
 import { RESULTADOS } from "@/lib/seo/test-carta";
+import { idiomaTest, textosTest } from "@/lib/seo/test-carta-textos";
+import { nombreCarta } from "@/lib/juego/cartas-idiomas";
+import { getIdioma } from "@/lib/i18n/servidor";
+import { alternativas } from "@/lib/i18n/rutas";
+import { plantilla } from "@/lib/i18n/formato";
 import { getPerfil } from "@/lib/dal";
 import { sitio } from "@/lib/correo";
 import { CompartirTest } from "@/components/seo/CompartirTest";
@@ -23,23 +28,32 @@ function limpiarCodigo(v: string | string[] | undefined) {
 export async function generateMetadata({ params }: { params: Promise<{ carta: string }> }): Promise<Metadata> {
   const { carta } = await params;
   const c = cartaPorId(carta);
-  const r = RESULTADOS[carta];
+  const idioma = await getIdioma();
+  const { ui, resultados } = textosTest(idioma);
+  const r = resultados[carta];
   if (!c || !r) return {};
-  const titulo = `Soy ${c.nombre} ✨ ¿Qué carta del tarot eres tú?`;
+  const nombre = nombreCarta(c, idioma);
   return {
-    title: `${c.nombre}: resultado del test ¿Qué carta del tarot eres?`,
+    title: plantilla(ui.resultadoMetaTitulo, { carta: nombre }),
     description: `${r.esencia} ${r.descripcion}`,
-    alternates: { canonical: `/que-carta-eres/${c.id}` },
-    openGraph: { title: titulo, description: `${r.esencia} Haz el test en 1 minuto.`, images: [{ url: `/api/test-carta/${c.id}`, width: 1080, height: 1350 }] },
+    alternates: alternativas(`/que-carta-eres/${c.id}`, idioma),
+    openGraph: {
+      title: plantilla(ui.resultadoOgTitulo, { carta: nombre }),
+      description: plantilla(ui.resultadoOgDescripcion, { esencia: r.esencia }),
+      images: [{ url: `/api/test-carta/${c.id}?idioma=${idiomaTest(idioma)}`, width: 1080, height: 1350 }],
+    },
   };
 }
 
 export default async function ResultadoTest({ params, searchParams }: { params: Promise<{ carta: string }>; searchParams: Busqueda }) {
   const { carta } = await params;
   const c = cartaPorId(carta);
-  const r = RESULTADOS[carta];
+  const [busqueda, idioma] = await Promise.all([searchParams, getIdioma()]);
+  const { ui, resultados } = textosTest(idioma);
+  const r = resultados[carta];
   if (!c || !r) notFound();
-  const busqueda = await searchParams;
+  const nombre = nombreCarta(c, idioma);
+  const it = idiomaTest(idioma);
   const mia = busqueda.mia === "1";
   const invRecibido = limpiarCodigo(busqueda.inv);
   const perfil = await getPerfil().catch(() => null);
@@ -50,12 +64,12 @@ export default async function ResultadoTest({ params, searchParams }: { params: 
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <Migas items={[{ nombre: "Inicio", href: "/" }, { nombre: "¿Qué carta del tarot eres?", href: "/que-carta-eres" }, { nombre: c.nombre, href: `/que-carta-eres/${c.id}` }]} />
+      <Migas items={[{ nombre: ui.inicio, href: "/" }, { nombre: ui.titulo, href: "/que-carta-eres" }, { nombre, href: `/que-carta-eres/${c.id}` }]} />
       <header className="text-center">
-        <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{mia ? "Tu carta es" : "A alguien le salió"}</p>
-        <h1 className="font-display text-5xl font-semibold">{c.nombre}</h1>
+        <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{mia ? ui.tuCartaEs : ui.aAlguien}</p>
+        <h1 className="font-display text-5xl font-semibold">{nombre}</h1>
         {/* eslint-disable-next-line @next/next/no-img-element -- carta estática */}
-        <img src={`/cartas/rider/${c.id}.webp`} alt={c.nombre} className="mx-auto mt-5 w-48 rounded-xl border-2 border-oro/60 shadow-2xl" />
+        <img src={`/cartas/rider/${c.id}.webp`} alt={nombre} className="mx-auto mt-5 w-48 rounded-xl border-2 border-oro/60 shadow-2xl" />
         <p className="font-display mx-auto mt-5 max-w-lg text-2xl italic text-oro-suave">“{r.esencia}”</p>
       </header>
 
@@ -65,37 +79,42 @@ export default async function ResultadoTest({ params, searchParams }: { params: 
             <p>{r.descripcion}</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl bg-oro/10 p-4">
-                <p className="text-xs uppercase tracking-widest text-texto-suave">Tu don</p>
+                <p className="text-xs uppercase tracking-widest text-texto-suave">{ui.tuDon}</p>
                 <p className="mt-1">{r.don}</p>
               </div>
               <div className="rounded-2xl bg-violeta/10 p-4">
-                <p className="text-xs uppercase tracking-widest text-texto-suave">Tu reto</p>
+                <p className="text-xs uppercase tracking-widest text-texto-suave">{ui.tuReto}</p>
                 <p className="mt-1">{r.reto}</p>
               </div>
             </div>
           </section>
           <section className="space-y-3 text-center">
-            <h2 className="font-display text-2xl">Compártelo y descubre qué carta son tus amigas</h2>
-            <CompartirTest url={urlCompartir} texto={`Me salió ${c.nombre} 🔮 "${r.esencia}" ¿Qué carta del tarot eres tú?`} imagen={`/api/test-carta/${c.id}?formato=historia`} />
-            {perfil?.codigo_invitacion && <p className="text-xs text-texto-suave">Tu enlace lleva tu código: si alguien se registra con él, los dos reciben créditos de regalo.</p>}
+            <h2 className="font-display text-2xl">{ui.compartirTitulo}</h2>
+            <CompartirTest
+              url={urlCompartir}
+              texto={plantilla(ui.compartirTexto, { carta: nombre, esencia: r.esencia })}
+              imagen={`/api/test-carta/${c.id}?formato=historia&idioma=${it}`}
+              textos={{ titulo: ui.titulo, whatsapp: ui.whatsapp, imagenHistorias: ui.imagenHistorias, copiar: ui.copiar, copiado: ui.copiado }}
+            />
+            {perfil?.codigo_invitacion && <p className="text-xs text-texto-suave">{ui.codigoAviso}</p>}
           </section>
           <p className="text-center text-sm">
-            <Link href={`/significado-tarot/${c.id}`} className="text-oro-suave hover:text-texto">Lee el significado completo de {c.nombre} →</Link>
+            <Link href={`/significado-tarot/${c.id}`} className="text-oro-suave hover:text-texto">{plantilla(ui.leerSignificado, { carta: nombre })}</Link>
             {"  ·  "}
-            <Link href={urlTest} className="text-texto-suave hover:text-texto">Repetir el test</Link>
+            <Link href={urlTest} className="text-texto-suave hover:text-texto">{ui.repetir}</Link>
           </p>
           <CtaLectura
-            titulo="Ahora pregúntale algo al tarot"
-            texto="Tu carta habla de quién eres. Una tirada habla de lo que viene: amor, trabajo, esa decisión que te ronda. Sibila te la interpreta."
+            titulo={ui.ctaTitulo}
+            texto={ui.ctaTexto}
             href={perfil ? "/tarot" : invRecibido ? `/r/${invRecibido}` : "/registro"}
-            boton="Hacer mi tirada gratis"
+            boton={ui.ctaBoton}
           />
         </>
       ) : (
         <section className="tarjeta space-y-4 p-6 text-center">
-          <h2 className="font-display text-3xl">¿Y tú? ¿Qué carta eres?</h2>
-          <p className="text-texto-suave">6 preguntas, 1 minuto. Descubre cuál de los 22 arcanos mayores refleja tu esencia.</p>
-          <Link href={urlTest} className="boton boton-primario">Hacer el test gratis</Link>
+          <h2 className="font-display text-3xl">{ui.yTu}</h2>
+          <p className="text-texto-suave">{ui.yTuTexto}</p>
+          <Link href={urlTest} className="boton boton-primario">{ui.hacerTest}</Link>
         </section>
       )}
     </div>
