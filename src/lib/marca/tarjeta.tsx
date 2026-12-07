@@ -42,6 +42,8 @@ export interface DatosTarjeta {
   formato?: "publicacion" | "historia";
   /** Árabe o hindi: la etiqueta, el título, el extracto y el pie se dibujan con Pango (ImageResponse no une esas letras). */
   escritura?: "ar" | "hi";
+  /** false: el extracto es una instrucción (portadas), no una cita; va sin comillas ni cursiva. */
+  comillas?: boolean;
 }
 
 /** Recorta el Markdown a una frase limpia para la tarjeta. */
@@ -77,7 +79,7 @@ export async function imagenTarjeta(d: DatosTarjeta) {
     ? await Promise.all([
         textoPango(d.etiqueta, Math.round(22 * k), "#b7a5ff", 520, d.escritura),
         textoPango(d.titulo, Math.round(tamanoTitulo * 0.8 * k), "#ffffff", 900, d.escritura),
-        textoPango(`«${d.extracto}»`, Math.round(28 * escala * k), "#d9d2ea", 880, d.escritura),
+        textoPango(d.comillas === false ? d.extracto : `«${d.extracto}»`, Math.round(28 * escala * k), "#d9d2ea", 880, d.escritura),
         textoPango(d.pie, Math.round((historia ? 26 : 21) * k), "#a89fc0", 900, d.escritura),
       ]).catch(() => null)
     : null;
@@ -181,7 +183,7 @@ export async function imagenTarjeta(d: DatosTarjeta) {
             </div>
           )}
           {pango ? comoImagen(pango[1]) : <div style={{ fontFamily: "Cormorant", fontSize: tamanoTitulo, lineHeight: 1.1, color: "#ffffff", maxWidth: 900 }}>{d.titulo}</div>}
-          {pango ? comoImagen(pango[2]) : <div style={{ fontSize: Math.round(30 * escala), lineHeight: 1.45, color: "#d9d2ea", maxWidth: 880, fontStyle: "italic" }}>{`“${d.extracto}”`}</div>}
+          {pango ? comoImagen(pango[2]) : <div style={{ fontSize: Math.round(30 * escala), lineHeight: 1.45, color: "#d9d2ea", maxWidth: 880, fontStyle: d.comillas === false ? "normal" : "italic" }}>{d.comillas === false ? d.extracto : `“${d.extracto}”`}</div>}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 28 }}>
