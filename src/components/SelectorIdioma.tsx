@@ -14,7 +14,7 @@ export function SelectorIdioma() {
       <Globe className="h-4 w-4" aria-hidden />
       <span className="sr-only">{t.comun.idioma}</span>
       <select
-        className="cursor-pointer bg-transparent text-sm text-texto-suave outline-none hover:text-texto"
+        className="w-[4.75rem] cursor-pointer truncate bg-transparent text-sm text-texto-suave outline-none hover:text-texto sm:w-auto"
         value={idioma}
         disabled={pendiente}
         onChange={(e) => {
