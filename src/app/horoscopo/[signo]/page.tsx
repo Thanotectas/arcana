@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ signo: st
   const { signo } = await params;
   const s = signoPorId(signo);
   const t = await getT();
-  return { alternates: alternativas(`/horoscopo/${signo}`, await getIdioma()), title: s ? plantilla(t.horoscopo.tituloSigno, { signo: s.nombre }) : t.nav.horoscopo };
+  const nombreSigno = (x: { id: string; nombre: string }) => (t.piedras.nombresSignos as Record<string, string>)[x.id] ?? x.nombre;
+  return { alternates: alternativas(`/horoscopo/${signo}`, await getIdioma()), title: s ? plantilla(t.horoscopo.tituloSigno, { signo: nombreSigno(s) }) : t.nav.horoscopo };
 }
 
 async function Contenido({ signoId, idioma, noDisponible }: { signoId: string; idioma: Idioma; noDisponible: string }) {
@@ -39,6 +40,7 @@ export default async function PaginaSigno({ params }: { params: Promise<{ signo:
   const s = signoPorId(signo);
   if (!s) notFound();
   const [usuario, t, idioma] = await Promise.all([getUsuarioOpcional(), getT(), getIdioma()]);
+  const nombreSigno = (x: { id: string; nombre: string }) => (t.piedras.nombresSignos as Record<string, string>)[x.id] ?? x.nombre;
   const cielo = cieloDelSigno(s, instanteDelDia(fechaHoy()));
   const fecha = new Date(fechaHoy() + "T12:00:00Z").toLocaleDateString(LOCALE_INTL[idioma], { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -47,7 +49,7 @@ export default async function PaginaSigno({ params }: { params: Promise<{ signo:
       <header className="text-center">
         {/* eslint-disable-next-line @next/next/no-img-element -- moneda estática pequeña */}
         <img src={imagenSigno(s.id)} alt="" width={128} height={128} className="moneda-signo mx-auto" />
-        <h1 className="font-display text-4xl font-semibold">{s.nombre}</h1>
+        <h1 className="font-display text-4xl font-semibold">{nombreSigno(s)}</h1>
         <p className="text-texto-suave">
           {fecha} · {t.horoscopo.elementos[s.elemento]} · {t.horoscopo.regente} {s.regente}
         </p>
@@ -59,7 +61,7 @@ export default async function PaginaSigno({ params }: { params: Promise<{ signo:
         </Suspense>
       </section>
       <section className="tarjeta border-oro/40 bg-oro/5 p-6 text-center">
-        <h2 className="font-display text-2xl">{plantilla(t.crecimiento.horoscopoPersonal.titulo, { signo: s.nombre })}</h2>
+        <h2 className="font-display text-2xl">{plantilla(t.crecimiento.horoscopoPersonal.titulo, { signo: nombreSigno(s) })}</h2>
         <p className="mt-1 text-sm text-texto-suave">{t.crecimiento.horoscopoPersonal.texto}</p>
         <Link href={usuario ? "/hoy" : "/registro"} className="boton boton-primario mt-4">
           {usuario ? t.crecimiento.horoscopoPersonal.cta : t.horoscopo.crearCuenta}

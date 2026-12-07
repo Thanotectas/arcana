@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PaginaHoroscopo() {
   const t = await getT();
+  const nombreSigno = (x: { id: string; nombre: string }) => (t.piedras.nombresSignos as Record<string, string>)[x.id] ?? x.nombre;
   // Dónde están hoy el Sol (la temporada) y la Luna; el signo de referencia no importa.
   const cielo = cieloDelSigno(SIGNOS[0], instanteDelDia(fechaHoy()));
   const sol = SIGNOS.find((s) => s.id === cielo.planetas.find((p) => p.cuerpo === "sol")?.signo)!;
@@ -30,9 +31,9 @@ export default async function PaginaHoroscopo() {
         <div className="mt-4 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-full border border-oro/30 bg-oro/5 px-4 py-2 text-sm">
           <span className="inline-flex items-center gap-2">
             <DiscoLuna fraccion={cielo.fase.fraccion} className="h-6 w-6" />
-            {plantilla(t.horoscopo.lunaEn, { signo: `${luna.simbolo}\uFE0E ${luna.nombre}` })} · {t.inicio.fasesLuna[cielo.fase.indice]}
+            {plantilla(t.horoscopo.lunaEn, { signo: `${luna.simbolo}\uFE0E ${nombreSigno(luna)}` })} · {t.inicio.fasesLuna[cielo.fase.indice]}
           </span>
-          <span className="text-oro-suave">{"☉\uFE0E"} {plantilla(t.horoscopo.temporada, { signo: sol.nombre })}</span>
+          <span className="text-oro-suave">{"☉\uFE0E"} {plantilla(t.horoscopo.temporada, { signo: nombreSigno(sol) })}</span>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -45,13 +46,13 @@ export default async function PaginaHoroscopo() {
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- moneda estática pequeña */}
             <img src={imagenSigno(s.id)} alt="" width={88} height={88} className="moneda-signo mx-auto transition group-hover:scale-110" />
-            <p className="font-display mt-2 text-2xl">{s.nombre}</p>
+            <p className="font-display mt-2 text-2xl">{nombreSigno(s)}</p>
             <p className="text-xs text-texto-suave">
               {s.inicio[1]}/{s.inicio[0]} – {s.fin[1]}/{s.fin[0]}
             </p>
             {(s.id === sol.id || s.id === luna.id) && (
               <p className="mt-2 flex flex-wrap justify-center gap-1 text-[0.65rem] uppercase tracking-wider">
-                {s.id === sol.id && <span className="rounded-full bg-oro/20 px-2 py-0.5 text-oro-suave">{"☉\uFE0E"} {plantilla(t.horoscopo.temporada, { signo: s.nombre })}</span>}
+                {s.id === sol.id && <span className="rounded-full bg-oro/20 px-2 py-0.5 text-oro-suave">{"☉\uFE0E"} {plantilla(t.horoscopo.temporada, { signo: nombreSigno(s) })}</span>}
                 {s.id === luna.id && <span className="rounded-full bg-violeta/25 px-2 py-0.5 text-violeta-suave">{"☽\uFE0E"} {t.horoscopo.lunaHoy}</span>}
               </p>
             )}
