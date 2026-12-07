@@ -335,7 +335,7 @@ type ChatVisitaRow = {
 type EventoCompraRow = {
   id: number;
   usuario_id: string | null;
-  evento: "vio_paquetes" | "vio_invitacion" | "toco_comprar";
+  evento: "vio_paquetes" | "vio_invitacion" | "toco_comprar" | "abrio_pago";
   paquete: string | null;
   via: string | null;
   pais: string | null;

@@ -69,6 +69,7 @@ export async function accionComprar(formData: FormData) {
     redirect("/creditos?error=orden");
   }
 
+  await registrarEventoCompra("abrio_pago", { paquete: paquete.id, via: "bold" });
   redirect(`/creditos/pagar?ref=${encodeURIComponent(referencia)}`);
 }
 
@@ -134,6 +135,7 @@ export async function accionComprarInternacional(formData: FormData) {
     }
     // El id de PayPal queda en transaccion_id hasta la captura (que lo reemplaza por el id del cobro).
     await admin.from("ordenes").update({ transaccion_id: orden.id }).eq("referencia", referencia);
+    await registrarEventoCompra("abrio_pago", { paquete: paquete.id, via: "paypal" });
     redirect(orden.urlAprobar);
   }
 
@@ -143,6 +145,7 @@ export async function accionComprarInternacional(formData: FormData) {
     await admin.from("ordenes").update({ estado: "error" }).eq("referencia", referencia);
     redirect("/creditos?moneda=usd&error=checkout");
   }
+  await registrarEventoCompra("abrio_pago", { paquete: paquete.id, via: "lemon" });
   redirect(url);
 }
 
