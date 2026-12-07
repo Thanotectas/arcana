@@ -263,6 +263,10 @@ export const en: Diccionario = {
     google: "Continue with Google",
     googleRegistro: "Sign up with Google",
     abriendoGoogle: "Opening Google…",
+    navegadorRed: "Google doesn't allow sign-in from the {red} browser. Open this page in your browser (tap ⋯ at the top → \"Open in browser\") or use your email below.",
+    abrirNavegador: "Open in browser",
+    copiarEnlace: "Copy link",
+    enlaceCopiado: "Link copied: paste it in your browser",
     errores: {
       campos: "Enter your email and password.",
       credenciales: "Incorrect email or password.",

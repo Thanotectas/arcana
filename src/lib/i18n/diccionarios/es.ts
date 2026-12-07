@@ -262,6 +262,10 @@ export const es = {
     google: "Continuar con Google",
     googleRegistro: "Crear cuenta con Google",
     abriendoGoogle: "Abriendo Google…",
+    navegadorRed: "Google no deja entrar desde el navegador de {red}. Ábrelo en tu navegador (toca ⋯ arriba → «Abrir en el navegador») o crea tu cuenta con tu correo aquí abajo.",
+    abrirNavegador: "Abrir en el navegador",
+    copiarEnlace: "Copiar enlace",
+    enlaceCopiado: "Enlace copiado: pégalo en tu navegador",
     errores: {
       campos: "Escribe tu correo y contraseña.",
       credenciales: "Correo o contraseña incorrectos.",

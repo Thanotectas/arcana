@@ -260,6 +260,10 @@ export const id: Diccionario = {
     google: "Lanjutkan dengan Google",
     googleRegistro: "Daftar dengan Google",
     abriendoGoogle: "Membuka Google…",
+    navegadorRed: "Google tidak mengizinkan masuk dari browser {red}. Buka di browser kamu (ketuk ⋯ di atas → «Buka di browser») atau pakai email di bawah.",
+    abrirNavegador: "Buka di browser",
+    copiarEnlace: "Salin tautan",
+    enlaceCopiado: "Tautan disalin: tempel di browser kamu",
     errores: {
       campos: "Masukkan email dan kata sandimu.",
       credenciales: "Email atau kata sandi salah.",

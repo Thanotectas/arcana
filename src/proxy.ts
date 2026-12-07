@@ -8,7 +8,7 @@ import { createServerClient } from "@supabase/ssr";
 import { COOKIE_ORIGEN, OPCIONES_COOKIE_ORIGEN, detectarOrigen, serializarOrigen } from "@/lib/origen/comun";
 import { CABECERA_IDIOMA, separarPrefijo } from "@/lib/i18n/rutas";
 import { COOKIE_IDIOMA } from "@/lib/i18n/idiomas";
-import { CABECERA_RUTA, rutaInterna } from "@/lib/seguridad";
+import { CABECERA_RUTA, COOKIE_YA_ENTRO, rutaInterna, rutaSinSesion } from "@/lib/seguridad";
 
 const RUTAS_PRIVADAS = [
   "/tarot",
@@ -85,9 +85,14 @@ export async function proxy(request: NextRequest) {
     (r) => pathname === r || pathname.startsWith(r + "/"),
   );
 
+  if (user && !request.cookies.get(COOKIE_YA_ENTRO)) {
+    response.cookies.set(COOKIE_YA_ENTRO, "1", { path: "/", maxAge: 60 * 60 * 24 * 365 * 2, sameSite: "lax", httpOnly: true, secure: process.env.NODE_ENV === "production" });
+  }
+
   if (esPrivada && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/entrar";
+    // Quien nunca tuvo sesión en este navegador va a crear la cuenta; quien ya la tuvo, a entrar.
+    url.pathname = rutaSinSesion(Boolean(request.cookies.get(COOKIE_YA_ENTRO)));
     // La consulta viaja con la ruta (p. ej. /huevo?anio=1 o /tarot?tirada=tarot_carta), para volver tal cual tras entrar.
     url.searchParams.set("volver", pathname + request.nextUrl.search);
     return redirigir(url, response);

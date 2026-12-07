@@ -260,6 +260,10 @@ export const ar: Diccionario = {
     google: "المتابعة باستخدام Google",
     googleRegistro: "التسجيل باستخدام Google",
     abriendoGoogle: "جارٍ فتح Google…",
+    navegadorRed: "لا يسمح Google بتسجيل الدخول من متصفح {red}. افتح الصفحة في متصفحك (اضغط ⋯ في الأعلى ← «فتح في المتصفح») أو أنشئ حسابك ببريدك الإلكتروني في الأسفل.",
+    abrirNavegador: "افتح في المتصفح",
+    copiarEnlace: "نسخ الرابط",
+    enlaceCopiado: "تم نسخ الرابط: الصقه في متصفحك",
     errores: {
       campos: "يُرجى إدخال بريدك الإلكتروني وكلمة المرور.",
       credenciales: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",

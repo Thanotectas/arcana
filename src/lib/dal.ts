@@ -1,6 +1,6 @@
 import "server-only";
-import { headers } from "next/headers";
-import { CABECERA_RUTA, rutaInterna } from "@/lib/seguridad";
+import { cookies, headers } from "next/headers";
+import { CABECERA_RUTA, COOKIE_YA_ENTRO, rutaInterna, rutaSinSesion } from "@/lib/seguridad";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
@@ -80,7 +80,8 @@ export const requerirUsuario = cache(async () => {
   if (!user) {
     // Vuelve a la página que pidió (p. ej. /ar/abjad desde Instagram) después de entrar o crear la cuenta.
     const ruta = rutaInterna((await headers()).get(CABECERA_RUTA), "");
-    redirect(ruta && ruta !== "/" ? `/entrar?volver=${encodeURIComponent(ruta)}` : "/entrar");
+    const destino = rutaSinSesion(Boolean((await cookies()).get(COOKIE_YA_ENTRO)));
+    redirect(ruta && ruta !== "/" ? `${destino}?volver=${encodeURIComponent(ruta)}` : destino);
   }
   return user;
 });

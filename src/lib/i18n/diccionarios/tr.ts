@@ -262,6 +262,10 @@ export const tr: Diccionario = {
     google: "Google ile devam et",
     googleRegistro: "Google ile kaydol",
     abriendoGoogle: "Google açılıyor…",
+    navegadorRed: "Google, {red} tarayıcısından girişe izin vermiyor. Sayfayı tarayıcında aç (üstteki ⋯ → «Tarayıcıda aç») ya da aşağıdan e-postanla devam et.",
+    abrirNavegador: "Tarayıcıda aç",
+    copiarEnlace: "Bağlantıyı kopyala",
+    enlaceCopiado: "Bağlantı kopyalandı: tarayıcına yapıştır",
     errores: {
       campos: "E-postanı ve şifreni yaz.",
       credenciales: "E-posta ya da şifre hatalı.",

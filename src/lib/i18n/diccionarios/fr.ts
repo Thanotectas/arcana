@@ -262,6 +262,10 @@ export const fr: Diccionario = {
     google: "Continuer avec Google",
     googleRegistro: "Créer un compte avec Google",
     abriendoGoogle: "Ouverture de Google…",
+    navegadorRed: "Google ne permet pas de se connecter depuis le navigateur de {red}. Ouvrez la page dans votre navigateur (touchez ⋯ en haut → « Ouvrir dans le navigateur ») ou utilisez votre e-mail ci-dessous.",
+    abrirNavegador: "Ouvrir dans le navigateur",
+    copiarEnlace: "Copier le lien",
+    enlaceCopiado: "Lien copié : collez-le dans votre navigateur",
     errores: {
       campos: "Écris ton e-mail et ton mot de passe.",
       credenciales: "E-mail ou mot de passe incorrect.",

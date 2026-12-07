@@ -8,6 +8,17 @@
  * y cualquier cosa que no resuelva al mismo origen.
  */
 /** Cabecera interna (la pone el proxy) con la dirección que pidió la persona, para volver a ella tras entrar. */
+/**
+ * Cookie que recuerda que en este navegador ya hubo una sesión. Sin ella, quien llega a una página que pide cuenta
+ * (p. ej. /ar/abjad desde Instagram) va a /registro, que es lo que necesita alguien nuevo, y no a /entrar.
+ */
+export const COOKIE_YA_ENTRO = "arcana_ya_entro";
+
+/** Destino para quien no tiene sesión: /registro si en este navegador nunca hubo una, /entrar si sí. */
+export function rutaSinSesion(yaEntro: boolean) {
+  return yaEntro ? "/entrar" : "/registro";
+}
+
 export const CABECERA_RUTA = "x-arcana-ruta";
 
 export function rutaInterna(valor: string | null | undefined, porDefecto = "/inicio") {

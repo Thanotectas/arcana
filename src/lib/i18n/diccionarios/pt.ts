@@ -260,6 +260,10 @@ export const pt: Diccionario = {
     google: "Continuar com o Google",
     googleRegistro: "Criar conta com o Google",
     abriendoGoogle: "Abrindo o Google…",
+    navegadorRed: "O Google não permite entrar pelo navegador do {red}. Abra no seu navegador (toque em ⋯ no topo → «Abrir no navegador») ou use seu e-mail aqui embaixo.",
+    abrirNavegador: "Abrir no navegador",
+    copiarEnlace: "Copiar link",
+    enlaceCopiado: "Link copiado: cole no seu navegador",
     errores: {
       campos: "Digite seu e-mail e sua senha.",
       credenciales: "E-mail ou senha incorretos.",

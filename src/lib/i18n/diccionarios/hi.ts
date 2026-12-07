@@ -260,6 +260,10 @@ export const hi: Diccionario = {
     google: "Google के साथ जारी रखें",
     googleRegistro: "Google से साइन अप करें",
     abriendoGoogle: "Google खुल रहा है…",
+    navegadorRed: "Google, {red} के ब्राउज़र से लॉग इन नहीं होने देता। पेज को अपने ब्राउज़र में खोलें (ऊपर ⋯ दबाएँ → «ब्राउज़र में खोलें») या नीचे अपने ईमेल से जारी रखें।",
+    abrirNavegador: "ब्राउज़र में खोलें",
+    copiarEnlace: "लिंक कॉपी करें",
+    enlaceCopiado: "लिंक कॉपी हो गया: इसे अपने ब्राउज़र में पेस्ट करें",
     errores: {
       campos: "अपना ईमेल और पासवर्ड डालें।",
       credenciales: "ईमेल या पासवर्ड ग़लत है।",
