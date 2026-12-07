@@ -8,6 +8,7 @@ import { esPublicacionTarotAnio, respuestaTarotAnio } from "./tarot-anio-comenta
 import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatibilidad-comentarios";
 import { esPublicacionAlineacion, respuestaAlineacion } from "./alineacion-comentarios";
 import { esPublicacionVelitas, respuestaVelitas } from "./velitas-comentarios";
+import { esPublicacionQueCarta, respuestaQueCarta } from "./que-carta-comentarios";
 
 /**
  * Respuesta con la cuenta hecha (abjad, número de vida, carta de nacimiento, tarot del año, inicial…) para un comentario,
@@ -22,6 +23,9 @@ export function respuestaCalculada(comentario: string, publicacion: string, plan
   // El tarot de 2027 va antes que la carta de nacimiento: su texto pide la fecha de nacimiento y podría parecerse.
   // El Yıldızname va antes que el abjad porque su texto también habla de ebced y حساب الجمل.
   // Velitas (signo → color de vela e intención): su texto también puede nombrar 2027.
+  // «¿Qué carta del tarot eres?» (6 respuestas A–D → la carta del test de la web) va primero: su texto trae letras
+  // sueltas y palabras que otros juegos también buscan.
+  if (esPublicacionQueCarta(publicacion)) return respuestaQueCarta(comentario, publicacion, plantilla);
   if (esPublicacionVelitas(publicacion)) return respuestaVelitas(comentario, plantilla);
   if (esPublicacionAlineacion(publicacion)) return respuestaAlineacion(comentario, publicacion, plantilla);
   if (esPublicacionTarotAnio(publicacion)) return respuestaTarotAnio(comentario, publicacion, plantilla);
@@ -45,7 +49,7 @@ export function respuestaCalculada(comentario: string, publicacion: string, plan
  * por privado el enlace a la lectura completa de su nombre. En los juegos de fecha o de signo ese enlace no corresponde.
  */
 export function esJuegoDeNombre(comentario: string, publicacion: string) {
-  if (esPublicacionVelitas(publicacion) || esPublicacionAlineacion(publicacion) || esPublicacionTarotAnio(publicacion)) return false;
+  if (esPublicacionQueCarta(publicacion) || esPublicacionVelitas(publicacion) || esPublicacionAlineacion(publicacion) || esPublicacionTarotAnio(publicacion)) return false;
   if (esPublicacionCartaNacimiento(publicacion) || esPublicacionBiorritmo(publicacion) || esPublicacionNumeroVida(publicacion)) return false;
   return esPublicacionYildizname(publicacion) || esPublicacionCompatibilidad(publicacion) || Boolean(letraDelComentario(comentario)) || esPublicacionAbjad(publicacion);
 }
