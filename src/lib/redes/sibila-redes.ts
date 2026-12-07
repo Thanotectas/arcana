@@ -17,12 +17,12 @@ import { hechos } from "@/lib/whatsapp/sibila";
 import { enviarCorreo, escaparHtml, sitio } from "@/lib/correo";
 import { correosAdmin } from "@/lib/admin";
 import { fechaBogota } from "./carta-dia";
-import { conPagina, enviarImagenDirecta, enviarMensajeDirecto, paginaDeObjeto, responderComentario, textoDePublicacion, type Interaccion, type RedSibila } from "./meta";
+import { conPagina, enviarImagenDirecta, enviarMensajeDirecto, enviarRespuestaPrivada, paginaDeObjeto, responderComentario, textoDePublicacion, type Interaccion, type RedSibila } from "./meta";
 import { responderComentarioYoutube, textoDeVideo } from "./youtube";
 import { idiomaDePublicacion } from "./abjad-comentarios";
 import { respuestaLetra } from "./letra-comentarios";
-import { respuestaCalculada } from "./respuesta-calculada";
-import { invitacionPalabraClave, palabraClave, respuestaPalabraClave } from "./palabra-clave";
+import { esJuegoDeNombre, respuestaCalculada } from "./respuesta-calculada";
+import { avisoEnlacePrivado, invitacionPalabraClave, palabraClave, respuestaPalabraClave } from "./palabra-clave";
 import { invitacionVivoInstagram } from "@/lib/marca/vivo-instagram";
 import { anotarFoto, leerMarcas, type MarcaFoto } from "./foto-anotada";
 import { BUCKET } from "./reel";
@@ -411,10 +411,23 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     const objeto = i.objetoId;
     publicacion = await (i.red === "youtube" ? textoDeVideo(admin, objeto) : textoDePublicacion(i.red, objeto)).catch(() => "");
     respuestaAbjad = respuestaCalculada(i.texto, publicacion, redPlantilla(i.red));
-    // Si los mensajes directos de esa red llegan, se invita a escribir la palabra clave: por mensaje el enlace sí se toca.
-    if (respuestaAbjad && i.red !== "youtube" && (await mensajesDirectosActivos(admin, i.red))) {
+    // En los juegos del nombre, el enlace a la lectura completa va por mensaje privado (ahí sí se toca) y la respuesta
+    // pública avisa que ya se envió. Si Meta no lo permite (sin su revisión solo llega a cuentas con rol en la app) o
+    // REDES_RESPUESTA_PRIVADA=0, se invita como antes a escribir la palabra clave por privado.
+    if (respuestaAbjad && i.red !== "youtube") {
       const idiomaClave = publicacion ? idiomaDePublicacion(publicacion) : idiomaConversacion(i.texto);
-      respuestaAbjad = `${respuestaAbjad}\n${invitacionPalabraClave(idiomaClave)}`;
+      let privada = false;
+      if (process.env.REDES_RESPUESTA_PRIVADA !== "0" && esJuegoDeNombre(i.texto, publicacion)) {
+        try {
+          await enviarRespuestaPrivada(i.idMeta, respuestaPalabraClave(idiomaClave, i.red));
+          privada = true;
+          console.info(`[redes privada] ${i.red} ${i.idMeta}: enlace enviado por privado`);
+        } catch (e) {
+          console.info(`[redes privada] ${i.red} ${i.idMeta}: no se pudo (${e instanceof Error ? e.message.slice(0, 160) : e})`);
+        }
+      }
+      if (privada) respuestaAbjad = `${respuestaAbjad}\n${avisoEnlacePrivado(idiomaClave)}`;
+      else if (await mensajesDirectosActivos(admin, i.red)) respuestaAbjad = `${respuestaAbjad}\n${invitacionPalabraClave(idiomaClave)}`;
     }
     // En Instagram (mercado árabe), las respuestas en árabe invitan también al próximo vivo de Sibila.
     // (Solo si la respuesta va en árabe: la plantilla en español también nombra حساب الجُمَّل.)

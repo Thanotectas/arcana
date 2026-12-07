@@ -39,3 +39,13 @@ export function respuestaCalculada(comentario: string, publicacion: string, plan
   if (nombreDelComentario(comentario) && esPublicacionAbjad(publicacion)) return respuestaNombreAbjad(comentario, publicacion, plantilla);
   return null;
 }
+
+/**
+ * ¿La publicación es un juego del NOMBRE (abjad, inicial, pareja, Yıldızname)? A quien comenta en esos se le puede mandar
+ * por privado el enlace a la lectura completa de su nombre. En los juegos de fecha o de signo ese enlace no corresponde.
+ */
+export function esJuegoDeNombre(comentario: string, publicacion: string) {
+  if (esPublicacionVelitas(publicacion) || esPublicacionAlineacion(publicacion) || esPublicacionTarotAnio(publicacion)) return false;
+  if (esPublicacionCartaNacimiento(publicacion) || esPublicacionBiorritmo(publicacion) || esPublicacionNumeroVida(publicacion)) return false;
+  return esPublicacionYildizname(publicacion) || esPublicacionCompatibilidad(publicacion) || Boolean(letraDelComentario(comentario)) || esPublicacionAbjad(publicacion);
+}

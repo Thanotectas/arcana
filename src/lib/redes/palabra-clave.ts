@@ -43,6 +43,22 @@ const INVITACION: Record<Idioma, string> = {
   hi: "✉️ मुझे संदेश में «NAME» लिखें, मैं आपकी पूरी रीडिंग का लिंक भेजूँगी।",
 };
 
+const ENVIADO: Record<Idioma, string> = {
+  ar: "✉️ أرسلت لك في الخاص رابط القراءة الكاملة لاسمك.",
+  es: "✉️ Te envié por mensaje privado el enlace a la lectura completa de tu nombre.",
+  en: "✉️ I sent you the link to your full name reading by private message.",
+  pt: "✉️ Te enviei por mensagem privada o link da leitura completa do seu nome.",
+  fr: "✉️ Je t'ai envoyé en message privé le lien de la lecture complète de ton prénom.",
+  tr: "✉️ Adının tam okumasının bağlantısını özel mesajla gönderdim.",
+  id: "✉️ Aku sudah mengirim tautan bacaan lengkap namamu lewat pesan pribadi.",
+  hi: "✉️ मैंने आपके नाम की पूरी रीडिंग का लिंक निजी संदेश में भेज दिया है।",
+};
+
+/** La línea que se suma a la respuesta pública cuando el enlace ya salió por mensaje privado. */
+export function avisoEnlacePrivado(idioma: Idioma) {
+  return ENVIADO[idioma] ?? ENVIADO.es;
+}
+
 /** La línea que se suma a la respuesta pública cuando los mensajes directos de esa red funcionan. */
 export function invitacionPalabraClave(idioma: Idioma) {
   return INVITACION[idioma] ?? INVITACION.es;

@@ -133,6 +133,18 @@ export async function responderComentario(red: RedMeta, idComentario: string, te
   return String(r.id ?? "");
 }
 
+/**
+ * Respuesta privada a un comentario (Instagram o Facebook): un mensaje directo a quien comentó, con el enlace (por
+ * mensaje sí se puede tocar). Meta permite una por comentario y dentro de los 7 días. Sin la revisión de Meta
+ * (instagram_manage_messages / pages_messaging con acceso avanzado) solo llega a quienes tienen rol en la app: el
+ * error se devuelve y quien llama sigue como antes (la invitación a escribir la palabra clave).
+ */
+export async function enviarRespuestaPrivada(idComentario: string, texto: string): Promise<string> {
+  const { id } = await paginaMeta();
+  const r = await llamar<{ message_id?: string }>(`${id}/messages`, { recipient: { comment_id: idComentario }, message: { text: texto } });
+  return String(r.message_id ?? "");
+}
+
 /** Envía un mensaje directo (Instagram o Messenger) como respuesta a quien escribió. */
 export async function enviarMensajeDirecto(destinatario: string, texto: string): Promise<string> {
   const { id } = await paginaMeta();
