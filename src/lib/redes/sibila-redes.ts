@@ -666,3 +666,42 @@ export async function reenviarLetras(admin: SupabaseClient<Database>, maximo = 5
   }
   return hechas;
 }
+
+/**
+ * Comentarios y mensajes que fallaron porque Meta anuló el token (código 190: cambio de contraseña o revisión de
+ * seguridad). Con los tokens nuevos se atienden otra vez, de a pocos por aviso: la fila se toma (para que dos avisos
+ * seguidos no la repitan), se borra y se vuelve a atender como si acabara de llegar. Solo los de los últimos 3 días;
+ * los mensajes directos, dentro de las 23 horas que Meta permite para responder. Los que traían foto se dejan.
+ */
+export async function reintentarCaidas(admin: SupabaseClient<Database>, maximo = 4): Promise<string[]> {
+  const desde = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const mensajesDesde = new Date(Date.now() - 23 * 3_600_000).toISOString();
+  const { data } = await admin
+    .from("interacciones_redes")
+    .select("id, red, tipo, id_meta, remitente_id, remitente, objeto_id, texto, creado_en")
+    .eq("estado", "error")
+    .like("detalle", "%código 190%")
+    .gte("creado_en", desde)
+    .order("creado_en")
+    .limit(maximo * 2);
+  const hechas: string[] = [];
+  for (const f of data ?? []) {
+    if (hechas.length >= maximo) break;
+    if (f.red === "youtube" || f.texto.startsWith(MARCA_FOTO) || (f.tipo === "mensaje" && f.creado_en < mensajesDesde)) {
+      await admin.from("interacciones_redes").update({ estado: "omitida", detalle: "token anulado; ya no se puede responder" }).eq("id", f.id).eq("estado", "error");
+      continue;
+    }
+    const { data: tomada } = await admin.from("interacciones_redes").update({ detalle: "reintentando tras token anulado" }).eq("id", f.id).eq("estado", "error").like("detalle", "%código 190%").select("id").maybeSingle();
+    if (!tomada) continue;
+    await admin.from("interacciones_redes").delete().eq("id", f.id);
+    const red = f.red as "instagram" | "facebook";
+    const i: Interaccion = { red, tipo: f.tipo as Interaccion["tipo"], idMeta: f.id_meta, remitenteId: f.remitente_id, remitente: f.remitente, objetoId: f.objeto_id, texto: f.texto };
+    try {
+      const r = await conPagina(red === "facebook" ? paginaDeObjeto(f.objeto_id) : undefined, () => atenderInteraccion(admin, i));
+      hechas.push(`${f.id_meta}: ${r}`);
+    } catch (e) {
+      hechas.push(`${f.id_meta}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+  return hechas;
+}
