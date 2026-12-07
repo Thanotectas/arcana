@@ -1,57 +1,57 @@
 RESPUESTAS PARA "SOLICITAR ACCESO A PRODUCCIÓN" — Google Play Console
-(Ajustar con lo que realmente pasó en la prueba: número de probadores activos, comentarios recibidos y cambios hechos.
-Google valora respuestas concretas y honestas; no exagerar.)
+Actualizadas el 7 dic 2026 con los datos reales de la prueba (tercera solicitud, tras los rechazos del 21 y 27 oct).
 
 ---------------------------------------------------------------------------------------------------
 SOBRE LA PRUEBA CERRADA
 
-1. ¿Cómo reclutaste a los probadores?
-Invité por WhatsApp y correo a personas de mi círculo cercano y a conocidos interesados en el tarot y la
-astrología, que es el público de la app. Cada uno aceptó la invitación de Google Play con su cuenta de Gmail,
-instaló la app y creó su cuenta en Arcana con ese mismo correo. Para que pudieran probar todas las funciones
-sin pagar, les cargué créditos de prueba.
+1. ¿Cómo reclutaste a los verificadores?
+Invité por WhatsApp y correo a personas de mi círculo cercano y a usuarios de la web interesados en el tarot y la
+astrología, que es el público de la app. Cada uno aceptó la invitación de Google Play con su Gmail, instaló la app
+y creó su cuenta en Arcana con ese mismo correo. Para que probaran todas las funciones, la app les carga créditos
+de prueba automáticamente la primera vez que la abren.
 
 2. ¿Qué tan fácil fue reclutarlos?
 Moderadamente fácil: el tema despierta curiosidad y la invitación incluía créditos gratis. Lo más difícil fue
-que algunos usaran el mismo Gmail de la invitación al registrarse; lo resolví con una guía de tres pasos.
+mantenerlos activos durante 14 días y que usaran el mismo Gmail de la invitación; para eso envié recordatorios y
+una guía corta.
 
-3. Describe la participación de los probadores durante la prueba.
-Los probadores usaron la carta del día gratuita, tiradas de tarot de tres cartas, la carta astral, la
-interpretación de sueños, la lectura de la mano por foto y el horóscopo. Varios volvieron varios días seguidos
-a sacar su carta del día. Revisé sus lecturas y su uso de créditos desde el panel de administración.
-[Completar con datos reales de /admin/probadores: cuántos hicieron lecturas y cuántas en total.]
+3. Describe la participación de los verificadores.
+16 verificadores recibieron los créditos de prueba y 13 hicieron lecturas: 82 en total. Lo más usado fue la carta
+del día y el tarot de tres cartas, seguidos de interpretación de sueños, lectura de la mano por foto, aura, I Ching,
+horóscopo chino y Cruz Celta. Seguí su uso desde el panel de administración.
 
-4. Resume los comentarios que recibiste y cómo los recopilaste.
-Recibí comentarios por WhatsApp y por los comentarios privados de Google Play. Lo más mencionado: [completar,
-por ejemplo: que las lecturas se sienten personales, que la carga de la lectura de la mano tardaba, que no
-encontraban dónde cerrar sesión, que querían descargar sus lecturas].
+4. Resume los comentarios y cómo los recopilaste.
+Los recogí por WhatsApp, por los comentarios privados de Google Play y con un botón «Tu opinión» dentro de la app
+que agregué para los verificadores. Los comentarios fueron positivos sobre lo personal de las lecturas; los pedidos
+principales fueron poder comprar créditos dentro de la app y que la app abriera sin barra del navegador.
+
+5. ¿Qué cambios hiciste a partir de la prueba?
+Publiqué dos versiones nuevas en la prueba cerrada (1.1.0 y 1.2.0). Cambios: compras de créditos dentro de la app
+con la facturación de Google Play (precios en la moneda de cada país); verificación de Digital Asset Links para que
+la app se abra a pantalla completa; botón «Tu opinión» para enviar comentarios; créditos de prueba automáticos;
+ingreso y registro más claros; y la app ahora está en 8 idiomas (español, inglés, portugués, francés, turco, árabe,
+indonesio e hindi).
 
 ---------------------------------------------------------------------------------------------------
 SOBRE LA APP
 
-5. ¿Quién es el público de la app?
-Personas adultas de habla hispana, inglesa y portuguesa interesadas en el tarot, la astrología y el
-autoconocimiento. Las lecturas son de entretenimiento y reflexión personal; la app lo indica en cada
-pantalla y en los términos.
+6. ¿Quién es el público de la app?
+Personas adultas (18+) interesadas en el tarot, la astrología y el autoconocimiento, en Latinoamérica, Medio
+Oriente, India y otros mercados, en su propio idioma. Las lecturas son de entretenimiento y reflexión personal; la
+app lo indica en los términos y al registrarse.
 
-6. ¿Qué ofrece la app y en qué se diferencia?
-Arcana reúne en un solo lugar tarot (cuatro mazos ilustrados, incluido uno propio), carta astral calculada con
-efemérides reales, numerología, sueños, lectura de la mano por foto, rituales y calendario lunar. Cada lectura
-la escribe una guía virtual, Sibila, a partir de la pregunta y los datos de la persona, en lugar de textos
-genéricos. Hay contenido gratis todos los días y créditos de pago para lecturas más profundas.
-
-7. ¿Qué cambios hiciste a partir de la prueba?
-[Completar con los cambios reales. Durante la prueba se hicieron, entre otros: botón de cerrar sesión visible
-en el menú, descarga de lecturas en PDF, lectura de la mano más rápida y con guía en pantalla, más mazos con
-ilustraciones, guías gratuitas de rituales, mejoras de textos y traducciones.]
+7. ¿Qué ofrece la app y en qué se diferencia?
+Arcana reúne en un solo lugar tarot, carta astral calculada con efemérides reales, numerología, sueños, lectura de la
+mano por foto, I Ching y calendario lunar. Cada lectura se escribe para la pregunta y los datos de la persona, no con
+textos genéricos. Hay contenido gratis todos los días y créditos de pago para lecturas más profundas.
 
 8. ¿Cómo sabes que la app está lista para producción?
-Los probadores completaron los flujos principales (registro, carta del día, lecturas, compra de créditos de
-prueba y descarga en PDF) sin errores bloqueantes, corregí los problemas que reportaron y la app ya funciona en
-la web con usuarios reales. Tengo monitoreo de errores en el servidor, soporte por WhatsApp y correo, y una
-política de privacidad y términos publicados.
+Los verificadores completaron los flujos principales (registro, carta del día, lecturas y compra de créditos) sin
+errores bloqueantes, corregí lo que reportaron y la misma plataforma ya atiende a usuarios reales en la web todos los
+días. Tengo monitoreo de errores en el servidor, soporte por correo y WhatsApp, y política de privacidad y términos
+publicados.
 
 ---------------------------------------------------------------------------------------------------
 DATOS ÚTILES
 - Sitio y política de privacidad: https://miarcana.com · https://miarcana.com/privacidad
-- Soporte: miarcana4@gmail.com · WhatsApp +57 300 127 7552
+- Soporte: miarcana4@gmail.com
