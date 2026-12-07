@@ -126,6 +126,7 @@ export async function accionComprarInternacional(formData: FormData) {
       urlRetorno: `${base}/api/pagos/paypal/retorno?ref=${encodeURIComponent(referencia)}`,
       urlCancelar: `${base}/creditos?moneda=usd&error=cancelado`,
       idioma: await getIdioma(),
+      pais: (await headers()).get("x-vercel-ip-country"),
     });
     if (!orden) {
       await admin.from("ordenes").update({ estado: "error" }).eq("referencia", referencia);

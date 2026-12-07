@@ -115,8 +115,29 @@ interface OrdenPaypal {
 const centavosATexto = (c: number) => (c / 100).toFixed(2);
 const textoACentavos = (v: string | undefined) => Math.round(Number(v ?? "NaN") * 100);
 
+/** Países árabes con página de PayPal en árabe (tabla de locales de PayPal); el resto usa ar-EG, el árabe genérico. */
+const PAISES_ARABE_PAYPAL = ["AE", "BH", "DZ", "EG", "JO", "KW", "MA", "OM", "QA", "SA", "TN", "YE"];
+
+/**
+ * Idioma de la página de PayPal (BCP-47, como lo pide la API REST). Antes iba en español a todo el que no fuera
+ * en/pt: un saudí veía PayPal en español. PayPal no tiene turco ni hindi: ahí va en inglés.
+ */
+export function localePaypal(idioma: string | undefined, pais: string | null | undefined) {
+  const p = (pais ?? "").toUpperCase();
+  switch (idioma) {
+    case "ar": return `ar-${PAISES_ARABE_PAYPAL.includes(p) ? p : "EG"}`;
+    case "en": return "en-US";
+    case "pt": return "pt-BR";
+    case "fr": return p === "CA" ? "fr-CA" : "fr-FR";
+    case "id": return "id-ID";
+    case "hi": return "en-IN";
+    case "tr": return "en-US";
+    default: return "es-ES";
+  }
+}
+
 /** Crea la orden en PayPal y devuelve el id y el enlace de aprobación. */
-export async function crearOrdenPaypal(opciones: { referencia: string; montoCentavos: number; descripcion: string; urlRetorno: string; urlCancelar: string; idioma?: string }) {
+export async function crearOrdenPaypal(opciones: { referencia: string; montoCentavos: number; descripcion: string; urlRetorno: string; urlCancelar: string; idioma?: string; pais?: string | null }) {
   const r = await llamar<OrdenPaypal>("/v2/checkout/orders", {
     method: "POST",
     idempotencia: `crear-${opciones.referencia}`,
@@ -137,7 +158,7 @@ export async function crearOrdenPaypal(opciones: { referencia: string; montoCent
             brand_name: "Mi Arcana",
             shipping_preference: "NO_SHIPPING",
             user_action: "PAY_NOW",
-            locale: opciones.idioma === "en" ? "en-US" : opciones.idioma === "pt" ? "pt-BR" : "es-ES",
+            locale: localePaypal(opciones.idioma, opciones.pais),
             return_url: opciones.urlRetorno,
             cancel_url: opciones.urlCancelar,
           },
