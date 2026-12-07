@@ -88,6 +88,8 @@ export interface OpcionesTexto {
   imagenes?: ImagenEntrada[];
   /** Manual de la biblioteca de Sibila para este tema (src/lib/conocimiento); va en caché. */
   conocimiento?: string;
+  /** Uso interno: segundo intento sin razonamiento cuando el primero se quedó sin tokens antes de escribir. */
+  sinRazonar?: boolean;
 }
 
 function instruccionIdioma(idioma: Idioma | "auto") {
@@ -145,7 +147,7 @@ async function generarTextoDirecto(
     max_tokens: (opciones.maxTokens ?? 4000) + (!conRespaldo && opciones.razonar ? 3000 : 0),
     ...(conRespaldo ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
     // En Haiku el razonamiento interno se come el max_tokens de textos cortos y la respuesta llegaba vacía: se apaga.
-    ...(conRespaldo || opciones.razonar ? {} : { thinking: { type: "disabled" as const } }),
+    ...(opciones.sinRazonar || !(conRespaldo || opciones.razonar) ? { thinking: { type: "disabled" as const } } : {}),
     output_config: { effort: opciones.effort ?? "medium" },
     system: [
       {
@@ -187,6 +189,12 @@ async function generarTextoDirecto(
     .join("\n")
     .trim();
   await registrarUso(opciones.funcion ?? etiquetaDe(sistemaExtra), mensaje);
+  // Si el razonamiento interno se gastó todos los tokens antes de escribir (pasa con respuestas cortas, p. ej. 600 o
+  // 1000 tokens en redes), se pide otra vez sin razonar y con el doble de margen. Una sola vez.
+  if (!texto && mensaje.stop_reason === "max_tokens" && !opciones.sinRazonar) {
+    console.warn(`[ia] ${modelo} se quedó sin tokens antes de responder (${opciones.funcion ?? etiquetaDe(sistemaExtra)}): se repite sin razonar`);
+    return generarTextoDirecto(usuario, sistemaExtra, { ...opciones, sinRazonar: true, maxTokens: (opciones.maxTokens ?? 4000) * 2 }, alTexto);
+  }
   // Nunca se devuelve (ni se guarda) un texto vacío: quien llama lo trata como error y no lo cachea.
   if (!texto) throw new Error(`[ia] respuesta vacía de ${modelo} (stop_reason: ${mensaje.stop_reason})`);
   return texto;

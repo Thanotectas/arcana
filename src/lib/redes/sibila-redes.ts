@@ -669,7 +669,7 @@ export async function reenviarLetras(admin: SupabaseClient<Database>, maximo = 5
 
 /**
  * Comentarios y mensajes que fallaron porque Meta anuló el token (código 190: cambio de contraseña o revisión de
- * seguridad). Con los tokens nuevos se atienden otra vez, de a pocos por aviso: la fila se toma (para que dos avisos
+ * seguridad) o porque la respuesta del modelo salió vacía (se quedó sin tokens razonando). Se atienden otra vez, de a pocos por aviso: la fila se toma (para que dos avisos
  * seguidos no la repitan), se borra y se vuelve a atender como si acabara de llegar. Solo los de los últimos 3 días;
  * los mensajes directos, dentro de las 23 horas que Meta permite para responder. Los que traían foto se dejan.
  */
@@ -680,7 +680,7 @@ export async function reintentarCaidas(admin: SupabaseClient<Database>, maximo =
     .from("interacciones_redes")
     .select("id, red, tipo, id_meta, remitente_id, remitente, objeto_id, texto, creado_en")
     .eq("estado", "error")
-    .like("detalle", "%código 190%")
+    .or("detalle.like.%código 190%,detalle.like.%respuesta vacía%")
     .gte("creado_en", desde)
     .order("creado_en")
     .limit(maximo * 2);
@@ -691,7 +691,7 @@ export async function reintentarCaidas(admin: SupabaseClient<Database>, maximo =
       await admin.from("interacciones_redes").update({ estado: "omitida", detalle: "token anulado; ya no se puede responder" }).eq("id", f.id).eq("estado", "error");
       continue;
     }
-    const { data: tomada } = await admin.from("interacciones_redes").update({ detalle: "reintentando tras token anulado" }).eq("id", f.id).eq("estado", "error").like("detalle", "%código 190%").select("id").maybeSingle();
+    const { data: tomada } = await admin.from("interacciones_redes").update({ detalle: "reintentando" }).eq("id", f.id).eq("estado", "error").or("detalle.like.%código 190%,detalle.like.%respuesta vacía%").select("id").maybeSingle();
     if (!tomada) continue;
     await admin.from("interacciones_redes").delete().eq("id", f.id);
     const red = f.red as "instagram" | "facebook";
