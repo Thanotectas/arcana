@@ -1,0 +1,23 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Arriba,Cormorant Garamond SemiBold,92,&H00FFFFFF,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,80,80,240,1
+Style: Abajo,Cormorant Garamond SemiBold,84,&H009AD9F1,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,4,3,2,80,80,330,1
+Style: Pregunta,Cormorant Garamond SemiBold,104,&H009AD9F1,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,80,80,230,1
+Style: Cierre,Cormorant Garamond SemiBold,60,&H00FFFFFF,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,3,2,2,80,80,350,1
+Style: Url,Inter SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,4,0,1,2,2,2,80,80,295,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.20,0:00:07.00,Arriba,,0,0,0,,{\fad(250,400)}¿Te dijeron que tienes\Nun «trabajo hecho»…
+Dialogue: 0,0:00:03.00,0:00:07.00,Abajo,,0,0,0,,{\fad(300,400)}…y que quitarlo cuesta\N200 dólares?
+Dialogue: 0,0:00:08.00,0:00:14.40,Arriba,,0,0,0,,{\fad(500,400)}En Arcana no hay trucos
+Dialogue: 0,0:00:09.80,0:00:14.40,Abajo,,0,0,0,,{\fad(500,400)}Tu carta astral, con la posición\Nreal de los planetas
+Dialogue: 0,0:00:15.40,0:00:25.00,Pregunta,,0,0,0,,{\fad(600,0)}Sin miedo.\NSin promesas.
+Dialogue: 0,0:00:17.60,0:00:25.00,Cierre,,0,0,0,,{\fad(600,0)}Una lectura escrita para ti
+Dialogue: 0,0:00:17.90,0:00:25.00,Url,,0,0,0,,{\fad(600,0)}miarcana.com
