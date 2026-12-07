@@ -19,6 +19,10 @@
     {
       "path": "/api/cron/probadores-reto",
       "schedule": "20 1 * * *"
+    },
+    {
+      "path": "/api/cron/programados",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

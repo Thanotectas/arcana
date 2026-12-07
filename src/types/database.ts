@@ -230,6 +230,22 @@ type PublicacionTiktokRow = {
   actualizado_en: string;
 };
 
+type VideoProgramadoRow = {
+  id: number;
+  /** Nombre del MP4 que espera esta fila (la subida se empareja por nombre). */
+  archivo: string;
+  video: string | null;
+  red: "instagram" | "facebook";
+  idioma: "es" | "ar" | "hi";
+  texto: string;
+  publicar_en: string;
+  estado: "esperando_video" | "lista" | "publicando" | "publicada" | "error" | "descartada";
+  referencia: string | null;
+  detalle: string | null;
+  creado_en: string;
+  actualizado_en: string;
+};
+
 type YoutubeCuentaRow = {
   id: number;
   canal_id: string;
@@ -690,6 +706,12 @@ export type Database = {
         Row: PublicacionYoutubeRow;
         Insert: Insertable<PublicacionYoutubeRow, "id" | "video_id" | "estado" | "detalle" | "creado_en">;
         Update: Partial<PublicacionYoutubeRow>;
+        Relationships: [];
+      };
+      videos_programados: {
+        Row: VideoProgramadoRow;
+        Insert: Insertable<VideoProgramadoRow, "id" | "video" | "estado" | "referencia" | "detalle" | "creado_en" | "actualizado_en">;
+        Update: Partial<VideoProgramadoRow>;
         Relationships: [];
       };
       tiktok_cuenta: {
