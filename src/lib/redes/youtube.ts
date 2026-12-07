@@ -155,6 +155,8 @@ export interface DatosShort {
   titulo: string;
   descripcion: string;
   privacidad: PrivacidadYoutube;
+  /** Idioma del título y del audio (por defecto, español). */
+  idioma?: string;
 }
 
 /** YouTube no acepta < ni > en título ni descripción; el título va hasta 100 caracteres. */
@@ -178,8 +180,8 @@ export async function subirShort(admin: Admin, video: string, datos: DatosShort)
       title: limpiar(datos.titulo, 100) || "Arcana",
       description: limpiar(descripcion, 5000),
       categoryId: "24",
-      defaultLanguage: "es",
-      defaultAudioLanguage: "es",
+      defaultLanguage: datos.idioma ?? "es",
+      defaultAudioLanguage: datos.idioma ?? "es",
       tags: ["tarot", "astrologia", "carta del dia", "horoscopo", "Arcana"],
     },
     status: {

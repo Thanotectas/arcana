@@ -235,9 +235,11 @@ type VideoProgramadoRow = {
   /** Nombre del MP4 que espera esta fila (la subida se empareja por nombre). */
   archivo: string;
   video: string | null;
-  red: "instagram" | "facebook";
+  red: "instagram" | "facebook" | "youtube";
   idioma: "es" | "ar" | "hi";
   texto: string;
+  /** Solo YouTube: el título del Short (si falta, la primera línea del texto). */
+  titulo: string | null;
   publicar_en: string;
   estado: "esperando_video" | "lista" | "publicando" | "publicada" | "error" | "descartada";
   referencia: string | null;
@@ -710,7 +712,7 @@ export type Database = {
       };
       videos_programados: {
         Row: VideoProgramadoRow;
-        Insert: Insertable<VideoProgramadoRow, "id" | "video" | "estado" | "referencia" | "detalle" | "creado_en" | "actualizado_en">;
+        Insert: Insertable<VideoProgramadoRow, "id" | "video" | "titulo" | "estado" | "referencia" | "detalle" | "creado_en" | "actualizado_en">;
         Update: Partial<VideoProgramadoRow>;
         Relationships: [];
       };

@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { instagramDeIdioma, publicarReel } from "./instagram";
 import { publicarVideoFacebook, paginaIdiomaConfigurada } from "./facebook";
+import { privacidadYoutube, subirDesdePanel, youtubeConectado } from "./youtube";
 
 /**
  * Videos hechos aparte (series, reels, «2027 por signo»…) programados por red e idioma (tabla videos_programados).
@@ -10,6 +11,7 @@ import { publicarVideoFacebook, paginaIdiomaConfigurada } from "./facebook";
  * filas que esperan ese nombre de archivo. El cron /api/cron/programados (cada 10 minutos) publica lo que ya venció.
  * - Instagram: la cuenta de ese idioma (español @miarcana.es, árabe @miarcana.oficial, hindi @miarcana.india).
  * - Facebook: la página de ese idioma («Mi Arcana», «Mi Arcana - سيبيلا», «Mi Arcana India»).
+ * - YouTube: el canal de la marca, como Short (con su título; queda también en publicaciones_youtube).
  */
 export type VideoProgramado = Database["public"]["Tables"]["videos_programados"]["Row"];
 type Admin = SupabaseClient<Database>;
@@ -40,6 +42,10 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
     if (f.red === "instagram") {
       if (!(await instagramDeIdioma(f.idioma))) throw new Error(`no hay cuenta de Instagram para ${f.idioma}`);
       referencia = await publicarReel(f.video, f.texto, f.idioma);
+    } else if (f.red === "youtube") {
+      if (!(await youtubeConectado(admin))) throw new Error("YouTube no está conectado");
+      const titulo = (f.titulo ?? f.texto.split("\n")[0]).trim();
+      referencia = await subirDesdePanel(admin, f.video, { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
     } else {
       if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma === "hi" ? "hi" : "ar")) throw new Error(`no hay página de Facebook para ${f.idioma}`);
       referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : f.idioma);

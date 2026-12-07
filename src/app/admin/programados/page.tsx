@@ -23,6 +23,9 @@ const DESTINO: Record<string, string> = {
   "facebook-es": "Facebook «Mi Arcana»",
   "facebook-ar": "Facebook «Mi Arcana - سيبيلا»",
   "facebook-hi": "Facebook «Mi Arcana India»",
+  "youtube-es": "YouTube Shorts (español)",
+  "youtube-ar": "YouTube Shorts (árabe)",
+  "youtube-hi": "YouTube Shorts (hindi)",
 };
 
 /** Desde hace 3 días (para mostrar también lo recién publicado). */
@@ -50,7 +53,7 @@ export default async function PaginaProgramados() {
         <h1 className="font-display text-4xl font-semibold">Videos programados</h1>
         <p className="mt-2 text-texto-suave">
           Cada video tiene sus destinos (Instagram y Facebook de cada idioma) con su texto y su hora de Bogotá. Sube los MP4 aquí una sola vez: la
-          app los publica sola a su hora (revisa cada 10 minutos). TikTok no entra aquí: TikTok no deja publicar solo.
+          app los publica sola a su hora (Instagram, Facebook y Shorts de YouTube) (revisa cada 10 minutos). TikTok no entra aquí: TikTok no deja publicar solo.
         </p>
       </div>
       <section className="tarjeta space-y-3 p-5">
