@@ -5,7 +5,7 @@ import { cartaPorId } from "@/lib/tarot/deck";
 import { RESULTADOS } from "@/lib/seo/test-carta";
 import { idiomaTest, textosTest } from "@/lib/seo/test-carta-textos";
 import { nombreCarta } from "@/lib/juego/cartas-idiomas";
-import { getIdioma } from "@/lib/i18n/servidor";
+import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { alternativas } from "@/lib/i18n/rutas";
 import { plantilla } from "@/lib/i18n/formato";
 import { getPerfil } from "@/lib/dal";
@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ carta: st
 export default async function ResultadoTest({ params, searchParams }: { params: Promise<{ carta: string }>; searchParams: Busqueda }) {
   const { carta } = await params;
   const c = cartaPorId(carta);
-  const [busqueda, idioma] = await Promise.all([searchParams, getIdioma()]);
+  const [busqueda, idioma, t] = await Promise.all([searchParams, getIdioma(), getT()]);
   const { ui, resultados } = textosTest(idioma);
   const r = resultados[carta];
   if (!c || !r) notFound();
@@ -108,6 +108,7 @@ export default async function ResultadoTest({ params, searchParams }: { params: 
             texto={ui.ctaTexto}
             href={perfil ? "/tarot" : invRecibido ? `/r/${invRecibido}` : "/registro"}
             boton={ui.ctaBoton}
+            nota={idioma === "es" ? undefined : t.crecimiento.sinTarjeta}
           />
         </>
       ) : (
