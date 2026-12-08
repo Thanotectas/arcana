@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Corm;src:url(../../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:Inter;src:url(../../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:Naskh;src:url(../../../../src/app/fuentes/NotoNaskhArabic-SemiBold.ttf)}
+@font-face{font-family:Deva;src:url(../../../../src/app/fuentes/NotoSansDevanagari.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b0716}
+#fondo{position:absolute;inset:0;background:radial-gradient(900px 900px at 50% 45%,rgba(139,108,246,.4),rgba(11,7,22,0) 70%),linear-gradient(180deg,#1a0f3a,#0b0716 75%)}
+canvas{position:absolute;inset:0}
+.t{position:absolute;left:70px;right:70px;text-align:center;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.8)}
+body.ar .t,body.ar .op{font-family:Naskh!important;direction:rtl}
+body.hi .t,body.hi .op{font-family:Deva!important}
+#tit{top:260px;font:600 118px/1.05 Corm}
+#eti{top:180px;font:600 46px/1 Inter;color:#ffd98a;letter-spacing:4px}
+#preg{top:560px;font:600 66px/1.2 Corm}
+.op{position:absolute;left:110px;right:110px;height:120px;border:2px solid rgba(241,217,154,.55);border-radius:28px;background:rgba(20,12,44,.6);color:#fff;font:600 46px/120px Inter;padding:0 34px;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op b{color:#ffd98a;margin-inline-end:24px}
+#o0{top:830px}#o1{top:980px}#o2{top:1130px}#o3{top:1280px}
+#mas{top:1470px;font:600 46px/1.3 Inter;color:#b7a5ff}
+#cta{top:520px;font:600 104px/1.05 Corm}
+#ej{top:800px;font:600 110px/1 Inter;color:#ffd98a;letter-spacing:18px;direction:ltr!important}
+#carta{position:absolute;left:390px;top:990px;width:300px;border-radius:18px;border:4px solid rgba(241,217,154,.85);box-shadow:0 0 60px rgba(255,217,138,.5)}
+#res{top:1530px;font:600 64px/1.2 Corm;color:#fff}
+body.ar #ej{direction:rtl!important;letter-spacing:10px;font-family:Naskh!important}
+body.ar .op{font-size:52px}
+#logo{position:absolute;left:330px;top:1730px;width:420px}
+</style></head><body>
+<div id="fondo"></div><canvas id="cv" width="1080" height="1920"></canvas>
+<div class="t" id="eti"></div><div class="t" id="tit"></div>
+<div class="t" id="preg"></div>
+<div class="op" id="o0"></div><div class="op" id="o1"></div><div class="op" id="o2"></div><div class="op" id="o3"></div>
+<div class="t" id="mas"></div>
+<div class="t" id="cta"></div><div class="t" id="ej"></div>
+<img id="carta" src="../../../../public/cartas/rider/el-sol.webp">
+<div class="t" id="res"></div>
+<img id="logo" src="logo.png">
+<script>
+const T = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+document.body.className = T.idioma;
+const $ = (id) => document.getElementById(id);
+$("eti").textContent = T.eti; $("tit").innerHTML = T.tit; $("preg").innerHTML = T.preg; $("mas").innerHTML = T.mas; $("cta").innerHTML = T.cta; $("res").innerHTML = T.res;
+T.ops.forEach((o, i) => ($("o" + i).innerHTML = `<b>${T.letras[i]}</b>${o}`));
+let sem = 5; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+const est = Array.from({ length: 170 }, () => ({ x: rnd() * 1080, y: rnd() * 1920, r: 0.6 + rnd() * 2.2, f: rnd() * 6.28, v: 0.8 + rnd() * 2 }));
+const cv = $("cv").getContext("2d");
+const cl = (x) => Math.max(0, Math.min(1, x));
+const ent = (t, a, d = 0.6) => cl((t - a) / d);
+const sal = (t, b, d = 0.5) => 1 - cl((t - b) / d);
+const suave = (x) => x * x * (3 - 2 * x);
+const vis = (el, o, dy = 0, s = 1) => { el.style.opacity = o; el.style.transform = `translateY(${dy}px) scale(${s})`; };
+window.pintar = (t) => {
+  cv.clearRect(0, 0, 1080, 1920);
+  for (const s of est) { const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.f + t * s.v)); cv.fillStyle = `rgba(255,246,216,${a})`; cv.beginPath(); cv.arc(s.x, s.y, s.r, 0, 6.29); cv.fill(); }
+  const e = suave(ent(t, 0.2, 0.8)), fin1 = sal(t, 7.4);
+  vis($("eti"), e * fin1); vis($("tit"), e * fin1, (1 - e) * 50);
+  vis($("preg"), ent(t, 1.6) * fin1, (1 - ent(t, 1.6)) * 30);
+  for (let i = 0; i < 4; i++) {
+    const a = 2.3 + i * 0.35, ei = suave(ent(t, a, 0.5));
+    const el = $("o" + i);
+    const marcada = i === 0 && t > 5.2;
+    el.style.opacity = ei * fin1;
+    el.style.transform = `translateX(${(1 - ei) * (T.idioma === "ar" ? -1 : 1) * 300}px) scale(${marcada ? 1.04 : 1})`;
+    el.style.borderColor = marcada ? "#ffd98a" : "rgba(241,217,154,.55)";
+    el.style.background = marcada ? "rgba(217,180,90,.25)" : "rgba(20,12,44,.6)";
+  }
+  vis($("mas"), ent(t, 5.8) * fin1);
+  // 8–15: comenta tus 6 letras → ejemplo → carta
+  const e2 = suave(ent(t, 8.0, 0.7));
+  vis($("cta"), e2, (1 - e2) * 40);
+  const letras = T.ejemplo.split(" "), n = Math.floor(cl((t - 9.0) / 1.8) * letras.length);
+  $("ej").textContent = letras.slice(0, n).join(" ");
+  vis($("ej"), ent(t, 8.8, 0.3));
+  const ec = suave(ent(t, 11.2, 0.7));
+  $("carta").style.opacity = ec;
+  $("carta").style.transform = `perspective(900px) rotateY(${(1 - ec) * 180}deg) scale(${0.85 + 0.15 * ec})`;
+  vis($("res"), ent(t, 11.9));
+  $("logo").style.opacity = ent(t, 12.6, 0.8);
+};
+</script></body></html>

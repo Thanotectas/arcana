@@ -9,6 +9,7 @@ import { esPublicacionCompatibilidad, respuestaCompatibilidad } from "./compatib
 import { esPublicacionAlineacion, respuestaAlineacion } from "./alineacion-comentarios";
 import { esPublicacionVelitas, respuestaVelitas } from "./velitas-comentarios";
 import { esPublicacionQueCarta, respuestaQueCarta } from "./que-carta-comentarios";
+import { esPublicacionElige, respuestaElige } from "./elige-carta-comentarios";
 import { esPublicacionTresTradiciones, respuestaTresTradiciones } from "./tres-tradiciones-comentarios";
 
 /**
@@ -26,6 +27,8 @@ export function respuestaCalculada(comentario: string, publicacion: string, plan
   // Velitas (signo → color de vela e intención): su texto también puede nombrar 2027.
   // «¿Qué carta del tarot eres?» (6 respuestas A–D → la carta del test de la web) va primero: su texto trae letras
   // sueltas y palabras que otros juegos también buscan.
+  // «Elige una carta» (1, 2 o 3 → la carta de esa edición) primero: su título puede nombrar 2027 o el amor.
+  if (esPublicacionElige(publicacion)) return respuestaElige(comentario, publicacion, plantilla);
   if (esPublicacionQueCarta(publicacion)) return respuestaQueCarta(comentario, publicacion, plantilla);
   // «Tu fecha en 3 tradiciones» (fecha → signo occidental, védico y animal chino) antes de los juegos de fecha.
   if (esPublicacionTresTradiciones(publicacion)) return respuestaTresTradiciones(comentario, publicacion, plantilla);
@@ -52,7 +55,7 @@ export function respuestaCalculada(comentario: string, publicacion: string, plan
  * por privado el enlace a la lectura completa de su nombre. En los juegos de fecha o de signo ese enlace no corresponde.
  */
 export function esJuegoDeNombre(comentario: string, publicacion: string) {
-  if (esPublicacionQueCarta(publicacion) || esPublicacionTresTradiciones(publicacion) || esPublicacionVelitas(publicacion) || esPublicacionAlineacion(publicacion) || esPublicacionTarotAnio(publicacion)) return false;
+  if (esPublicacionElige(publicacion) || esPublicacionQueCarta(publicacion) || esPublicacionTresTradiciones(publicacion) || esPublicacionVelitas(publicacion) || esPublicacionAlineacion(publicacion) || esPublicacionTarotAnio(publicacion)) return false;
   if (esPublicacionCartaNacimiento(publicacion) || esPublicacionBiorritmo(publicacion) || esPublicacionNumeroVida(publicacion)) return false;
   return esPublicacionYildizname(publicacion) || esPublicacionCompatibilidad(publicacion) || Boolean(letraDelComentario(comentario)) || esPublicacionAbjad(publicacion);
 }

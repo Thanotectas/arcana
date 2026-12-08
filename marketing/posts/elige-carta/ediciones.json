@@ -1,0 +1,50 @@
+[
+ {
+  "id": "amor",
+  "titulo": {
+   "es": "Elige una carta · Amor",
+   "ar": "اختر ورقة · الحب",
+   "hi": "एक कार्ड चुनें · प्यार"
+  }
+ },
+ {
+  "id": "dinero",
+  "titulo": {
+   "es": "Elige una carta · Dinero y trabajo",
+   "ar": "اختر ورقة · المال والعمل",
+   "hi": "एक कार्ड चुनें · पैसा और काम"
+  }
+ },
+ {
+  "id": "solsticio",
+  "titulo": {
+   "es": "Elige una carta · Solsticio",
+   "ar": "اختر ورقة · الانقلاب الشمسي",
+   "hi": "एक कार्ड चुनें · संक्रांति"
+  }
+ },
+ {
+  "id": "deseo",
+  "titulo": {
+   "es": "Elige una carta · Un deseo",
+   "ar": "اختر ورقة · أمنية",
+   "hi": "एक कार्ड चुनें · एक इच्छा"
+  }
+ },
+ {
+  "id": "dejar",
+  "titulo": {
+   "es": "Elige una carta · Lo que dejas en 2026",
+   "ar": "اختر ورقة · ما تتركه في 2026",
+   "hi": "एक कार्ड चुनें · 2026 में क्या छोड़ें"
+  }
+ },
+ {
+  "id": "mensaje-2027",
+  "titulo": {
+   "es": "Elige una carta · Tu mensaje para 2027",
+   "ar": "اختر ورقة · رسالتك لعام 2027",
+   "hi": "एक कार्ड चुनें · 2027 के लिए आपका संदेश"
+  }
+ }
+]
