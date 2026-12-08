@@ -128,7 +128,10 @@ export function respuestaTresTradiciones(comentario: string, publicacion: string
       ? `${ELEMENTO_EN[elemento]} ${ANIMAL_EN[animal]}`
       : idioma === "es"
         ? `${diccionario("es").chino.animales[animal]} de ${diccionario("es").chino.elementos[elemento].toLowerCase()}`
-        : `${diccionario(idioma).chino.animales[animal]} (${diccionario(idioma).chino.elementos[elemento]})`;
+        : idioma === "ar"
+          ? // «Nacido en el año del …»: habla del año, no de la persona (decirle «الخنزير» a alguien suena a insulto).
+            `مولود في عام ${diccionario("ar").chino.animales[animal]} (${diccionario("ar").chino.elementos[elemento]})`
+          : `${diccionario(idioma).chino.animales[animal]} (${diccionario(idioma).chino.elementos[elemento]})`;
   const mismo = s.occidental === s.vedico && s.occidentalAlterno === null && s.vedicoAlterno === null;
   return [
     `☀️ ${t.occidental}: ${occ}`,
