@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Corm;src:url(../../../src/app/fuentes/CormorantGaramond-SemiBold.ttf)}
+@font-face{font-family:Inter;src:url(../../../src/app/fuentes/Inter-SemiBold.ttf)}
+@font-face{font-family:Astro;src:url(../../../src/app/fuentes/NotoSansSymbols-Astro.woff2)}
+@font-face{font-family:Naskh;src:url(../../../src/app/fuentes/NotoNaskhArabic-SemiBold.ttf)}
+@font-face{font-family:Deva;src:url(../../../src/app/fuentes/NotoSansDevanagari.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#07041a}
+#fondo{position:absolute;inset:0;background:radial-gradient(1000px 1000px at 50% 42%,rgba(139,108,246,.42),rgba(7,4,26,0) 70%),linear-gradient(180deg,#1b0f45,#07041a 80%)}
+canvas{position:absolute;inset:0}
+#luna{position:absolute;left:390px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 42% 40%,#fffdf2,#f1e6c8 55%,#d8c69a 80%);box-shadow:0 0 120px 40px rgba(255,236,190,.45)}
+svg{position:absolute;left:0;top:0}
+.sim{position:absolute;font:400 58px/1 Astro;color:#ffd98a;text-shadow:0 0 22px rgba(255,217,138,.9)}
+.t{position:absolute;left:60px;right:60px;text-align:center;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.8)}
+#lema{top:1480px;font:600 74px/1.15 Corm;color:#ffd98a}
+body.ar #lema{font-family:Naskh;direction:rtl;font-size:78px}
+body.hi #lema{font-family:Deva;font-size:66px}
+#web{top:1660px;font:600 40px/1 Inter;color:#d9d2ea;letter-spacing:4px}
+#logo{position:absolute;left:290px;top:1310px;width:500px}
+</style></head><body>
+<div id="fondo"></div><canvas id="cv" width="1080" height="1920"></canvas>
+<div id="luna"></div>
+<svg width="1080" height="1920"><circle id="aro" cx="540" cy="760" r="400" fill="none" stroke="#f1d99a" stroke-width="3" stroke-opacity=".85"/><circle id="aro2" cx="540" cy="760" r="300" fill="none" stroke="#b7a5ff" stroke-width="2" stroke-opacity=".6"/><g id="lineas"></g></svg>
+<div id="sims"></div>
+<img id="logo" src="logo.png"><div class="t" id="lema"></div><div class="t" id="web">miarcana.com</div>
+<script>
+const T = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+document.body.className = T.idioma; document.getElementById("lema").textContent = T.lema;
+const $ = (id) => document.getElementById(id);
+let sem = 23; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+const est = Array.from({ length: 260 }, () => ({ x: rnd() * 1080, y: rnd() * 1920, r: 0.6 + rnd() * 2.4, f: rnd() * 6.28, v: 0.8 + rnd() * 2 }));
+const SIM = "♈♉♊♋♌♍♎♏♐♑♒♓";
+const C = { x: 540, y: 760 }, R = 400;
+const pts = [...SIM].map((s, i) => { const a = (i * 30 - 90) * Math.PI / 180; return { s, x: C.x + Math.cos(a) * R, y: C.y + Math.sin(a) * R, sx: rnd() * 1080, sy: 200 + rnd() * 1200 }; });
+pts.forEach((p, i) => { const e = document.createElement("div"); e.className = "sim"; e.textContent = p.s; e.id = "s" + i; $("sims").appendChild(e); });
+// líneas que unen los signos (constelación) en zigzag
+const g = $("lineas"); const ord = [0,5,10,3,8,1,6,11,4,9,2,7,0];
+for (let k = 0; k < ord.length - 1; k++) { const l = document.createElementNS("http://www.w3.org/2000/svg", "line"); l.setAttribute("stroke", "#ffd98a"); l.setAttribute("stroke-width", "1.6"); l.setAttribute("stroke-opacity", ".55"); l.id = "l" + k; g.appendChild(l); }
+const cv = $("cv").getContext("2d");
+const cl = (x) => Math.max(0, Math.min(1, x)); const ent = (t, a, d = 0.6) => cl((t - a) / d); const suave = (x) => x * x * (3 - 2 * x);
+const circ = 2 * Math.PI * 400, circ2 = 2 * Math.PI * 300;
+$("aro").setAttribute("stroke-dasharray", circ); $("aro2").setAttribute("stroke-dasharray", circ2);
+window.pintar = (t) => {
+  cv.clearRect(0, 0, 1080, 1920);
+  const sube = suave(ent(t, 0, 3.0));             // la cámara sube: estrellas y luna bajan
+  for (const s of est) { const a = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(s.f + t * s.v)); cv.fillStyle = `rgba(255,246,216,${a})`; cv.beginPath(); cv.arc(s.x, s.y + sube * 260, s.r, 0, 6.29); cv.fill(); }
+  $("luna").style.top = `${120 + sube * 420}px`; $("luna").style.opacity = 1 - suave(ent(t, 0.9, 1.1));
+  // los signos vuelan desde estrellas sueltas hasta su lugar en la rueda
+  const ang = t * 6 * Math.PI / 180;
+  pts.forEach((p, i) => { const e = suave(ent(t, 1.2 + i * 0.08, 1.4)); const a = Math.atan2(p.y - C.y, p.x - C.x) + ang * e; const tx = C.x + Math.cos(a) * R, ty = C.y + Math.sin(a) * R; const x = p.sx + (tx - p.sx) * e, y = p.sy + (ty - p.sy) * e; const el = $("s" + i); el.style.left = `${x - 29}px`; el.style.top = `${y - 29}px`; el.style.opacity = 0.2 + 0.8 * e; p.cx = x; p.cy = y; });
+  for (let k = 0; k < ord.length - 1; k++) { const a = pts[ord[k]], b = pts[ord[k + 1]]; const l = $("l" + k); l.setAttribute("x1", a.cx); l.setAttribute("y1", a.cy); l.setAttribute("x2", b.cx); l.setAttribute("y2", b.cy); l.setAttribute("stroke-opacity", 0.55 * ent(t, 3.0 + k * 0.1, 0.4)); }
+  $("aro").setAttribute("stroke-dashoffset", circ * (1 - suave(ent(t, 2.6, 1.6))));
+  $("aro2").setAttribute("stroke-dashoffset", -circ2 * (1 - suave(ent(t, 3.0, 1.6))));
+  const brillo = Math.exp(-Math.pow((t - 4.6) * 2.2, 2));
+  $("aro").setAttribute("stroke-width", 3 + brillo * 6);
+  const lg = suave(ent(t, 4.8, 0.9)); $("logo").style.opacity = lg; $("logo").style.transform = `scale(${0.9 + 0.1 * lg})`;
+  $("lema").style.opacity = ent(t, 5.4); $("lema").style.transform = `translateY(${(1 - ent(t, 5.4)) * 30}px)`;
+  $("web").style.opacity = ent(t, 6.0);
+};
+</script></body></html>

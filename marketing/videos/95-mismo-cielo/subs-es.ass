@@ -1,0 +1,16 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Frase,Cormorant Garamond SemiBold,92,&H00FFFFFF,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,4,3,2,80,80,300,1
+Style: Oro,Cormorant Garamond SemiBold,100,&H009AD9F1,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,4,3,2,80,80,300,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.90,0:00:07.10,Frase,,0,0,0,,{\fad(500,500)}Esta noche, todos miramos\Nel mismo cielo…
+Dialogue: 0,0:00:08.10,0:00:14.50,Frase,,0,0,0,,{\fad(500,500)}desde Bogotá… desde Riad…\Ndesde Delhi
+Dialogue: 0,0:00:15.50,0:00:21.80,Oro,,0,0,0,,{\fad(500,500)}Tres culturas.\NUn mismo cielo.

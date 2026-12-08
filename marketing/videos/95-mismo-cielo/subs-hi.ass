@@ -1,0 +1,16 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Frase,Noto Sans Devanagari SemiBold,84,&H00FFFFFF,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,4,3,2,80,80,300,1
+Style: Oro,Noto Sans Devanagari SemiBold,92,&H009AD9F1,&H00FFFFFF,&H00101030,&H96000000,0,0,0,0,100,100,0,0,1,4,3,2,80,80,300,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.90,0:00:07.10,Frase,,0,0,0,,{\fad(500,500)}आज रात, हम सब\Nएक ही आसमान देखते हैं…
+Dialogue: 0,0:00:08.10,0:00:14.50,Frase,,0,0,0,,{\fad(500,500)}बोगोटा से… रियाद से…\Nदिल्ली से
+Dialogue: 0,0:00:15.50,0:00:21.80,Oro,,0,0,0,,{\fad(500,500)}तीन संस्कृतियाँ।\Nएक ही आसमान।
