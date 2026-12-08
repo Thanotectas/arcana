@@ -17,9 +17,10 @@ export async function GET(request: NextRequest) {
       await aplicarInvitacionPendiente();
       // Cuenta nueva (correo confirmado o Google): queda por dónde llegó.
       if (data.user) await registrarOrigenPendiente(data.user.id);
-      const url = new URL(destino, origin);
-      // Cuenta recién creada: /inicio manda el evento de registro del píxel (si la persona lo aceptó).
-      if (data.user?.created_at && Date.now() - Date.parse(data.user.created_at) < 30 * 60_000 && url.pathname === "/inicio") url.searchParams.set("nueva", "1");
+      const nueva = Boolean(data.user?.created_at && Date.now() - Date.parse(data.user.created_at) < 30 * 60_000);
+      // Cuenta recién creada sin destino propio: directo a su primera carta del día (un toque). Esa página manda el
+      // evento de registro del píxel (si la persona lo aceptó).
+      const url = new URL(nueva && new URL(destino, origin).pathname === "/inicio" ? "/tarot?tirada=tarot_carta&nueva=1" : destino, origin);
       return NextResponse.redirect(url);
     }
   }

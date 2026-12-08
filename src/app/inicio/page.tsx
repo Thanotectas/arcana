@@ -16,6 +16,7 @@ import { fechaHora, plantilla } from "@/lib/i18n/formato";
 import { LunaHoy } from "@/components/LunaHoy";
 import { AvisoDirecto } from "@/components/AvisoDirecto";
 import { EventoMeta } from "@/components/EventoMeta";
+import { BIENVENIDA } from "@/lib/primera-carta";
 import { ExplorarCatalogo } from "@/components/ExplorarCatalogo";
 import { catalogoConTextos } from "@/lib/catalogo";
 import { InvitacionCreditos } from "@/components/InvitacionCreditos";
@@ -78,6 +79,16 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-10">
       {nueva === "1" && perfil && <EventoMeta evento="CompleteRegistration" clave={`registro-${perfil.id}`} />}
+      {/* Todavía sin ninguna lectura: lo primero es su carta del día gratis, en un toque. */}
+      {lecturas.length === 0 && cartaDisponible && (
+        <Link href="/tarot?tirada=tarot_carta&primera=1" className="tarjeta aparecer flex flex-wrap items-center justify-between gap-4 border-oro/50 bg-oro/5 p-6">
+          <div>
+            <p className="font-display text-2xl font-semibold text-oro-suave">{BIENVENIDA[idioma].titulo}</p>
+            <p className="mt-1 text-sm text-texto-suave">{BIENVENIDA[idioma].texto}</p>
+          </div>
+          <span className="boton boton-primario">{BIENVENIDA[idioma].boton}</span>
+        </Link>
+      )}
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.inicio.bienvenida}</p>

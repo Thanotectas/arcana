@@ -51,11 +51,14 @@ export function RitualTarot({
   mazos,
   inicial,
   mazoInicial,
+  bienvenida,
 }: {
   tiradas: TiradaRitual[];
   mazos: MazoRitual[];
   inicial: TiradaRitual["id"];
   mazoInicial: IdMazo;
+  /** Primera carta (cuenta nueva o sin lecturas): un solo botón, sin elegir mazo, tirada ni pregunta. */
+  bienvenida?: { titulo: string; texto: string; boton: string; masOpciones: string };
 }) {
   const { t } = useT();
   const [estado, enviar] = useActionState<EstadoAccion, FormData>(accionTarot, {});
@@ -65,6 +68,7 @@ export function RitualTarot({
   const [fase, setFase] = useState<Fase>("preparar");
   const [seleccion, setSeleccion] = useState<number[]>([]);
   const [faltaPregunta, setFaltaPregunta] = useState(false);
+  const [rapido, setRapido] = useState(Boolean(bienvenida));
   const campoPregunta = useRef<HTMLTextAreaElement>(null);
 
   const tirada = tiradas.find((x) => x.id === tiradaId)!;
@@ -115,7 +119,23 @@ export function RitualTarot({
         )
       )}
 
-      {fase === "preparar" && (
+      {fase === "preparar" && rapido && bienvenida && (
+        <div className="tarjeta aparecer flex flex-col items-center gap-5 border-oro/50 bg-oro/5 px-6 py-10 text-center">
+          <div className={`dorso-carta estilo-${mazo.estilo} w-24 -rotate-3 shadow-[0_0_40px_rgba(217,180,90,0.35)]`} aria-hidden />
+          <div className="space-y-2">
+            <h2 className="font-display text-3xl font-semibold text-oro-suave">{bienvenida.titulo}</h2>
+            <p className="mx-auto max-w-md text-texto-suave">{bienvenida.texto}</p>
+          </div>
+          <button type="button" onClick={barajar} className="boton boton-primario px-8 py-3 text-lg">
+            {bienvenida.boton}
+          </button>
+          <button type="button" onClick={() => setRapido(false)} className="text-sm text-texto-suave underline hover:text-texto">
+            {bienvenida.masOpciones}
+          </button>
+        </div>
+      )}
+
+      {fase === "preparar" && !rapido && (
         <div className="space-y-6 aparecer">
           <section>
             <h2 className="mb-3 text-sm uppercase tracking-[0.25em] text-violeta-suave">{t.tarot.eligeMazo}</h2>

@@ -7,15 +7,19 @@ import { COSTOS } from "@/lib/creditos";
 import { RitualTarot, type TiradaRitual, type MazoRitual } from "@/components/RitualTarot";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { plantilla } from "@/lib/i18n/formato";
+import { EventoMeta } from "@/components/EventoMeta";
+import { BIENVENIDA } from "@/lib/primera-carta";
+
+
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t.nav.tarot };
 }
 
-export default async function PaginaTarot({ searchParams }: { searchParams: Promise<{ tirada?: string; mazo?: string }> }) {
+export default async function PaginaTarot({ searchParams }: { searchParams: Promise<{ tirada?: string; mazo?: string; nueva?: string; primera?: string }> }) {
   await requerirUsuario();
-  const { tirada, mazo } = await searchParams;
+  const { tirada, mazo, nueva, primera } = await searchParams;
   const [perfil, cartaDisponible, t, idioma] = await Promise.all([getPerfil(), cartaDiaDisponible(), getT(), getIdioma()]);
   const inicial: TipoTirada = tirada && tirada in TIRADAS ? (tirada as TipoTirada) : "tarot_tres";
   const mazoInicial: IdMazo = esMazo(mazo) ? mazo : "rider";
@@ -37,8 +41,16 @@ export default async function PaginaTarot({ searchParams }: { searchParams: Prom
     estilo: MAZOS[id].estilo,
   }));
 
+  // Cuenta nueva (o sin lecturas desde /inicio): la carta del día en un toque, sin portada ni opciones.
+  const bienvenida = (nueva === "1" || primera === "1") && inicial === "tarot_carta" && cartaDisponible ? BIENVENIDA[idioma] : undefined;
+
   return (
     <div className="mx-auto max-w-4xl space-y-8">
+      {nueva === "1" && perfil && <EventoMeta evento="CompleteRegistration" clave={`registro-${perfil.id}`} />}
+      {bienvenida ? (
+        <RitualTarot tiradas={tiradas} mazos={mazos} inicial={inicial} mazoInicial={mazoInicial} bienvenida={bienvenida} />
+      ) : (
+        <>
       <PortadaProducto clave="tarot" />
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.tarot.seccion}</p>
@@ -53,6 +65,8 @@ export default async function PaginaTarot({ searchParams }: { searchParams: Prom
         </p>
       </div>
       <RitualTarot tiradas={tiradas} mazos={mazos} inicial={inicial} mazoInicial={mazoInicial} />
+        </>
+      )}
     </div>
   );
 }

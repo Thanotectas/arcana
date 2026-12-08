@@ -89,7 +89,7 @@ export async function accionRegistrar(_prev: EstadoAuth, formData: FormData): Pr
   if (data.session) {
     await aplicarInvitacionPendiente();
     await registrarOrigenPendiente(data.session.user.id);
-    redirect(volver ?? "/inicio?nueva=1");
+    redirect(volver ?? "/tarot?tirada=tarot_carta&nueva=1");
   }
   return { mensaje: "revisaCorreo" };
 }
