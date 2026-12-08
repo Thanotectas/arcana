@@ -18,16 +18,24 @@ const TEXTOS: Record<Idioma, { titulo: string; texto: string; boton: string; inv
   hi: { titulo: "सिबिला के पास आपके लिए और भी बहुत कुछ है", texto: "आपके क्रेडिट ख़त्म हो गए, पर आपकी रीडिंग आपका इंतज़ार कर रही है। सबसे छोटे पैक से — एक कप कॉफ़ी से भी कम में — आप अभी आगे बढ़ सकते हैं।", boton: "पैक देखें", invitar: "पैसे नहीं देना चाहते? किसी को आमंत्रित करें, दोनों को क्रेडिट मिलेंगे", rapido: "अभी जारी रखें · 5 क्रेडिट", rapidoNota: "एक मिनट में सुरक्षित भुगतान। पहली ख़रीद पर 2 क्रेडिट उपहार में।", app: "अभी के लिए क्रेडिट ख़त्म हो गए हैं। आज का कार्ड अब भी मुफ़्त है, और किसी को आमंत्रित करने पर दोनों को क्रेडिट मिलते हैं।", appInvitar: "किसी को आमंत्रित करें" },
 };
 
-/** ¿Está abierta la app de Google Play? (el layout marca <html data-plataforma="android">). */
+/**
+ * ¿Dónde está abierta? «web»; «play»: la app de Google Play con su tienda (se recarga con Google Play en /creditos);
+ * «app»: la app sin tienda. Lo marca el layout en <html data-plataforma data-compras-play>.
+ */
 const sinCambios = () => () => undefined;
-const enAppPlay = () => document.documentElement.dataset.plataforma === "android";
+const modo = () => {
+  const d = document.documentElement.dataset;
+  return d.plataforma !== "android" ? "web" : d.comprasPlay === "1" ? "play" : "app";
+};
 
 /** En lugar del error «sin créditos»: una invitación cálida a seguir la lectura (paquetes o invitar a alguien). */
 export function InvitacionCreditos() {
   const { idioma } = useT();
   const t = TEXTOS[idioma] ?? TEXTOS.es;
-  // En la app de Google Play no se ofrecen pagos externos (política de facturación de Play): solo lo gratis e invitar.
-  const app = useSyncExternalStore(sinCambios, enAppPlay, () => false);
+  // En la app de Google Play no se ofrecen pagos externos (política de facturación de Play): los paquetes se compran
+  // con Google Play en /creditos, o, sin tienda de Play, solo queda lo gratis e invitar.
+  const m = useSyncExternalStore(sinCambios, modo, () => "web");
+  const app = m === "app";
   // Embudo de compra: cuántas personas ven esta invitación (una vez por montaje).
   useEffect(() => {
     fetch("/api/evento-compra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ evento: "vio_invitacion", via: location.pathname }), keepalive: true }).catch(() => undefined);
@@ -38,14 +46,15 @@ export function InvitacionCreditos() {
         <Sparkles className="h-5 w-5 shrink-0" aria-hidden /> {t.titulo}
       </p>
       <p className="text-sm">{app ? t.app : t.texto}</p>
-      {!app && (
+      {m === "web" && (
         <form action={accionCompraRapida} className="space-y-1.5">
           <button type="submit" className="boton boton-primario w-full sm:w-auto">{t.rapido}</button>
           <p className="text-xs text-texto-suave">{t.rapidoNota}</p>
         </form>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        {!app && <Link href="/creditos" className="text-sm underline">{t.boton}</Link>}
+        {m === "web" && <Link href="/creditos" className="text-sm underline">{t.boton}</Link>}
+        {m === "play" && <Link href="/creditos" className="boton boton-primario text-sm">{t.boton}</Link>}
         <Link href="/invitar" className={app ? "boton boton-primario text-sm" : "text-sm text-texto-suave underline hover:text-texto"}>{app ? t.appInvitar : t.invitar}</Link>
       </div>
     </div>

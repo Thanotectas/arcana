@@ -7,7 +7,7 @@ import { getLecturas, getPerfil, cartaDiaDisponible, requerirUsuario, circuloAct
 import { datosNacimientoDePerfil } from "@/lib/diario";
 import { cieloDeHoy } from "@/lib/astro/transitos";
 import { signoPorId } from "@/lib/zodiaco";
-import { comprasVisibles } from "@/lib/plataforma";
+import { comprasVisibles, creditosVisibles } from "@/lib/plataforma";
 import { OFERTA_FUNDADORES, formatoCOP } from "@/lib/creditos";
 import { estadoOfertaFundadores } from "@/lib/pagos/fundadores";
 import { Timer } from "lucide-react";
@@ -52,7 +52,8 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
     getIdioma(),
     getResumenInvitaciones().catch(() => ({ invitados: 0, premiadas: 0, creditos_ganados: 0 })),
   ]);
-  const [compras, oferta] = await Promise.all([comprasVisibles(), estadoOfertaFundadores()]);
+  // compras: pagos de la web (PayPal, Bold). tienda: hay dónde recargar (en la app de Play, con Google Play).
+  const [compras, tienda, oferta] = await Promise.all([comprasVisibles(), creditosVisibles(), estadoOfertaFundadores()]);
   const diasSeguidos = racha(lecturas.map((l) => l.creado_en));
   const datosNatales = datosNacimientoDePerfil(perfil);
   const cielo = datosNatales ? cieloDeHoy(datosNatales) : null;
@@ -89,11 +90,11 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
         </div>
         <div className="flex flex-wrap gap-3">
           <LunaHoy t={t} />
-          <Link href={compras ? "/creditos" : "/cuenta"} className="tarjeta tarjeta-modulo flex items-center gap-3 px-5 py-3">
+          <Link href={tienda ? "/creditos" : "/cuenta"} className="tarjeta tarjeta-modulo flex items-center gap-3 px-5 py-3">
             <Coins className="h-6 w-6 text-oro" aria-hidden />
             <div>
               <p className="text-2xl font-semibold text-oro-suave">{perfil?.ilimitado ? "∞" : (perfil?.creditos ?? 0)}</p>
-              <p className="text-xs text-texto-suave">{perfil?.ilimitado ? t.comun.usoIlimitado : compras ? t.inicio.comprarMas : t.comun.creditos}</p>
+              <p className="text-xs text-texto-suave">{perfil?.ilimitado ? t.comun.usoIlimitado : tienda ? t.inicio.comprarMas : t.comun.creditos}</p>
             </div>
           </Link>
         </div>
@@ -102,7 +103,7 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
       {compras && promoActiva() && <BannerPromo />}
 
       {/* Sin créditos: la compra en un toque, antes de que la persona choque con el cobro en una lectura. */}
-      {compras && !perfil?.ilimitado && (perfil?.creditos ?? 0) === 0 && <InvitacionCreditos />}
+      {tienda && !perfil?.ilimitado && (perfil?.creditos ?? 0) === 0 && <InvitacionCreditos />}
 
       <AvisoDiario clavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
 
