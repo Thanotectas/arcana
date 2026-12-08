@@ -3,9 +3,10 @@ import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { TEXTOS_LEGALES_EXTRA } from "@/lib/legal/textos";
 import { CANAL_WHATSAPP, MENSAJE_INSTAGRAM, REDES, TELEGRAM, WHATSAPP } from "@/lib/marca/redes";
 import { IconoRed } from "./IconoRed";
+import { comprasVisibles } from "@/lib/plataforma";
 
 export async function PiePagina() {
-  const [t, idioma] = await Promise.all([getT(), getIdioma()]);
+  const [t, idioma, compras] = await Promise.all([getT(), getIdioma(), comprasVisibles()]);
   return (
     <footer className="border-t border-borde py-8 text-sm text-texto-suave">
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 sm:px-6">
@@ -23,7 +24,7 @@ export async function PiePagina() {
           <nav className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href="/terminos" className="hover:text-texto">{t.pie.terminos}</Link>
             <Link href="/privacidad" className="hover:text-texto">{t.pie.privacidad}</Link>
-            <Link href="/precios" className="hover:text-texto">{t.pie.precios}</Link>
+            {compras && <Link href="/precios" className="hover:text-texto">{t.pie.precios}</Link>}
             <Link href="/reembolsos" className="hover:text-texto">{TEXTOS_LEGALES_EXTRA[idioma].precios.enlaces.reembolsos}</Link>
           </nav>
           <div className="flex flex-wrap items-center gap-3">

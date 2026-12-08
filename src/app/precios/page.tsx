@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { comprasVisibles } from "@/lib/plataforma";
 import { alternativas } from "@/lib/i18n/rutas";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { plantilla } from "@/lib/i18n/formato";
@@ -22,6 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * precio principal va en pesos; fuera, en dólares ajustados al país (el mismo que cobra PayPal).
  */
 export default async function Precios() {
+  // En la app de Google Play no se muestran precios de pago externo (política de facturación de Play).
+  if (!(await comprasVisibles())) redirect("/creditos");
   const [t0, idioma, h, tasas] = await Promise.all([getT(), getIdioma(), headers(), tasasDelDia()]);
   const t = TEXTOS_LEGALES_EXTRA[idioma].precios;
   const pais = h.get("x-vercel-ip-country") ?? "CO";

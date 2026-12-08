@@ -101,6 +101,8 @@ export default async function Portada() {
         </div>
       </section>
 
+      {/* En la app de Google Play no se muestran paquetes con pago externo (política de facturación de Play). */}
+      {compras && (
       <section>
         <h2 className="font-display text-center text-3xl font-semibold text-oro-suave">{t.portada.paquetesTitulo}</h2>
         <p className="mt-2 text-center text-texto-suave">{t.portada.paquetesIntro}</p>
@@ -136,6 +138,7 @@ export default async function Portada() {
         </Link>
         </ProveedorMoneda>
       </section>
+      )}
     </div>
   );
 }
