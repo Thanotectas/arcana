@@ -2320,8 +2320,8 @@ export const tr: Diccionario = {
     verMas: "Çember hakkında",
   },
   push: {
-    titulo: "Her sabah bana haber ver",
-    texto: "Bugünkü gökyüzün hazır olduğunda bu cihazda bir bildirim al. E-posta yok, spam yok.",
+    titulo: "Her sabah hatırlatayım mı?",
+    texto: "Sabah 8'de günün kartı ve gökyüzünde neler olduğu. Günde tek bildirim, o kadar.",
     activar: "Aç",
     activando: "Bir saniye…",
     activo: "Bu cihaz için günlük bildirim açık.",

@@ -2321,8 +2321,8 @@ export const en: Diccionario = {
     verMas: "About the Circle",
   },
   push: {
-    titulo: "Notify me every morning",
-    texto: "Get a notification on this device when your sky for today is ready. No emails, no spam.",
+    titulo: "Want a nudge each morning?",
+    texto: "At 8 a.m., your card of the day and what's moving in your sky. One notification a day, nothing more.",
     activar: "Turn on",
     activando: "One moment…",
     activo: "Daily notification is on for this device.",

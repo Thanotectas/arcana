@@ -2318,8 +2318,8 @@ export const id: Diccionario = {
     verMas: "Tentang Circle",
   },
   push: {
-    titulo: "Beri tahu aku setiap pagi",
-    texto: "Dapatkan notifikasi di perangkat ini saat langitmu hari ini sudah siap. Tanpa email, tanpa spam.",
+    titulo: "Mau diingatkan tiap pagi?",
+    texto: "Pukul 8 pagi, kartu harianmu dan pergerakan langitmu. Satu notifikasi sehari, tidak lebih.",
     activar: "Nyalakan",
     activando: "Sebentar ya…",
     activo: "Notifikasi harian sudah aktif di perangkat ini.",

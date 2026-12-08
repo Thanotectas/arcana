@@ -2318,8 +2318,8 @@ export const pt: Diccionario = {
     verMas: "Conhecer o Círculo",
   },
   push: {
-    titulo: "Avise-me cada manhã",
-    texto: "Receba um aviso neste dispositivo quando seu céu de hoje estiver pronto. Sem e-mails nem spam.",
+    titulo: "Quer um aviso toda manhã?",
+    texto: "Às 8 da manhã, sua carta do dia e o que se move no seu céu. Um aviso por dia, nada mais.",
     activar: "Ativar aviso",
     activando: "Um momento…",
     activo: "Aviso diário ativado neste dispositivo.",

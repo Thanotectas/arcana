@@ -137,6 +137,8 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
         </section>
       )}
 
+      {/* Justo después de la lectura (donde todavía se mira): el aviso de cada mañana. Solo aparece si el navegador lo permite. */}
+      {lectura.estado === "lista" && <AvisoDiario clavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
       {/* También mientras se escribe: el audio espera a que la lectura esté lista y entonces se graba solo. */}
       {lectura.estado !== "error" && <AudioSibila id={lectura.id} compras={compras} />}
       {lectura.estado === "lista" && (
@@ -151,8 +153,6 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
         />
       )}
       {lectura.estado === "lista" && <SiguientePaso tipo={lectura.tipo} />}
-      {/* Después de la lectura, invitar a recibir el aviso diario de Sibila (solo aparece si el navegador lo permite). */}
-      {lectura.estado === "lista" && <AvisoDiario clavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
       {lectura.estado === "lista" && perfil && !perfil.ilimitado && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-texto-suave">
           {plantilla(t.crecimiento.saldoLectura, { n: perfil.creditos })}

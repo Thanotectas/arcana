@@ -175,6 +175,7 @@ type SuscripcionPushRow = {
   idioma: string;
   agente: string | null;
   creado_en: string;
+  ultimo_aviso: string | null;
 };
 
 type PublicacionProgramadaRow = {
@@ -538,7 +539,7 @@ export type Database = {
       };
       suscripciones_push: {
         Row: SuscripcionPushRow;
-        Insert: Insertable<SuscripcionPushRow, "id" | "idioma" | "agente" | "creado_en">;
+        Insert: Insertable<SuscripcionPushRow, "id" | "idioma" | "agente" | "creado_en" | "ultimo_aviso">;
         Update: Partial<SuscripcionPushRow>;
         Relationships: [];
       };

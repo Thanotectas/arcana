@@ -2320,8 +2320,8 @@ export const fr: Diccionario = {
     verMas: "Découvrir le Cercle",
   },
   push: {
-    titulo: "Préviens-moi chaque matin",
-    texto: "Reçois une notification sur cet appareil quand ton ciel du jour est prêt. Sans e-mails ni spam.",
+    titulo: "Un rappel chaque matin ?",
+    texto: "À 8 h, ta carte du jour et ce qui bouge dans ton ciel. Une notification par jour, rien de plus.",
     activar: "Activer la notification",
     activando: "Un instant…",
     activo: "Notification quotidienne activée sur cet appareil.",

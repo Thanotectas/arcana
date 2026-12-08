@@ -2320,8 +2320,8 @@ export const es = {
     verMas: "Conocer el Círculo",
   },
   push: {
-    titulo: "Avísame cada mañana",
-    texto: "Recibe un aviso en este dispositivo cuando tu cielo de hoy esté listo. Sin correos ni spam.",
+    titulo: "¿Te aviso cada mañana?",
+    texto: "A las 8 de la mañana, tu carta del día y lo que mueve tu cielo. Un aviso al día, nada más.",
     activar: "Activar aviso",
     activando: "Un momento…",
     activo: "Aviso diario activado en este dispositivo.",
