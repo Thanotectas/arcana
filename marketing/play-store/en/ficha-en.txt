@@ -1,0 +1,33 @@
+FICHA DE GOOGLE PLAY EN INGLÉS (en-US) — Arcana
+Play Console → Presencia en la tienda → Ficha principal de Play Store → Administrar traducciones → Inglés (Estados Unidos) – en-US
+
+=== Nombre de la app (máx. 30) ===
+Arcana: Tarot & Birth Chart
+
+=== Descripción breve (máx. 80) ===
+Tarot with real cards, your birth chart and horoscope, written just for you.
+
+=== Descripción completa (máx. 4000) ===
+Arcana is your personal guide to tarot, astrology and numbers. Draw your card of the day, calculate your birth chart from the real positions of the planets, or discover what your name reveals, and get a reading written just for you in under a minute.
+
+What you can do
+• Tarot with the original Rider-Waite cards: a free card of the day, three-card spreads and the Celtic Cross.
+• Your birth chart from your date, time and place of birth: Sun, Moon, Ascendant, houses and aspects, plus Vedic astrology (sidereal, Lahiri).
+• Daily horoscope and a Moon calendar with every new moon, full moon and phase.
+• Palm reading: photograph your palm with the on-screen guide and read your life, head, heart and fate lines.
+• Numerology, name and sign compatibility, dream meanings, I Ching and the Chinese calendar.
+• Your sky today: a morning message based on the real transits over your chart, not just your sign.
+• Sibila, your guide: ask about your readings, your day or which reading suits you best.
+
+How it works
+Create a free account and get 3 welcome credits. The card of the day is free, every day. Each reading costs 1 to 5 credits and is saved in your history so you can come back to it anytime. You can buy credits in the app with Google Play, in your local currency.
+
+Available in English, Spanish, Portuguese, French, Turkish, Indonesian, Hindi and Arabic.
+
+Readings are a tool for reflection and entertainment. They are not a substitute for medical, legal, psychological or financial advice.
+
+=== Notas de la versión (en-US, máx. 500) ===
+Arcana is now on Google Play! Tarot, birth chart, daily horoscope, numerology and compatibility, guided by Sibila. Your daily card is free.
+
+=== Capturas (teléfono, en orden) ===
+en/01-inicio.png · 02-horoscopo.png · 03-luna.png · 04-compatibilidad-nombres.png · 05-que-carta-eres.png
