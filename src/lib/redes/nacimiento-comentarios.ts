@@ -67,14 +67,14 @@ export function fechaDelComentario(texto: string): FechaComentario | null {
     return { dia, mes, anio: y, mostrada: `${dia}/${mes}/${y}` };
   }
   // 13 de febrero de 1974 · 13 février 1974 · 13 Şubat 1974 · 13 فبراير 1974
-  m = t.match(/(?<!\d)(\d{1,2})\s*(?:de\s+|del\s+)?([\p{L} ]{3,14}?)\s*(?:de\s+|del\s+|,\s*)?(\d{4})(?!\d)/u);
+  m = t.match(/(?<!\d)(\d{1,2})\s*(?:de\s+|del\s+)?([\p{L}\p{M} ]{3,14}?)\s*(?:de\s+|del\s+|,\s*)?(\d{4})(?!\d)/u);
   if (m && MESES[m[2].trim()]) {
     const [dia, mes, y] = [Number(m[1]), MESES[m[2].trim()], Number(m[3])];
     if (!valida(dia, mes, y) || dia > 31) return null;
     return { dia, mes, anio: y, mostrada: `${dia}/${mes}/${y}` };
   }
   // February 13, 1974
-  m = t.match(/([\p{L}]{3,10})\s+(\d{1,2}),?\s+(\d{4})(?!\d)/u);
+  m = t.match(/([\p{L}\p{M}]{3,10})\s+(\d{1,2}),?\s+(\d{4})(?!\d)/u);
   if (m && MESES[m[1]]) {
     const [mes, dia, y] = [MESES[m[1]], Number(m[2]), Number(m[3])];
     if (!valida(dia, mes, y) || dia > 31) return null;

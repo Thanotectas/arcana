@@ -9,6 +9,7 @@ export const VIDEOS_TIKTOK: { id: string; titulo: string; texto: string; pide: s
   { id: "talento", titulo: "89 · موهبتك الخفية (talento oculto)", pide: "un nombre", texto: "اسمك يخفي موهبة لا يعرفها أحد ✨ اكتب اسمك في التعليقات 👇 وسيبيلا تحسب جذره بحساب الجُمَّل" },
   { id: "pareja", titulo: "61 · توافق (compatibilidad de nombres)", pide: "dos nombres", texto: "ليلى وقيس = 7 · روحان متصلتان 💞 اكتب اسمك واسم من تحب في التعليقات وسيبيلا تحسب توافقكما بحساب الجُمَّل #توافق" },
   { id: "que-carta", titulo: "Test · أيّ ورقة تاروت أنت؟ (6 respuestas A–D → carta)", pide: "6 letras (أ ب ج د o A–D)", texto: "أيّ ورقة تاروت أنت؟ 🔮 أجب عن الأسئلة الستة واكتب حروفك الستة في التعليقات (مثلًا: أ ج ب د أ ب)" },
+  { id: "tres-tradiciones", titulo: "Post · تاريخ ميلادك في 3 تقاليد (fecha → occidental, védico y chino)", pide: "fecha de nacimiento", texto: "تاريخ ميلادك في 3 تقاليد 🌍✨ اكتب تاريخ ميلادك في التعليقات وستخبرك سيبيلا بأبراجك الثلاثة" },
   { id: "velitas", titulo: "93 · Velitas: tu vela según tu signo (español)", pide: "un signo", texto: "Esta noche es de velitas 🕯️ Comenta tu signo y te digo el color de tu vela y su intención" },
   { id: "alineacion", titulo: "92 · السماء تصطفّ (la alineación: signo → planetas 2027)", pide: "un signo", texto: "السماء تصطفّ الآن… وعامك أيضًا 🪐 اكتب برجك وأخبرك أيّ كوكب يرافقك في ٢٠٢٧" },
   { id: "tarot-2027", titulo: "91 · تاروتك لعام 2027 (tarot del año)", pide: "fecha de nacimiento", texto: "تاروتك لعام 2027 🃏 اكتب تاريخ ميلادك في التعليقات وسيبيلا تخبرك ببطاقتك لعام 2027" },
