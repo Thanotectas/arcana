@@ -7,7 +7,7 @@
 - Producto con voz de IA y modelo de cobro: ✅ las lecturas pagas llevan la voz de Sibila y se compran con créditos.
 - Correo de empresa: ✅ `sibila@miarcana.com`. No se acepta Gmail.
 - Producto a largo plazo, no un proyecto puntual: ✅
-- No dirigido a menores: ⚠️ Arcana está pensada para adultos, pero los términos no dicen «solo mayores de 18». Conviene agregarlo antes de enviar.
+- No dirigido a menores: ✅ los términos (sección 2, en los 8 idiomas) exigen tener 18 años o más.
 - Menos de 25 empleados: ✅
 - No ser agencia, consultora ni pyme de servicios: ✅ es un producto propio.
 - Ser cliente de autoservicio de pago está permitido: ✅ plan Creator.
