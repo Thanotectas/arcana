@@ -1,0 +1,36 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Noto Sans Devanagari SemiBold,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Noto Sans Devanagari SemiBold,72,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Noto Sans Devanagari SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,3,1,8,80,80,150,1
+Style: Gancho,Noto Sans Devanagari SemiBold,74,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Noto Sans Devanagari SemiBold,46,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin2,Noto Sans Devanagari SemiBold,104,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Noto Sans Devanagari SemiBold,44,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Url,Inter SemiBold,30,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,6,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.40,Serie,,0,0,0,,{\fad(200,300)}पंचांग की यात्रा · एपिसोड 1
+Dialogue: 0,0:00:00.00,0:00:04.40,Gancho,,0,0,0,,{\fad(200,300)}कवर के नीचे एक नक्शा था।\Nपाँच शहर।
+Dialogue: 0,0:00:00.60,0:00:03.66,Sub,,0,0,0,,पुराना कवर बदलते हुए\Nएक नक्शा गिरा।
+Dialogue: 0,0:00:03.99,0:00:05.92,Sub,,0,0,0,,स्याही के पाँच घेरे।
+Dialogue: 0,0:00:08.50,0:00:11.70,Sub,,0,0,0,,पहला भारत में था,\Nहज़ार साल पहले।
+Dialogue: 0,0:00:16.40,0:00:17.94,Sub,,0,0,0,,एक फ़ारसी विद्वान, अल-बिरूनी,\Nने संस्कृत सीखी…
+Dialogue: 0,0:00:17.96,0:00:24.40,Sub,,0,0,0,,ताकि समझ सके कि वहाँ\Nआकाश कैसे पढ़ा जाता है।
+Dialogue: 0,0:00:24.60,0:00:28.13,Sub,,0,0,0,,उसने उनकी तारा-सारणियाँ\Nअपनी भाषा में उतारीं।
+Dialogue: 0,0:00:28.30,0:00:30.84,Sub,,0,0,0,,एक ही पन्ने पर\Nदो परंपराएँ।
+Dialogue: 0,0:00:32.50,0:00:35.84,Sub,,0,0,0,,और एक पहाड़ से,\Nसिर्फ़ क्षितिज देखकर…
+Dialogue: 0,0:00:35.92,0:00:38.39,Sub,,0,0,0,,उसने पृथ्वी का आकार\Nनिकाल लिया।
+Dialogue: 0,0:00:40.60,0:00:43.50,Dialogo,,0,0,0,,घेरे के पास\Nअरबी में एक पंक्ति…
+Dialogue: 0,0:00:43.76,0:00:46.45,Dialogo,,0,0,0,,«आकाश की कोई\Nएक भाषा नहीं होती।»
+Dialogue: 0,0:00:48.20,0:00:52.50,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}अगला एपिसोड
+Dialogue: 0,0:00:48.60,0:00:52.50,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}समरकंद
+Dialogue: 0,0:00:49.20,0:00:52.50,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}हज़ार तारे और एक पलायन ✦
+Dialogue: 0,0:00:49.20,0:00:52.50,Url,,0,0,0,,{\pos(540,1700)\fad(400,0)}ARCANA · miarcana.com/hi

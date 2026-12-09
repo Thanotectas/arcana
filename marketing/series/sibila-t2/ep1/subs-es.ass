@@ -1,0 +1,35 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter SemiBold,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Inter SemiBold,68,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Inter SemiBold,34,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,6,0,1,3,1,8,80,80,150,1
+Style: Gancho,Cormorant Garamond SemiBold,76,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Inter SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,8,0,1,0,0,5,80,80,0,1
+Style: Fin2,Cormorant Garamond SemiBold,110,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Inter SemiBold,40,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.40,Serie,,0,0,0,,{\fad(200,300)}EL ALMANAQUE VIAJA · EPISODIO 1
+Dialogue: 0,0:00:00.00,0:00:04.40,Gancho,,0,0,0,,{\fad(200,300)}Bajo la tapa había un mapa.\NCinco ciudades.
+Dialogue: 0,0:00:00.60,0:00:03.49,Sub,,0,0,0,,Al forrar la tapa vieja,\Ncayó un mapa.
+Dialogue: 0,0:00:03.71,0:00:05.80,Sub,,0,0,0,,Cinco círculos de tinta.
+Dialogue: 0,0:00:08.50,0:00:12.40,Sub,,0,0,0,,El primero estaba en la India,\Nhace mil años.
+Dialogue: 0,0:00:16.40,0:00:17.81,Sub,,0,0,0,,Un sabio persa, Al-Biruni,\Naprendió sánscrito…
+Dialogue: 0,0:00:17.83,0:00:22.79,Sub,,0,0,0,,para entender cómo\Nleían el cielo allí.
+Dialogue: 0,0:00:24.60,0:00:27.88,Sub,,0,0,0,,Copió sus tablas de estrellas\Nen su propia lengua.
+Dialogue: 0,0:00:28.05,0:00:30.87,Sub,,0,0,0,,Dos tradiciones\Nen una misma página.
+Dialogue: 0,0:00:32.50,0:00:34.09,Sub,,0,0,0,,Y desde una montaña,\Ncon solo mirar el horizonte…
+Dialogue: 0,0:00:34.11,0:00:38.25,Sub,,0,0,0,,calculó el tamaño\Nde la Tierra.
+Dialogue: 0,0:00:40.60,0:00:43.37,Dialogo,,0,0,0,,Junto al círculo,\Nuna línea en árabe…
+Dialogue: 0,0:00:43.52,0:00:45.97,Dialogo,,0,0,0,,«El cielo no tiene\Nun solo idioma.»
+Dialogue: 0,0:00:48.20,0:00:52.50,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}PRÓXIMO EPISODIO
+Dialogue: 0,0:00:48.60,0:00:52.50,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}Samarcanda
+Dialogue: 0,0:00:49.20,0:00:52.50,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}Mil estrellas y una huida ✦
+Dialogue: 0,0:00:49.20,0:00:52.50,Fin1,,0,0,0,,{\pos(540,1700)\fad(400,0)}ARCANA · miarcana.com

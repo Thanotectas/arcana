@@ -1,0 +1,36 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Noto Naskh Arabic SemiBold,72,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Noto Naskh Arabic SemiBold,72,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Noto Naskh Arabic SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,3,1,8,80,80,150,1
+Style: Gancho,Noto Naskh Arabic SemiBold,74,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Noto Naskh Arabic SemiBold,46,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin2,Noto Naskh Arabic SemiBold,104,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Noto Naskh Arabic SemiBold,44,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Url,Inter SemiBold,30,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,6,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.40,Serie,,0,0,0,,{\fad(200,300)}‏التقويم يسافر · الحلقة 1‏
+Dialogue: 0,0:00:00.00,0:00:04.40,Gancho,,0,0,0,,{\fad(200,300)}‏تحت الغلاف كانت هناك خريطة.‏\N‏خمس مدن.‏
+Dialogue: 0,0:00:00.60,0:00:04.56,Sub,,0,0,0,,‏حين بدّلتُ الغلاف القديم،‏\N‏سقطت خريطة.‏
+Dialogue: 0,0:00:04.69,0:00:06.73,Sub,,0,0,0,,‏خمس دوائر من الحبر.‏
+Dialogue: 0,0:00:08.50,0:00:12.10,Sub,,0,0,0,,‏الأولى كانت في الهند،‏\N‏قبل ألف عام.‏
+Dialogue: 0,0:00:16.40,0:00:19.07,Sub,,0,0,0,,‏عالِم فارسي، البيروني،‏\N‏تعلّم السنسكريتية…‏
+Dialogue: 0,0:00:19.28,0:00:24.22,Sub,,0,0,0,,‏ليفهم كيف يقرؤون‏\N‏السماء هناك.‏
+Dialogue: 0,0:00:24.60,0:00:27.42,Sub,,0,0,0,,‏نسخ جداول نجومهم بلغته.‏
+Dialogue: 0,0:00:27.61,0:00:30.02,Sub,,0,0,0,,‏تقليدان في صفحة واحدة.‏
+Dialogue: 0,0:00:32.50,0:00:36.20,Sub,,0,0,0,,‏ومن فوق جبل،‏\N‏بالنظر إلى الأفق وحده…‏
+Dialogue: 0,0:00:36.33,0:00:38.18,Sub,,0,0,0,,‏حسب حجم الأرض.‏
+Dialogue: 0,0:00:40.60,0:00:43.92,Dialogo,,0,0,0,,‏بجانب الدائرة،‏\N‏سطر بالعربية…‏
+Dialogue: 0,0:00:44.08,0:00:46.86,Dialogo,,0,0,0,,‏«السماء ليست لها‏\N‏لغة واحدة.»‏
+Dialogue: 0,0:00:48.20,0:00:52.50,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}‏الحلقة القادمة‏
+Dialogue: 0,0:00:48.60,0:00:52.50,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}‏سمرقند‏
+Dialogue: 0,0:00:49.20,0:00:52.50,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}‏ألف نجمة وهروب ✦‏
+Dialogue: 0,0:00:49.20,0:00:52.50,Url,,0,0,0,,{\pos(540,1700)\fad(400,0)}ARCANA · miarcana.com/ar
