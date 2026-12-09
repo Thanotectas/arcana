@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ep1 de «El almanaque viaja» (Sibila, temporada 2). Uso: ./armar.sh [es|ar|hi] → ep1-<idioma>.mp4 (< 10 MB).
+# Ep1 de «El almanaque viaja» (Sibila, temporada 2). Uso: ./armar.sh [es|ar|hi] → ep1t2-<idioma>.mp4 (< 10 MB).
 # Planos 3 y 5: Flow (Veo 3.1 Fast, ingredientes). Planos 1, 2, 4 y 6: Gemini (10 s, se usan 8). Voz: voz/<idioma>-<n>.mp3.
 set -e
 cd "$(dirname "$0")"
@@ -17,5 +17,5 @@ ffmpeg -nostdin -v error -y $(for i in 1 2 3 4 5 6; do echo -i voz/$L-$i.mp3; do
 [v1][v2][v3][v4][v5][v6]amix=inputs=6:normalize=0,volume=1.7,apad=whole_dur=$F,asplit=2[voz][clave];\
 [6:a]atrim=0:$F,asetpts=PTS-STARTPTS,volume='if(gt(t,47.5),0.45,0.22)':eval=frame,afade=t=in:d=1.5,afade=t=out:st=50.5:d=2[m0];[m0][clave]sidechaincompress=threshold=0.02:ratio=10:attack=30:release=700[mus];\
 [voz][mus]amix=inputs=2:normalize=0,alimiter=limit=0.95,atrim=0:$F[out]" -map "[out]" -c:a aac -b:a 128k $T/a.m4a
-for p in 1 2; do ffmpeg -nostdin -v error -y -i $T/v.mp4 -i $T/a.m4a -map 0:v -map 1:a -c:v libx264 -preset slow -b:v 1350k -pass $p -passlogfile $T/log -c:a copy -movflags +faststart -t $F $( [ $p = 1 ] && echo "-f mp4 /dev/null" || echo "ep1-$L.mp4" ); done
-rm -rf "$T"; ls -la ep1-$L.mp4
+for p in 1 2; do ffmpeg -nostdin -v error -y -i $T/v.mp4 -i $T/a.m4a -map 0:v -map 1:a -c:v libx264 -preset slow -b:v 1350k -pass $p -passlogfile $T/log -c:a copy -movflags +faststart -t $F $( [ $p = 1 ] && echo "-f mp4 /dev/null" || echo "ep1t2-$L.mp4" ); done
+rm -rf "$T"; ls -la ep1t2-$L.mp4
