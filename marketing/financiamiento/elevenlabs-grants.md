@@ -18,7 +18,9 @@ Las respuestas van en inglés, que es el idioma del formulario. Las cifras son r
 
 ## Respuestas listas para copiar
 
-**Company name:** Arcana (miarcana.com)
+**Company name:** SinVueltas S.A.S. (product: Arcana · miarcana.com)
+
+**Founded:** November 2026 (Bogotá, Colombia)
 
 **Website:** https://miarcana.com
 
@@ -30,7 +32,7 @@ Las respuestas van en inglés, que es el idioma del formulario. Las cifras son r
 
 **Stage:** Launched, early revenue (web app live since 2026; Android app live on Google Play since December 2026)
 
-**Funding:** Bootstrapped, no outside investment
+**Funding:** Bootstrapped, no outside investment (founder-owned)
 
 **What does your company do?** (versión corta)
 > Arcana is a multilingual app for tarot, astrology and numerology, guided by Sibila, an AI reader with her own voice. Users get a free card of the day and personal readings written for them, in 8 languages (Spanish, English, Portuguese, French, Turkish, Arabic, Indonesian and Hindi), combining Western, Vedic and Chinese astrology and Arabic letter numerology.
