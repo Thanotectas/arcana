@@ -27,6 +27,7 @@ import { invitacionVivoInstagram } from "@/lib/marca/vivo-instagram";
 import { anotarFoto, leerMarcas, type MarcaFoto } from "./foto-anotada";
 import { BUCKET } from "./reel";
 import { sinEnlaces } from "./sin-enlaces";
+import { cierreComentario } from "./cierre-comentario";
 import { randomInt } from "node:crypto";
 import { MAZO } from "@/lib/tarot/deck";
 import { idiomaConversacion, idiomaEquivocado, respuestaFotoFija, respuestaLimite, respuestasDirecto } from "./respuestas-fijas";
@@ -612,6 +613,11 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   if (i.tipo === "comentario") respuesta = respuesta.slice(0, foto ? 900 : 300);
   // En Facebook (comentarios públicos) las direcciones van en palabras: Facebook limita los enlaces.
   if (i.tipo === "comentario" && i.red === "facebook") respuesta = sinEnlaces(respuesta);
+  // Al final de las respuestas públicas: el grupo de Facebook del idioma y la app en Google Play.
+  if (i.tipo === "comentario" && (i.red === "facebook" || i.red === "instagram")) {
+    const cierre = cierreComentario(i.red, idiomaEsperado, i.texto);
+    if (cierre) respuesta = `${respuesta}\n\n${cierre}`;
+  }
 
   // Instagram no admite fotos en las respuestas a comentarios; Facebook y los mensajes directos sí.
   const conFotoMarcada = marcas.length >= 2 && process.env.REDES_FOTO_MARCADA !== "0" && !(i.tipo === "comentario" && i.red === "instagram");
