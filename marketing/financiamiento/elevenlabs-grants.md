@@ -70,6 +70,7 @@ Las respuestas van en inglés, que es el idioma del formulario. Las cifras son r
 - Google Play: https://play.google.com/store/apps/details?id=com.miarcana.app
 - Instagram: @miarcana.es, @miarcana.oficial (Arabic), @miarcana.india
 - YouTube: @miarcana
+- LinkedIn: https://www.linkedin.com/company/miarcana
 
 **How did you hear about us?** ElevenLabs website (startup grants page)
 
