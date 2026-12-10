@@ -4,7 +4,9 @@ import type { Database } from "@/types/database";
 import { CANALES_HUB, refHubValido } from "@/lib/marca/redes";
 import { fechaBogota } from "./carta-dia";
 import { sumarDias } from "./calendario";
-import { resolverPagina } from "./pagina";
+import { idPaginaDeIdioma, resolverPagina } from "./pagina";
+import { PAGINAS_IDIOMA, tokenPaginaIdioma, type PaginaIdioma } from "./facebook";
+import { cuentaInstagram } from "./instagram";
 import { tokenVigente as tokenYoutube, youtubeConfigurado } from "./youtube";
 import { tiktokConfigurado, tokenVigenteTiktok } from "./tiktok";
 
@@ -63,6 +65,9 @@ export function fuentesSeguidores() {
   if (youtubeConfigurado()) fuentes.push("youtube");
   if (tiktokConfigurado()) fuentes.push("tiktok");
   fuentes.push("telegram");
+  // Cuentas por idioma (la de Instagram principal es la árabe; la página de Facebook principal, la española).
+  fuentes.push("instagram-hi");
+  for (const i of PAGINAS_IDIOMA) if (tokenPaginaIdioma(i)) fuentes.push(`facebook-${i}`);
   return fuentes;
 }
 
@@ -96,6 +101,14 @@ export async function consultarSeguidores(admin: Admin, fecha = fechaBogota()): 
       }
       return d.data?.user?.follower_count ?? null;
     },
+    "instagram-hi": async () => {
+      const c = await cuentaInstagram("hi");
+      if (!c) throw new Error("Sin cuenta de Instagram en hindi vinculada.");
+      const r = await meta<{ followers_count?: number }>(`${c.ig}?fields=followers_count`, c.token);
+      return r.followers_count ?? null;
+    },
+    "facebook-ar": () => seguidoresPaginaIdioma("ar"),
+    "facebook-hi": () => seguidoresPaginaIdioma("hi"),
     // Telegram no tiene «seguidores»: contamos a quienes reciben la carta cada mañana (/diaria).
     telegram: async () => {
       const { count, error } = await admin.from("suscriptores_telegram").select("chat_id", { count: "exact", head: true }).eq("activo", true);
@@ -112,6 +125,12 @@ export async function consultarSeguidores(admin: Admin, fecha = fechaBogota()): 
     }
   }
   return { fecha, redes };
+}
+
+async function seguidoresPaginaIdioma(idioma: PaginaIdioma) {
+  const pagina = await resolverPagina(tokenPaginaIdioma(idioma), idPaginaDeIdioma(idioma));
+  const r = await meta<{ followers_count?: number; fan_count?: number }>(`${pagina.id}?fields=followers_count,fan_count`, pagina.token);
+  return r.followers_count ?? r.fan_count ?? null;
 }
 
 export async function guardarSeguidores(admin: Admin, s: Seguidores) {

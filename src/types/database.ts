@@ -379,11 +379,12 @@ type MetricaRedesRow = {
   id: number;
   red: "instagram" | "facebook";
   media_id: string;
-  origen: "carta_dia" | "programada" | "carrusel";
+  origen: "carta_dia" | "programada" | "carrusel" | "video";
   referencia: string;
   fecha: string;
   tipo: string;
   formato: string | null;
+  idioma: string | null;
   vistas: number | null;
   alcance: number | null;
   me_gusta: number | null;
@@ -737,7 +738,7 @@ export type Database = {
       };
       metricas_redes: {
         Row: MetricaRedesRow;
-        Insert: Insertable<MetricaRedesRow, "id" | "formato" | "vistas" | "alcance" | "me_gusta" | "comentarios" | "guardados" | "compartidos" | "detalle" | "actualizado_en">;
+        Insert: Insertable<MetricaRedesRow, "id" | "formato" | "idioma" | "vistas" | "alcance" | "me_gusta" | "comentarios" | "guardados" | "compartidos" | "detalle" | "actualizado_en">;
         Update: Partial<MetricaRedesRow>;
         Relationships: [];
       };

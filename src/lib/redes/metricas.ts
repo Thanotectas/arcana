@@ -1,7 +1,9 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { resolverPagina } from "./pagina";
+import { idPaginaDeIdioma, resolverPagina } from "./pagina";
+import { cuentaInstagram } from "./instagram";
+import { tokenPaginaIdioma } from "./facebook";
 import { NOMBRE_TIPO, sumarDias, type PublicacionProgramada } from "./calendario";
 import { fechaBogota } from "./carta-dia";
 
@@ -106,19 +108,22 @@ function tokenFacebook() {
 interface Pendiente {
   red: "instagram" | "facebook";
   media_id: string;
-  origen: "carta_dia" | "programada" | "carrusel";
+  origen: "carta_dia" | "programada" | "carrusel" | "video";
   referencia: string;
   fecha: string;
   tipo: string;
   formato: string | null;
+  /** Solo en los videos de /admin/programados, que salen por la cuenta de cada idioma. */
+  idioma?: string | null;
 }
 
 /** Publicaciones de los últimos 14 días que tienen id en Meta. */
 async function publicadas(admin: SupabaseClient<Database>, hoy: string): Promise<Pendiente[]> {
   const desde = sumarDias(hoy, -DIAS);
-  const [{ data: cartas }, { data: programadas }] = await Promise.all([
+  const [{ data: cartas }, { data: programadas }, { data: videos }] = await Promise.all([
     admin.from("publicaciones_redes").select("red, tipo, fecha, referencia").eq("estado", "publicada").in("tipo", ["carta_dia", "carrusel"]).gte("fecha", desde).not("referencia", "is", null),
     admin.from("publicaciones_programadas").select("id, fecha, tipo, etiqueta, resultados").gte("fecha", desde).in("estado", ["publicada", "error"]),
+    admin.from("videos_programados").select("id, red, idioma, archivo, titulo, referencia, publicar_en").eq("estado", "publicada").in("red", ["instagram", "facebook"]).gte("publicar_en", `${desde}T00:00:00Z`).not("referencia", "is", null),
   ]);
   const lista: Pendiente[] = [];
   for (const c of cartas ?? []) {
@@ -132,7 +137,26 @@ async function publicadas(admin: SupabaseClient<Database>, hoy: string): Promise
       if (r?.id) lista.push({ red, media_id: r.id, origen: "programada", referencia: p.id, fecha: p.fecha, tipo: `${NOMBRE_TIPO[p.tipo]} · ${p.etiqueta}`, formato: r.formato ?? null });
     }
   }
+  for (const v of videos ?? []) {
+    const red = v.red as "instagram" | "facebook";
+    const nombre = (v.titulo || v.archivo).replace(/\.mp4$/i, "");
+    lista.push({ red, media_id: v.referencia as string, origen: "video", referencia: String(v.id), fecha: v.publicar_en.slice(0, 10), tipo: `Video · ${nombre}`, formato: "reel", idioma: v.idioma });
+  }
   return lista;
+}
+
+/** Token de la cuenta por la que salió la publicación (los videos van por la cuenta de su idioma). */
+async function tokenDe(p: Pendiente, igPrincipal: string, fbPrincipal: { token: string } | null, cache: Map<string, string | null>) {
+  if (p.origen !== "video" || !p.idioma) return p.red === "instagram" ? igPrincipal || null : fbPrincipal?.token ?? null;
+  const clave = `${p.red}-${p.idioma}`;
+  if (!cache.has(clave)) {
+    let token: string | null = null;
+    if (p.red === "instagram") token = (await cuentaInstagram(p.idioma as "es" | "ar" | "hi").catch(() => null))?.token ?? null;
+    else if (p.idioma === "ar" || p.idioma === "hi") token = (await resolverPagina(tokenPaginaIdioma(p.idioma), idPaginaDeIdioma(p.idioma)).catch(() => null))?.token ?? null;
+    else token = fbPrincipal?.token ?? null;
+    cache.set(clave, token);
+  }
+  return cache.get(clave) ?? null;
 }
 
 /** Consulta a Meta las cifras de lo publicado en los últimos 14 días y las guarda. */
@@ -142,16 +166,13 @@ export async function actualizarMetricas(admin: SupabaseClient<Database>, hoy = 
   const fb = tokenFacebook() ? await resolverPagina(tokenFacebook()).catch(() => null) : null;
   let actualizadas = 0;
   const errores: string[] = [];
+  const tokens = new Map<string, string | null>();
   for (const p of lista) {
     let cifras: Cifras;
     try {
-      if (p.red === "instagram") {
-        if (!igToken) continue;
-        cifras = await cifrasInstagram(p.media_id, igToken);
-      } else {
-        if (!fb) continue;
-        cifras = await cifrasFacebook(p.media_id, fb.token);
-      }
+      const token = await tokenDe(p, igToken, fb, tokens);
+      if (!token) continue;
+      cifras = p.red === "instagram" ? await cifrasInstagram(p.media_id, token) : await cifrasFacebook(p.media_id, token);
     } catch (e) {
       const texto = e instanceof Error ? e.message : String(e);
       errores.push(`${p.red} ${p.media_id}: ${texto.slice(0, 160)}`);
@@ -159,6 +180,7 @@ export async function actualizarMetricas(admin: SupabaseClient<Database>, hoy = 
     }
     const fila: Fila = {
       ...p,
+      idioma: p.idioma ?? null,
       vistas: cifras.vistas ?? null,
       alcance: cifras.alcance ?? null,
       me_gusta: cifras.me_gusta ?? null,
