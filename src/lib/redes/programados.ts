@@ -101,5 +101,45 @@ export async function publicarVencidos(admin: Admin, maximo = 6) {
     .select("id", { count: "exact", head: true })
     .eq("estado", "esperando_video")
     .lte("publicar_en", new Date(Date.now() + 24 * 3_600_000).toISOString());
-  return { publicadas: resultados, sinVideoProximas24h: esperando ?? 0 };
+  const limpieza = await limpiarAlmacenamiento(admin).catch((e) => ({ error: (e as Error).message }));
+  return { publicadas: resultados, sinVideoProximas24h: esperando ?? 0, limpieza };
+}
+
+/**
+ * Libera espacio en el bucket «redes» (el plan gratuito de Supabase da 1 GB):
+ * - borra los videos de /admin/programados cuando todas sus filas ya están
+ *   publicadas desde hace más de una hora (las redes ya los descargaron);
+ * - borra los reels automáticos de más de 7 días (se regeneran si hacen falta).
+ */
+async function limpiarAlmacenamiento(admin: Admin) {
+  const BUCKET_REDES = "redes";
+  const hace1h = Date.now() - 3_600_000;
+  const hace7d = Date.now() - 7 * 86_400_000;
+  const borrar: string[] = [];
+
+  const { data: archivos } = await admin.storage.from(BUCKET_REDES).list("programados", { limit: 1000 });
+  if (archivos?.length) {
+    const { data: filas } = await admin.from("videos_programados").select("video, estado, actualizado_en").not("video", "is", null);
+    const porArchivo = new Map<string, { estado: string; actualizado_en: string }[]>();
+    for (const f of filas ?? []) {
+      const nombre = (f.video as string).split("/redes/programados/")[1];
+      if (!nombre) continue;
+      porArchivo.set(nombre, [...(porArchivo.get(nombre) ?? []), f]);
+    }
+    for (const a of archivos) {
+      const usos = porArchivo.get(a.name);
+      if (usos?.length && usos.every((u) => u.estado === "publicada" && new Date(u.actualizado_en).getTime() < hace1h)) borrar.push(`programados/${a.name}`);
+    }
+  }
+
+  const { data: reels } = await admin.storage.from(BUCKET_REDES).list("reels", { limit: 1000 });
+  for (const r of reels ?? []) {
+    if (r.created_at && new Date(r.created_at).getTime() < hace7d) borrar.push(`reels/${r.name}`);
+  }
+
+  const lote = borrar.slice(0, 100);
+  if (!lote.length) return { borrados: 0 };
+  const { error } = await admin.storage.from(BUCKET_REDES).remove(lote);
+  if (error) throw new Error(`limpiar almacenamiento: ${error.message}`);
+  return { borrados: lote.length, pendientes: borrar.length - lote.length };
 }
