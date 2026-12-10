@@ -2,6 +2,8 @@
 
 Revisado el 10 de diciembre de 2026 en las páginas oficiales.
 
+**Estado:** Cloudflare enviada el 10-dic-2026 (nivel 3, sin socio), respuesta en ~48 h a sibila@. AWS: pendiente el perfil personal.
+
 | | AWS Activate Founders | Cloudflare for Startups (nivel 3) |
 |---|---|---|
 | Créditos | 1.000 USD, ampliable hasta 5.000 USD | 10.000 USD por un año |
