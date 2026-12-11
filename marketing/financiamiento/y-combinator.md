@@ -63,7 +63,7 @@ Notas para ti (en español):
 **Why did you pick this idea to work on? Do you have domain expertise in this area? How do you know people need what you're making?**
 > [TU HISTORIA: por qué te importa el tarot o la astrología, qué viste en tu entorno o en Colombia.]
 >
-> What we see in our data: astrology demand is huge and local. [VERIFICAR CON MÉTRICAS DE REDES ANTES DE ENVIAR: comparar alcance de videos en árabe e hindi contra español.] Comments ask for things English apps don't offer (abjad numerology, Vedic charts, readings in Hindi). People already pay for this offline, to local astrologers and tarot readers; the apps they could use instead don't speak their language or their tradition.
+> What we see in our data: astrology demand is huge and local. Our Arabic Instagram account grew from 20 to over 2,400 followers in one month with no paid promotion, and our Arabic videos get about 2.5x the likes of the same videos in Spanish. Our Arabic Facebook page already has 3x the followers of our Spanish one. Comments ask for things English apps don't offer (abjad numerology, Vedic charts, readings in Hindi). People already pay for this offline, to local astrologers and tarot readers; the apps they could use instead don't speak their language or their tradition.
 
 **Who are your competitors? What do you understand about your business that they don't?**
 > Co-Star, The Pattern, Nebula and Sanctuary in the West; AstroTalk and AstroSage in India, which connect users with human astrologers by the minute.
