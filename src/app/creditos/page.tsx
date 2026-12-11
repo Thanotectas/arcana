@@ -1,5 +1,7 @@
 import { registrarEventoCompra } from "@/lib/eventos-compra";
 import { ComprasPlay } from "@/components/ComprasPlay";
+import { TiendaPlayCreditos } from "@/components/TiendaPlay";
+import { esAndroid, paisVisita, playPrimero } from "@/lib/marca/play";
 import { PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
 import { codigoPromo, promoActiva } from "@/lib/promo";
 import type { Metadata } from "next";
@@ -33,9 +35,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.creditos.seccion };
 }
 
-export default async function PaginaCreditos({ searchParams }: { searchParams: Promise<{ error?: string; moneda?: string; codigo?: string }> }) {
+export default async function PaginaCreditos({ searchParams }: { searchParams: Promise<{ error?: string; moneda?: string; codigo?: string; pais?: string }> }) {
   await requerirUsuario();
-  const [{ error, moneda, codigo: codigoUrl }, perfil, t, haComprado, idioma, h, oferta, jar, tasas] = await Promise.all([searchParams, getPerfil(), getT(), getHaComprado(), getIdioma(), headers(), estadoOfertaFundadores(), cookies(), tasasDelDia()]);
+  const [{ error, moneda, codigo: codigoUrl, pais: paisUrl }, perfil, t, haComprado, idioma, h, oferta, jar, tasas] = await Promise.all([searchParams, getPerfil(), getT(), getHaComprado(), getIdioma(), headers(), estadoOfertaFundadores(), cookies(), tasasDelDia()]);
   // Código de oferta: de la URL (?codigo=) o de la cookie del enlace corto /c/CODIGO.
   // Durante la promoción (Black Friday / viernes blanco), su código se aplica solo si no hay otro.
   const textoCodigo = normalizarCodigo(codigoUrl) || jar.get(COOKIE_CODIGO)?.value || (promoActiva() ? codigoPromo(idioma) : "");
@@ -77,6 +79,8 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
   const configurado = internacional ? internacionalDisponible : pagosConfigurados();
   const errores = t.creditos.errores as Record<string, string>;
   const precioBase = PAQUETES[0].precioCOP / PAQUETES[0].creditos;
+  // Países árabes: además de PayPal, comprar en la app de Google Play (PayPal no funciona en Irak, Siria y otros).
+  const conPlay = playPrimero(paisVisita(h.get("x-vercel-ip-country"), paisUrl));
 
   return (
     <ProveedorMoneda porUSD={tasas.porUSD} pais={pais}>
@@ -109,6 +113,7 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
           <Link href="/creditos?moneda=usd" className="text-oro-suave underline">{t.creditos.internacional.enlaceFuera}</Link>
         ) : null}
       </p>
+      {conPlay && <TiendaPlayCreditos idioma={idioma} android={esAndroid(h.get("user-agent"))} />}
 
       <SelectorMoneda etiqueta={t.creditos.monedaLocal.etiqueta} nota={internacional ? t.creditos.monedaLocal.notaUSD : t.creditos.monedaLocal.nota} idioma={idioma} />
 
