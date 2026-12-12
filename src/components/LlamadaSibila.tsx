@@ -7,6 +7,7 @@ import { ArrowRight, Clock, Mic, MicOff, Phone, PhoneOff } from "lucide-react";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import type { ProductoChat } from "./ChatConsulta";
+import { VideoSibila } from "./VideoSibila";
 
 interface CartaVoz {
   id: string;
@@ -22,7 +23,6 @@ interface Llamada {
   cartas: (CartaVoz | null)[];
 }
 
-const AVATAR = "/marca/sibila/base.jpg";
 const DORSO = "/cartas/arcana/dorso.webp";
 
 function formatoTiempo(ms: number) {
@@ -216,13 +216,13 @@ function LlamadaSibilaInterna({
         )}
       </div>
 
-      <div className="relative mt-2">
-        {conectada && conversacion.isSpeaking && <span className="absolute inset-0 animate-ping rounded-full bg-oro/30" aria-hidden />}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={AVATAR} alt={tx.sibila} className={`relative h-40 w-40 rounded-full border-4 object-cover transition ${conectada ? "border-oro" : "border-borde"}`} />
+      <div className="relative w-full max-w-sm">
+        <VideoSibila hablando={conectada && conversacion.isSpeaking} alt={tx.sibila} className={`aspect-[4/5] w-full ${conectada ? "ring-2 ring-oro/60" : ""}`} />
+        {conectada && subtitulo && (
+          <p className="absolute inset-x-3 bottom-3 rounded-lg bg-black/60 px-3 py-2 text-sm italic text-white backdrop-blur-sm">{subtitulo}</p>
+        )}
       </div>
       <p className="font-display text-2xl">{tx.sibila}</p>
-      {conectada && subtitulo && <p className="max-w-md text-sm italic text-texto-suave">«{subtitulo}»</p>}
       {!conectada && !llamada && <p className="max-w-md text-sm text-texto-suave">{tx.vozIntro}</p>}
 
       {pedido > 0 && libres > 0 && (

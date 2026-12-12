@@ -10,6 +10,7 @@ import { esIdioma, IDIOMA_PREDETERMINADO } from "@/lib/i18n/idiomas";
 import { diccionario } from "@/lib/i18n/diccionarios";
 import { creditosVisibles } from "@/lib/plataforma";
 import { datoDeUsuario } from "@/lib/seguridad";
+import { normalizarMarcas } from "@/lib/consulta-marcas";
 import {
   ESPERA_ENTRE_MENSAJES_MS,
   GRACIA_MS,
@@ -90,7 +91,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const admin = getSupabaseAdmin();
   // La persona escogió cartas boca abajo: pasan a ser las siguientes de la baraja, en el orden en que las tocó.
   let cartas = (Array.isArray(consulta.cartas) ? consulta.cartas : []) as unknown as CartaConsulta[];
-  const usadasAntes = cartasMostradas(historial.filter((m) => m.rol === "sibila").map((m) => m.texto));
+  const usadasAntes = cartasMostradas(historial.filter((m) => m.rol === "sibila").map((m) => normalizarMarcas(m.texto)));
   let notaEleccion = "";
   if (elegidas.length) {
     const validas = elegidas.length <= 3 && elegidas.every((n) => n > usadasAntes && n <= cartas.length);
@@ -180,7 +181,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           funcion: inicio ? "consulta-inicio" : foto ? "consulta-foto" : "consulta",
           ...(imagenes ? { imagenes, conocimiento: foto?.tema ? manual(foto.tema) : undefined } : {}),
         }, enviar);
-      await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "sibila", texto: texto.trim() });
+      await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "sibila", texto: normalizarMarcas(texto.trim()) });
     } catch (e) {
       console.error("[consulta] fallo al responder", id, e instanceof Error ? e.message : e);
       enviar(marcaError("generico"));

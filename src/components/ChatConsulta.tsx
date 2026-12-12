@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Camera, Clock, Send } from "lucide-react";
 import { BotonVoz } from "./BotonVoz";
+import { VideoSibila } from "./VideoSibila";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import { extraerError, limpiarMarcas } from "@/lib/lecturas/marcas";
+import { normalizarMarcas } from "@/lib/consulta-marcas";
 
 export interface CartaChat {
   id: string;
@@ -109,7 +111,7 @@ export function ChatConsulta({
   const { t } = useT();
   const tx = t.consulta;
   const [consulta, setConsulta] = useState<Consulta | null>(inicial);
-  const [mensajes, setMensajes] = useState<Mensaje[]>(() => mensajesIniciales.map((m, i) => ({ clave: `i${i}`, ...m })));
+  const [mensajes, setMensajes] = useState<Mensaje[]>(() => mensajesIniciales.map((m, i) => ({ clave: `i${i}`, ...m, texto: normalizarMarcas(m.texto) })));
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<"sin_creditos" | "fallo" | "espera" | "foto" | null>(null);
@@ -151,7 +153,7 @@ export function ChatConsulta({
       acumulado += decodificador.decode(value, { stream: true });
       const espera = PAUSA_LECTURA_MS - (Date.now() - inicio);
       if (espera > 0) await new Promise((r) => setTimeout(r, espera));
-      const limpio = limpiarMarcas(acumulado);
+      const limpio = normalizarMarcas(limpiarMarcas(acumulado));
       setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, texto: limpio } : m)));
     }
     const error = extraerError(acumulado);
@@ -349,6 +351,8 @@ export function ChatConsulta({
   );
 
   const libres = consulta ? Math.max(0, consulta.cartas.length - usadas) : 0;
+  // Sibila «habla» en pantalla mientras escribe y mientras su respuesta va apareciendo.
+  const sibilaHablando = mensajes.some((m) => m.rol === "sibila" && m.estado === "escribiendo");
 
   return (
     <section className="tarjeta flex min-h-[70vh] flex-col gap-4 border-violeta/30 p-3 sm:p-5">
@@ -371,6 +375,8 @@ export function ChatConsulta({
           </p>
         )}
       </div>
+
+      <VideoSibila hablando={sibilaHablando} alt={tx.sibila} className="mx-auto aspect-[16/10] w-full max-w-md sm:aspect-[16/9]" />
 
       <div className="flex-1 space-y-3 overflow-y-auto">
         {!consulta && burbujasSibila({ clave: "saludo", rol: "sibila", texto: tx.saludo })}
