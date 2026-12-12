@@ -9,6 +9,7 @@ import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import { extraerError, limpiarMarcas } from "@/lib/lecturas/marcas";
 import { normalizarMarcas } from "@/lib/consulta-marcas";
+import type { Tarifa } from "@/lib/consulta-tarifas";
 
 export interface CartaChat {
   id: string;
@@ -103,7 +104,7 @@ export function ChatConsulta({
   mensajesIniciales: { rol: "persona" | "sibila"; texto: string }[];
   primeraGratis: boolean;
   minutosGratis: number;
-  sesiones: readonly { minutos: number; costo: number }[];
+  sesiones: readonly Tarifa[];
   creditos: number;
   compras: boolean;
   productos: ProductoChat[];
@@ -245,7 +246,12 @@ export function ChatConsulta({
       if (!res.ok || !res.body) {
         setMensajes((v) => v.filter((m) => m.clave !== clave && m.clave !== `${clave}p`));
         if (cuerpo.mensaje && !cuerpo.elegidas && !cuerpo.foto) setTexto(cuerpo.mensaje);
-        setAviso(res.status === 429 ? "espera" : res.status === 402 ? "sin_creditos" : cuerpo.foto ? "foto" : "fallo");
+        if (res.status === 402) {
+          // Se acabó el tiempo o la pregunta suelta: aparecen las opciones para seguir.
+          setConsulta((c) => (c ? { ...c, venceEn: new Date(Date.now() - 1000).toISOString() } : c));
+          return;
+        }
+        setAviso(res.status === 429 ? "espera" : cuerpo.foto ? "foto" : "fallo");
         return;
       }
       await leer(res, clave);
@@ -500,17 +506,18 @@ export function ChatConsulta({
             </>
           ) : (
             <>
-              <p className="text-sm text-texto-suave">{consulta ? tx.sumar : tx.elige}</p>
+              <p className="text-sm text-texto-suave">{consulta && !sesiones[0]?.preguntas ? tx.sumar : tx.elige}</p>
               <div className="flex flex-wrap justify-center gap-2">
                 {sesiones.map((s) => (
                   <button
                     key={s.minutos}
                     type="button"
                     className="boton boton-primario"
-                    onClick={() => (consulta ? extender(s.minutos) : empezar(s.minutos))}
+                    onClick={() => (consulta && !s.preguntas ? extender(s.minutos) : empezar(s.minutos))}
                     disabled={ocupado || (creditos < s.costo && !compras)}
                   >
-                    {plantilla(tx.sesion, { m: s.minutos, c: s.costo })}
+                    {plantilla(s.preguntas ? tx.sesionPregunta : tx.sesion, { m: s.minutos, c: s.costo })}
+                    <span className="text-xs opacity-75">≈ {s.precio}</span>
                   </button>
                 ))}
               </div>

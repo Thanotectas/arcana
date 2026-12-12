@@ -1,7 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getIdioma } from "@/lib/i18n/servidor";
-import { barajarConsulta, cartaParaMostrar, sesionValida, type CartaConsulta } from "@/lib/consulta";
+import { barajarConsulta, cartaParaMostrar, type CartaConsulta } from "@/lib/consulta";
+import { tarifaValida } from "@/lib/consulta-tarifas";
+import { mercadoActual } from "@/lib/consulta-mercado";
 
 /**
  * Abre una consulta con Sibila (o devuelve la que sigue abierta). La base
@@ -21,7 +23,15 @@ export async function POST(request: Request) {
   } catch {
     /* sin cuerpo: sesión corta */
   }
-  const { data, error } = await supabase.rpc("iniciar_consulta", { p_idioma: idioma, p_minutos: sesionValida(minutos).minutos });
+  const mercado = await mercadoActual();
+  const admin = getSupabaseAdmin();
+  const { data, error } = await admin.rpc("iniciar_consulta", {
+    p_usuario: user.id,
+    p_idioma: idioma,
+    p_minutos: tarifaValida(mercado, "chat", minutos).minutos,
+    p_modo: "chat",
+    p_mercado: mercado,
+  });
   if (error) {
     console.error("[consulta] no se pudo abrir", error.message);
     return Response.json({ error: "guardar" }, { status: 500 });
@@ -30,7 +40,6 @@ export async function POST(request: Request) {
   if (!fila) return Response.json({ error: "sin_creditos" }, { status: 402 });
 
   // Las cartas se barajan una sola vez, al abrirla.
-  const admin = getSupabaseAdmin();
   const { data: actual } = await admin.from("consultas").select("cartas").eq("id", fila.id).maybeSingle();
   let cartas = (Array.isArray(actual?.cartas) ? actual.cartas : []) as unknown as CartaConsulta[];
   if (cartas.length === 0) {

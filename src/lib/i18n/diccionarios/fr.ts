@@ -2318,6 +2318,7 @@ export const fr: Diccionario = {
     silenciar: "Couper le micro",
     activarMic: "Activer le micro",
     enVivoPrivado: "En direct · rien que pour toi",
+    sesionPregunta: "Une question · {c} crédits",
     bannerEtiqueta: "Nouveau · en direct",
     bannerTitulo: "Parle avec Sibila, dans ta langue",
     bannerTexto: "Écris-lui ou appelle-la : choisis tes cartes, envoie la photo de ta tasse de café ou de ta main et prends le temps de parler. Ta première consultation est offerte.",

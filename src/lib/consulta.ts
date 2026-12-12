@@ -14,23 +14,12 @@ import { signoPorFecha } from "@/lib/zodiaco";
 /**
  * «Consulta con Sibila» (fase 1): chat privado cobrado por tiempo. La primera
  * consulta de cada persona trae minutos gratis; después se compran bloques.
- * Las cifras se repiten en la migración 0098 (iniciar_consulta y extender_consulta).
+ * Los precios por mercado están en consulta-tarifas.ts (y en la tabla consulta_tarifas, migración 0101).
  */
 export const MINUTOS_GRATIS = 3;
-/** Sesiones que se pueden comprar (o sumar a una consulta abierta). Mismas cifras en costo_sesion_consulta (migración 0099). */
-export const SESIONES = [
-  { minutos: 15, costo: 4 },
-  { minutos: 30, costo: 7 },
-] as const;
-export function sesionValida(minutos: unknown) {
-  return SESIONES.find((s) => s.minutos === minutos) ?? SESIONES[0];
-}
 /** Llamada de voz (fase 2): cuesta más porque la voz en tiempo real cuesta más. Mismas cifras en la migración 0100. */
 export const MINUTOS_GRATIS_VOZ = 2;
-export const SESIONES_VOZ = [
-  { minutos: 15, costo: 12 },
-  { minutos: 30, costo: 22 },
-] as const;
+/** Precios de las sesiones por mercado: ver consulta-tarifas.ts. */
 /** Agente de voz de Sibila en ElevenLabs (no es secreto: sin la URL firmada del servidor no se puede usar). */
 export const AGENTE_VOZ = "agent_2801m9nataseet1tpqvabwrvndmw";
 /** Fotos que Sibila sabe leer en el chat, cada una con su manual. */

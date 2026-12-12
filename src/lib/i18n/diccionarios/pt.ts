@@ -2316,6 +2316,7 @@ export const pt: Diccionario = {
     silenciar: "Silenciar",
     activarMic: "Ativar microfone",
     enVivoPrivado: "Ao vivo · só para você",
+    sesionPregunta: "Uma pergunta · {c} créditos",
     bannerEtiqueta: "Novo · ao vivo",
     bannerTitulo: "Fale com a Sibila, no seu idioma",
     bannerTexto: "Escreva ou ligue: escolha suas cartas, mande a foto do seu café ou da sua mão e converse com calma. Sua primeira consulta é grátis.",

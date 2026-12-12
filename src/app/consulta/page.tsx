@@ -5,9 +5,11 @@ import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { creditosVisibles } from "@/lib/plataforma";
-import { SESIONES, SESIONES_VOZ, MINUTOS_GRATIS, MINUTOS_GRATIS_VOZ, cartaParaMostrar, productosConsulta, type CartaConsulta } from "@/lib/consulta";
+import { MINUTOS_GRATIS, MINUTOS_GRATIS_VOZ, cartaParaMostrar, productosConsulta, type CartaConsulta } from "@/lib/consulta";
 import { ChatConsulta } from "@/components/ChatConsulta";
 import { LlamadaSibila } from "@/components/LlamadaSibila";
+import { TARIFAS } from "@/lib/consulta-tarifas";
+import { mercadoActual } from "@/lib/consulta-mercado";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -24,13 +26,14 @@ export default async function PaginaConsulta({ searchParams }: { searchParams: P
   const usuario = await requerirUsuario();
   const modo = (await searchParams).modo === "voz" ? "voz" : "chat";
   const supabase = await createClient();
-  const [perfil, t, idioma, compras, { data: ultima }, { count: gratisUsadas }] = await Promise.all([
+  const [perfil, t, idioma, compras, { data: ultima }, { count: gratisUsadas }, mercado] = await Promise.all([
     getPerfil(),
     getT(),
     getIdioma(),
     creditosVisibles(),
     supabase.from("consultas").select("id, vence_en, cartas").eq("usuario_id", usuario.id).eq("modo", "chat").order("creado_en", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("consultas").select("id", { count: "exact", head: true }).eq("usuario_id", usuario.id).eq("modo", modo).eq("gratis", true),
+    mercadoActual(),
   ]);
 
   const reciente = modo === "chat" && ultima && esReciente(ultima.vence_en) ? ultima : null;
@@ -64,7 +67,7 @@ export default async function PaginaConsulta({ searchParams }: { searchParams: P
         <LlamadaSibila
           primeraGratis={(gratisUsadas ?? 0) === 0}
           minutosGratis={MINUTOS_GRATIS_VOZ}
-          sesiones={SESIONES_VOZ}
+          sesiones={TARIFAS[mercado].voz}
           creditos={creditos}
           compras={compras}
           productos={productos}
@@ -75,7 +78,7 @@ export default async function PaginaConsulta({ searchParams }: { searchParams: P
           mensajesIniciales={(mensajes ?? []).map((m) => ({ rol: m.rol, texto: m.texto }))}
           primeraGratis={(gratisUsadas ?? 0) === 0}
           minutosGratis={MINUTOS_GRATIS}
-          sesiones={SESIONES}
+          sesiones={TARIFAS[mercado].chat}
           creditos={creditos}
           compras={compras}
           productos={productos}

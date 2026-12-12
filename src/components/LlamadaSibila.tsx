@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import type { ProductoChat } from "./ChatConsulta";
 import { VideoSibila } from "./VideoSibila";
+import type { Tarifa } from "@/lib/consulta-tarifas";
 
 interface CartaVoz {
   id: string;
@@ -59,7 +60,7 @@ function LlamadaSibilaInterna({
 }: {
   primeraGratis: boolean;
   minutosGratis: number;
-  sesiones: readonly { minutos: number; costo: number }[];
+  sesiones: readonly Tarifa[];
   creditos: number;
   compras: boolean;
   productos: ProductoChat[];
@@ -340,6 +341,7 @@ function LlamadaSibilaInterna({
                 >
                   <Phone className="h-4 w-4" aria-hidden />
                   {plantilla(tx.sesion, { m: s.minutos, c: s.costo })}
+                  <span className="text-xs opacity-75">≈ {s.precio}</span>
                 </button>
               ))}
             </div>

@@ -5,8 +5,10 @@ import { IDIOMA_PARA_IA } from "@/lib/i18n/idiomas";
 import { generarTexto } from "@/lib/ia";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
 import { memoriaConsultas } from "@/lib/consulta-memoria";
-import { AGENTE_VOZ, SESIONES_VOZ, barajarConsulta, cartaParaVoz, resumenCliente, type CartaConsulta } from "@/lib/consulta";
+import { AGENTE_VOZ, barajarConsulta, cartaParaVoz, resumenCliente, type CartaConsulta } from "@/lib/consulta";
 import { signoPorFecha } from "@/lib/zodiaco";
+import { tarifaValida } from "@/lib/consulta-tarifas";
+import { mercadoActual } from "@/lib/consulta-mercado";
 import { datoDeUsuario } from "@/lib/seguridad";
 
 export const maxDuration = 30;
@@ -32,8 +34,15 @@ export async function POST(request: Request) {
   } catch {
     /* sin cuerpo: sesión corta */
   }
-  const sesion = SESIONES_VOZ.find((s) => s.minutos === minutos) ?? SESIONES_VOZ[0];
-  const { data, error } = await supabase.rpc("iniciar_consulta", { p_idioma: idioma, p_minutos: sesion.minutos, p_modo: "voz" });
+  const mercado = await mercadoActual();
+  const sesion = tarifaValida(mercado, "voz", minutos);
+  const { data, error } = await getSupabaseAdmin().rpc("iniciar_consulta", {
+    p_usuario: user.id,
+    p_idioma: idioma,
+    p_minutos: sesion.minutos,
+    p_modo: "voz",
+    p_mercado: mercado,
+  });
   if (error) {
     console.error("[voz] no se pudo abrir", error.message);
     return Response.json({ error: "guardar" }, { status: 500 });

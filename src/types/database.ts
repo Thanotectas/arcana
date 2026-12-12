@@ -119,6 +119,9 @@ type ConsultaRow = {
   gratis: boolean;
   cartas: Json;
   modo: "chat" | "voz";
+  /** «Pregunta suelta»: cuántos mensajes puede mandar la persona; null = por tiempo. */
+  preguntas_max: number | null;
+  mercado: string | null;
   creado_en: string;
 };
 
@@ -550,7 +553,7 @@ export type Database = {
       };
       consultas: {
         Row: ConsultaRow;
-        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "modo" | "creado_en">;
+        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "modo" | "creado_en" | "preguntas_max" | "mercado">;
         Update: Partial<ConsultaRow>;
         Relationships: [];
       };
@@ -1001,11 +1004,11 @@ export type Database = {
         Returns: boolean;
       };
       iniciar_consulta: {
-        Args: { p_idioma: string; p_minutos?: number; p_modo?: "chat" | "voz" };
+        Args: { p_usuario: string; p_idioma: string; p_minutos: number; p_modo: "chat" | "voz"; p_mercado: string };
         Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
       };
       extender_consulta: {
-        Args: { p_consulta: string; p_minutos?: number };
+        Args: { p_usuario: string; p_consulta: string; p_minutos: number; p_mercado: string };
         Returns: string | null;
       };
       crear_pregunta: {

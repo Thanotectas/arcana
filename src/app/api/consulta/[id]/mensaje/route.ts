@@ -63,7 +63,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!inicio && mensaje.length < 1 && !foto && !elegidas.length) return Response.json({ error: "mensaje_vacio" }, { status: 400 });
 
   const [{ data: consulta }, { data: previos }, { data: perfil }, { data: lecturas }, { data: haComprado }, compras] = await Promise.all([
-    supabase.from("consultas").select("id, idioma, vence_en, cartas").eq("id", id).maybeSingle(),
+    supabase.from("consultas").select("id, idioma, vence_en, cartas, preguntas_max").eq("id", id).maybeSingle(),
     supabase.from("consultas_mensajes").select("rol, texto, creado_en").eq("consulta_id", id).order("creado_en", { ascending: true }).limit(200),
     supabase
       .from("perfiles")
@@ -83,6 +83,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (inicio && historial.length > 0) return Response.json({ error: "ya_iniciada" }, { status: 409 });
   const deLaPersona = historial.filter((m) => m.rol === "persona");
   if (deLaPersona.length >= MAXIMO_MENSAJES) return Response.json({ error: "limite_mensajes" }, { status: 429 });
+  // «Pregunta suelta»: unos pocos mensajes (la pregunta, sus cartas y una aclaración) y la consulta se cierra.
+  const maxPreguntas = consulta.preguntas_max;
+  if (!inicio && maxPreguntas !== null && deLaPersona.length >= maxPreguntas) return Response.json({ error: "preguntas_agotadas" }, { status: 402 });
+  const ultimaPregunta = !inicio && maxPreguntas !== null && deLaPersona.length + 1 >= maxPreguntas;
   const ultimo = deLaPersona.at(-1);
   if (ultimo && Date.now() - new Date(ultimo.creado_en).getTime() < ESPERA_ENTRE_MENSAJES_MS) {
     return Response.json({ error: "muy_rapido" }, { status: 429 });
@@ -170,6 +174,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         : (conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : "Es el primer mensaje de la persona en la consulta.\n\n") +
           `Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}\n\n` +
           (notaEleccion ? `${notaEleccion}\n\n` : "") +
+          (ultimaPregunta ? "Es el último mensaje de esta pregunta suelta: responde completa (con tu predicción) y despídete con calidez; si quiere seguir, puede abrir otra consulta.\n\n" : "") +
           (foto ? `La persona te envió la foto${foto.tema ? ` (${foto.tema})` : ""} que le pediste: está adjunta. Mírala con atención y nombra lo que ves antes de interpretarla.\n\n` : "") +
           "Responde como Sibila, solo con tu mensaje de chat.");
       const imagenes: ImagenEntrada[] | undefined = foto ? [{ mediaType: "image/jpeg", base64: foto.base64 }] : undefined;
@@ -182,6 +187,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           ...(imagenes ? { imagenes, conocimiento: foto?.tema ? manual(foto.tema) : undefined } : {}),
         }, enviar);
       await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "sibila", texto: normalizarMarcas(texto.trim()) });
+      if (ultimaPregunta) await admin.from("consultas").update({ vence_en: new Date().toISOString() }).eq("id", id);
     } catch (e) {
       console.error("[consulta] fallo al responder", id, e instanceof Error ? e.message : e);
       enviar(marcaError("generico"));
