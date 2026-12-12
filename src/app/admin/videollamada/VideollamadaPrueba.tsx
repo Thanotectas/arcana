@@ -122,7 +122,9 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
         if (track.kind === Track.Kind.Audio && audios.current) {
           const elemento = track.attach();
           elemento.autoplay = true;
+          elemento.volume = 1;
           audios.current.appendChild(elemento);
+          void elemento.play().catch(() => setAudioBloqueado(true));
         }
         anotar(`pista recibida: ${track.kind}`);
       });
@@ -163,6 +165,19 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
     setPedido(null);
     setEstado("libre");
     if (s) await fetch("/api/admin/videollamada", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sesion: s }) }).catch(() => {});
+  }
+
+  // Un toque del usuario vuelve a arrancar cada reproductor de audio (Safari y Chrome a veces los dejan en pausa).
+  async function reactivarSonido() {
+    await sala.current?.startAudio().catch(() => {});
+    const elementos = Array.from(audios.current?.querySelectorAll("audio") ?? []);
+    for (const el of elementos) {
+      el.muted = false;
+      el.volume = 1;
+      await el.play().catch(() => {});
+    }
+    setAudioBloqueado(false);
+    anotar(elementos.length ? `sonido reactivado (${elementos.length} pista(s) de audio)` : "todavía no llegó ninguna pista de audio de Sibila");
   }
 
   async function alternarMic() {
@@ -261,9 +276,13 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
       <div className="relative overflow-hidden rounded-2xl border border-oro/30 bg-black">
         <video ref={video} autoPlay playsInline className="mx-auto aspect-video max-h-[55vh] w-full object-contain" />
         <div ref={audios} className="hidden" />
-        {audioBloqueado && estado === "en_llamada" && (
-          <button type="button" className="boton boton-primario absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" onClick={() => void sala.current?.startAudio().then(() => setAudioBloqueado(false))}>
-            🔊 Activar sonido
+        {estado === "en_llamada" && (
+          <button
+            type="button"
+            className={`boton absolute ${audioBloqueado ? "boton-primario left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" : "boton-fantasma bottom-2 right-2 bg-black/60 text-sm"}`}
+            onClick={() => void reactivarSonido()}
+          >
+            🔊 {audioBloqueado ? "Activar sonido" : "¿No la oyes? Toca aquí"}
           </button>
         )}
       </div>
