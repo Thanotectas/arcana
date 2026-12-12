@@ -22,6 +22,8 @@ export const MINUTOS_GRATIS_VOZ = 2;
 /** Precios de las sesiones por mercado: ver consulta-tarifas.ts. */
 /** Agente de voz de Sibila en ElevenLabs (no es secreto: sin la URL firmada del servidor no se puede usar). */
 export const AGENTE_VOZ = "agent_2801m9nataseet1tpqvabwrvndmw";
+/** La voz de Sibila en la consulta (la misma del agente de la llamada), para leer sus respuestas del chat. */
+export const VOZ_CONSULTA = "zAjVLCYNz6RBmYxLTj17";
 /** Fotos que Sibila sabe leer en el chat, cada una con su manual. */
 export const TEMAS_FOTO = ["mano", "taza", "velas", "huevo", "tabaco"] as const;
 export type TemaFoto = (typeof TEMAS_FOTO)[number];

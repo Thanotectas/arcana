@@ -2317,6 +2317,8 @@ export const ar: Diccionario = {
     activarMic: "تشغيل الميكروفون",
     enVivoPrivado: "مباشر · لك وحدك",
     sesionPregunta: "سؤال واحد · {c} رصيد",
+    vozSilenciar: "كتم الصوت",
+    vozEscuchar: "استمع إلى سيبيلا",
     bannerEtiqueta: "جديد · مباشر",
     bannerTitulo: "حديث مع سيبيلا بلغتك",
     bannerTexto: "كتابةً أو اتصالًا: اختيار الأوراق، وإرسال صورة فنجان القهوة أو الكف، وحديث هادئ. الجلسة الأولى مجانية.",

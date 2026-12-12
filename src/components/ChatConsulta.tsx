@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Camera, Clock, Send } from "lucide-react";
+import { ArrowRight, Camera, Clock, Send, Volume2, VolumeX } from "lucide-react";
 import { BotonVoz } from "./BotonVoz";
 import { VideoSibila } from "./VideoSibila";
 import { useT } from "@/lib/i18n/cliente";
@@ -44,6 +44,10 @@ interface Consulta {
 const MARCA = /«(CARTA|PRODUCTO|ELEGIR|FOTO):([a-z0-9-]{1,30})»/g;
 const AVATAR = "/marca/sibila/base.jpg";
 const DORSO = "/cartas/arcana/dorso.webp";
+/** Un instante de silencio (MP3) para desbloquear el audio con el primer toque en el celular. */
+const SILENCIO =
+  "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq";
+
 /** Pausa mínima antes de que se vea la respuesta: Sibila «lee» y empieza a escribir, como en un chat de verdad. */
 const PAUSA_LECTURA_MS = 1400;
 
@@ -112,6 +116,10 @@ export function ChatConsulta({
   const { t } = useT();
   const tx = t.consulta;
   const [consulta, setConsulta] = useState<Consulta | null>(inicial);
+  const [voz, setVoz] = useState(true);
+  const [suena, setSuena] = useState(false);
+  const vozActiva = useRef(true);
+  const audio = useRef<HTMLAudioElement | null>(null);
   const [mensajes, setMensajes] = useState<Mensaje[]>(() => mensajesIniciales.map((m, i) => ({ clave: `i${i}`, ...m, texto: normalizarMarcas(m.texto) })));
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -143,7 +151,7 @@ export function ChatConsulta({
   const pideFoto = Boolean(ultimoEsSibila && ultimaSibila && /«FOTO:[a-z]+»/.test(ultimaSibila.texto));
 
   /** Lee la respuesta que se transmite y la pinta en el mensaje de Sibila, después de una pausa natural. */
-  async function leer(res: Response, clave: string) {
+  async function leer(res: Response, clave: string, id: string) {
     const inicio = Date.now();
     const lector = res.body!.getReader();
     const decodificador = new TextDecoder();
@@ -159,6 +167,51 @@ export function ChatConsulta({
     }
     const error = extraerError(acumulado);
     setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, estado: error ? "error" : undefined, hora: horaActual() } : m)));
+    if (!error) void decir(id);
+  }
+
+  /**
+   * Sibila dice en voz alta su última respuesta. El audio se «desbloquea» con el toque de la persona (enviar, empezar),
+   * porque los navegadores del celular no dejan sonar nada que no empiece con un gesto.
+   */
+  function desbloquearAudio() {
+    const a = audio.current ?? (audio.current = new Audio());
+    if (a.dataset.listo) return;
+    a.dataset.listo = "1";
+    a.src = SILENCIO;
+    void a.play().catch(() => {});
+  }
+
+  async function decir(id: string) {
+    if (!vozActiva.current) return;
+    try {
+      const res = await fetch(`/api/consulta/${id}/escuchar`, { method: "POST" });
+      if (!res.ok || res.status === 204) return;
+      const url = URL.createObjectURL(await res.blob());
+      const a = audio.current ?? (audio.current = new Audio());
+      a.onplay = () => setSuena(true);
+      a.onended = a.onpause = () => {
+        setSuena(false);
+        URL.revokeObjectURL(url);
+      };
+      a.src = url;
+      if (vozActiva.current) await a.play();
+    } catch {
+      setSuena(false);
+    }
+  }
+
+  function alternarVoz() {
+    const nueva = !voz;
+    setVoz(nueva);
+    vozActiva.current = nueva;
+    try {
+      localStorage.setItem("arcana_consulta_voz", nueva ? "1" : "0");
+    } catch {
+      /* sin almacenamiento: solo esta visita */
+    }
+    if (nueva) desbloquearAudio();
+    else audio.current?.pause();
   }
 
   /** Sibila abre la consulta (solo si todavía no hay mensajes). */
@@ -177,11 +230,29 @@ export function ChatConsulta({
         setMensajes((v) => v.filter((m) => m.clave !== clave));
         return;
       }
-      await leer(res, clave);
+      await leer(res, clave, id);
     } catch {
       setMensajes((v) => v.filter((m) => m.clave !== clave));
     }
   }
+
+  useEffect(() => {
+    // La preferencia de voz de la persona (si la silenció antes, sigue en silencio).
+    const espera = setTimeout(() => {
+      try {
+        if (localStorage.getItem("arcana_consulta_voz") === "0") {
+          vozActiva.current = false;
+          setVoz(false);
+        }
+      } catch {
+        /* sin almacenamiento */
+      }
+    }, 0);
+    return () => {
+      clearTimeout(espera);
+      audio.current?.pause();
+    };
+  }, []);
 
   useEffect(() => {
     // Una consulta abierta sin mensajes (recién pagada, o la página se recargó antes del saludo): Sibila saluda.
@@ -192,6 +263,7 @@ export function ChatConsulta({
   }, []);
 
   async function empezar(minutos: number) {
+    desbloquearAudio();
     setOcupado(true);
     setAviso(null);
     try {
@@ -233,6 +305,8 @@ export function ChatConsulta({
   /** Envía un mensaje (texto, cartas escogidas o foto) y transmite la respuesta de Sibila. */
   async function enviar(cuerpo: { mensaje?: string; elegidas?: number[]; foto?: { tema: string | null; base64: string } }, burbuja: Omit<Mensaje, "clave" | "rol">) {
     if (!consulta || !activa || ocupado) return;
+    desbloquearAudio();
+    audio.current?.pause();
     setOcupado(true);
     setAviso(null);
     const clave = `m${Date.now()}`;
@@ -254,7 +328,7 @@ export function ChatConsulta({
         setAviso(res.status === 429 ? "espera" : cuerpo.foto ? "foto" : "fallo");
         return;
       }
-      await leer(res, clave);
+      await leer(res, clave, consulta.id);
     } catch {
       setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, estado: "error" } : m)));
     } finally {
@@ -358,7 +432,7 @@ export function ChatConsulta({
 
   const libres = consulta ? Math.max(0, consulta.cartas.length - usadas) : 0;
   // Sibila «habla» en pantalla mientras escribe y mientras su respuesta va apareciendo.
-  const sibilaHablando = mensajes.some((m) => m.rol === "sibila" && m.estado === "escribiendo");
+  const sibilaHablando = suena || mensajes.some((m) => m.rol === "sibila" && m.estado === "escribiendo");
 
   return (
     <section className="tarjeta flex min-h-[70vh] flex-col gap-4 border-violeta/30 p-3 sm:p-5">
@@ -382,7 +456,17 @@ export function ChatConsulta({
         )}
       </div>
 
-      <VideoSibila nivel={sibilaHablando ? 0.6 : 0} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className="mx-auto aspect-[4/3] w-full max-w-md sm:aspect-[16/9]" />
+      <VideoSibila nivel={sibilaHablando ? 0.6 : 0} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className="mx-auto aspect-[4/3] w-full max-w-md sm:aspect-[16/9]">
+        <button
+          type="button"
+          onClick={alternarVoz}
+          className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur-sm hover:bg-black/75"
+          aria-pressed={voz}
+        >
+          {voz ? <Volume2 className="h-4 w-4" aria-hidden /> : <VolumeX className="h-4 w-4" aria-hidden />}
+          {voz ? tx.vozSilenciar : tx.vozEscuchar}
+        </button>
+      </VideoSibila>
 
       <div className="flex-1 space-y-3 overflow-y-auto">
         {!consulta && burbujasSibila({ clave: "saludo", rol: "sibila", texto: tx.saludo })}

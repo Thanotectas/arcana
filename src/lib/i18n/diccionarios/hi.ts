@@ -2317,6 +2317,8 @@ export const hi: Diccionario = {
     activarMic: "माइक चालू करें",
     enVivoPrivado: "लाइव · सिर्फ़ आपके लिए",
     sesionPregunta: "एक सवाल · {c} क्रेडिट",
+    vozSilenciar: "आवाज़ बंद",
+    vozEscuchar: "सिबिला को सुनें",
     bannerEtiqueta: "नया · लाइव",
     bannerTitulo: "सिबिला से अपनी भाषा में बात कीजिए",
     bannerTexto: "लिखिए या कॉल कीजिए: अपने कार्ड चुनिए, कॉफ़ी के कप या हथेली की फ़ोटो भेजिए और आराम से बात कीजिए। पहला सत्र मुफ़्त है।",

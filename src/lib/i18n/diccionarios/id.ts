@@ -2317,6 +2317,8 @@ export const id: Diccionario = {
     activarMic: "Nyalakan mikrofon",
     enVivoPrivado: "Live · khusus untukmu",
     sesionPregunta: "Satu pertanyaan · {c} kredit",
+    vozSilenciar: "Bisukan",
+    vozEscuchar: "Dengarkan Sibila",
     bannerEtiqueta: "Baru · langsung",
     bannerTitulo: "Bicara dengan Sibila, dalam bahasamu",
     bannerTexto: "Kirim pesan atau telepon: pilih kartumu, kirim foto cangkir kopi atau telapak tanganmu, lalu ngobrol dengan tenang. Sesi pertamamu gratis.",

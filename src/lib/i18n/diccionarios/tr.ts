@@ -2319,6 +2319,8 @@ export const tr: Diccionario = {
     activarMic: "Mikrofonu aç",
     enVivoPrivado: "Canlı · sadece senin için",
     sesionPregunta: "Tek soru · {c} kredi",
+    vozSilenciar: "Sessiz",
+    vozEscuchar: "Sibila’yı dinle",
     bannerEtiqueta: "Yeni · canlı",
     bannerTitulo: "Sibila ile kendi dilinde konuş",
     bannerTexto: "Yaz ya da ara: kartlarını seç, kahve fincanının ya da avucunun fotoğrafını gönder ve rahatça konuş. İlk seansın ücretsiz.",

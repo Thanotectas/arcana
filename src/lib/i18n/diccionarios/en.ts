@@ -2320,6 +2320,8 @@ export const en: Diccionario = {
     activarMic: "Unmute",
     enVivoPrivado: "Live · just for you",
     sesionPregunta: "One question · {c} credits",
+    vozSilenciar: "Mute",
+    vozEscuchar: "Hear Sibila",
     bannerEtiqueta: "New · live",
     bannerTitulo: "Talk to Sibila, in your language",
     bannerTexto: "Message her or call her: pick your cards, send a photo of your coffee cup or your palm, and talk it through. Your first session is free.",

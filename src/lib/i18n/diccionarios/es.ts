@@ -2319,6 +2319,8 @@ export const es = {
     activarMic: "Activar micrófono",
     enVivoPrivado: "En vivo · solo para ti",
     sesionPregunta: "Una pregunta · {c} créditos",
+    vozSilenciar: "Silenciar",
+    vozEscuchar: "Escuchar a Sibila",
     bannerEtiqueta: "Nuevo · en vivo",
     bannerTitulo: "Habla con Sibila, en tu idioma",
     bannerTexto: "Escríbele o llámala: escoge tus cartas, mándale la foto de tu café o de tu mano y conversa con calma. Tu primera consulta es gratis.",
