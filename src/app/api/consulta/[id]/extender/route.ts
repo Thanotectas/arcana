@@ -20,6 +20,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { data: consulta } = await supabase.from("consultas").select("modo, preguntas_max").eq("id", id).maybeSingle();
   if (!consulta) return Response.json({ error: "no_encontrada" }, { status: 404 });
   if (consulta.preguntas_max !== null) return Response.json({ error: "pregunta_suelta" }, { status: 409 });
+  // La videollamada todavía no se vende: no se extiende desde aquí.
+  if (consulta.modo === "video") return Response.json({ error: "no_disponible" }, { status: 409 });
   const { mercado, factor } = await mercadoYFactor();
   const tarifa = tarifaValida(mercado, consulta.modo, minutos);
   if (tarifa.preguntas) return Response.json({ error: "pregunta_suelta" }, { status: 409 });
