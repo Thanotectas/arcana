@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { tarifaValida } from "@/lib/consulta-tarifas";
-import { mercadoActual } from "@/lib/consulta-mercado";
+import { mercadoYFactor } from "@/lib/consulta-mercado";
 
 /** Suma una sesión a la consulta, con el precio del mercado de la persona (cobra créditos en la base). */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -20,10 +20,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { data: consulta } = await supabase.from("consultas").select("modo, preguntas_max").eq("id", id).maybeSingle();
   if (!consulta) return Response.json({ error: "no_encontrada" }, { status: 404 });
   if (consulta.preguntas_max !== null) return Response.json({ error: "pregunta_suelta" }, { status: 409 });
-  const mercado = await mercadoActual();
+  const { mercado, factor } = await mercadoYFactor();
   const tarifa = tarifaValida(mercado, consulta.modo, minutos);
   if (tarifa.preguntas) return Response.json({ error: "pregunta_suelta" }, { status: 409 });
-  const { data, error } = await getSupabaseAdmin().rpc("extender_consulta", { p_usuario: user.id, p_consulta: id, p_minutos: tarifa.minutos, p_mercado: mercado });
+  const { data, error } = await getSupabaseAdmin().rpc("extender_consulta", { p_usuario: user.id, p_consulta: id, p_minutos: tarifa.minutos, p_mercado: mercado, p_factor: factor });
   if (error) return Response.json({ error: "guardar" }, { status: 500 });
   if (!data) return Response.json({ error: "sin_creditos" }, { status: 402 });
   return Response.json({ venceEn: data });

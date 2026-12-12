@@ -8,7 +8,7 @@ import { memoriaConsultas } from "@/lib/consulta-memoria";
 import { AGENTE_VOZ, barajarConsulta, cartaParaVoz, resumenCliente, type CartaConsulta } from "@/lib/consulta";
 import { signoPorFecha } from "@/lib/zodiaco";
 import { tarifaValida } from "@/lib/consulta-tarifas";
-import { mercadoActual } from "@/lib/consulta-mercado";
+import { mercadoYFactor } from "@/lib/consulta-mercado";
 import { datoDeUsuario } from "@/lib/seguridad";
 
 export const maxDuration = 30;
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   } catch {
     /* sin cuerpo: sesión corta */
   }
-  const mercado = await mercadoActual();
+  const { mercado, factor } = await mercadoYFactor();
   const sesion = tarifaValida(mercado, "voz", minutos);
   const { data, error } = await getSupabaseAdmin().rpc("iniciar_consulta", {
     p_usuario: user.id,
@@ -42,6 +42,7 @@ export async function POST(request: Request) {
     p_minutos: sesion.minutos,
     p_modo: "voz",
     p_mercado: mercado,
+    p_factor: factor,
   });
   if (error) {
     console.error("[voz] no se pudo abrir", error.message);

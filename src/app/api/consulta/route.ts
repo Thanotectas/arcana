@@ -3,7 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getIdioma } from "@/lib/i18n/servidor";
 import { barajarConsulta, cartaParaMostrar, type CartaConsulta } from "@/lib/consulta";
 import { tarifaValida } from "@/lib/consulta-tarifas";
-import { mercadoActual } from "@/lib/consulta-mercado";
+import { mercadoYFactor } from "@/lib/consulta-mercado";
 
 /**
  * Abre una consulta con Sibila (o devuelve la que sigue abierta). La base
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   } catch {
     /* sin cuerpo: sesión corta */
   }
-  const mercado = await mercadoActual();
+  const { mercado, factor } = await mercadoYFactor();
   const admin = getSupabaseAdmin();
   const { data, error } = await admin.rpc("iniciar_consulta", {
     p_usuario: user.id,
@@ -31,6 +31,7 @@ export async function POST(request: Request) {
     p_minutos: tarifaValida(mercado, "chat", minutos).minutos,
     p_modo: "chat",
     p_mercado: mercado,
+    p_factor: factor,
   });
   if (error) {
     console.error("[consulta] no se pudo abrir", error.message);
