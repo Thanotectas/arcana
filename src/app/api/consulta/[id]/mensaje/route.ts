@@ -14,7 +14,8 @@ import {
   LARGO_MENSAJE,
   MAXIMO_MENSAJES,
   cartasMostradas,
-  instruccionesConsulta,
+  contextoConsulta,
+  sistemaConsulta,
   productosConsulta,
   resumenCliente,
   type CartaConsulta,
@@ -112,14 +113,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const usadas = cartasMostradas(historial.filter((m) => m.rol === "sibila").map((m) => m.texto));
       const memoria = await memoriaDeLaPersona(supabase, user.id, { maximo: 2 }).catch(() => "");
       const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
-      const sistema = instruccionesConsulta({
+      const sistema = sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras));
+      const contexto = contextoConsulta({
         persona: perfil ?? null,
         cartas,
         usadas,
-        idiomaPagina,
         minutosRestantes: Math.max(0, Math.ceil(restanteMs / 60_000)),
         memoria,
-        productos: productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras),
         cliente: resumenCliente({
           tipos: (lecturas ?? []).map((l) => l.tipo),
           creditos: perfil?.ilimitado ? 999 : perfil?.creditos ?? 0,
@@ -127,18 +127,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           haComprado: Boolean(haComprado),
           pais: perfil?.pais ?? null,
         }),
-        inicio,
       });
       // Las últimas 30 intervenciones bastan para que recuerde la conversación sin crecer sin fin.
       const conversacion = historial
         .slice(-30)
         .map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.texto, LARGO_MENSAJE)}` : `Sibila: ${m.texto}`))
         .join("\n\n");
-      const usuario = inicio
-        ? "La persona acaba de abrir la consulta y todavía no ha escrito. Escribe tu mensaje de bienvenida como Sibila, solo el mensaje de chat."
+      const usuario = `${contexto}\n\n` + (inicio
+        ? "Es tu primer mensaje: la persona acaba de abrir la consulta y todavía no ha escrito. Escribe tu mensaje de bienvenida como Sibila, solo el mensaje de chat."
         : (conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : "Es el primer mensaje de la persona en la consulta.\n\n") +
-          `Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}\n\nResponde como Sibila, solo con tu mensaje de chat.`;
-      const texto = await generarTexto(usuario, sistema, { idioma: inicio ? idiomaPagina : "auto", effort: "low", maxTokens: 700, funcion: inicio ? "consulta-inicio" : "consulta" }, enviar);
+          `Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}\n\nResponde como Sibila, solo con tu mensaje de chat.`);
+      const texto = await generarTexto(usuario, sistema, { idioma: inicio ? idiomaPagina : "auto", effort: "low", maxTokens: 700, cachear: true, funcion: inicio ? "consulta-inicio" : "consulta" }, enviar);
       await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "sibila", texto: texto.trim() });
     } catch (e) {
       console.error("[consulta] fallo al responder", id, e instanceof Error ? e.message : e);
