@@ -28,7 +28,7 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
   const [avatar, setAvatar] = useState(avatares[0]?.id ?? "");
   const [estado, setEstado] = useState<"libre" | "conectando" | "en_llamada">("libre");
   const [error, setError] = useState("");
-  const [subtitulo, setSubtitulo] = useState("");
+  const [, setSubtitulo] = useState("");
   const [mic, setMic] = useState<"activo" | "silenciado" | "bloqueado">("silenciado");
   const [texto, setTexto] = useState("");
   const [registro, setRegistro] = useState<string[]>([]);
@@ -217,18 +217,6 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
         {estado === "en_llamada" && <span className="ml-auto tabular-nums text-texto-suave">⏱ {Math.floor(segundos / 60)}:{String(segundos % 60).padStart(2, "0")}</span>}
       </div>
       {error && <p className="text-sm text-peligro" role="alert">{error}</p>}
-
-      <div className="relative overflow-hidden rounded-2xl border border-oro/30 bg-black">
-        <video ref={video} autoPlay playsInline className="aspect-video w-full object-cover" />
-        <div ref={audios} className="hidden" />
-        {audioBloqueado && estado === "en_llamada" && (
-          <button type="button" className="boton boton-primario absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" onClick={() => void sala.current?.startAudio().then(() => setAudioBloqueado(false))}>
-            🔊 Activar sonido
-          </button>
-        )}
-        {subtitulo && estado === "en_llamada" && <p className="absolute inset-x-3 bottom-3 rounded-lg bg-black/60 px-3 py-2 text-sm italic text-white">{subtitulo}</p>}
-      </div>
-
       {estado === "en_llamada" && (
         <div className="tarjeta space-y-3 p-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -251,6 +239,17 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
           </form>
         </div>
       )}
+
+
+      <div className="relative overflow-hidden rounded-2xl border border-oro/30 bg-black">
+        <video ref={video} autoPlay playsInline className="mx-auto aspect-video max-h-[55vh] w-full object-contain" />
+        <div ref={audios} className="hidden" />
+        {audioBloqueado && estado === "en_llamada" && (
+          <button type="button" className="boton boton-primario absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" onClick={() => void sala.current?.startAudio().then(() => setAudioBloqueado(false))}>
+            🔊 Activar sonido
+          </button>
+        )}
+      </div>
 
       {pedido && libres > 0 && (
         <div className="tarjeta space-y-3 p-3">
@@ -283,7 +282,7 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
         </div>
       )}
 
-      <details className="tarjeta p-3 text-xs text-texto-suave" open>
+      <details className="tarjeta p-3 text-xs text-texto-suave">
         <summary className="cursor-pointer">Registro de la prueba (eventos de la sala)</summary>
         <ul className="mt-2 space-y-1 font-mono">
           {registro.map((l, i) => (
