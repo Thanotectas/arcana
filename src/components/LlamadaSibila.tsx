@@ -9,6 +9,8 @@ import { plantilla } from "@/lib/i18n/formato";
 import type { ProductoChat } from "./ChatConsulta";
 import { VideoSibila } from "./VideoSibila";
 import { sonidos } from "@/lib/sonidos-consulta";
+import { dorsoDe, type SistemaPiezas } from "@/lib/consulta-marcas";
+import { reducirFoto } from "@/lib/foto-cliente";
 import type { Tarifa } from "@/lib/consulta-tarifas";
 
 interface CartaVoz {
@@ -25,7 +27,6 @@ interface Llamada {
   cartas: (CartaVoz | null)[];
 }
 
-const DORSO = "/cartas/arcana/dorso.webp";
 
 function formatoTiempo(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -73,6 +74,12 @@ function LlamadaSibilaInterna({
   const [ocupado, setOcupado] = useState(false);
   const [ahora, setAhora] = useState(() => Date.now());
   const [pedido, setPedido] = useState<number>(0);
+  const [sistema, setSistema] = useState<SistemaPiezas>("tarot");
+  const [fotoPedida, setFotoPedida] = useState<string | null>(null);
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
+  // Runas, Lenormand y baraja española de esta llamada (el tarot va en llamada.cartas, la baraja de la consulta).
+  const [mazos, setMazos] = useState<Record<string, CartaVoz[]>>({});
+  const resolverFoto = useRef<((texto: string) => void) | null>(null);
   const [seleccion, setSeleccion] = useState<number[]>([]);
   const [reveladas, setReveladas] = useState<CartaVoz[]>([]);
   const [producto, setProducto] = useState<ProductoChat | null>(null);
@@ -86,13 +93,21 @@ function LlamadaSibilaInterna({
 
   const conversacion = useConversation({
     clientTools: {
-      elegir_cartas: async ({ cantidad }: { cantidad?: number }) => {
+      elegir_cartas: async ({ cantidad, sistema: pedidoSistema }: { cantidad?: number; sistema?: string }) => {
         const n = Math.min(3, Math.max(1, Number(cantidad) || 1));
+        setSistema(pedidoSistema === "runas" || pedidoSistema === "lenormand" || pedidoSistema === "baraja" ? pedidoSistema : "tarot");
         sonidos.barajar();
         setSeleccion([]);
         setPedido(n);
         return new Promise<string>((resolver) => {
           resolverEleccion.current = resolver;
+        });
+      },
+      // Lecturas con foto: aparece el botón para tomarla o subirla; el servidor la mira y Sibila recibe lo que se ve.
+      pedir_foto: async ({ tema }: { tema?: string }) => {
+        setFotoPedida(String(tema ?? "taza"));
+        return new Promise<string>((resolver) => {
+          resolverFoto.current = resolver;
         });
       },
       mostrar_lectura: ({ clave }: { clave?: string }) => {
@@ -164,7 +179,8 @@ function LlamadaSibilaInterna({
       const res = await fetch("/api/consulta/voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos }) });
       if (res.status === 402) return setAviso("sin_creditos");
       if (!res.ok) return setAviso(res.status === 503 || res.status === 502 ? "voz" : "fallo");
-      const d = (await res.json()) as { id: string; venceEn: string; signedUrl: string; cartas: (CartaVoz | null)[]; variables: Record<string, string>; idioma: string; voz: string | null };
+      const d = (await res.json()) as { id: string; venceEn: string; signedUrl: string; cartas: (CartaVoz | null)[]; mazos?: Record<string, CartaVoz[]>; variables: Record<string, string>; idioma: string; voz: string | null };
+      setMazos(d.mazos ?? {});
       const nueva = { id: d.id, venceEn: d.venceEn, cartas: d.cartas };
       setLlamada(nueva);
       llamadaRef.current = nueva;
@@ -206,8 +222,37 @@ function LlamadaSibilaInterna({
     }
   }
 
+  async function enviarFoto(archivo: File | undefined) {
+    if (!archivo || !fotoPedida || !resolverFoto.current) return;
+    setSubiendoFoto(true);
+    try {
+      const dataUrl = await reducirFoto(archivo);
+      const res = await fetch("/api/consulta/foto-voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tema: fotoPedida, base64: dataUrl.split(",")[1] }) });
+      const d = (await res.json().catch(() => ({}))) as { descripcion?: string };
+      resolverFoto.current(d.descripcion ? `Lo que se ve en la foto (${fotoPedida}): ${d.descripcion} Nombra lo que ves y luego interprétalo para su pregunta.` : "No se pudo leer la foto: pídele con cariño que la tome otra vez, con más luz.");
+    } catch {
+      resolverFoto.current("No se pudo subir la foto: pídele con cariño que lo intente otra vez.");
+    } finally {
+      resolverFoto.current = null;
+      setFotoPedida(null);
+      setSubiendoFoto(false);
+    }
+  }
+
   function confirmarEleccion() {
     if (!llamada || !resolverEleccion.current) return;
+    if (sistema !== "tarot") {
+      // Runas, Lenormand o baraja española: salen de su propio mazo y no vuelven a él.
+      const mazo = mazos[sistema] ?? [];
+      const escogidas = seleccion.map((i) => mazo[i]).filter((c): c is CartaVoz => Boolean(c));
+      setMazos((m) => ({ ...m, [sistema]: mazo.filter((_, i) => !seleccion.includes(i)) }));
+      setReveladas((r) => [...r, ...escogidas]);
+      escogidas.forEach((_, i) => setTimeout(() => sonidos.voltear(), 250 + i * 450));
+      setPedido(0);
+      resolverEleccion.current(`La persona escogió ${escogidas.length} pieza(s), en este orden: ${escogidas.map((c, i) => `${i + 1}) ${c.claves}`).join("; ")}. Revélalas una por una y léelas con la tradición de ese sistema.`);
+      resolverEleccion.current = null;
+      return;
+    }
     const libres = llamada.cartas.slice(usadas);
     const escogidas = seleccion.map((i) => libres[i]).filter((c): c is CartaVoz => Boolean(c));
     // Las escogidas salen de la baraja; las demás quedan para la próxima tirada.
@@ -223,7 +268,7 @@ function LlamadaSibilaInterna({
     resolverEleccion.current = null;
   }
 
-  const libres = llamada ? Math.max(0, llamada.cartas.length - usadas) : 0;
+  const libres = llamada ? (sistema === "tarot" ? Math.max(0, llamada.cartas.length - usadas) : (mazos[sistema]?.length ?? 0)) : 0;
   const estado = conversacion.status === "connecting" ? tx.conectando : conectada ? (conversacion.isSpeaking ? tx.hablandoVoz : tx.escuchando) : "";
 
   return (
@@ -262,7 +307,7 @@ function LlamadaSibilaInterna({
                   aria-pressed={marcada}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={DORSO} alt="" className={`w-full rounded-md border ${marcada ? "border-oro" : "border-borde"}`} />
+                  <img src={dorsoDe(sistema, i)} alt="" className={`w-full rounded-md ${sistema === "runas" ? "" : "border"} ${marcada ? "border-oro" : "border-borde"}`} />
                 </button>
               );
             })}
@@ -271,6 +316,13 @@ function LlamadaSibilaInterna({
             {tx.revelar}
           </button>
         </div>
+      )}
+
+      {fotoPedida && (
+        <label className="boton boton-primario w-full max-w-sm cursor-pointer justify-center">
+          {subiendoFoto ? tx.conectando : tx.subirFoto}
+          <input type="file" accept="image/*" capture="environment" className="hidden" disabled={subiendoFoto} onChange={(e) => void enviarFoto(e.target.files?.[0])} />
+        </label>
       )}
 
       {reveladas.length > 0 && (

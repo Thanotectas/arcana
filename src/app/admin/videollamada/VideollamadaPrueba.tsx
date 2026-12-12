@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Room, RoomEvent, Track, type RemoteTrack } from "livekit-client";
+import { dorsoDe, type SistemaPiezas } from "@/lib/consulta-marcas";
+import { reducirFoto } from "@/lib/foto-cliente";
 
 interface CartaVoz {
   id: string;
@@ -17,7 +19,6 @@ interface Evento {
   data?: Record<string, unknown>;
 }
 
-const DORSO = "/cartas/arcana/dorso.webp";
 
 /**
  * Videollamada de prueba: entra a la sala de LiveKit que abre LiveAvatar, muestra el video del avatar y suena su voz,
@@ -32,8 +33,11 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
   const [mic, setMic] = useState<"activo" | "silenciado" | "bloqueado">("silenciado");
   const [texto, setTexto] = useState("");
   const [registro, setRegistro] = useState<string[]>([]);
-  const [cartas, setCartas] = useState<CartaVoz[]>([]);
-  const [pedido, setPedido] = useState<{ id: string; n: number } | null>(null);
+  // Un mazo por sistema (tarot, runas, Lenormand, baraja española): lo que se escoge sale del mazo.
+  const [mazos, setMazos] = useState<Record<string, CartaVoz[]>>({});
+  const [pedido, setPedido] = useState<{ id: string; n: number; sistema: SistemaPiezas } | null>(null);
+  const [foto, setFoto] = useState<{ id: string; tema: string } | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
   const [seleccion, setSeleccion] = useState<number[]>([]);
   const [reveladas, setReveladas] = useState<CartaVoz[]>([]);
   const [inicio, setInicio] = useState(0);
@@ -43,8 +47,6 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
   const video = useRef<HTMLVideoElement>(null);
   const audios = useRef<HTMLDivElement>(null);
   const [audioBloqueado, setAudioBloqueado] = useState(false);
-  const cartasRef = useRef<CartaVoz[]>([]);
-  const usadas = useRef(0);
 
   const anotar = (linea: string) => setRegistro((r) => [`${new Date().toLocaleTimeString("es-CO")} ${linea}`, ...r].slice(0, 40));
 
@@ -83,7 +85,10 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
       anotar(`herramienta: ${llamada.tool_name} ${JSON.stringify(llamada.parameters ?? {})}`);
       if (llamada.tool_name === "elegir_cartas") {
         setSeleccion([]);
-        setPedido({ id, n: Math.min(3, Math.max(1, Number(llamada.parameters?.cantidad) || 1)) });
+        const s = String(llamada.parameters?.sistema ?? "tarot");
+        setPedido({ id, n: Math.min(3, Math.max(1, Number(llamada.parameters?.cantidad) || 1)), sistema: s === "runas" || s === "lenormand" || s === "baraja" ? s : "tarot" });
+      } else if (llamada.tool_name === "pedir_foto") {
+        setFoto({ id, tema: String(llamada.parameters?.tema ?? "taza") });
       } else {
         responderHerramienta(id, llamada.tool_name === "mostrar_lectura" ? "Botón mostrado." : "Herramienta no disponible en la prueba.");
       }
@@ -104,12 +109,10 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
         anotar("sin permiso de micrófono: puedes escribirle a Sibila");
       }
       const res = await fetch("/api/admin/videollamada", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ avatar }) });
-      const d = (await res.json()) as { sesion?: string; url?: string; token?: string; cartas?: CartaVoz[]; detalle?: string; error?: string };
+      const d = (await res.json()) as { sesion?: string; url?: string; token?: string; mazos?: Record<string, CartaVoz[]>; detalle?: string; error?: string };
       if (!res.ok || !d.url || !d.token || !d.sesion) throw new Error(d.detalle ?? d.error ?? `HTTP ${res.status}`);
       sesion.current = d.sesion;
-      cartasRef.current = (d.cartas ?? []).filter(Boolean);
-      setCartas(cartasRef.current);
-      usadas.current = 0;
+      setMazos(d.mazos ?? {});
       setReveladas([]);
       const room = new Room({ adaptiveStream: true, dynacast: true });
       sala.current = room;
@@ -188,17 +191,31 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
 
   function confirmar() {
     if (!pedido) return;
-    const libres = cartasRef.current.slice(usadas.current);
-    const escogidas = seleccion.map((i) => libres[i]).filter(Boolean);
-    const resto = libres.filter((_, i) => !seleccion.includes(i));
-    cartasRef.current = [...cartasRef.current.slice(0, usadas.current), ...escogidas, ...resto];
-    usadas.current += escogidas.length;
+    const mazo = mazos[pedido.sistema] ?? [];
+    const escogidas = seleccion.map((i) => mazo[i]).filter(Boolean);
+    setMazos((m) => ({ ...m, [pedido.sistema]: mazo.filter((_, i) => !seleccion.includes(i)) }));
     setReveladas((r) => [...r, ...escogidas]);
-    responderHerramienta(pedido.id, `La persona escogió ${escogidas.length} carta(s), en este orden: ${escogidas.map((c, i) => `${i + 1}) ${c.claves}`).join("; ")}. Revélalas una por una y léelas para su pregunta.`);
+    responderHerramienta(pedido.id, `La persona escogió ${escogidas.length} pieza(s), en este orden: ${escogidas.map((c, i) => `${i + 1}) ${c.claves}`).join("; ")}. Revélalas una por una y léelas con la tradición de ese sistema.`);
     setPedido(null);
   }
 
-  const libres = Math.max(0, cartas.length - usadas.current);
+  async function enviarFoto(archivo: File | undefined) {
+    if (!archivo || !foto) return;
+    setSubiendo(true);
+    try {
+      const dataUrl = await reducirFoto(archivo);
+      const res = await fetch("/api/consulta/foto-voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tema: foto.tema, base64: dataUrl.split(",")[1] }) });
+      const d = (await res.json().catch(() => ({}))) as { descripcion?: string };
+      responderHerramienta(foto.id, d.descripcion ? `Lo que se ve en la foto (${foto.tema}): ${d.descripcion} Nombra lo que ves y luego interprétalo para su pregunta.` : "No se pudo leer la foto: pídele con cariño que la tome otra vez, con más luz.");
+    } catch {
+      responderHerramienta(foto.id, "No se pudo subir la foto: pídele con cariño que lo intente otra vez.");
+    } finally {
+      setFoto(null);
+      setSubiendo(false);
+    }
+  }
+
+  const libres = pedido ? (mazos[pedido.sistema]?.length ?? 0) : 0;
   const segundos = estado === "en_llamada" ? Math.max(0, 120 - Math.round((ahora - inicio) / 1000)) : 120;
 
   return (
@@ -251,6 +268,13 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
         )}
       </div>
 
+      {foto && (
+        <label className="boton boton-primario w-full cursor-pointer justify-center">
+          {subiendo ? "Subiendo foto…" : `📷 Tomar o subir la foto (${foto.tema})`}
+          <input type="file" accept="image/*" capture="environment" className="hidden" disabled={subiendo} onChange={(e) => void enviarFoto(e.target.files?.[0])} />
+        </label>
+      )}
+
       {pedido && libres > 0 && (
         <div className="tarjeta space-y-3 p-3">
           <p className="text-sm text-oro-suave">Elige {Math.min(pedido.n, libres)} carta(s)</p>
@@ -261,7 +285,7 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
                 <button key={i} type="button" aria-pressed={marcada} className={`transition ${marcada ? "-translate-y-2" : ""}`}
                   onClick={() => setSeleccion((s) => (marcada ? s.filter((x) => x !== i) : s.length < Math.min(pedido.n, libres) ? [...s, i] : s))}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={DORSO} alt="" className={`w-full rounded-md border ${marcada ? "border-oro" : "border-borde"}`} />
+                  <img src={dorsoDe(pedido.sistema, i)} alt="" className={`w-full rounded-md ${pedido.sistema === "runas" ? "" : "border"} ${marcada ? "border-oro" : "border-borde"}`} />
                 </button>
               );
             })}

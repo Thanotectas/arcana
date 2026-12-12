@@ -11,6 +11,8 @@ import { diccionario } from "@/lib/i18n/diccionarios";
 import { creditosVisibles } from "@/lib/plataforma";
 import { datoDeUsuario } from "@/lib/seguridad";
 import { normalizarMarcas } from "@/lib/consulta-marcas";
+import { MARCA_SISTEMA, esSistema, mazoPara, type Sistema } from "@/lib/consulta-mazos";
+import type { Idioma } from "@/lib/i18n/idiomas";
 import {
   ESPERA_ENTRE_MENSAJES_MS,
   GRACIA_MS,
@@ -46,9 +48,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   let mensaje = "";
   let inicio = false;
   let elegidas: number[] = [];
+  let sistema: Sistema = "tarot";
   let foto: { tema: TemaFoto | null; base64: string } | null = null;
   try {
-    const cuerpo = (await request.json()) as { mensaje?: string; inicio?: boolean; elegidas?: unknown; foto?: { tema?: unknown; base64?: unknown } };
+    const cuerpo = (await request.json()) as { mensaje?: string; inicio?: boolean; elegidas?: unknown; sistema?: unknown; foto?: { tema?: unknown; base64?: unknown } };
+    if (esSistema(cuerpo.sistema)) sistema = cuerpo.sistema;
     mensaje = String(cuerpo.mensaje ?? "").trim().slice(0, LARGO_MENSAJE);
     inicio = cuerpo.inicio === true;
     if (Array.isArray(cuerpo.elegidas)) elegidas = [...new Set(cuerpo.elegidas.filter((n): n is number => Number.isInteger(n)))];
@@ -98,7 +102,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   let cartas = (Array.isArray(consulta.cartas) ? consulta.cartas : []) as unknown as CartaConsulta[];
   const usadasAntes = cartasMostradas(historial.filter((m) => m.rol === "sibila").map((m) => normalizarMarcas(m.texto)));
   let notaEleccion = "";
-  if (elegidas.length) {
+  if (elegidas.length && sistema !== "tarot") {
+    // Runas, Lenormand o baraja española: el servidor saca al azar las piezas que la persona tocó boca abajo.
+    if (elegidas.length > 3) return Response.json({ error: "eleccion_invalida" }, { status: 400 });
+    const piezas = mazoPara(sistema, (consulta.idioma as Idioma) ?? "es", elegidas.length);
+    const marca = MARCA_SISTEMA[sistema];
+    notaEleccion = `La persona acaba de escoger ${piezas.length} pieza(s) de ${sistema === "runas" ? "runas" : sistema === "lenormand" ? "Lenormand" : "baraja española"}, en este orden: ${piezas.map((p, i) => `${i + 1}) «${marca}:${p.id}» = ${p.claves}`).join("; ")}. Revélalas ahora una por una, cada una con su marca en su propio renglón, y léelas para su pregunta con la tradición de ese sistema (no las conviertas en tarot).`;
+  } else if (elegidas.length) {
     const validas = elegidas.length <= 3 && elegidas.every((n) => n > usadasAntes && n <= cartas.length);
     if (!validas) return Response.json({ error: "eleccion_invalida" }, { status: 400 });
     const escogidas = elegidas.map((n) => cartas[n - 1]);

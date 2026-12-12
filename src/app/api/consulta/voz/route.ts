@@ -8,6 +8,7 @@ import { memoriaConsultas } from "@/lib/consulta-memoria";
 import { AGENTE_VOZ, barajarConsulta, cartaParaVoz, momentoPersona, resumenCliente, type CartaConsulta } from "@/lib/consulta";
 import { signoPorFecha } from "@/lib/zodiaco";
 import { tarifaValida } from "@/lib/consulta-tarifas";
+import { mazosParaLlamada } from "@/lib/consulta-mazos";
 import { mercadoYFactor } from "@/lib/consulta-mercado";
 import { datoDeUsuario } from "@/lib/seguridad";
 
@@ -107,6 +108,8 @@ export async function POST(request: Request) {
     gratis: fila.gratis,
     signedUrl: firmada.signed_url,
     cartas: cartas.map((c) => cartaParaVoz(c, idioma)),
+    // Runas, Lenormand y baraja española, por si la persona pide otro sistema (el tarot es la baraja de la consulta).
+    mazos: mazosParaLlamada(idioma),
     variables: {
       nombre: nombre || "-",
       minutos: String(Math.max(1, Math.round((new Date(fila.vence_en).getTime() - Date.now()) / 60_000))),

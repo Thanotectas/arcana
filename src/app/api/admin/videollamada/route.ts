@@ -2,7 +2,8 @@ import { getUsuarioOpcional } from "@/lib/dal";
 import { esAdmin } from "@/lib/admin";
 import { getIdioma } from "@/lib/i18n/servidor";
 import { AVATARES_PRUEBA, iniciarVideollamada, pararVideollamada } from "@/lib/liveavatar";
-import { barajarConsulta, cartaParaVoz, momentoPersona } from "@/lib/consulta";
+import { momentoPersona } from "@/lib/consulta";
+import { mazosParaLlamada } from "@/lib/consulta-mazos";
 
 export const maxDuration = 30;
 
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   const cuerpo = (await request.json().catch(() => ({}))) as { avatar?: string };
   const avatar = AVATARES_PRUEBA.find((a) => a.id === cuerpo.avatar) ?? AVATARES_PRUEBA[0];
   const idioma = await getIdioma();
-  const cartas = barajarConsulta().map((c) => cartaParaVoz(c, idioma));
+  const mazos = mazosParaLlamada(idioma);
   const momento = momentoPersona(request.headers.get("x-vercel-ip-timezone"));
   try {
     const sesion = await iniciarVideollamada({
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
         saludo: "Hola, soy Sibila. Qué gusto verte. Cuéntame, ¿qué te trae hoy?",
       },
     });
-    return Response.json({ ...sesion, avatar: avatar.nombre, cartas });
+    return Response.json({ ...sesion, avatar: avatar.nombre, mazos });
   } catch (e) {
     const mensaje = e instanceof Error ? e.message : String(e);
     console.error("[videollamada] no se pudo abrir", mensaje);

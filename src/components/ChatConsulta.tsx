@@ -8,8 +8,9 @@ import { VideoSibila } from "./VideoSibila";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import { extraerError, limpiarMarcas } from "@/lib/lecturas/marcas";
-import { normalizarMarcas, sinEtiquetasVoz } from "@/lib/consulta-marcas";
+import { dorsoDe, imagenDeMarca, normalizarMarcas, sinEtiquetasVoz, type SistemaPiezas } from "@/lib/consulta-marcas";
 import { sonidos } from "@/lib/sonidos-consulta";
+import { reducirFoto } from "@/lib/foto-cliente";
 import type { Tarifa } from "@/lib/consulta-tarifas";
 
 export interface CartaChat {
@@ -42,9 +43,8 @@ interface Consulta {
   cartas: (CartaChat | null)[];
 }
 
-const MARCA = /«(CARTA|PRODUCTO|ELEGIR|FOTO):([a-z0-9-]{1,30})»/g;
+const MARCA = /«(CARTA|PRODUCTO|ELEGIR|FOTO|RUNA|LENORMAND|ESPANOLA):([a-z0-9-]{1,30})»/g;
 const AVATAR = "/marca/sibila/base.jpg";
-const DORSO = "/cartas/arcana/dorso.webp";
 /** Un instante de silencio (MP3) para desbloquear el audio con el primer toque en el celular. */
 const SILENCIO =
   "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq";
@@ -68,26 +68,6 @@ function cartasUsadas(mensajes: Mensaje[]) {
   return maximo;
 }
 
-/** Reduce la foto en el navegador (lado mayor 1600 px, JPEG) para que suba rápido. */
-async function reducirFoto(archivo: File): Promise<string> {
-  const url = URL.createObjectURL(archivo);
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, mal) => {
-      const i = new Image();
-      i.onload = () => ok(i);
-      i.onerror = mal;
-      i.src = url;
-    });
-    const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
-    const lienzo = document.createElement("canvas");
-    lienzo.width = Math.round(img.width * escala);
-    lienzo.height = Math.round(img.height * escala);
-    lienzo.getContext("2d")!.drawImage(img, 0, 0, lienzo.width, lienzo.height);
-    return lienzo.toDataURL("image/jpeg", 0.85);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 /**
  * Consulta privada con Sibila: chat cobrado por tiempo (15 o 30 minutos). Sibila abre la conversación y escribe como
@@ -150,7 +130,9 @@ export function ChatConsulta({
   // Lo que pide el último mensaje de Sibila: escoger cartas o mandar una foto.
   const ultimaSibila = [...mensajes].reverse().find((m) => m.rol === "sibila" && m.estado !== "escribiendo");
   const ultimoEsSibila = mensajes.at(-1)?.rol === "sibila";
-  const pideElegir = ultimoEsSibila && ultimaSibila ? Number(/«ELEGIR:(\d)»/.exec(ultimaSibila.texto)?.[1] ?? 0) : 0;
+  const marcaElegir = ultimoEsSibila && ultimaSibila ? /«ELEGIR:(?:(runas|lenormand|baraja)-)?(\d)»/.exec(ultimaSibila.texto) : null;
+  const pideElegir = Number(marcaElegir?.[2] ?? 0);
+  const sistemaElegir: SistemaPiezas = (marcaElegir?.[1] as SistemaPiezas | undefined) ?? "tarot";
   const temaFoto = [...mensajes].reverse().map((m) => (m.rol === "sibila" ? /«FOTO:([a-z]+)»/.exec(m.texto)?.[1] : undefined)).find(Boolean) ?? null;
   // Al aparecer la baraja boca abajo se oye cómo Sibila baraja.
   useEffect(() => {
@@ -373,7 +355,7 @@ export function ChatConsulta({
   }
 
   /** Envía un mensaje (texto, cartas escogidas o foto) y transmite la respuesta de Sibila. */
-  async function enviar(cuerpo: { mensaje?: string; elegidas?: number[]; foto?: { tema: string | null; base64: string } }, burbuja: Omit<Mensaje, "clave" | "rol">) {
+  async function enviar(cuerpo: { mensaje?: string; elegidas?: number[]; sistema?: SistemaPiezas; foto?: { tema: string | null; base64: string } }, burbuja: Omit<Mensaje, "clave" | "rol">) {
     if (!consulta || !activa || ocupado) return;
     audio.current?.pause();
     desbloquearAudio();
@@ -414,9 +396,10 @@ export function ChatConsulta({
   }
 
   function enviarEleccion() {
-    const elegidas = seleccion.map((i) => usadas + i + 1);
+    // Tarot: las cartas de la baraja de la consulta. Runas, Lenormand y baraja española: el servidor saca las piezas.
+    const elegidas = sistemaElegir === "tarot" ? seleccion.map((i) => usadas + i + 1) : seleccion.map((_, i) => i + 1);
     setSeleccion([]);
-    void enviar({ mensaje: tx.eleccion, elegidas }, { texto: tx.eleccion });
+    void enviar({ mensaje: tx.eleccion, elegidas, sistema: sistemaElegir }, { texto: tx.eleccion });
   }
 
   async function elegirFoto(archivo: File | undefined) {
@@ -452,6 +435,14 @@ export function ChatConsulta({
                 </span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
               </Link>,
+            );
+          }
+        } else if (c[1] === "RUNA" || c[1] === "LENORMAND" || c[1] === "ESPANOLA") {
+          const imagen = imagenDeMarca(c[1], c[2]);
+          if (imagen) {
+            partes.push(
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={`r${c.index}`} src={imagen} alt="" className={`my-1 animate-[aparecer_0.6s_ease-out] rounded-lg shadow-lg ${c[1] === "RUNA" ? "w-20" : "w-24 border border-oro/40"}`} />,
             );
           }
         } else if (c[1] === "CARTA") {
@@ -501,7 +492,8 @@ export function ChatConsulta({
     </div>
   );
 
-  const libres = consulta ? Math.max(0, consulta.cartas.length - usadas) : 0;
+  // Las runas, Lenormand y la baraja española siempre ofrecen 12 piezas boca abajo; el tarot, las que quedan en la baraja.
+  const libres = consulta ? (sistemaElegir === "tarot" ? Math.max(0, consulta.cartas.length - usadas) : 12) : 0;
   // Sibila «habla» en pantalla mientras escribe y mientras su respuesta va apareciendo.
   // Habla en pantalla solo cuando suena su voz (con su volumen real); mientras escribe, respira y parpadea.
   const nivelSibila = suena ? (medidor.current ? nivelVoz : 0.6) : 0;
@@ -581,7 +573,7 @@ export function ChatConsulta({
                     aria-pressed={marcada}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={DORSO} alt="" className={`w-full rounded-md border ${marcada ? "border-oro" : "border-borde"}`} />
+                    <img src={dorsoDe(sistemaElegir, i)} alt="" className={`w-full rounded-md ${sistemaElegir === "runas" ? "" : "border"} ${marcada ? "border-oro" : "border-borde"}`} />
                   </button>
                 );
               })}
