@@ -4,6 +4,7 @@ import type { Database } from "@/types/database";
 import { cuentaInstagram, publicarReel } from "./instagram";
 import { publicarVideoFacebook, paginaIdiomaConfigurada } from "./facebook";
 import { privacidadYoutube, subirDesdePanel, youtubeConectado } from "./youtube";
+import { BUCKET } from "./reel";
 
 /**
  * Videos hechos aparte (series, reels, «2027 por signo»…) programados por red e idioma (tabla videos_programados).
@@ -28,6 +29,25 @@ export async function adjuntarVideo(admin: Admin, archivo: string, url: string) 
   return data?.length ?? 0;
 }
 
+/**
+ * Un video servido desde el propio sitio (miarcana.com/videos/…, en public/) se copia una vez al bucket de redes:
+ * YouTube y TikTok solo suben videos del almacenamiento de Arcana. Deja la nueva URL en todas las filas que lo usan.
+ */
+async function alBucket(admin: Admin, f: VideoProgramado): Promise<string> {
+  const video = f.video ?? "";
+  if (!/^https:\/\/(www\.)?miarcana\.com\/videos\/[\w./-]+\.mp4$/i.test(video) || video.includes("..")) return video;
+  const res = await fetch(video, { cache: "no-store" });
+  if (!res.ok) throw new Error(`No se pudo leer el video del sitio (${res.status}).`);
+  const archivo = Buffer.from(await res.arrayBuffer());
+  const nombre = (video.split("/").pop() ?? "video.mp4").replace(/[^\w.-]/g, "-");
+  const ruta = `programados/${Date.now()}-${nombre}`;
+  const { error } = await admin.storage.from(BUCKET).upload(ruta, archivo, { contentType: "video/mp4", upsert: true, cacheControl: "86400" });
+  if (error) throw new Error(`No se pudo copiar el video al almacenamiento: ${error.message}`);
+  const url = admin.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+  await admin.from("videos_programados").update({ video: url }).eq("video", video).in("estado", ["lista", "publicando", "error"]);
+  return url;
+}
+
 async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
   const { data: tomada } = await admin
     .from("videos_programados")
@@ -50,7 +70,7 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
     } else if (f.red === "youtube") {
       if (!(await youtubeConectado(admin))) throw new Error("YouTube no está conectado");
       const titulo = (f.titulo ?? f.texto.split("\n")[0]).trim();
-      referencia = await subirDesdePanel(admin, f.video, { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
+      referencia = await subirDesdePanel(admin, await alBucket(admin, f), { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
     } else {
       if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma === "hi" ? "hi" : "ar")) throw new Error(`no hay página de Facebook para ${f.idioma}`);
       referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : f.idioma);
