@@ -8,6 +8,8 @@
  * - golfo (Emiratos, Arabia Saudita, Kuwait, Catar, Baréin, Omán): chat 15 min ≈ US$4,99; voz 15 min ≈ US$7,99.
  * - arabe (Irak, Egipto, Marruecos y el resto del mundo árabe): una pregunta suelta ≈ US$0,99; voz 10 min ≈ US$2,99.
  * - india: chat 15 min ≈ ₹149; voz 10 min ≈ ₹219 (sin chat de 5 min: con ₹49 la comisión del pago se lo comería).
+ * - videollamada (avatar de LiveAvatar, todavía sin lanzar): 15 min ≈ US$8,99 en todos los países, sin minutos gratis;
+ *   piso de US$0,30/min (cuesta ≈ US$0,18/min). Está en la tabla consulta_tarifas (migración 0104), modo «video».
  */
 export type Mercado = "general" | "golfo" | "arabe" | "india";
 

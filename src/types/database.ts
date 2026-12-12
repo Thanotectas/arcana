@@ -118,7 +118,7 @@ type ConsultaRow = {
   creditos_usados: number;
   gratis: boolean;
   cartas: Json;
-  modo: "chat" | "voz";
+  modo: "chat" | "voz" | "video";
   /** «Pregunta suelta»: cuántos mensajes puede mandar la persona; null = por tiempo. */
   preguntas_max: number | null;
   mercado: string | null;
