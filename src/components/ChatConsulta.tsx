@@ -117,11 +117,12 @@ export function ChatConsulta({
   const { t } = useT();
   const tx = t.consulta;
   const [consulta, setConsulta] = useState<Consulta | null>(inicial);
-  const [voz, setVoz] = useState(true);
+  // La voz del chat empieza apagada (cuida los créditos de ElevenLabs); quien la active la conserva.
+  const [voz, setVoz] = useState(false);
   const [suena, setSuena] = useState(false);
   const [nivelVoz, setNivelVoz] = useState(0);
   const medidor = useRef<AnalyserNode | null>(null);
-  const vozActiva = useRef(true);
+  const vozActiva = useRef(false);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [mensajes, setMensajes] = useState<Mensaje[]>(() => mensajesIniciales.map((m, i) => ({ clave: `i${i}`, ...m, texto: sinEtiquetasVoz(normalizarMarcas(m.texto)) })));
   const [texto, setTexto] = useState("");
@@ -306,12 +307,12 @@ export function ChatConsulta({
   }
 
   useEffect(() => {
-    // La preferencia de voz de la persona (si la silenció antes, sigue en silencio).
+    // La preferencia de voz de la persona (si la activó antes, sigue activa).
     const espera = setTimeout(() => {
       try {
-        if (localStorage.getItem("arcana_consulta_voz") === "0") {
-          vozActiva.current = false;
-          setVoz(false);
+        if (localStorage.getItem("arcana_consulta_voz") === "1") {
+          vozActiva.current = true;
+          setVoz(true);
         }
       } catch {
         /* sin almacenamiento */
