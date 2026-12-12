@@ -1000,11 +1000,11 @@ export type Database = {
         Returns: boolean;
       };
       iniciar_consulta: {
-        Args: { p_idioma: string };
+        Args: { p_idioma: string; p_minutos?: number };
         Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
       };
       extender_consulta: {
-        Args: { p_consulta: string };
+        Args: { p_consulta: string; p_minutos?: number };
         Returns: string | null;
       };
       crear_pregunta: {

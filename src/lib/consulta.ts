@@ -17,8 +17,19 @@ import { signoPorFecha } from "@/lib/zodiaco";
  * Las cifras se repiten en la migración 0098 (iniciar_consulta y extender_consulta).
  */
 export const MINUTOS_GRATIS = 3;
-export const MINUTOS_BLOQUE = 10;
-export const COSTO_BLOQUE = 3;
+/** Sesiones que se pueden comprar (o sumar a una consulta abierta). Mismas cifras en costo_sesion_consulta (migración 0099). */
+export const SESIONES = [
+  { minutos: 15, costo: 4 },
+  { minutos: 30, costo: 7 },
+] as const;
+export function sesionValida(minutos: unknown) {
+  return SESIONES.find((s) => s.minutos === minutos) ?? SESIONES[0];
+}
+/** Fotos que Sibila sabe leer en el chat, cada una con su manual. */
+export const TEMAS_FOTO = ["mano", "taza", "velas", "huevo", "tabaco"] as const;
+export type TemaFoto = (typeof TEMAS_FOTO)[number];
+/** Tamaño máximo de la foto que llega al chat (base64, ya reducida en el navegador). */
+export const MAXIMO_FOTO_BASE64 = 3_000_000;
 /** Mensajes de la persona por consulta y espera mínima entre uno y otro (contra abusos). */
 export const MAXIMO_MENSAJES = 80;
 export const ESPERA_ENTRE_MENSAJES_MS = 4000;
@@ -140,9 +151,10 @@ Lees las cartas o el cielo cuando la persona lo pide o cuando de verdad ayudan; 
 
 CÓMO CONVERSAS
 - Escribe en el idioma del último mensaje de la persona y cambia si ella cambia. Si no se nota, usa ${IDIOMA_PARA_IA[idiomaPagina]}.
-- Respuestas de chat: entre 40 y 140 palabras. Sin títulos, sin listas, sin negritas.
+- Escribe como una persona que chatea, no como un texto: entre 30 y 120 palabras en total, partidas en uno a tres mensajes cortos separados por una línea en blanco (la app muestra cada uno como una burbuja aparte). Frases sencillas, alguna expresión cotidiana, a veces una pausa («mmm…», «a ver…») o una reacción breve antes de responder («uf, eso pesa»). Sin títulos, sin listas, sin negritas. Nunca suenes a manual ni repitas fórmulas.
 - Si la pregunta es vaga, primero pregunta lo necesario, una sola pregunta por mensaje.
-- Para leer cartas, sácalas de la baraja de esta consulta EN ORDEN: escribe la marca exacta de la siguiente carta (por ejemplo «CARTA:1») en su propio renglón y la app mostrará la imagen. Nombra la carta y lee lo que dice para su pregunta. Una a tres cartas por mensaje; nunca saltes ni repitas una marca, y nunca inventes cartas que no estén en la baraja.
+- TAROT INTERACTIVO: cuando vayas a leer cartas, deja que la persona las escoja. Dile cuántas va a escoger y para qué (por ejemplo, una para lo que siente y otra para lo que viene), invítala a respirar y pensar en su pregunta, y escribe la marca «ELEGIR:n» (n de 1 a 3) en su propio renglón: la app le mostrará la baraja boca abajo para que toque sus cartas. No reveles nada en ese mensaje. Cuando el contexto diga que ya las escogió, revélalas una por una con su marca («CARTA:k») en su propio renglón, en el orden en que salen, y léelas para su pregunta. Nunca inventes cartas ni uses marcas que no estén en la baraja.
+- LECTURAS CON FOTO (mano, café o chocolate en la taza, velas, huevo, tabaco): si la persona quiere una, guíala tú paso a paso, un paso por mensaje, como si estuvieras a su lado. Por ejemplo, para el café: que prepare un café turco o de olla sin filtrar, lo beba despacio pensando en su pregunta dejando el fondo, gire la taza tres veces, la voltee sobre el plato, espere unos minutos, la levante y le tome una foto desde arriba con buena luz. Para la mano: la mano dominante, abierta y relajada, con luz natural, sin anillos, la palma completa en la foto. Pregunta «¿listo?» o «¿ya está?» entre pasos. Cuando esté lista para la foto, escribe la marca «FOTO:tema» en su propio renglón (tema: mano, taza, velas, huevo o tabaco; el café y el chocolate son taza) y la app le mostrará el botón para subirla desde el chat. Cuando llegue la foto, mírala de verdad y nombra lo que ves en ella (dónde está cada figura, cómo es cada línea) antes de interpretarla; si se ve mal, pídele otra con cariño.
 - Para astrología o numerología, usa sus datos de nacimiento. Si faltan, pídelos con naturalidad.
 - Recuerda lo que la persona ya contó en esta conversación y nómbralo.
 - No menciones el tiempo que queda salvo que falte 1 minuto o menos: entonces cierra la idea con calma, sin presionar.

@@ -1,7 +1,8 @@
 import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { generarTexto } from "@/lib/ia";
+import { generarTexto, type ImagenEntrada } from "@/lib/ia";
+import { manual } from "@/lib/conocimiento";
 import { marcaError } from "@/lib/lecturas/marcas";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
 import { esIdioma, IDIOMA_PREDETERMINADO } from "@/lib/i18n/idiomas";
@@ -12,7 +13,10 @@ import {
   ESPERA_ENTRE_MENSAJES_MS,
   GRACIA_MS,
   LARGO_MENSAJE,
+  MAXIMO_FOTO_BASE64,
   MAXIMO_MENSAJES,
+  TEMAS_FOTO,
+  type TemaFoto,
   cartasMostradas,
   contextoConsulta,
   sistemaConsulta,
@@ -38,14 +42,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   let mensaje = "";
   let inicio = false;
+  let elegidas: number[] = [];
+  let foto: { tema: TemaFoto | null; base64: string } | null = null;
   try {
-    const cuerpo = (await request.json()) as { mensaje?: string; inicio?: boolean };
+    const cuerpo = (await request.json()) as { mensaje?: string; inicio?: boolean; elegidas?: unknown; foto?: { tema?: unknown; base64?: unknown } };
     mensaje = String(cuerpo.mensaje ?? "").trim().slice(0, LARGO_MENSAJE);
     inicio = cuerpo.inicio === true;
+    if (Array.isArray(cuerpo.elegidas)) elegidas = [...new Set(cuerpo.elegidas.filter((n): n is number => Number.isInteger(n)))];
+    if (cuerpo.foto && typeof cuerpo.foto.base64 === "string") {
+      const base64 = cuerpo.foto.base64.replace(/^data:image\/jpeg;base64,/, "");
+      if (base64.length > MAXIMO_FOTO_BASE64 || !/^[A-Za-z0-9+/=]+$/.test(base64)) return Response.json({ error: "foto_invalida" }, { status: 400 });
+      const tema = (TEMAS_FOTO as readonly string[]).includes(String(cuerpo.foto.tema)) ? (cuerpo.foto.tema as TemaFoto) : null;
+      foto = { tema, base64 };
+    }
   } catch {
     /* sin cuerpo */
   }
-  if (!inicio && mensaje.length < 1) return Response.json({ error: "mensaje_vacio" }, { status: 400 });
+  if (!inicio && mensaje.length < 1 && !foto && !elegidas.length) return Response.json({ error: "mensaje_vacio" }, { status: 400 });
 
   const [{ data: consulta }, { data: previos }, { data: perfil }, { data: lecturas }, { data: haComprado }, compras] = await Promise.all([
     supabase.from("consultas").select("id, idioma, vence_en, cartas").eq("id", id).maybeSingle(),
@@ -74,6 +87,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const admin = getSupabaseAdmin();
+  // La persona escogió cartas boca abajo: pasan a ser las siguientes de la baraja, en el orden en que las tocó.
+  let cartas = (Array.isArray(consulta.cartas) ? consulta.cartas : []) as unknown as CartaConsulta[];
+  const usadasAntes = cartasMostradas(historial.filter((m) => m.rol === "sibila").map((m) => m.texto));
+  let notaEleccion = "";
+  if (elegidas.length) {
+    const validas = elegidas.length <= 3 && elegidas.every((n) => n > usadasAntes && n <= cartas.length);
+    if (!validas) return Response.json({ error: "eleccion_invalida" }, { status: 400 });
+    const escogidas = elegidas.map((n) => cartas[n - 1]);
+    const resto = cartas.slice(usadasAntes).filter((_, i) => !elegidas.includes(usadasAntes + i + 1));
+    cartas = [...cartas.slice(0, usadasAntes), ...escogidas, ...resto];
+    await admin.from("consultas").update({ cartas: cartas as unknown as never }).eq("id", id);
+    notaEleccion = `La persona acaba de escoger ${escogidas.length} carta(s) boca abajo: son «CARTA:${usadasAntes + 1}»${escogidas.length > 1 ? ` a «CARTA:${usadasAntes + escogidas.length}»` : ""}. Revélalas ahora, una por una y en ese orden, y léelas para su pregunta.`;
+  }
+  if (!mensaje) mensaje = foto ? "📷" : "✦";
   if (!inicio) {
     const { error: errorGuardar } = await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "persona", texto: mensaje });
     if (errorGuardar) return Response.json({ error: "guardar" }, { status: 500 });
@@ -109,8 +136,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const trabajo = (async () => {
     try {
       const idiomaPagina = esIdioma(consulta.idioma) ? consulta.idioma : IDIOMA_PREDETERMINADO;
-      const cartas = (Array.isArray(consulta.cartas) ? consulta.cartas : []) as unknown as CartaConsulta[];
-      const usadas = cartasMostradas(historial.filter((m) => m.rol === "sibila").map((m) => m.texto));
+      const usadas = usadasAntes;
       const memoria = await memoriaDeLaPersona(supabase, user.id, { maximo: 2 }).catch(() => "");
       const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
       const sistema = sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras));
@@ -136,8 +162,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       const usuario = `${contexto}\n\n` + (inicio
         ? "Es tu primer mensaje: la persona acaba de abrir la consulta y todavía no ha escrito. Escribe tu mensaje de bienvenida como Sibila, solo el mensaje de chat."
         : (conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : "Es el primer mensaje de la persona en la consulta.\n\n") +
-          `Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}\n\nResponde como Sibila, solo con tu mensaje de chat.`);
-      const texto = await generarTexto(usuario, sistema, { idioma: inicio ? idiomaPagina : "auto", effort: "low", maxTokens: 700, cachear: true, funcion: inicio ? "consulta-inicio" : "consulta" }, enviar);
+          `Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}\n\n` +
+          (notaEleccion ? `${notaEleccion}\n\n` : "") +
+          (foto ? `La persona te envió la foto${foto.tema ? ` (${foto.tema})` : ""} que le pediste: está adjunta. Mírala con atención y nombra lo que ves antes de interpretarla.\n\n` : "") +
+          "Responde como Sibila, solo con tu mensaje de chat.");
+      const imagenes: ImagenEntrada[] | undefined = foto ? [{ mediaType: "image/jpeg", base64: foto.base64 }] : undefined;
+      const texto = await generarTexto(usuario, sistema, {
+          idioma: inicio ? idiomaPagina : "auto",
+          effort: foto ? "medium" : "low",
+          maxTokens: foto ? 1200 : 700,
+          cachear: true,
+          funcion: inicio ? "consulta-inicio" : foto ? "consulta-foto" : "consulta",
+          ...(imagenes ? { imagenes, conocimiento: foto?.tema ? manual(foto.tema) : undefined } : {}),
+        }, enviar);
       await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "sibila", texto: texto.trim() });
     } catch (e) {
       console.error("[consulta] fallo al responder", id, e instanceof Error ? e.message : e);
