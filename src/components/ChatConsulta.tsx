@@ -167,7 +167,7 @@ export function ChatConsulta({
     }
     const error = extraerError(acumulado);
     setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, estado: error ? "error" : undefined, hora: horaActual() } : m)));
-    if (!error) void decir(id);
+    if (!error) decir(id);
   }
 
   /**
@@ -182,23 +182,14 @@ export function ChatConsulta({
     void a.play().catch(() => {});
   }
 
-  async function decir(id: string) {
+  function decir(id: string) {
     if (!vozActiva.current) return;
-    try {
-      const res = await fetch(`/api/consulta/${id}/escuchar`, { method: "POST" });
-      if (!res.ok || res.status === 204) return;
-      const url = URL.createObjectURL(await res.blob());
-      const a = audio.current ?? (audio.current = new Audio());
-      a.onplay = () => setSuena(true);
-      a.onended = a.onpause = () => {
-        setSuena(false);
-        URL.revokeObjectURL(url);
-      };
-      a.src = url;
-      if (vozActiva.current) await a.play();
-    } catch {
-      setSuena(false);
-    }
+    // El audio se transmite mientras ElevenLabs lo genera: empieza a sonar en cuanto llegan los primeros trozos.
+    const a = audio.current ?? (audio.current = new Audio());
+    a.onplaying = () => setSuena(true);
+    a.onended = a.onpause = a.onerror = () => setSuena(false);
+    a.src = `/api/consulta/${id}/escuchar?t=${Date.now()}`;
+    void a.play().catch(() => setSuena(false));
   }
 
   function alternarVoz() {
@@ -305,8 +296,8 @@ export function ChatConsulta({
   /** Envía un mensaje (texto, cartas escogidas o foto) y transmite la respuesta de Sibila. */
   async function enviar(cuerpo: { mensaje?: string; elegidas?: number[]; foto?: { tema: string | null; base64: string } }, burbuja: Omit<Mensaje, "clave" | "rol">) {
     if (!consulta || !activa || ocupado) return;
-    desbloquearAudio();
     audio.current?.pause();
+    desbloquearAudio();
     setOcupado(true);
     setAviso(null);
     const clave = `m${Date.now()}`;
@@ -371,7 +362,8 @@ export function ChatConsulta({
         const antes = bloque.slice(desde, c.index).trim();
         if (antes) partes.push(<p key={`t${desde}`} className="whitespace-pre-line">{antes}</p>);
         if (c[1] === "PRODUCTO") {
-          const p = porClave.get(c[2]);
+          // Mientras corre la consulta pagada, Sibila lee todo aquí: los botones a otras lecturas solo al final.
+          const p = activa && restante > 90_000 ? undefined : porClave.get(c[2]);
           if (p) {
             partes.push(
               <Link key={`p${c.index}`} href={p.href} target="_blank" className="my-1 flex items-center justify-between gap-3 rounded-xl border border-oro/40 bg-oro/10 px-4 py-3 font-display text-oro-suave hover:bg-oro/20">

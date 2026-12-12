@@ -112,5 +112,7 @@ export async function POST(request: Request) {
       saludo: saludo.trim() || (nombre ? `${nombre}, hola, soy Sibila. Cuéntame, ¿qué te trae hoy?` : "Hola, soy Sibila. Cuéntame, ¿qué te trae hoy?"),
     },
     idioma,
+    // La voz de los videos de Sibila (si está configurada), para que la llamada suene igual que en redes.
+    voz: (process.env.ELEVENLABS_VOICE_ID ?? "").trim() || null,
   });
 }

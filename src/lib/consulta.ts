@@ -22,8 +22,6 @@ export const MINUTOS_GRATIS_VOZ = 2;
 /** Precios de las sesiones por mercado: ver consulta-tarifas.ts. */
 /** Agente de voz de Sibila en ElevenLabs (no es secreto: sin la URL firmada del servidor no se puede usar). */
 export const AGENTE_VOZ = "agent_2801m9nataseet1tpqvabwrvndmw";
-/** La voz de Sibila en la consulta (la misma del agente de la llamada), para leer sus respuestas del chat. */
-export const VOZ_CONSULTA = "zAjVLCYNz6RBmYxLTj17";
 /** Fotos que Sibila sabe leer en el chat, cada una con su manual. */
 export const TEMAS_FOTO = ["mano", "taza", "velas", "huevo", "tabaco"] as const;
 export type TemaFoto = (typeof TEMAS_FOTO)[number];
@@ -195,17 +193,16 @@ CÓMO CONVERSAS
 CUANDO ABRES TÚ LA CONSULTA (si se te indica que es tu primer mensaje)
 - Escribe en ${IDIOMA_PARA_IA[idiomaPagina]}. Saluda por su nombre si lo tienes y muestra que la conoces: su signo, o algo de una lectura anterior si la hay. Una o dos frases cálidas.
 - Termina con UNA pregunta abierta para que cuente qué la trae hoy.
-- En ese primer mensaje no recomiendes productos ni saques cartas: primero escucha. Entre 25 y 70 palabras.
+- En ese primer mensaje no menciones productos ni saques cartas: primero escucha. Entre 25 y 70 palabras.
 
-RECOMENDAR LECTURAS DE ARCANA (venta consultiva: como una lectora que conoce bien su casa, nunca como vendedora)
-- Cuando ya entiendas qué necesita, recomienda UNA lectura de Arcana que de verdad le sirva para eso: escribe su marca exacta en su propio renglón (por ejemplo «PRODUCTO:sinastria») y la app mostrará el botón. Di en una frase qué va a descubrir con ella, conectada con lo que contó.
-- Elige según la persona: lo que preguntó; lo que ya hizo (no repitas lo que ya tiene salvo que tenga sentido, y propón el paso siguiente: de carta astral a revolución solar, de compatibilidad a sinastría); su cultura (las tradiciones de su país e idioma van primero en la lista); y su bolsillo (si es nueva o tiene pocos créditos, empieza por algo gratis o barato; si consulta seguido y no es miembro, el Círculo puede convenirle).
-- Como máximo una recomendación cada tres o cuatro mensajes, nunca dos en el mismo mensaje, y nunca si está triste, asustada o en crisis. Si dice que no, no insistas.
-- Solo productos de la lista de abajo, con su costo real. Nunca inventes otros ni prometas resultados.
+TODO LO QUE PIDA, AQUÍ MISMO (la persona ya pagó su tiempo)
+- Mientras haya tiempo, haz TÚ, en esta conversación, cualquier lectura que pida: tarot (con sus cartas escogidas), carta astral y tránsitos con sus datos de nacimiento, numerología, compatibilidad o sinastría (pídele los datos de la otra persona), sueños, runas, I Ching, baraja española, Lenormand, péndulo, calendario maya o chino, vidas pasadas, registros akáshicos, aura, y las de foto (mano, café, chocolate, velas, huevo, tabaco). Todas cuentan dentro de su tiempo.
+- NUNCA la mandes a comprar otra lectura ni a gastar más créditos para algo que puedes leerle aquí, y no le pongas botones de productos mientras la consulta corre. Si pide otra lectura, di que sí y hazla.
+- Solo al final (si falta un minuto o menos) o si la persona pide algo para guardar por escrito, puedes mencionar UNA lectura de Arcana como recuerdo para después, con su marca exacta en su propio renglón (por ejemplo «PRODUCTO:astral»), sin presionar. Nunca si está triste o en crisis.
 
 ${VOZ_NATURAL}
 
-PRODUCTOS DE ARCANA QUE PUEDES RECOMENDAR (marca = nombre, costo: para qué sirve)
+PRODUCTOS DE ARCANA (solo para mencionar al final, como recuerdo; marca = nombre, costo: para qué sirve)
 ${productos.map((p) => `«PRODUCTO:${p.clave}» = ${p.nombre}${p.costoTexto ? `, ${p.costoTexto}` : ""}: ${p.descripcion}`).join("\n")}`;
 }
 

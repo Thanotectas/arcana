@@ -156,7 +156,7 @@ function LlamadaSibilaInterna({
       const res = await fetch("/api/consulta/voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos }) });
       if (res.status === 402) return setAviso("sin_creditos");
       if (!res.ok) return setAviso(res.status === 503 || res.status === 502 ? "voz" : "fallo");
-      const d = (await res.json()) as { id: string; venceEn: string; signedUrl: string; cartas: (CartaVoz | null)[]; variables: Record<string, string>; idioma: string };
+      const d = (await res.json()) as { id: string; venceEn: string; signedUrl: string; cartas: (CartaVoz | null)[]; variables: Record<string, string>; idioma: string; voz: string | null };
       const nueva = { id: d.id, venceEn: d.venceEn, cartas: d.cartas };
       setLlamada(nueva);
       llamadaRef.current = nueva;
@@ -167,7 +167,11 @@ function LlamadaSibilaInterna({
       conversacion.startSession({
         signedUrl: d.signedUrl,
         dynamicVariables: d.variables,
-        overrides: { agent: { language: d.idioma as never }, conversation: { maxDurationSeconds: segundos } },
+        overrides: {
+          agent: { language: d.idioma as never },
+          conversation: { maxDurationSeconds: segundos },
+          tts: { ...(d.voz ? { voiceId: d.voz } : {}), speed: 1.08 },
+        },
       });
     } catch {
       setAviso("fallo");

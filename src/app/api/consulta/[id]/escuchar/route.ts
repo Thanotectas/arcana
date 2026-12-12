@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
 import { normalizarMarcas } from "@/lib/consulta-marcas";
-import { VOZ_CONSULTA } from "@/lib/consulta";
 
 export const maxDuration = 30;
 
@@ -22,10 +21,11 @@ function paraDecir(texto: string) {
 }
 
 /**
- * La última respuesta de Sibila en esta consulta, leída con su voz (ElevenLabs). Solo lee lo que Sibila ya escribió
+ * La última respuesta de Sibila en esta consulta, leída con su voz (ElevenLabs) y transmitida mientras se genera,
+ * para que empiece a sonar enseguida (el navegador la usa como fuente de un <audio>). Solo lee lo que Sibila ya escribió
  * en la consulta de la persona (no acepta texto libre), así nadie puede usarla para generar audio cualquiera.
  */
-export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
   const {
@@ -33,7 +33,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   } = await supabase.auth.getUser();
   if (!user) return Response.json({ error: "no_autenticado" }, { status: 401 });
   const clave = (process.env.ELEVENLABS_API_KEY ?? "").trim();
-  if (!clave) return Response.json({ error: "sin_voz" }, { status: 503 });
+  // La misma voz y el mismo modelo de los videos y reels de Sibila (variables de Vercel).
+  const voz = (process.env.ELEVENLABS_VOICE_ID ?? "").trim();
+  const modelo = (process.env.ELEVENLABS_MODEL ?? "").trim() || "eleven_multilingual_v2";
+  if (!clave || !voz) return Response.json({ error: "sin_voz" }, { status: 503 });
 
   const [{ data: consulta }, { data: ultimo }] = await Promise.all([
     supabase.from("consultas").select("vence_en").eq("id", id).maybeSingle(),
@@ -44,13 +47,14 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const texto = paraDecir(ultimo.texto);
   if (!texto) return new Response(null, { status: 204 });
 
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOZ_CONSULTA}/stream?output_format=mp3_44100_64`, {
+  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voz)}/stream?output_format=mp3_44100_128`, {
     method: "POST",
     headers: { "xi-api-key": clave, "Content-Type": "application/json", Accept: "audio/mpeg" },
     body: JSON.stringify({
       text: texto,
-      model_id: "eleven_flash_v2_5",
-      voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.3, use_speaker_boost: true },
+      model_id: modelo,
+      // Los mismos ajustes de los reels, un poco más ágil para que suene a conversación.
+      voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true, speed: 1.1 },
     }),
   });
   if (!res.ok || !res.body) {
