@@ -29,6 +29,8 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
   const [estado, setEstado] = useState<"libre" | "conectando" | "en_llamada">("libre");
   const [error, setError] = useState("");
   const [subtitulo, setSubtitulo] = useState("");
+  const [mic, setMic] = useState<"activo" | "silenciado" | "bloqueado">("silenciado");
+  const [texto, setTexto] = useState("");
   const [registro, setRegistro] = useState<string[]>([]);
   const [cartas, setCartas] = useState<CartaVoz[]>([]);
   const [pedido, setPedido] = useState<{ id: string; n: number } | null>(null);
@@ -94,8 +96,12 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
     setError("");
     setEstado("conectando");
     try {
-      const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
-      flujo.getTracks().forEach((p) => p.stop());
+      try {
+        const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+        flujo.getTracks().forEach((p) => p.stop());
+      } catch {
+        anotar("sin permiso de micrófono: puedes escribirle a Sibila");
+      }
       const res = await fetch("/api/admin/videollamada", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ avatar }) });
       const d = (await res.json()) as { sesion?: string; url?: string; token?: string; cartas?: CartaVoz[]; detalle?: string; error?: string };
       if (!res.ok || !d.url || !d.token || !d.sesion) throw new Error(d.detalle ?? d.error ?? `HTTP ${res.status}`);
@@ -116,7 +122,13 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
       });
       room.on(RoomEvent.Disconnected, () => setEstado("libre"));
       await room.connect(d.url, d.token);
-      await room.localParticipant.setMicrophoneEnabled(true);
+      try {
+        await room.localParticipant.setMicrophoneEnabled(true);
+        setMic("activo");
+      } catch (e) {
+        setMic("bloqueado");
+        anotar(`micrófono no disponible: ${e instanceof Error ? e.message : String(e)}`);
+      }
       setInicio(Date.now());
       setAhora(Date.now());
       setEstado("en_llamada");
@@ -136,6 +148,30 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
     setPedido(null);
     setEstado("libre");
     if (s) await fetch("/api/admin/videollamada", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sesion: s }) }).catch(() => {});
+  }
+
+  async function alternarMic() {
+    const room = sala.current;
+    if (!room) return;
+    const encender = mic !== "activo";
+    try {
+      await room.localParticipant.setMicrophoneEnabled(encender);
+      setMic(encender ? "activo" : "silenciado");
+      anotar(encender ? "micrófono activo" : "micrófono silenciado");
+    } catch (e) {
+      setMic("bloqueado");
+      anotar(`micrófono no disponible: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  /** Escribirle a Sibila durante la videollamada: llega al agente como si se lo dijeran (user_message). */
+  function enviarTexto() {
+    const mensaje = texto.trim().slice(0, 600);
+    if (!mensaje || !sala.current) return;
+    const comando = { event_type: "elevenlabs_agent_command", elevenlabs_event_type: "user_message", data: { text: mensaje } };
+    void sala.current.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(comando)), { reliable: true, topic: "agent-control" });
+    anotar(`Tú (escrito): ${mensaje.slice(0, 100)}`);
+    setTexto("");
   }
 
   function confirmar() {
@@ -175,6 +211,29 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
         <audio ref={audio} autoPlay />
         {subtitulo && estado === "en_llamada" && <p className="absolute inset-x-3 bottom-3 rounded-lg bg-black/60 px-3 py-2 text-sm italic text-white">{subtitulo}</p>}
       </div>
+
+      {estado === "en_llamada" && (
+        <div className="tarjeta space-y-3 p-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" className={`boton ${mic === "activo" ? "boton-primario" : "boton-fantasma"}`} onClick={alternarMic}>
+              {mic === "activo" ? "🎙 Micrófono activo · silenciar" : "🎙 Activar micrófono"}
+            </button>
+            {mic === "bloqueado" && (
+              <span className="text-sm text-peligro">El navegador no dejó usar el micrófono: revisa el permiso en el candado de la barra de direcciones, o escríbele.</span>
+            )}
+          </div>
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              enviarTexto();
+            }}
+          >
+            <input className="campo flex-1" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escríbele a Sibila…" maxLength={600} />
+            <button type="submit" className="boton boton-primario" disabled={!texto.trim()}>Enviar</button>
+          </form>
+        </div>
+      )}
 
       {pedido && libres > 0 && (
         <div className="tarjeta space-y-3 p-3">
