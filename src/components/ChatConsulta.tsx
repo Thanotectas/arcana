@@ -456,7 +456,9 @@ export function ChatConsulta({
         )}
       </div>
 
-      <VideoSibila nivel={sibilaHablando ? 0.6 : 0} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className="mx-auto aspect-[4/3] w-full max-w-md sm:aspect-[16/9]">
+      {/* Sibila se queda a la vista mientras la persona baja por el chat. */}
+      <div className="sticky top-[4.25rem] z-10 -mx-3 bg-superficie/95 px-3 pb-2 pt-1 backdrop-blur sm:-mx-5 sm:px-5">
+      <VideoSibila nivel={sibilaHablando ? 0.6 : 0} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className="mx-auto aspect-[16/9] max-h-[34vh] w-full max-w-md">
         <button
           type="button"
           onClick={alternarVoz}
@@ -467,6 +469,7 @@ export function ChatConsulta({
           {voz ? tx.vozSilenciar : tx.vozEscuchar}
         </button>
       </VideoSibila>
+      </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto">
         {!consulta && burbujasSibila({ clave: "saludo", rol: "sibila", texto: tx.saludo })}
