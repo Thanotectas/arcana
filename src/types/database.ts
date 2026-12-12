@@ -122,6 +122,9 @@ type ConsultaRow = {
   /** «Pregunta suelta»: cuántos mensajes puede mandar la persona; null = por tiempo. */
   preguntas_max: number | null;
   mercado: string | null;
+  /** Segundos que la persona guardó al terminar antes de tiempo (para retomarlos otro día). */
+  guardado_seg: number;
+  pausada_en: string | null;
   creado_en: string;
 };
 
@@ -553,8 +556,14 @@ export type Database = {
       };
       consultas: {
         Row: ConsultaRow;
-        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "modo" | "creado_en" | "preguntas_max" | "mercado">;
+        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "modo" | "creado_en" | "preguntas_max" | "mercado" | "guardado_seg" | "pausada_en">;
         Update: Partial<ConsultaRow>;
+        Relationships: [];
+      };
+      consulta_saldos: {
+        Row: { usuario_id: string; modo: "chat" | "voz" | "video"; segundos: number; actualizado_en: string };
+        Insert: { usuario_id: string; modo: "chat" | "voz" | "video"; segundos?: number; actualizado_en?: string };
+        Update: Partial<{ segundos: number; actualizado_en: string }>;
         Relationships: [];
       };
       ajustes: {
@@ -1011,6 +1020,18 @@ export type Database = {
       };
       iniciar_consulta: {
         Args: { p_usuario: string; p_idioma: string; p_minutos: number; p_modo: "chat" | "voz"; p_mercado: string; p_factor?: number };
+        Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
+      };
+      saldo_consulta: {
+        Args: { p_usuario: string; p_modo: "chat" | "voz" | "video" };
+        Returns: number;
+      };
+      pausar_consulta: {
+        Args: { p_usuario: string; p_consulta: string };
+        Returns: number;
+      };
+      retomar_consulta: {
+        Args: { p_usuario: string; p_idioma: string; p_modo: "chat" | "voz" };
         Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
       };
       extender_consulta: {

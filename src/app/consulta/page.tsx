@@ -16,9 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.consulta.titulo, description: t.consulta.intro };
 }
 
-/** ¿La consulta sigue abierta o terminó hace menos de una hora? (para sumar minutos sin perder el hilo). */
+/** ¿La consulta sigue abierta o terminó hace menos de 6 horas? (para sumar o retomar minutos sin perder el hilo). */
 function esReciente(venceEn: string) {
-  return new Date(venceEn).getTime() > Date.now() - 3_600_000;
+  return new Date(venceEn).getTime() > Date.now() - 6 * 3_600_000;
+}
+
+/** Fecha de hace n días (los minutos guardados duran 90). */
+function haceDias(n: number) {
+  return new Date(Date.now() - n * 86_400_000).toISOString();
 }
 
 /** Consulta privada con Sibila: chat o llamada de voz por tiempo, en el idioma de la persona. */
@@ -26,15 +31,18 @@ export default async function PaginaConsulta({ searchParams }: { searchParams: P
   const usuario = await requerirUsuario();
   const modo = (await searchParams).modo === "voz" ? "voz" : "chat";
   const supabase = await createClient();
-  const [perfil, t, idioma, compras, { data: ultima }, { count: gratisUsadas }, { mercado, factor }] = await Promise.all([
+  const [perfil, t, idioma, compras, { data: ultima }, { count: gratisUsadas }, { mercado, factor }, { data: saldo }] = await Promise.all([
     getPerfil(),
     getT(),
     getIdioma(),
     creditosVisibles(),
-    supabase.from("consultas").select("id, vence_en, cartas").eq("usuario_id", usuario.id).eq("modo", "chat").order("creado_en", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("consultas").select("id, vence_en, cartas, gratis, preguntas_max").eq("usuario_id", usuario.id).eq("modo", "chat").order("creado_en", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("consultas").select("id", { count: "exact", head: true }).eq("usuario_id", usuario.id).eq("modo", modo).eq("gratis", true),
     mercadoYFactor(),
+    // Minutos que guardó al terminar antes de tiempo (duran 90 días).
+    supabase.from("consulta_saldos").select("segundos").eq("usuario_id", usuario.id).eq("modo", modo).gt("actualizado_en", haceDias(90)).maybeSingle(),
   ]);
+  const guardados = saldo?.segundos ?? 0;
 
   const reciente = modo === "chat" && ultima && esReciente(ultima.vence_en) ? ultima : null;
   const { data: mensajes } = reciente
@@ -67,6 +75,7 @@ export default async function PaginaConsulta({ searchParams }: { searchParams: P
         <LlamadaSibila
           primeraGratis={(gratisUsadas ?? 0) === 0}
           minutosGratis={MINUTOS_GRATIS_VOZ}
+          guardados={guardados}
           sesiones={tarifasPara(mercado, "voz", factor)}
           creditos={creditos}
           compras={compras}
@@ -74,10 +83,11 @@ export default async function PaginaConsulta({ searchParams }: { searchParams: P
         />
       ) : (
         <ChatConsulta
-          inicial={reciente ? { id: reciente.id, venceEn: reciente.vence_en, cartas: cartas.map((c) => cartaParaMostrar(c, idioma)) } : null}
+          inicial={reciente ? { id: reciente.id, venceEn: reciente.vence_en, cartas: cartas.map((c) => cartaParaMostrar(c, idioma)), guardable: !reciente.gratis && reciente.preguntas_max === null } : null}
           mensajesIniciales={(mensajes ?? []).map((m) => ({ rol: m.rol, texto: m.texto }))}
           primeraGratis={(gratisUsadas ?? 0) === 0}
           minutosGratis={MINUTOS_GRATIS}
+          guardados={guardados}
           sesiones={tarifasPara(mercado, "chat", factor)}
           creditos={creditos}
           compras={compras}

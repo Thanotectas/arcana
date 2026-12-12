@@ -41,6 +41,8 @@ interface Consulta {
   id: string;
   venceEn: string;
   cartas: (CartaChat | null)[];
+  /** Pagada por tiempo: lo que sobre se puede guardar (no los minutos gratis ni la pregunta suelta). */
+  guardable?: boolean;
 }
 
 const MARCA = /«(CARTA|PRODUCTO|ELEGIR|FOTO|RUNA|LENORMAND|ESPANOLA):([a-z0-9-]{1,30})»/g;
@@ -80,6 +82,7 @@ export function ChatConsulta({
   mensajesIniciales,
   primeraGratis,
   minutosGratis,
+  guardados,
   sesiones,
   creditos,
   compras,
@@ -89,6 +92,8 @@ export function ChatConsulta({
   mensajesIniciales: { rol: "persona" | "sibila"; texto: string }[];
   primeraGratis: boolean;
   minutosGratis: number;
+  /** Segundos que guardó al terminar antes de tiempo en consultas anteriores. */
+  guardados: number;
   sesiones: readonly Tarifa[];
   creditos: number;
   compras: boolean;
@@ -109,6 +114,9 @@ export function ChatConsulta({
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<"sin_creditos" | "fallo" | "espera" | "foto" | null>(null);
   const [ahora, setAhora] = useState(() => Date.now());
+  const [guardado, setGuardado] = useState(guardados);
+  const [recienGuardado, setRecienGuardado] = useState(0);
+  const consultaRef = useRef<Consulta | null>(inicial);
   const [seleccion, setSeleccion] = useState<number[]>([]);
   const final = useRef<HTMLDivElement>(null);
   const selectorFoto = useRef<HTMLInputElement>(null);
@@ -122,6 +130,23 @@ export function ChatConsulta({
   useEffect(() => {
     final.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [mensajes]);
+
+  // Si cierra o deja la página con tiempo pagado, los minutos que quedan se guardan solos para otro día.
+  useEffect(() => {
+    consultaRef.current = consulta;
+  }, [consulta]);
+  useEffect(() => {
+    const guardar = () => {
+      const c = consultaRef.current;
+      if (!c?.guardable || new Date(c.venceEn).getTime() - Date.now() < 30_000) return;
+      navigator.sendBeacon?.(`/api/consulta/${c.id}/pausar`);
+    };
+    window.addEventListener("pagehide", guardar);
+    return () => {
+      window.removeEventListener("pagehide", guardar);
+      guardar();
+    };
+  }, []);
 
   const restante = consulta ? new Date(consulta.venceEn).getTime() - ahora : 0;
   const activa = Boolean(consulta) && restante > 0;
@@ -314,22 +339,44 @@ export function ChatConsulta({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function empezar(minutos: number) {
+  async function empezar(minutos: number, conGuardados = false) {
     desbloquearAudio();
     setOcupado(true);
     setAviso(null);
+    setRecienGuardado(0);
     try {
-      const res = await fetch("/api/consulta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos }) });
+      const res = await fetch("/api/consulta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos, guardados: conGuardados }) });
       if (res.status === 402) return setAviso("sin_creditos");
       if (!res.ok) return setAviso("fallo");
-      const d = (await res.json()) as { id: string; venceEn: string; cartas: (CartaChat | null)[] };
+      const d = (await res.json()) as { id: string; venceEn: string; gratis?: boolean; cartas: (CartaChat | null)[] };
+      if (conGuardados) setGuardado(0);
       const nueva = consulta?.id !== d.id;
       if (nueva) setMensajes([]);
-      setConsulta({ id: d.id, venceEn: d.venceEn, cartas: d.cartas });
+      const guardable = conGuardados || (!d.gratis && !sesiones.find((s) => s.minutos === minutos)?.preguntas);
+      setConsulta({ id: d.id, venceEn: d.venceEn, cartas: d.cartas, guardable });
       if (nueva) {
         abriendo.current = false;
         void abrir(d.id);
       }
+    } catch {
+      setAviso("fallo");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  /** Termina ahora y guarda los minutos que quedan para otro día. */
+  async function terminarYGuardar() {
+    if (!consulta) return;
+    setOcupado(true);
+    try {
+      const res = await fetch(`/api/consulta/${consulta.id}/pausar`, { method: "POST" });
+      if (!res.ok) return setAviso("fallo");
+      const d = (await res.json()) as { guardados?: number };
+      const total = d.guardados ?? 0;
+      if (total > guardado) setRecienGuardado(total - guardado);
+      setGuardado(total);
+      setConsulta({ ...consulta, venceEn: new Date().toISOString() });
     } catch {
       setAviso("fallo");
     } finally {
@@ -647,8 +694,23 @@ export function ChatConsulta({
             <Send className="h-5 w-5" aria-hidden />
           </button>
         </form>
-      ) : (
+      ) : null}
+      {activa && consulta?.guardable && restante > 60_000 && (
+        <button type="button" className="mx-auto block text-xs text-texto-suave underline hover:text-texto" onClick={terminarYGuardar} disabled={ocupado}>
+          {tx.guardarMinutos}
+        </button>
+      )}
+      {activa ? null : (
         <div className="space-y-3 text-center">
+          {recienGuardado >= 60 && <p className="text-sm text-oro-suave">{plantilla(tx.seGuardaron, { m: Math.floor(recienGuardado / 60) })}</p>}
+          {guardado >= 60 && (
+            <div className="space-y-2 rounded-xl border border-oro/30 bg-oro/5 p-3">
+              <p className="text-sm text-texto-suave">{plantilla(tx.guardados, { m: Math.floor(guardado / 60) })}</p>
+              <button type="button" className="boton boton-primario" onClick={() => empezar(sesiones[0].minutos, true)} disabled={ocupado}>
+                {plantilla(tx.seguirGuardados, { m: Math.floor(guardado / 60) })}
+              </button>
+            </div>
+          )}
           {!consulta && primeraGratis ? (
             <>
               <p className="text-sm text-texto-suave">{plantilla(tx.gratis, { n: minutosGratis })}</p>

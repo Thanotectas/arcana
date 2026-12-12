@@ -30,21 +30,27 @@ export async function POST(request: Request) {
 
   const idioma = await getIdioma();
   let minutos: unknown = 15;
+  let usarGuardados = false;
   try {
-    minutos = ((await request.json()) as { minutos?: unknown }).minutos;
+    const cuerpo = (await request.json()) as { minutos?: unknown; guardados?: unknown };
+    minutos = cuerpo.minutos;
+    usarGuardados = cuerpo.guardados === true;
   } catch {
     /* sin cuerpo: sesión corta */
   }
   const { mercado, factor } = await mercadoYFactor();
   const sesion = tarifaValida(mercado, "voz", minutos);
-  const { data, error } = await getSupabaseAdmin().rpc("iniciar_consulta", {
-    p_usuario: user.id,
-    p_idioma: idioma,
-    p_minutos: sesion.minutos,
-    p_modo: "voz",
-    p_mercado: mercado,
-    p_factor: factor,
-  });
+  // Con «guardados» abre la llamada con los minutos que la persona guardó (sin cobrar).
+  const { data, error } = usarGuardados
+    ? await getSupabaseAdmin().rpc("retomar_consulta", { p_usuario: user.id, p_idioma: idioma, p_modo: "voz" })
+    : await getSupabaseAdmin().rpc("iniciar_consulta", {
+        p_usuario: user.id,
+        p_idioma: idioma,
+        p_minutos: sesion.minutos,
+        p_modo: "voz",
+        p_mercado: mercado,
+        p_factor: factor,
+      });
   if (error) {
     console.error("[voz] no se pudo abrir", error.message);
     return Response.json({ error: "guardar" }, { status: 500 });

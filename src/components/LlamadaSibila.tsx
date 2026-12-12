@@ -55,6 +55,7 @@ export function LlamadaSibila(props: Parameters<typeof LlamadaSibilaInterna>[0])
 function LlamadaSibilaInterna({
   primeraGratis,
   minutosGratis,
+  guardados,
   sesiones,
   creditos,
   compras,
@@ -62,6 +63,8 @@ function LlamadaSibilaInterna({
 }: {
   primeraGratis: boolean;
   minutosGratis: number;
+  /** Segundos que guardó al colgar antes de tiempo en llamadas anteriores. */
+  guardados: number;
   sesiones: readonly Tarifa[];
   creditos: number;
   compras: boolean;
@@ -72,6 +75,9 @@ function LlamadaSibilaInterna({
   const [llamada, setLlamada] = useState<Llamada | null>(null);
   const [aviso, setAviso] = useState<"sin_creditos" | "fallo" | "microfono" | "voz" | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [guardado, setGuardado] = useState(guardados);
+  const guardadoRef = useRef(guardados);
+  const [recienGuardado, setRecienGuardado] = useState(0);
   const [ahora, setAhora] = useState(() => Date.now());
   const [pedido, setPedido] = useState<number>(0);
   const [sistema, setSistema] = useState<SistemaPiezas>("tarot");
@@ -123,6 +129,7 @@ function LlamadaSibilaInterna({
     },
     onDisconnect: () => {
       void guardarTranscripcion();
+      void guardarMinutos();
     },
     onError: () => setAviso("voz"),
   });
@@ -165,9 +172,27 @@ function LlamadaSibilaInterna({
     }).catch(() => {});
   }
 
-  async function llamar(minutos: number) {
+  // Colgó antes de tiempo: lo que quedaba se guarda para otro día (la base ignora los minutos gratis).
+  async function guardarMinutos() {
+    const actual = llamadaRef.current;
+    if (!actual || new Date(actual.venceEn).getTime() - Date.now() < 30_000) return;
+    const res = await fetch(`/api/consulta/${actual.id}/pausar`, { method: "POST", keepalive: true }).catch(() => null);
+    const d = res?.ok ? ((await res.json().catch(() => ({}))) as { guardados?: number }) : {};
+    const total = d.guardados ?? 0;
+    const antes = guardadoRef.current;
+    guardadoRef.current = total;
+    setGuardado(total);
+    if (total > antes) {
+      setRecienGuardado(total - antes);
+      setLlamada(null);
+      llamadaRef.current = null;
+    }
+  }
+
+  async function llamar(minutos: number, conGuardados = false) {
     setOcupado(true);
     setAviso(null);
+    setRecienGuardado(0);
     try {
       // El micrófono primero: sin permiso no se cobra nada.
       try {
@@ -176,11 +201,15 @@ function LlamadaSibilaInterna({
       } catch {
         return setAviso("microfono");
       }
-      const res = await fetch("/api/consulta/voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos }) });
+      const res = await fetch("/api/consulta/voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos, guardados: conGuardados }) });
       if (res.status === 402) return setAviso("sin_creditos");
       if (!res.ok) return setAviso(res.status === 503 || res.status === 502 ? "voz" : "fallo");
       const d = (await res.json()) as { id: string; venceEn: string; signedUrl: string; cartas: (CartaVoz | null)[]; mazos?: Record<string, CartaVoz[]>; variables: Record<string, string>; idioma: string; voz: string | null };
       setMazos(d.mazos ?? {});
+      if (conGuardados) {
+        setGuardado(0);
+        guardadoRef.current = 0;
+      }
       const nueva = { id: d.id, venceEn: d.venceEn, cartas: d.cartas };
       setLlamada(nueva);
       llamadaRef.current = nueva;
@@ -368,7 +397,18 @@ function LlamadaSibilaInterna({
         </p>
       )}
 
+      {recienGuardado >= 60 && !conectada && <p className="text-sm text-oro-suave">{plantilla(tx.seGuardaron, { m: Math.floor(recienGuardado / 60) })}</p>}
+
       <div className="mt-auto w-full space-y-3">
+        {!conectada && !(llamada && restante > 0) && guardado >= 60 && (
+          <div className="space-y-2 rounded-xl border border-oro/30 bg-oro/5 p-3">
+            <p className="text-sm text-texto-suave">{plantilla(tx.guardados, { m: Math.floor(guardado / 60) })}</p>
+            <button type="button" className="boton boton-primario" onClick={() => llamar(sesiones[0].minutos, true)} disabled={ocupado}>
+              <Phone className="h-5 w-5" aria-hidden />
+              {plantilla(tx.seguirGuardados, { m: Math.floor(guardado / 60) })}
+            </button>
+          </div>
+        )}
         {conectada ? (
           <div className="flex justify-center gap-3">
             <button type="button" className="boton boton-fantasma" onClick={() => conversacion.setMuted(!conversacion.isMuted)} aria-label={conversacion.isMuted ? tx.activarMic : tx.silenciar}>
