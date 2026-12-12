@@ -557,6 +557,12 @@ export type Database = {
         Update: Partial<ConsultaRow>;
         Relationships: [];
       };
+      ajustes: {
+        Row: { clave: string; valor: string; actualizado_en: string };
+        Insert: { clave: string; valor: string; actualizado_en?: string };
+        Update: Partial<{ clave: string; valor: string; actualizado_en: string }>;
+        Relationships: [];
+      };
       consultas_mensajes: {
         Row: ConsultaMensajeRow;
         Insert: Insertable<ConsultaMensajeRow, "id" | "creado_en">;
