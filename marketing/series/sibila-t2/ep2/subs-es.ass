@@ -1,0 +1,35 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter SemiBold,68,&H00FFFFFF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Dialogo,Inter SemiBold,68,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,5,2,2,80,80,430,1
+Style: Serie,Inter SemiBold,34,&H009AD9F1,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,6,0,1,3,1,8,80,80,150,1
+Style: Gancho,Cormorant Garamond SemiBold,76,&H00DFF6FF,&H00FFFFFF,&H00000000,&H96000000,0,0,0,0,100,100,0,0,1,4,3,8,90,90,215,1
+Style: Fin1,Inter SemiBold,40,&H009AD9F1,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,8,0,1,0,0,5,80,80,0,1
+Style: Fin2,Cormorant Garamond SemiBold,110,&H00DFF6FF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+Style: Fin3,Inter SemiBold,40,&H00FFDCE9,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:04.40,Serie,,0,0,0,,{\fad(200,300)}EL ALMANAQUE VIAJA · EPISODIO 2
+Dialogue: 0,0:00:00.00,0:00:04.40,Gancho,,0,0,0,,{\fad(200,300)}El segundo círculo:\Nla ciudad de las mil estrellas.
+Dialogue: 0,0:00:00.40,0:00:01.59,Sub,,0,0,0,,Samarcanda.
+Dialogue: 0,0:00:01.77,0:00:03.88,Sub,,0,0,0,,Un príncipe, Ulugh Beg,\Nconstruyó un observatorio…
+Dialogue: 0,0:00:03.94,0:00:09.93,Sub,,0,0,0,,tan grande que el arco del cielo\Nse hundía en la tierra.
+Dialogue: 0,0:00:10.60,0:00:14.74,Sub,,0,0,0,,Cada noche, él dictaba\Ny su alumno Ali escribía.
+Dialogue: 0,0:00:16.60,0:00:18.52,Sub,,0,0,0,,Mil dieciocho estrellas.
+Dialogue: 0,0:00:18.54,0:00:20.98,Sub,,0,0,0,,Las más exactas\Nde su tiempo.
+Dialogue: 0,0:00:24.80,0:00:28.15,Sub,,0,0,0,,Hasta que una noche\Nllegaron sus enemigos.
+Dialogue: 0,0:00:32.50,0:00:34.27,Sub,,0,0,0,,El observatorio cayó.
+Dialogue: 0,0:00:34.53,0:00:37.53,Sub,,0,0,0,,Pero Ali huyó\Ncon el catálogo bajo el brazo.
+Dialogue: 0,0:00:40.40,0:00:43.01,Dialogo,,0,0,0,,Y una copia de esas estrellas…
+Dialogue: 0,0:00:43.09,0:00:45.13,Dialogo,,0,0,0,,terminó escondida\Nen mi almanaque.
+Dialogue: 0,0:00:48.20,0:00:52.50,Fin1,,0,0,0,,{\pos(540,800)\fad(300,0)}PRÓXIMO EPISODIO
+Dialogue: 0,0:00:48.60,0:00:52.50,Fin2,,0,0,0,,{\pos(540,930)\fad(400,0)}Milán
+Dialogue: 0,0:00:49.20,0:00:52.50,Fin3,,0,0,0,,{\pos(540,1080)\fad(400,0)}Las cartas pintadas en oro ✦
+Dialogue: 0,0:00:49.20,0:00:52.50,Fin1,,0,0,0,,{\pos(540,1700)\fad(400,0)}ARCANA · miarcana.com
