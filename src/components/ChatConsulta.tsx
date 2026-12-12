@@ -118,6 +118,8 @@ export function ChatConsulta({
   const [consulta, setConsulta] = useState<Consulta | null>(inicial);
   const [voz, setVoz] = useState(true);
   const [suena, setSuena] = useState(false);
+  const [nivelVoz, setNivelVoz] = useState(0);
+  const medidor = useRef<AnalyserNode | null>(null);
   const vozActiva = useRef(true);
   const audio = useRef<HTMLAudioElement | null>(null);
   const [mensajes, setMensajes] = useState<Mensaje[]>(() => mensajesIniciales.map((m, i) => ({ clave: `i${i}`, ...m, texto: normalizarMarcas(m.texto) })));
@@ -152,22 +154,55 @@ export function ChatConsulta({
 
   /** Lee la respuesta que se transmite y la pinta en el mensaje de Sibila, después de una pausa natural. */
   async function leer(res: Response, clave: string, id: string) {
-    const inicio = Date.now();
     const lector = res.body!.getReader();
     const decodificador = new TextDecoder();
     let acumulado = "";
+    let terminado = false;
+    const lectura = (async () => {
+      for (;;) {
+        const { done, value } = await lector.read();
+        if (done) break;
+        acumulado += decodificador.decode(value, { stream: true });
+      }
+      terminado = true;
+    })();
+    // Como una persona en un chat: cada burbuja aparece cuando «termina de escribirla», con un tiempo que depende
+    // de su largo; mientras escribe la siguiente se ven los puntitos. La voz arranca apenas está la respuesta.
+    let mostradas = 0;
+    let desde = Date.now();
+    let hablo = false;
     for (;;) {
-      const { done, value } = await lector.read();
-      if (done) break;
-      acumulado += decodificador.decode(value, { stream: true });
-      const espera = PAUSA_LECTURA_MS - (Date.now() - inicio);
-      if (espera > 0) await new Promise((r) => setTimeout(r, espera));
-      const limpio = normalizarMarcas(limpiarMarcas(acumulado));
-      setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, texto: limpio } : m)));
+      const error = extraerError(acumulado);
+      if (error) break;
+      const partes = normalizarMarcas(limpiarMarcas(acumulado))
+        .split(/\n{2,}/)
+        .map((b) => b.trim())
+        .filter(Boolean);
+      if (terminado && !hablo) {
+        hablo = true;
+        decir(id);
+      }
+      const listas = terminado ? partes.length : Math.max(0, partes.length - 1);
+      if (mostradas < listas) {
+        const tecleo = Math.max(mostradas === 0 ? PAUSA_LECTURA_MS : 500, Math.min(3200, 450 + partes[mostradas].length * 26));
+        const falta = desde + tecleo - Date.now();
+        if (falta > 0) {
+          await new Promise((r) => setTimeout(r, Math.min(falta, 120)));
+          continue;
+        }
+        mostradas += 1;
+        desde = Date.now();
+        const texto = partes.slice(0, mostradas).join("\n\n");
+        const ultima = terminado && mostradas === partes.length;
+        setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, texto, estado: ultima ? undefined : "escribiendo", hora: ultima ? horaActual() : undefined } : m)));
+        continue;
+      }
+      if (terminado) break;
+      await new Promise((r) => setTimeout(r, 100));
     }
+    await lectura;
     const error = extraerError(acumulado);
     setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, estado: error ? "error" : undefined, hora: horaActual() } : m)));
-    if (!error) decir(id);
   }
 
   /**
@@ -180,7 +215,41 @@ export function ChatConsulta({
     a.dataset.listo = "1";
     a.src = SILENCIO;
     void a.play().catch(() => {});
+    // Medidor del volumen de su voz, para que la boca se mueva cuando de verdad suena (y pare en las pausas).
+    // Se crea con el toque de la persona; si el navegador no lo permite, la boca sigue el audio sin medirlo.
+    try {
+      const Contexto = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Contexto) return;
+      const ctx = new Contexto();
+      void ctx.resume();
+      const fuente = ctx.createMediaElementSource(a);
+      const analizador = ctx.createAnalyser();
+      analizador.fftSize = 512;
+      fuente.connect(analizador);
+      analizador.connect(ctx.destination);
+      medidor.current = analizador;
+    } catch {
+      medidor.current = null;
+    }
   }
+
+  // Mientras suena, lee el volumen unas 15 veces por segundo y se lo pasa al video.
+  useEffect(() => {
+    if (!suena) return;
+    const analizador = medidor.current;
+    if (!analizador) return;
+    const datos = new Uint8Array(analizador.fftSize);
+    const reloj = setInterval(() => {
+      analizador.getByteTimeDomainData(datos);
+      let suma = 0;
+      for (const d of datos) suma += ((d - 128) / 128) ** 2;
+      setNivelVoz(Math.min(1, Math.sqrt(suma / datos.length) * 4));
+    }, 66);
+    return () => {
+      clearInterval(reloj);
+      setNivelVoz(0);
+    };
+  }, [suena]);
 
   function decir(id: string) {
     if (!vozActiva.current) return;
@@ -424,7 +493,8 @@ export function ChatConsulta({
 
   const libres = consulta ? Math.max(0, consulta.cartas.length - usadas) : 0;
   // Sibila «habla» en pantalla mientras escribe y mientras su respuesta va apareciendo.
-  const sibilaHablando = suena || mensajes.some((m) => m.rol === "sibila" && m.estado === "escribiendo");
+  // Habla en pantalla solo cuando suena su voz (con su volumen real); mientras escribe, respira y parpadea.
+  const nivelSibila = suena ? (medidor.current ? nivelVoz : 0.6) : 0;
 
   return (
     <section className="tarjeta flex min-h-[70vh] flex-col gap-4 border-violeta/30 p-3 sm:p-5">
@@ -450,7 +520,7 @@ export function ChatConsulta({
 
       {/* Sibila se queda a la vista mientras la persona baja por el chat. */}
       <div className="sticky top-[4.25rem] z-10 -mx-3 bg-superficie/95 px-3 pb-2 pt-1 backdrop-blur sm:-mx-5 sm:px-5">
-      <VideoSibila nivel={sibilaHablando ? 0.6 : 0} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className="mx-auto aspect-[16/9] max-h-[34vh] w-full max-w-md">
+      <VideoSibila nivel={nivelSibila} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className="mx-auto aspect-[16/9] max-h-[34vh] w-full max-w-md">
         <button
           type="button"
           onClick={alternarVoz}
@@ -480,6 +550,7 @@ export function ChatConsulta({
           ) : (
             <div key={m.clave} className="space-y-1.5">
               {burbujasSibila(m)}
+              {m.estado === "escribiendo" && escribiendo}
               {m.hora && <p className="pl-10 text-[10px] text-texto-suave">{m.hora}</p>}
             </div>
           ),
