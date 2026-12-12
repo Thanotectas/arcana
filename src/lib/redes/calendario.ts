@@ -13,6 +13,8 @@ import { HEXAGRAMAS } from "@/lib/iching/hexagramas";
 import { ANIMALES } from "@/lib/chino";
 import { COLORES_AURA } from "@/lib/aura";
 import { fechaBogota } from "./carta-dia";
+import { bloqueVariedad, conVisualFuerte, filtrarCalidad, filtroActivo, recientes } from "./calidad";
+import { reglasPara } from "./reglas";
 
 /**
  * Agente de redes: calendario editorial semanal. Cada día de la semana tiene
@@ -372,10 +374,13 @@ const INSTRUCCION = `Tarea: redactar publicaciones para Instagram y Facebook de 
 - Tono: cercano, sereno, sin prometer resultados ni predicciones absolutas. Nada de salud, dinero garantizado ni miedo.
 - Escribe en español de Colombia neutro (tú, no vos ni usted).`;
 
-/** Pide a Sibila los textos de los encargos (una sola llamada). */
-export async function redactar(encargos: Encargo[]): Promise<Redaccion[]> {
+/**
+ * Pide a Sibila los textos de los encargos (una sola llamada). `indicacion` suma al pedido lo que ya salió (para no
+ * repetirse), las reglas de calidad y lo aprendido de las cifras (ver `calidad.ts` y `reglas.ts`).
+ */
+export async function redactar(encargos: Encargo[], indicacion = ""): Promise<Redaccion[]> {
   const entrada = encargos.map((e) => `- ${e.fecha} (${fechaLargaEs(e.fecha)}) · tipo ${e.tipo} · enlace ${e.enlace}\n  Contexto: ${e.contexto}`).join("\n");
-  const crudo = await generarTexto(`Publicaciones a redactar:\n${entrada}`, INSTRUCCION, { effort: "medium", maxTokens: 6000, nivel: "economico", idioma: "es" });
+  const crudo = await generarTexto(`Publicaciones a redactar:\n${entrada}${indicacion ? `\n\n${indicacion}` : ""}`, INSTRUCCION, { effort: "medium", maxTokens: 6000, nivel: "economico", idioma: "es" });
   const inicio = crudo.indexOf("[");
   const fin = crudo.lastIndexOf("]");
   const json = inicio >= 0 && fin > inicio ? crudo.slice(inicio, fin + 1) : crudo;
@@ -396,6 +401,8 @@ export interface ResultadoGeneracion {
   semana: string;
   creadas: number;
   omitidas: number;
+  /** Días que no salen porque no pasaron el filtro de calidad. */
+  descartadas?: { fecha: string; motivo: string }[];
 }
 
 /**
@@ -407,19 +414,33 @@ export async function generarSemana(admin: SupabaseClient<Database>, lunes: stri
   if (error) throw new Error(`publicaciones: ${error.message}`);
   // Un día ya cubierto no se vuelve a redactar aunque el calendario le asigne otro tipo.
   const ocupadas = new Set((existentes ?? []).map((e) => e.fecha));
-  const encargos = (await encargosSemana(lunes, admin)).filter((e) => e.fecha >= desde && !ocupadas.has(e.fecha));
+  const encargos = (await encargosSemana(lunes, admin)).filter((e) => e.fecha >= desde && !ocupadas.has(e.fecha)).map((e) => (filtroActivo() ? conVisualFuerte(e) : e));
   if (!encargos.length) return { semana: lunes, creadas: 0, omitidas: 7 };
 
-  const redacciones = await redactar(encargos);
+  // Lo ya publicado (para no repetirse), las reglas de calidad y lo aprendido de las cifras. Si algo de esto falla, se redacta como antes.
+  const anteriores = await recientes(admin, encargos[0].fecha).catch(() => [] as string[]);
+  const indicacion = bloqueVariedad(anteriores, await reglasPara("es"));
+  const redacciones = await redactar(encargos, indicacion);
+  const { aceptadas, descartadas } = await filtrarCalidad(encargos, redacciones, anteriores, (malos, extra) => redactar(malos, [indicacion, extra].filter(Boolean).join("\n\n")));
+  if (descartadas.length) console.warn("[redes calidad] días sin publicación por calidad:", descartadas);
   const filas: Insercion[] = [];
   for (const e of encargos) {
-    const r = redacciones.find((x) => x.fecha === e.fecha);
+    const r = aceptadas.find((x) => x.fecha === e.fecha);
     if (!r) continue;
     filas.push({ estado: autoAprobar() ? "aprobada" : "borrador", semana: lunes, fecha: e.fecha, tipo: e.tipo, etiqueta: e.etiqueta, titulo: r.titulo, extracto: r.extracto, texto: r.texto, simbolos: e.simbolos, carta: e.carta, enlace: e.enlace, pie: e.pie });
   }
+  // Mejor nada que algo pobre: si todo quedó por debajo de la nota, la semana queda vacía y se vuelve a intentar mañana.
+  if (!filas.length && descartadas.length) return { semana: lunes, creadas: 0, omitidas: 7, descartadas };
   if (!filas.length) throw new Error("Sibila no redactó ninguna publicación");
   // upsert por si dos corridas coinciden: la unicidad (fecha, tipo) protege.
   const { error: errorInsercion } = await admin.from("publicaciones_programadas").upsert(filas, { onConflict: "fecha,tipo", ignoreDuplicates: true });
   if (errorInsercion) throw new Error(`insertar: ${errorInsercion.message}`);
-  return { semana: lunes, creadas: filas.length, omitidas: 7 - filas.length };
+  // La nota va aparte: si la migración 0102 aún no está aplicada, solo este paso falla y las publicaciones quedan igual.
+  for (const r of aceptadas) {
+    const e = encargos.find((x) => x.fecha === r.fecha);
+    if (r.calidad == null || !e) continue;
+    const { error: errorNota } = await admin.from("publicaciones_programadas").update({ calidad: r.calidad, calidad_motivo: r.calidad_motivo }).eq("fecha", r.fecha).eq("tipo", e.tipo);
+    if (errorNota) break;
+  }
+  return { semana: lunes, creadas: filas.length, omitidas: 7 - filas.length, descartadas };
 }

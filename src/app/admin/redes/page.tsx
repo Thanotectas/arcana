@@ -438,7 +438,7 @@ export default async function PaginaAdminRedes({ searchParams }: { searchParams:
                   <tr key={m.id} className="border-t border-borde" title={m.detalle ?? undefined}>
                     <td className="py-2 pr-3 text-texto-suave">{m.fecha.slice(5)}</td>
                     <td className="py-2 pr-3">{m.tipo}{m.formato ? <span className="text-texto-suave"> · {m.formato}</span> : null}</td>
-                    <td className="py-2 pr-3">{m.red === "instagram" ? "IG" : "FB"}</td>
+                    <td className="py-2 pr-3">{m.red === "instagram" ? "IG" : m.red === "youtube" ? "YT" : "FB"}</td>
                     <td className="py-2 pr-3 text-right">{cifra(m.vistas)}</td>
                     <td className="py-2 pr-3 text-right">{cifra(m.me_gusta)}</td>
                     <td className="py-2 pr-3 text-right">{cifra(m.comentarios)}</td>
