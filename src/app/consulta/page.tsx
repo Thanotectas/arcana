@@ -3,7 +3,7 @@ import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { creditosVisibles } from "@/lib/plataforma";
-import { COSTO_BLOQUE, MINUTOS_BLOQUE, MINUTOS_GRATIS, cartaParaMostrar, type CartaConsulta } from "@/lib/consulta";
+import { COSTO_BLOQUE, MINUTOS_BLOQUE, MINUTOS_GRATIS, cartaParaMostrar, productosConsulta, type CartaConsulta } from "@/lib/consulta";
 import { ChatConsulta } from "@/components/ChatConsulta";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,6 +51,7 @@ export default async function PaginaConsulta() {
         costoBloque={COSTO_BLOQUE}
         creditos={perfil?.ilimitado ? 999 : perfil?.creditos ?? 0}
         compras={compras}
+        productos={productosConsulta(t, idioma, compras).map(({ clave, nombre, href, costoTexto }) => ({ clave, nombre, href, costoTexto }))}
       />
     </div>
   );

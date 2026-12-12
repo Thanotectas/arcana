@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Clock, Send, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Send, Sparkles } from "lucide-react";
 import { BotonVoz } from "./BotonVoz";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
@@ -13,6 +13,13 @@ export interface CartaChat {
   nombre: string;
   invertida: boolean;
   imagen: string;
+}
+
+export interface ProductoChat {
+  clave: string;
+  nombre: string;
+  href: string;
+  costoTexto: string;
 }
 
 interface Mensaje {
@@ -28,7 +35,7 @@ interface Consulta {
   cartas: (CartaChat | null)[];
 }
 
-const MARCA = /«CARTA:(\d{1,2})»/g;
+const MARCA = /«(CARTA|PRODUCTO):([a-z0-9-]{1,30})»/g;
 
 function formatoTiempo(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -37,8 +44,9 @@ function formatoTiempo(ms: number) {
 
 /**
  * Consulta privada con Sibila: chat cobrado por tiempo. El reloj corre en
- * pantalla; al terminar se puede sumar otro bloque. Sibila muestra cartas con
- * la marca «CARTA:n», que aquí se convierte en la imagen de la carta.
+ * pantalla; al terminar se puede sumar otro bloque. Sibila abre la
+ * conversación, muestra cartas con la marca «CARTA:n» (aquí, la imagen) y
+ * recomienda lecturas con «PRODUCTO:clave» (aquí, un botón a esa página).
  */
 export function ChatConsulta({
   inicial,
@@ -49,6 +57,7 @@ export function ChatConsulta({
   costoBloque,
   creditos,
   compras,
+  productos,
 }: {
   inicial: Consulta | null;
   mensajesIniciales: { rol: "persona" | "sibila"; texto: string }[];
@@ -58,6 +67,7 @@ export function ChatConsulta({
   costoBloque: number;
   creditos: number;
   compras: boolean;
+  productos: ProductoChat[];
 }) {
   const { t } = useT();
   const tx = t.consulta;
@@ -77,6 +87,55 @@ export function ChatConsulta({
     final.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [mensajes]);
 
+  const porClave = new Map(productos.map((p) => [p.clave, p]));
+  const abriendo = useRef(false);
+
+  /** Lee la respuesta que se transmite y la va pintando en el mensaje de Sibila con esa clave. */
+  async function leer(res: Response, clave: string) {
+    const lector = res.body!.getReader();
+    const decodificador = new TextDecoder();
+    let acumulado = "";
+    for (;;) {
+      const { done, value } = await lector.read();
+      if (done) break;
+      acumulado += decodificador.decode(value, { stream: true });
+      const limpio = limpiarMarcas(acumulado);
+      setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, texto: limpio } : m)));
+    }
+    const error = extraerError(acumulado);
+    setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, estado: error ? "error" : undefined } : m)));
+  }
+
+  /** Sibila abre la consulta (solo si todavía no hay mensajes). */
+  async function abrir(id: string) {
+    if (abriendo.current) return;
+    abriendo.current = true;
+    const clave = `inicio-${id}`;
+    setMensajes((v) => (v.length ? v : [{ clave, rol: "sibila", texto: "", estado: "escribiendo" }]));
+    try {
+      const res = await fetch(`/api/consulta/${id}/mensaje`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inicio: true }),
+      });
+      if (!res.ok || !res.body) {
+        setMensajes((v) => v.filter((m) => m.clave !== clave));
+        return;
+      }
+      await leer(res, clave);
+    } catch {
+      setMensajes((v) => v.filter((m) => m.clave !== clave));
+    }
+  }
+
+  useEffect(() => {
+    // Una consulta abierta sin mensajes (recién pagada, o la página se recargó antes del saludo): Sibila saluda.
+    if (!inicial || mensajesIniciales.length > 0 || new Date(inicial.venceEn).getTime() <= Date.now()) return;
+    const espera = setTimeout(() => void abrir(inicial.id), 0);
+    return () => clearTimeout(espera);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const restante = consulta ? new Date(consulta.venceEn).getTime() - ahora : 0;
   const activa = Boolean(consulta) && restante > 0;
 
@@ -88,8 +147,13 @@ export function ChatConsulta({
       if (res.status === 402) return setAviso("sin_creditos");
       if (!res.ok) return setAviso("fallo");
       const d = (await res.json()) as { id: string; venceEn: string; cartas: (CartaChat | null)[] };
-      if (consulta?.id !== d.id) setMensajes([]);
+      const nueva = consulta?.id !== d.id;
+      if (nueva) setMensajes([]);
       setConsulta({ id: d.id, venceEn: d.venceEn, cartas: d.cartas });
+      if (nueva) {
+        abriendo.current = false;
+        void abrir(d.id);
+      }
     } catch {
       setAviso("fallo");
     } finally {
@@ -134,18 +198,7 @@ export function ChatConsulta({
         setAviso(res.status === 429 ? "espera" : res.status === 402 ? "sin_creditos" : "fallo");
         return;
       }
-      const lector = res.body.getReader();
-      const decodificador = new TextDecoder();
-      let acumulado = "";
-      for (;;) {
-        const { done, value } = await lector.read();
-        if (done) break;
-        acumulado += decodificador.decode(value, { stream: true });
-        const limpio = limpiarMarcas(acumulado);
-        setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, texto: limpio } : m)));
-      }
-      const error = extraerError(acumulado);
-      setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, estado: error ? "error" : undefined } : m)));
+      await leer(res, clave);
     } catch {
       setMensajes((v) => v.map((m) => (m.clave === clave ? { ...m, estado: "error" } : m)));
     } finally {
@@ -159,7 +212,24 @@ export function ChatConsulta({
     for (const coincidencia of m.texto.matchAll(MARCA)) {
       const antes = m.texto.slice(desde, coincidencia.index).trim();
       if (antes) partes.push(<p key={`t${desde}`} className="whitespace-pre-line">{antes}</p>);
-      const carta = consulta?.cartas[Number(coincidencia[1]) - 1];
+      const producto = coincidencia[1] === "PRODUCTO" ? porClave.get(coincidencia[2]) : undefined;
+      if (producto) {
+        partes.push(
+          <Link
+            key={`p${coincidencia.index}`}
+            href={producto.href}
+            target="_blank"
+            className="my-2 flex items-center justify-between gap-3 rounded-xl border border-oro/40 bg-oro/10 px-4 py-3 font-display text-oro-suave hover:bg-oro/20"
+          >
+            <span>
+              {producto.nombre}
+              {producto.costoTexto && <span className="ml-2 text-xs text-texto-suave">{producto.costoTexto}</span>}
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+          </Link>,
+        );
+      }
+      const carta = coincidencia[1] === "CARTA" ? consulta?.cartas[Number(coincidencia[2]) - 1] : undefined;
       if (carta) {
         partes.push(
           <figure key={`c${coincidencia.index}`} className="my-2 flex items-center gap-3">
@@ -174,7 +244,8 @@ export function ChatConsulta({
       }
       desde = (coincidencia.index ?? 0) + coincidencia[0].length;
     }
-    const resto = m.texto.slice(desde).replace(/«CARTA:\d{0,2}$/, "").trim();
+    // Mientras se escribe, una marca a medio llegar no se muestra.
+    const resto = m.texto.slice(desde).replace(/«[A-Z]*:?[a-z0-9-]*$/, "").trim();
     if (resto) partes.push(<p key="fin" className="whitespace-pre-line">{resto}</p>);
     return partes;
   }
@@ -195,7 +266,7 @@ export function ChatConsulta({
       </div>
 
       <ol className="flex-1 space-y-3 overflow-y-auto">
-        <li className="max-w-[92%] rounded-2xl rounded-bl-sm border border-borde bg-superficie-2/60 px-4 py-3 text-sm">{tx.saludo}</li>
+        {!consulta && <li className="max-w-[92%] rounded-2xl rounded-bl-sm border border-borde bg-superficie-2/60 px-4 py-3 text-sm">{tx.saludo}</li>}
         {mensajes.map((m) =>
           m.rol === "persona" ? (
             <li key={m.clave} className="ml-auto max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-sm bg-violeta/20 px-4 py-2.5 text-sm">
