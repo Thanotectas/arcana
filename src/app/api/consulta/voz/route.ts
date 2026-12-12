@@ -1,0 +1,107 @@
+import { createClient } from "@/lib/supabase/server";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { getIdioma } from "@/lib/i18n/servidor";
+import { IDIOMA_PARA_IA } from "@/lib/i18n/idiomas";
+import { generarTexto } from "@/lib/ia";
+import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
+import { memoriaConsultas } from "@/lib/consulta-memoria";
+import { AGENTE_VOZ, SESIONES_VOZ, barajarConsulta, cartaParaVoz, resumenCliente, type CartaConsulta } from "@/lib/consulta";
+import { signoPorFecha } from "@/lib/zodiaco";
+import { datoDeUsuario } from "@/lib/seguridad";
+
+export const maxDuration = 30;
+
+/**
+ * Abre (o retoma) una llamada de voz con Sibila y devuelve la URL firmada de ElevenLabs para conectarse, con lo que
+ * Sibila necesita saber de la persona (variables dinámicas). La base decide si es gratis o cobra la sesión.
+ * La clave de ElevenLabs nunca sale del servidor: el navegador solo recibe una URL de un solo uso.
+ */
+export async function POST(request: Request) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return Response.json({ error: "no_autenticado" }, { status: 401 });
+  const clave = (process.env.ELEVENLABS_API_KEY ?? "").trim();
+  if (!clave) return Response.json({ error: "sin_voz" }, { status: 503 });
+
+  const idioma = await getIdioma();
+  let minutos: unknown = 15;
+  try {
+    minutos = ((await request.json()) as { minutos?: unknown }).minutos;
+  } catch {
+    /* sin cuerpo: sesión corta */
+  }
+  const sesion = SESIONES_VOZ.find((s) => s.minutos === minutos) ?? SESIONES_VOZ[0];
+  const { data, error } = await supabase.rpc("iniciar_consulta", { p_idioma: idioma, p_minutos: sesion.minutos, p_modo: "voz" });
+  if (error) {
+    console.error("[voz] no se pudo abrir", error.message);
+    return Response.json({ error: "guardar" }, { status: 500 });
+  }
+  const fila = data?.[0];
+  if (!fila) return Response.json({ error: "sin_creditos" }, { status: 402 });
+
+  const admin = getSupabaseAdmin();
+  const [{ data: actual }, { data: perfil }, { data: lecturas }, { data: haComprado }, memoria, anteriores] = await Promise.all([
+    admin.from("consultas").select("cartas").eq("id", fila.id).maybeSingle(),
+    supabase.from("perfiles").select("nombre, fecha_nacimiento, hora_nacimiento, lugar_nacimiento, creditos, ilimitado, circulo_hasta, pais").eq("id", user.id).maybeSingle(),
+    supabase.from("lecturas").select("tipo").eq("usuario_id", user.id).eq("estado", "lista").order("creado_en", { ascending: false }).limit(60),
+    supabase.rpc("ha_comprado"),
+    memoriaDeLaPersona(supabase, user.id, { maximo: 2 }).catch(() => ""),
+    memoriaConsultas(supabase, user.id, fila.id).catch(() => ""),
+  ]);
+  let cartas = (Array.isArray(actual?.cartas) ? actual.cartas : []) as unknown as CartaConsulta[];
+  if (cartas.length === 0) {
+    cartas = barajarConsulta();
+    await admin.from("consultas").update({ cartas: cartas as unknown as never }).eq("id", fila.id);
+  }
+
+  const res = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${AGENTE_VOZ}`, {
+    headers: { "xi-api-key": clave },
+    cache: "no-store",
+  });
+  const firmada = (await res.json().catch(() => ({}))) as { signed_url?: string };
+  if (!res.ok || !firmada.signed_url) {
+    console.error("[voz] ElevenLabs no dio la URL firmada", res.status);
+    return Response.json({ error: "voz_no_disponible" }, { status: 502 });
+  }
+
+  // Lo que Sibila sabe de la persona al empezar (información, no instrucciones).
+  const nombre = perfil?.nombre?.split(" ")[0]?.slice(0, 40) ?? "";
+  const [, mes, dia] = (perfil?.fecha_nacimiento ?? "").split("-").map(Number);
+  const signo = mes && dia ? signoPorFecha(mes, dia).nombre : "";
+  const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
+  const contexto = [
+    `Idioma de la página: ${IDIOMA_PARA_IA[idioma]} (empieza en ese idioma; si te habla en otro, cambia).`,
+    perfil?.fecha_nacimiento ? `Nació el ${perfil.fecha_nacimiento}${perfil.hora_nacimiento ? ` a las ${perfil.hora_nacimiento}` : ""}${perfil.lugar_nacimiento ? ` en ${datoDeUsuario(perfil.lugar_nacimiento, 80)}` : ""}${signo ? ` (signo solar: ${signo})` : ""}.` : "No dejó datos de nacimiento.",
+    resumenCliente({ tipos: (lecturas ?? []).map((l) => l.tipo), creditos: perfil?.ilimitado ? 999 : perfil?.creditos ?? 0, enCirculo, haComprado: Boolean(haComprado), pais: perfil?.pais ?? null }),
+    memoria ? `Sus lecturas anteriores:\n${memoria}` : "",
+    anteriores ? `Lo que te contó en consultas anteriores (recuérdalo y pregúntale cómo le fue):\n${anteriores}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, 9000);
+
+  // El saludo lo dice Sibila apenas conecta: personal, corto y en el idioma de la página.
+  const saludo = await generarTexto(
+    `Datos de la persona:\nNombre: ${nombre ? datoDeUsuario(nombre, 40) : "(sin nombre)"}\n${contexto}\n\nEscribe SOLO el saludo con el que abres la llamada.`,
+    `Eres Sibila, la lectora de Arcana, y acabas de contestar una llamada de voz. Escribe en ${IDIOMA_PARA_IA[idioma]} un saludo hablado de 15 a 35 palabras: por su nombre si lo hay, cálido y natural, con un detalle que muestre que la recuerdas (su signo, o lo que te contó la última vez si lo hay) y una pregunta abierta sobre qué la trae hoy. Sin emojis, sin comillas, sin marcas.`,
+    { idioma, nivel: "economico", effort: "low", maxTokens: 200, funcion: "voz-saludo" },
+  ).catch(() => "");
+
+  return Response.json({
+    id: fila.id,
+    venceEn: fila.vence_en,
+    costo: fila.costo,
+    gratis: fila.gratis,
+    signedUrl: firmada.signed_url,
+    cartas: cartas.map((c) => cartaParaVoz(c, idioma)),
+    variables: {
+      nombre: nombre || "-",
+      minutos: String(Math.max(1, Math.round((new Date(fila.vence_en).getTime() - Date.now()) / 60_000))),
+      contexto,
+      saludo: saludo.trim() || (nombre ? `${nombre}, hola, soy Sibila. Cuéntame, ¿qué te trae hoy?` : "Hola, soy Sibila. Cuéntame, ¿qué te trae hoy?"),
+    },
+    idioma,
+  });
+}

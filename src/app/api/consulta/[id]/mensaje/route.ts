@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { generarTexto, type ImagenEntrada } from "@/lib/ia";
 import { manual } from "@/lib/conocimiento";
+import { memoriaConsultas } from "@/lib/consulta-memoria";
 import { marcaError } from "@/lib/lecturas/marcas";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
 import { esIdioma, IDIOMA_PREDETERMINADO } from "@/lib/i18n/idiomas";
@@ -137,7 +138,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     try {
       const idiomaPagina = esIdioma(consulta.idioma) ? consulta.idioma : IDIOMA_PREDETERMINADO;
       const usadas = usadasAntes;
-      const memoria = await memoriaDeLaPersona(supabase, user.id, { maximo: 2 }).catch(() => "");
+      const [memoria, anteriores] = await Promise.all([
+        memoriaDeLaPersona(supabase, user.id, { maximo: 2 }).catch(() => ""),
+        memoriaConsultas(supabase, user.id, id).catch(() => ""),
+      ]);
       const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
       const sistema = sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras));
       const contexto = contextoConsulta({
@@ -146,6 +150,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         usadas,
         minutosRestantes: Math.max(0, Math.ceil(restanteMs / 60_000)),
         memoria,
+        anteriores,
         cliente: resumenCliente({
           tipos: (lecturas ?? []).map((l) => l.tipo),
           creditos: perfil?.ilimitado ? 999 : perfil?.creditos ?? 0,

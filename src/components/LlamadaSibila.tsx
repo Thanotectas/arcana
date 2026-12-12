@@ -1,0 +1,344 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ConversationProvider, useConversation } from "@elevenlabs/react";
+import { ArrowRight, Clock, Mic, MicOff, Phone, PhoneOff } from "lucide-react";
+import { useT } from "@/lib/i18n/cliente";
+import { plantilla } from "@/lib/i18n/formato";
+import type { ProductoChat } from "./ChatConsulta";
+
+interface CartaVoz {
+  id: string;
+  nombre: string;
+  invertida: boolean;
+  imagen: string;
+  claves: string;
+}
+
+interface Llamada {
+  id: string;
+  venceEn: string;
+  cartas: (CartaVoz | null)[];
+}
+
+const AVATAR = "/marca/sibila/base.jpg";
+const DORSO = "/cartas/arcana/dorso.webp";
+
+function formatoTiempo(ms: number) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Segundos que le quedan a la llamada, con medio minuto de margen para despedirse. */
+function segundosDeLlamada(venceEn: string) {
+  return Math.max(60, Math.round((new Date(venceEn).getTime() - Date.now()) / 1000) + 30);
+}
+
+/** Llamada de voz con Sibila (agente de ElevenLabs con su voz). Ver LlamadaSibilaInterna. */
+export function LlamadaSibila(props: Parameters<typeof LlamadaSibilaInterna>[0]) {
+  return (
+    <ConversationProvider>
+      <LlamadaSibilaInterna {...props} />
+    </ConversationProvider>
+  );
+}
+
+/**
+ * La persona habla y Sibila responde con su voz, en el idioma en que le hablen. Mientras hablan, Sibila puede pedirle
+ * que escoja cartas (aparece la baraja boca abajo y lo que escoge vuelve a Sibila) y mostrarle una lectura de Arcana.
+ * El reloj corre en pantalla; al terminar la sesión se cuelga y lo que se dijo se guarda para su memoria.
+ */
+function LlamadaSibilaInterna({
+  primeraGratis,
+  minutosGratis,
+  sesiones,
+  creditos,
+  compras,
+  productos,
+}: {
+  primeraGratis: boolean;
+  minutosGratis: number;
+  sesiones: readonly { minutos: number; costo: number }[];
+  creditos: number;
+  compras: boolean;
+  productos: ProductoChat[];
+}) {
+  const { t } = useT();
+  const tx = t.consulta;
+  const [llamada, setLlamada] = useState<Llamada | null>(null);
+  const [aviso, setAviso] = useState<"sin_creditos" | "fallo" | "microfono" | "voz" | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const [pedido, setPedido] = useState<number>(0);
+  const [seleccion, setSeleccion] = useState<number[]>([]);
+  const [reveladas, setReveladas] = useState<CartaVoz[]>([]);
+  const [producto, setProducto] = useState<ProductoChat | null>(null);
+  const [subtitulo, setSubtitulo] = useState("");
+  const [usadas, setUsadas] = useState(0);
+  const resolverEleccion = useRef<((texto: string) => void) | null>(null);
+  const transcripcion = useRef<{ rol: "persona" | "sibila"; texto: string }[]>([]);
+  const llamadaRef = useRef<Llamada | null>(null);
+  const porClave = new Map(productos.map((p) => [p.clave, p]));
+
+  const conversacion = useConversation({
+    clientTools: {
+      elegir_cartas: async ({ cantidad }: { cantidad?: number }) => {
+        const n = Math.min(3, Math.max(1, Number(cantidad) || 1));
+        setSeleccion([]);
+        setPedido(n);
+        return new Promise<string>((resolver) => {
+          resolverEleccion.current = resolver;
+        });
+      },
+      mostrar_lectura: ({ clave }: { clave?: string }) => {
+        const p = porClave.get(String(clave ?? ""));
+        if (p) setProducto(p);
+        return p ? "Botón mostrado." : "Esa clave no existe.";
+      },
+    },
+    onMessage: ({ message, source }: { message: string; source: string }) => {
+      const rol = source === "user" ? "persona" : "sibila";
+      transcripcion.current.push({ rol, texto: message });
+      if (rol === "sibila") setSubtitulo(message);
+    },
+    onDisconnect: () => {
+      void guardarTranscripcion();
+    },
+    onError: () => setAviso("voz"),
+  });
+
+  const conectada = conversacion.status === "connected";
+  const restante = llamada ? new Date(llamada.venceEn).getTime() - ahora : 0;
+
+  useEffect(() => {
+    const reloj = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(reloj);
+  }, []);
+
+  // Se acabó el tiempo: Sibila se despide sola (el agente lo sabe) y aquí se cuelga con unos segundos de margen.
+  useEffect(() => {
+    if (conectada && llamada && restante < -5000) conversacion.endSession();
+  }, [conectada, llamada, restante, conversacion]);
+
+  async function guardarTranscripcion() {
+    const actual = llamadaRef.current;
+    const mensajes = transcripcion.current.splice(0);
+    if (!actual || !mensajes.length) return;
+    await fetch(`/api/consulta/${actual.id}/transcripcion`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mensajes }),
+      keepalive: true,
+    }).catch(() => {});
+  }
+
+  async function llamar(minutos: number) {
+    setOcupado(true);
+    setAviso(null);
+    try {
+      // El micrófono primero: sin permiso no se cobra nada.
+      try {
+        const flujo = await navigator.mediaDevices.getUserMedia({ audio: true });
+        flujo.getTracks().forEach((p) => p.stop());
+      } catch {
+        return setAviso("microfono");
+      }
+      const res = await fetch("/api/consulta/voz", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos }) });
+      if (res.status === 402) return setAviso("sin_creditos");
+      if (!res.ok) return setAviso(res.status === 503 || res.status === 502 ? "voz" : "fallo");
+      const d = (await res.json()) as { id: string; venceEn: string; signedUrl: string; cartas: (CartaVoz | null)[]; variables: Record<string, string>; idioma: string };
+      const nueva = { id: d.id, venceEn: d.venceEn, cartas: d.cartas };
+      setLlamada(nueva);
+      llamadaRef.current = nueva;
+      setUsadas(0);
+      setReveladas([]);
+      setProducto(null);
+      const segundos = segundosDeLlamada(d.venceEn);
+      conversacion.startSession({
+        signedUrl: d.signedUrl,
+        dynamicVariables: d.variables,
+        overrides: { agent: { language: d.idioma as never }, conversation: { maxDurationSeconds: segundos } },
+      });
+    } catch {
+      setAviso("fallo");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  async function sumar(minutos: number) {
+    if (!llamada) return;
+    setOcupado(true);
+    setAviso(null);
+    try {
+      const res = await fetch(`/api/consulta/${llamada.id}/extender`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutos }) });
+      if (res.status === 402) return setAviso("sin_creditos");
+      if (!res.ok) return setAviso("fallo");
+      const d = (await res.json()) as { venceEn: string };
+      const actual = { ...llamada, venceEn: d.venceEn };
+      setLlamada(actual);
+      llamadaRef.current = actual;
+      if (!conectada) await llamar(minutos === sesiones[0].minutos ? sesiones[0].minutos : minutos);
+    } finally {
+      setOcupado(false);
+    }
+  }
+
+  function confirmarEleccion() {
+    if (!llamada || !resolverEleccion.current) return;
+    const libres = llamada.cartas.slice(usadas);
+    const escogidas = seleccion.map((i) => libres[i]).filter((c): c is CartaVoz => Boolean(c));
+    // Las escogidas salen de la baraja; las demás quedan para la próxima tirada.
+    const resto = libres.filter((_, i) => !seleccion.includes(i));
+    const nueva = { ...llamada, cartas: [...llamada.cartas.slice(0, usadas), ...escogidas, ...resto] };
+    setUsadas(usadas + escogidas.length);
+    setLlamada(nueva);
+    llamadaRef.current = nueva;
+    setReveladas((r) => [...r, ...escogidas]);
+    setPedido(0);
+    resolverEleccion.current(`La persona escogió ${escogidas.length} carta(s), en este orden: ${escogidas.map((c, i) => `${i + 1}) ${c.claves}`).join("; ")}. Revélalas una por una y léelas para su pregunta.`);
+    resolverEleccion.current = null;
+  }
+
+  const libres = llamada ? Math.max(0, llamada.cartas.length - usadas) : 0;
+  const estado = conversacion.status === "connecting" ? tx.conectando : conectada ? (conversacion.isSpeaking ? tx.hablandoVoz : tx.escuchando) : "";
+
+  return (
+    <section className="tarjeta flex min-h-[70vh] flex-col items-center gap-5 border-violeta/30 p-4 text-center sm:p-6">
+      <div className="flex w-full items-center justify-between text-sm text-texto-suave">
+        <span>{estado}</span>
+        {llamada && (
+          <span className={`flex items-center gap-1.5 tabular-nums ${restante < 60_000 ? "text-peligro" : ""}`} role="timer">
+            <Clock className="h-4 w-4" aria-hidden />
+            {restante > 0 ? plantilla(tx.quedan, { t: formatoTiempo(restante) }) : tx.agotado}
+          </span>
+        )}
+      </div>
+
+      <div className="relative mt-2">
+        {conectada && conversacion.isSpeaking && <span className="absolute inset-0 animate-ping rounded-full bg-oro/30" aria-hidden />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={AVATAR} alt={tx.sibila} className={`relative h-40 w-40 rounded-full border-4 object-cover transition ${conectada ? "border-oro" : "border-borde"}`} />
+      </div>
+      <p className="font-display text-2xl">{tx.sibila}</p>
+      {conectada && subtitulo && <p className="max-w-md text-sm italic text-texto-suave">«{subtitulo}»</p>}
+      {!conectada && !llamada && <p className="max-w-md text-sm text-texto-suave">{tx.vozIntro}</p>}
+
+      {pedido > 0 && libres > 0 && (
+        <div className="w-full space-y-3 rounded-2xl border border-oro/30 bg-superficie-2/40 p-3">
+          <p className="text-sm text-oro-suave">{plantilla(tx.elegir, { n: Math.min(pedido, libres) })}</p>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            {Array.from({ length: libres }, (_, i) => {
+              const marcada = seleccion.includes(i);
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setSeleccion((s) => (marcada ? s.filter((x) => x !== i) : s.length < Math.min(pedido, libres) ? [...s, i] : s))}
+                  className={`transition ${marcada ? "-translate-y-2 drop-shadow-[0_0_10px_rgba(212,175,55,0.8)]" : "hover:-translate-y-1"}`}
+                  aria-pressed={marcada}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={DORSO} alt="" className={`w-full rounded-md border ${marcada ? "border-oro" : "border-borde"}`} />
+                </button>
+              );
+            })}
+          </div>
+          <button type="button" className="boton boton-primario w-full" disabled={seleccion.length !== Math.min(pedido, libres)} onClick={confirmarEleccion}>
+            {tx.revelar}
+          </button>
+        </div>
+      )}
+
+      {reveladas.length > 0 && (
+        <div className="flex flex-wrap justify-center gap-3">
+          {reveladas.map((c) => (
+            <figure key={c.id} className="w-24 animate-[aparecer_0.6s_ease-out]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.imagen} alt={c.nombre} className={`w-full rounded-lg border border-oro/40 shadow-lg ${c.invertida ? "rotate-180" : ""}`} />
+              <figcaption className="mt-1 text-xs text-oro-suave">{c.nombre}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+
+      {producto && (
+        <Link href={producto.href} target="_blank" className="flex w-full max-w-sm items-center justify-between gap-3 rounded-xl border border-oro/40 bg-oro/10 px-4 py-3 font-display text-oro-suave hover:bg-oro/20">
+          <span>
+            {producto.nombre}
+            {producto.costoTexto && <span className="ml-2 text-xs text-texto-suave">{producto.costoTexto}</span>}
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+        </Link>
+      )}
+
+      {aviso && (
+        <p className="text-sm text-peligro" role="alert">
+          {aviso === "sin_creditos" ? (
+            <>
+              {tx.sinCreditos}{" "}
+              {compras && (
+                <Link href="/creditos" className="underline">
+                  {tx.comprar}
+                </Link>
+              )}
+            </>
+          ) : aviso === "microfono" ? (
+            tx.microfono
+          ) : aviso === "voz" ? (
+            tx.vozNoDisponible
+          ) : (
+            tx.fallo
+          )}
+        </p>
+      )}
+
+      <div className="mt-auto w-full space-y-3">
+        {conectada ? (
+          <div className="flex justify-center gap-3">
+            <button type="button" className="boton boton-fantasma" onClick={() => conversacion.setMuted(!conversacion.isMuted)} aria-label={conversacion.isMuted ? tx.activarMic : tx.silenciar}>
+              {conversacion.isMuted ? <MicOff className="h-5 w-5" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
+            </button>
+            <button type="button" className="boton bg-peligro px-6 text-white hover:opacity-90" onClick={() => conversacion.endSession()}>
+              <PhoneOff className="h-5 w-5" aria-hidden />
+              {tx.colgar}
+            </button>
+          </div>
+        ) : llamada && restante > 0 ? (
+          <button type="button" className="boton boton-primario" onClick={() => llamar(sesiones[0].minutos)} disabled={ocupado}>
+            <Phone className="h-5 w-5" aria-hidden />
+            {tx.llamar}
+          </button>
+        ) : !llamada && primeraGratis ? (
+          <>
+            <p className="text-sm text-texto-suave">{plantilla(tx.vozGratis, { n: minutosGratis })}</p>
+            <button type="button" className="boton boton-primario" onClick={() => llamar(sesiones[0].minutos)} disabled={ocupado}>
+              <Phone className="h-5 w-5" aria-hidden />
+              {tx.llamarGratis}
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-texto-suave">{llamada ? tx.sumar : tx.elige}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {sesiones.map((s) => (
+                <button
+                  key={s.minutos}
+                  type="button"
+                  className="boton boton-primario"
+                  onClick={() => (llamada ? sumar(s.minutos) : llamar(s.minutos))}
+                  disabled={ocupado || (creditos < s.costo && !compras)}
+                >
+                  <Phone className="h-4 w-4" aria-hidden />
+                  {plantilla(tx.sesion, { m: s.minutos, c: s.costo })}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <p className="text-xs text-texto-suave">{tx.aviso}</p>
+    </section>
+  );
+}

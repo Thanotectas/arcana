@@ -118,6 +118,7 @@ type ConsultaRow = {
   creditos_usados: number;
   gratis: boolean;
   cartas: Json;
+  modo: "chat" | "voz";
   creado_en: string;
 };
 
@@ -549,7 +550,7 @@ export type Database = {
       };
       consultas: {
         Row: ConsultaRow;
-        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "creado_en">;
+        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "modo" | "creado_en">;
         Update: Partial<ConsultaRow>;
         Relationships: [];
       };
@@ -1000,7 +1001,7 @@ export type Database = {
         Returns: boolean;
       };
       iniciar_consulta: {
-        Args: { p_idioma: string; p_minutos?: number };
+        Args: { p_idioma: string; p_minutos?: number; p_modo?: "chat" | "voz" };
         Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
       };
       extender_consulta: {

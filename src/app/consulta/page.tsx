@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { MessageCircle, Phone } from "lucide-react";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { creditosVisibles } from "@/lib/plataforma";
-import { SESIONES, MINUTOS_GRATIS, cartaParaMostrar, productosConsulta, type CartaConsulta } from "@/lib/consulta";
+import { SESIONES, SESIONES_VOZ, MINUTOS_GRATIS, MINUTOS_GRATIS_VOZ, cartaParaMostrar, productosConsulta, type CartaConsulta } from "@/lib/consulta";
 import { ChatConsulta } from "@/components/ChatConsulta";
+import { LlamadaSibila } from "@/components/LlamadaSibila";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -16,24 +19,29 @@ function esReciente(venceEn: string) {
   return new Date(venceEn).getTime() > Date.now() - 3_600_000;
 }
 
-/** Consulta privada con Sibila: chat por tiempo, en el idioma que escriba la persona. */
-export default async function PaginaConsulta() {
+/** Consulta privada con Sibila: chat o llamada de voz por tiempo, en el idioma de la persona. */
+export default async function PaginaConsulta({ searchParams }: { searchParams: Promise<{ modo?: string }> }) {
   const usuario = await requerirUsuario();
+  const modo = (await searchParams).modo === "voz" ? "voz" : "chat";
   const supabase = await createClient();
   const [perfil, t, idioma, compras, { data: ultima }, { count: gratisUsadas }] = await Promise.all([
     getPerfil(),
     getT(),
     getIdioma(),
     creditosVisibles(),
-    supabase.from("consultas").select("id, vence_en, cartas").eq("usuario_id", usuario.id).order("creado_en", { ascending: false }).limit(1).maybeSingle(),
-    supabase.from("consultas").select("id", { count: "exact", head: true }).eq("usuario_id", usuario.id).eq("gratis", true),
+    supabase.from("consultas").select("id, vence_en, cartas").eq("usuario_id", usuario.id).eq("modo", "chat").order("creado_en", { ascending: false }).limit(1).maybeSingle(),
+    supabase.from("consultas").select("id", { count: "exact", head: true }).eq("usuario_id", usuario.id).eq("modo", modo).eq("gratis", true),
   ]);
 
-  const reciente = ultima && esReciente(ultima.vence_en) ? ultima : null;
+  const reciente = modo === "chat" && ultima && esReciente(ultima.vence_en) ? ultima : null;
   const { data: mensajes } = reciente
     ? await supabase.from("consultas_mensajes").select("rol, texto").eq("consulta_id", reciente.id).order("creado_en", { ascending: true }).limit(200)
     : { data: [] };
   const cartas = reciente ? ((Array.isArray(reciente.cartas) ? reciente.cartas : []) as unknown as CartaConsulta[]) : [];
+  const productos = productosConsulta(t, idioma, compras).map(({ clave, nombre, href, costoTexto }) => ({ clave, nombre, href, costoTexto }));
+  const creditos = perfil?.ilimitado ? 999 : perfil?.creditos ?? 0;
+  const pestana = (activa: boolean) =>
+    `flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm transition ${activa ? "bg-oro/15 text-oro-suave" : "text-texto-suave hover:text-texto"}`;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -42,16 +50,37 @@ export default async function PaginaConsulta() {
         <h1 className="font-display text-4xl font-semibold">{t.consulta.titulo}</h1>
         <p className="mt-2 text-texto-suave">{t.consulta.intro}</p>
       </div>
-      <ChatConsulta
-        inicial={reciente ? { id: reciente.id, venceEn: reciente.vence_en, cartas: cartas.map((c) => cartaParaMostrar(c, idioma)) } : null}
-        mensajesIniciales={(mensajes ?? []).map((m) => ({ rol: m.rol, texto: m.texto }))}
-        primeraGratis={(gratisUsadas ?? 0) === 0}
-        minutosGratis={MINUTOS_GRATIS}
-        sesiones={SESIONES}
-        creditos={perfil?.ilimitado ? 999 : perfil?.creditos ?? 0}
-        compras={compras}
-        productos={productosConsulta(t, idioma, compras).map(({ clave, nombre, href, costoTexto }) => ({ clave, nombre, href, costoTexto }))}
-      />
+      <nav className="tarjeta flex gap-1 p-1">
+        <Link href="/consulta" className={pestana(modo === "chat")} aria-current={modo === "chat" ? "page" : undefined}>
+          <MessageCircle className="h-4 w-4" aria-hidden />
+          {t.consulta.chatTab}
+        </Link>
+        <Link href="/consulta?modo=voz" className={pestana(modo === "voz")} aria-current={modo === "voz" ? "page" : undefined}>
+          <Phone className="h-4 w-4" aria-hidden />
+          {t.consulta.vozTab}
+        </Link>
+      </nav>
+      {modo === "voz" ? (
+        <LlamadaSibila
+          primeraGratis={(gratisUsadas ?? 0) === 0}
+          minutosGratis={MINUTOS_GRATIS_VOZ}
+          sesiones={SESIONES_VOZ}
+          creditos={creditos}
+          compras={compras}
+          productos={productos}
+        />
+      ) : (
+        <ChatConsulta
+          inicial={reciente ? { id: reciente.id, venceEn: reciente.vence_en, cartas: cartas.map((c) => cartaParaMostrar(c, idioma)) } : null}
+          mensajesIniciales={(mensajes ?? []).map((m) => ({ rol: m.rol, texto: m.texto }))}
+          primeraGratis={(gratisUsadas ?? 0) === 0}
+          minutosGratis={MINUTOS_GRATIS}
+          sesiones={SESIONES}
+          creditos={creditos}
+          compras={compras}
+          productos={productos}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { AvisoDiario } from "@/components/AvisoDiario";
+import { BannerConsulta } from "@/components/BannerConsulta";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Coins, Flame, Users, Sunrise, CheckCircle2, Circle } from "lucide-react";
@@ -78,6 +79,7 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-10">
+      <BannerConsulta t={t} />
       {nueva === "1" && perfil && <EventoMeta evento="CompleteRegistration" clave={`registro-${perfil.id}`} />}
       {/* Todavía sin ninguna lectura: lo primero es su carta del día gratis, en un toque. */}
       {lecturas.length === 0 && cartaDisponible && (

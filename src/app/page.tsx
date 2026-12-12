@@ -1,4 +1,5 @@
 import { LOCALE_INTL } from "@/lib/i18n/idiomas";
+import { BannerConsulta } from "@/components/BannerConsulta";
 import type { Metadata } from "next";
 import { alternativas } from "@/lib/i18n/rutas";
 import Link from "next/link";
@@ -33,6 +34,9 @@ export default async function Portada() {
 
   return (
     <div className="space-y-20">
+      <div className="-mb-12 pt-4">
+        <BannerConsulta t={t} />
+      </div>
       <section className="relative overflow-hidden pt-8 text-center sm:pt-16">
         <CartasFlotantes />
         <div className="relative aparecer">
