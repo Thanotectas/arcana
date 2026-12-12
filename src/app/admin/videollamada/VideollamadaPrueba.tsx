@@ -41,7 +41,8 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
   const sala = useRef<Room | null>(null);
   const sesion = useRef("");
   const video = useRef<HTMLVideoElement>(null);
-  const audio = useRef<HTMLAudioElement>(null);
+  const audios = useRef<HTMLDivElement>(null);
+  const [audioBloqueado, setAudioBloqueado] = useState(false);
   const cartasRef = useRef<CartaVoz[]>([]);
   const usadas = useRef(0);
 
@@ -114,14 +115,24 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
       sala.current = room;
       room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
         if (track.kind === Track.Kind.Video && video.current) track.attach(video.current);
-        if (track.kind === Track.Kind.Audio && audio.current) track.attach(audio.current);
+        // Cada pista de audio con su propio reproductor: si comparten uno, la segunda tapa a la primera.
+        if (track.kind === Track.Kind.Audio && audios.current) {
+          const elemento = track.attach();
+          elemento.autoplay = true;
+          audios.current.appendChild(elemento);
+        }
         anotar(`pista recibida: ${track.kind}`);
       });
       room.on(RoomEvent.DataReceived, (datos, _p, _k, tema) => {
         if (!tema || tema === "agent-response") alRecibir(new TextDecoder().decode(datos));
       });
       room.on(RoomEvent.Disconnected, () => setEstado("libre"));
+      room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+        setAudioBloqueado(!room.canPlaybackAudio);
+        anotar(room.canPlaybackAudio ? "audio habilitado" : "el navegador bloqueó el audio: toca «Activar sonido»");
+      });
       await room.connect(d.url, d.token);
+      await room.startAudio().catch(() => setAudioBloqueado(true));
       try {
         await room.localParticipant.setMicrophoneEnabled(true);
         setMic("activo");
@@ -145,6 +156,7 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
     sesion.current = "";
     await sala.current?.disconnect().catch(() => {});
     sala.current = null;
+    if (audios.current) audios.current.innerHTML = "";
     setPedido(null);
     setEstado("libre");
     if (s) await fetch("/api/admin/videollamada", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sesion: s }) }).catch(() => {});
@@ -208,7 +220,12 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
 
       <div className="relative overflow-hidden rounded-2xl border border-oro/30 bg-black">
         <video ref={video} autoPlay playsInline className="aspect-video w-full object-cover" />
-        <audio ref={audio} autoPlay />
+        <div ref={audios} className="hidden" />
+        {audioBloqueado && estado === "en_llamada" && (
+          <button type="button" className="boton boton-primario absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" onClick={() => void sala.current?.startAudio().then(() => setAudioBloqueado(false))}>
+            🔊 Activar sonido
+          </button>
+        )}
         {subtitulo && estado === "en_llamada" && <p className="absolute inset-x-3 bottom-3 rounded-lg bg-black/60 px-3 py-2 text-sm italic text-white">{subtitulo}</p>}
       </div>
 
