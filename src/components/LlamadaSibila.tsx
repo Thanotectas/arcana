@@ -76,6 +76,7 @@ function LlamadaSibilaInterna({
   const [producto, setProducto] = useState<ProductoChat | null>(null);
   const [subtitulo, setSubtitulo] = useState("");
   const [usadas, setUsadas] = useState(0);
+  const [nivel, setNivel] = useState(0);
   const resolverEleccion = useRef<((texto: string) => void) | null>(null);
   const transcripcion = useRef<{ rol: "persona" | "sibila"; texto: string }[]>([]);
   const llamadaRef = useRef<Llamada | null>(null);
@@ -115,6 +116,13 @@ function LlamadaSibilaInterna({
     const reloj = setInterval(() => setAhora(Date.now()), 1000);
     return () => clearInterval(reloj);
   }, []);
+
+  // Volumen de su voz, para que en pantalla hable cuando suena y escuche en las pausas.
+  useEffect(() => {
+    if (!conectada) return;
+    const medidor = setInterval(() => setNivel(conversacion.isSpeaking ? conversacion.getOutputVolume() : 0), 100);
+    return () => clearInterval(medidor);
+  }, [conectada, conversacion]);
 
   // Se acabó el tiempo: Sibila se despide sola (el agente lo sabe) y aquí se cuelga con unos segundos de margen.
   useEffect(() => {
@@ -217,7 +225,7 @@ function LlamadaSibilaInterna({
       </div>
 
       <div className="relative w-full max-w-sm">
-        <VideoSibila hablando={conectada && conversacion.isSpeaking} alt={tx.sibila} className={`aspect-[4/5] w-full ${conectada ? "ring-2 ring-oro/60" : ""}`} />
+        <VideoSibila nivel={conectada ? nivel : 0} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className={`aspect-[4/5] w-full sm:aspect-[4/3] ${conectada ? "ring-2 ring-oro/60" : ""}`} />
         {conectada && subtitulo && (
           <p className="absolute inset-x-3 bottom-3 rounded-lg bg-black/60 px-3 py-2 text-sm italic text-white backdrop-blur-sm">{subtitulo}</p>
         )}

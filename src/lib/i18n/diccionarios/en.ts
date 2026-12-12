@@ -2318,6 +2318,7 @@ export const en: Diccionario = {
     vozNoDisponible: "Calls aren't available right now. Try the chat.",
     silenciar: "Mute",
     activarMic: "Unmute",
+    enVivoPrivado: "Live · just for you",
     bannerEtiqueta: "New · live",
     bannerTitulo: "Talk to Sibila, in your language",
     bannerTexto: "Message her or call her: pick your cards, send a photo of your coffee cup or your palm, and talk it through. Your first session is free.",

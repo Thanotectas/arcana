@@ -15,7 +15,19 @@ import { useEffect, useState } from "react";
  * irregulares (a veces dos veces seguidas), la toma respira muy despacio y la
  * luz de las velas y de la bola de cristal titila.
  */
-export function RetratoSibila({ nivel = 0, version = "", video = null }: { nivel?: number; version?: string; video?: string | null }) {
+export function RetratoSibila({
+  nivel = 0,
+  version = "",
+  video = null,
+  encuadre,
+}: {
+  nivel?: number;
+  version?: string;
+  video?: string | null;
+  /** object-position del recorte (p. ej. «32% 30%» para centrar su rostro en un cuadro vertical). */
+  encuadre?: string;
+}) {
+  const posicion = encuadre ? { objectPosition: encuadre } : undefined;
   const v = version ? `?v=${version}` : "";
   const [ojosCerrados, setOjosCerrados] = useState(false);
   // Con voz, el video de «hablando» aparece enseguida; en las pausas se va con medio segundo de espera,
@@ -51,13 +63,13 @@ export function RetratoSibila({ nivel = 0, version = "", video = null }: { nivel
     // WebM primero (cualquier Chromium lo reproduce) y MP4 de respaldo. Las velas ya titilan en el video.
     return (
       <div className="absolute inset-0">
-        <video poster={`/marca/sibila/base.jpg${v}`} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline>
+        <video poster={`/marca/sibila/base.jpg${v}`} className="absolute inset-0 h-full w-full object-cover" style={posicion} autoPlay muted loop playsInline>
           <source src={`/marca/sibila/quieta.webm${w}`} type="video/webm" />
           <source src={`/marca/sibila/quieta.mp4${w}`} type="video/mp4" />
         </video>
         <video
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ opacity: suena ? 1 : 0, transition: suena ? "opacity 200ms ease" : "opacity 300ms ease 450ms" }}
+          style={{ ...posicion, opacity: suena ? 1 : 0, transition: suena ? "opacity 200ms ease" : "opacity 300ms ease 450ms" }}
           autoPlay
           muted
           loop

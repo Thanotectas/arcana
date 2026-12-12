@@ -2317,6 +2317,7 @@ export const es = {
     vozNoDisponible: "La llamada no está disponible en este momento. Prueba el chat.",
     silenciar: "Silenciar",
     activarMic: "Activar micrófono",
+    enVivoPrivado: "En vivo · solo para ti",
     bannerEtiqueta: "Nuevo · en vivo",
     bannerTitulo: "Habla con Sibila, en tu idioma",
     bannerTexto: "Escríbele o llámala: escoge tus cartas, mándale la foto de tu café o de tu mano y conversa con calma. Tu primera consulta es gratis.",

@@ -1,39 +1,34 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
-const VIDEO = "/marca/sibila/hablando.mp4";
-const POSTER = "/marca/sibila/base.jpg";
+import { RetratoSibila } from "./RetratoSibila";
 
 /**
- * Sibila en pantalla, como en una videollamada: mientras habla (o escribe) se mueve y mueve los labios; cuando
- * escucha, el video se detiene en un cuadro y queda quieta. El cuadro se recorta sobre su rostro.
+ * Sibila «en vivo», pero solo para la persona: los mismos videos del directo (quieta y hablando, de la misma toma),
+ * con su insignia EN VIVO. Mientras habla (nivel de su voz en la llamada, o mientras escribe en el chat) aparece la
+ * toma en la que habla; cuando escucha, respira, parpadea y las velas se mueven.
  */
-export function VideoSibila({ hablando, alt, className = "" }: { hablando: boolean; alt: string; className?: string }) {
-  const video = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    if (hablando) void v.play().catch(() => {});
-    else v.pause();
-  }, [hablando]);
-
+export function VideoSibila({
+  nivel,
+  etiqueta,
+  alt,
+  className = "",
+  children,
+}: {
+  nivel: number;
+  etiqueta: string;
+  alt: string;
+  className?: string;
+  children?: React.ReactNode;
+}) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-oro/30 bg-black shadow-lg ${className}`}>
-      <video
-        ref={video}
-        src={VIDEO}
-        poster={POSTER}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-label={alt}
-        className="h-full w-full object-cover"
-        style={{ objectPosition: "32% 30%" }}
-      />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-black/50 to-transparent" aria-hidden />
+    <div role="img" aria-label={alt} className={`relative overflow-hidden rounded-2xl border border-oro/30 bg-black shadow-lg ${className}`}>
+      <RetratoSibila nivel={nivel} video="1" encuadre="30% 35%" />
+      <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-peligro px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" aria-hidden />
+        {etiqueta}
+      </span>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" aria-hidden />
+      {children}
     </div>
   );
 }

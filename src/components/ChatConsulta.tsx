@@ -376,7 +376,7 @@ export function ChatConsulta({
         )}
       </div>
 
-      <VideoSibila hablando={sibilaHablando} alt={tx.sibila} className="mx-auto aspect-[16/10] w-full max-w-md sm:aspect-[16/9]" />
+      <VideoSibila nivel={sibilaHablando ? 0.6 : 0} etiqueta={tx.enVivoPrivado} alt={tx.sibila} className="mx-auto aspect-[4/3] w-full max-w-md sm:aspect-[16/9]" />
 
       <div className="flex-1 space-y-3 overflow-y-auto">
         {!consulta && burbujasSibila({ clave: "saludo", rol: "sibila", texto: tx.saludo })}

@@ -2315,6 +2315,7 @@ export const id: Diccionario = {
     vozNoDisponible: "Panggilan sedang tidak tersedia. Coba chat.",
     silenciar: "Bisukan",
     activarMic: "Nyalakan mikrofon",
+    enVivoPrivado: "Live · khusus untukmu",
     bannerEtiqueta: "Baru · langsung",
     bannerTitulo: "Bicara dengan Sibila, dalam bahasamu",
     bannerTexto: "Kirim pesan atau telepon: pilih kartumu, kirim foto cangkir kopi atau telapak tanganmu, lalu ngobrol dengan tenang. Sesi pertamamu gratis.",
