@@ -1004,11 +1004,11 @@ export type Database = {
         Returns: boolean;
       };
       iniciar_consulta: {
-        Args: { p_usuario: string; p_idioma: string; p_minutos: number; p_modo: "chat" | "voz"; p_mercado: string };
+        Args: { p_usuario: string; p_idioma: string; p_minutos: number; p_modo: "chat" | "voz"; p_mercado: string; p_factor?: number };
         Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
       };
       extender_consulta: {
-        Args: { p_usuario: string; p_consulta: string; p_minutos: number; p_mercado: string };
+        Args: { p_usuario: string; p_consulta: string; p_minutos: number; p_mercado: string; p_factor?: number };
         Returns: string | null;
       };
       crear_pregunta: {
