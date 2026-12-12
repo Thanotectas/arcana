@@ -435,7 +435,7 @@ export async function generarSemana(admin: SupabaseClient<Database>, lunes: stri
   // upsert por si dos corridas coinciden: la unicidad (fecha, tipo) protege.
   const { error: errorInsercion } = await admin.from("publicaciones_programadas").upsert(filas, { onConflict: "fecha,tipo", ignoreDuplicates: true });
   if (errorInsercion) throw new Error(`insertar: ${errorInsercion.message}`);
-  // La nota va aparte: si la migración 0102 aún no está aplicada, solo este paso falla y las publicaciones quedan igual.
+  // La nota va aparte: si la migración 0103 aún no está aplicada, solo este paso falla y las publicaciones quedan igual.
   for (const r of aceptadas) {
     const e = encargos.find((x) => x.fecha === r.fecha);
     if (r.calidad == null || !e) continue;

@@ -134,7 +134,7 @@ const TIPOS_MEDIDOS: Record<string, { origen: Pendiente["origen"]; nombre: strin
 };
 
 /**
- * Antes solo se medían la carta del día en español y el carrusel; desde la migración 0102 también la carta en turco,
+ * Antes solo se medían la carta del día en español y el carrusel; desde la migración 0103 también la carta en turco,
  * árabe e hindi, el juego del día y los Shorts de YouTube. REDES_METRICAS_AMPLIAS=0 vuelve a lo de antes.
  */
 function medirTodo() {
@@ -212,7 +212,7 @@ export async function actualizarMetricas(admin: SupabaseClient<Database>, hoy = 
       errores.push(`youtube: ${(e instanceof Error ? e.message : String(e)).slice(0, 160)}`);
     }
   }
-  // Si la migración 0102 aún no está aplicada, la base rechaza las filas de YouTube y del juego: se avisa una vez y se siguen las demás.
+  // Si la migración 0103 aún no está aplicada, la base rechaza las filas de YouTube y del juego: se avisa una vez y se siguen las demás.
   let sinMigracion = false;
   for (const p of lista) {
     if (sinMigracion && (p.red === "youtube" || p.origen === "juego")) continue;
@@ -253,7 +253,7 @@ export async function actualizarMetricas(admin: SupabaseClient<Database>, hoy = 
     const { error } = await admin.from("metricas_redes").upsert(fila, { onConflict: "red,media_id" });
     if (error?.code === "23514" && (p.red === "youtube" || p.origen === "juego")) {
       sinMigracion = true;
-      errores.push("Falta aplicar la migración 0102 (métricas de YouTube y del juego): por ahora se omiten.");
+      errores.push("Falta aplicar la migración 0103 (métricas de YouTube y del juego): por ahora se omiten.");
     } else if (error) errores.push(`guardar ${p.red} ${p.media_id}: ${error.message}`);
     else actualizadas++;
   }
