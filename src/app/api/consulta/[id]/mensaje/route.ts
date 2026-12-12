@@ -21,6 +21,7 @@ import {
   type TemaFoto,
   cartasMostradas,
   contextoConsulta,
+  momentoPersona,
   sistemaConsulta,
   productosConsulta,
   resumenCliente,
@@ -156,6 +157,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         minutosRestantes: Math.max(0, Math.ceil(restanteMs / 60_000)),
         memoria,
         anteriores,
+        momento: momentoPersona(request.headers.get("x-vercel-ip-timezone")),
         cliente: resumenCliente({
           tipos: (lecturas ?? []).map((l) => l.tipo),
           creditos: perfil?.ilimitado ? 999 : perfil?.creditos ?? 0,

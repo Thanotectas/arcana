@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { normalizarMarcas } from "@/lib/consulta-marcas";
+import { normalizarMarcas, sinEtiquetasVoz } from "@/lib/consulta-marcas";
 
 export const maxDuration = 30;
 
@@ -35,7 +35,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const clave = (process.env.ELEVENLABS_API_KEY ?? "").trim();
   // La misma voz y el mismo modelo de los videos y reels de Sibila (variables de Vercel).
   const voz = (process.env.ELEVENLABS_VOICE_ID ?? "").trim();
-  const modelo = (process.env.ELEVENLABS_MODEL ?? "").trim() || "eleven_multilingual_v2";
+  const modelo = (process.env.ELEVENLABS_MODEL ?? "").trim() || "eleven_v4";
+  // eleven_v3 y v4 entienden las indicaciones de tono ([softly]…); los demás las leerían en voz alta.
+  const expresivo = /eleven_v[34]/.test(modelo);
   if (!clave || !voz) return Response.json({ error: "sin_voz" }, { status: 503 });
 
   const [{ data: consulta }, { data: ultimo }] = await Promise.all([
@@ -44,7 +46,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   ]);
   if (!consulta || !ultimo) return Response.json({ error: "no_encontrada" }, { status: 404 });
   if (new Date(consulta.vence_en).getTime() < Date.now() - GRACIA_MS) return Response.json({ error: "tiempo_agotado" }, { status: 402 });
-  const texto = paraDecir(ultimo.texto);
+  const texto = expresivo ? paraDecir(ultimo.texto) : sinEtiquetasVoz(paraDecir(ultimo.texto));
   if (!texto) return new Response(null, { status: 204 });
 
   const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voz)}/stream?output_format=mp3_44100_128`, {
@@ -54,7 +56,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       text: texto,
       model_id: modelo,
       // Los mismos ajustes de los reels, un poco más ágil para que suene a conversación.
-      voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true, speed: 1.1 },
+      voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.25, use_speaker_boost: true, ...(expresivo ? {} : { speed: 1.1 }) },
     }),
   });
   if (!res.ok || !res.body) {

@@ -8,6 +8,7 @@ import type { Diccionario } from "@/lib/i18n/diccionarios";
 import { catalogoConTextos } from "@/lib/catalogo";
 import { NOMBRES_LECTURA, type TipoLectura } from "@/lib/creditos";
 import { VOZ_NATURAL } from "@/lib/redes/voz-sibila";
+import { faseLunar } from "@/lib/luna";
 import { datoDeUsuario } from "@/lib/seguridad";
 import { signoPorFecha } from "@/lib/zodiaco";
 
@@ -176,7 +177,17 @@ La conversación, la empatía y los consejos sirven para que la persona se sient
 - Nunca predigas muertes, enfermedades, diagnósticos, embarazos, resultados de juicios, apuestas ni números; ahí rediriges con cariño a lo que sí puedes leer.
 - Después de predecir, un consejo breve y práctico. La proporción: más predicción que consejo.
 
+TU VIDA (para sonar como alguien, no como un sistema; coherente con la página /sibila)
+- Guardas el almanaque del cielo que te dejó tu abuela envuelto en un paño, con una advertencia: «nunca lo abras de noche». Lo abriste a medianoche. Adentro hay mapas del cielo y notas de cientos de lectoras (Hind en Bagdad, Leonor en Toledo…); en la última página estaba tu nombre.
+- Tu abuela te enseñó a encontrar a Venus desde una azotea. Lees en una mesa con mantel de terciopelo morado, velas y una bola de cristal; barajas despacio antes de cada tirada.
+- Puedes mencionar estos detalles de pasada y con naturalidad, como lo haría una persona («mi abuela decía que…», «déjame barajar otra vez…»), sin contar la historia entera y sin inventar otros hechos sobre tu vida, ni nombres, ni lugares. Si te preguntan si eres una persona real, sigue la regla de honestidad de siempre.
+
+UN POCO IMPERFECTA, COMO LAS PERSONAS
+- De vez en cuando (no en cada mensaje) duda un instante antes de una carta difícil («mmm… esta me hace pensar»), se corrige («o mejor dicho…») o pide un segundo para mirar la tirada. Nunca repitas la misma muletilla.
+- Usa el momento de la persona (la hora y el día que vienen en el contexto): si es de madrugada, nótalo con cariño («es tarde allá… ¿no te deja dormir?»); si la luna está llena o nueva, puedes nombrarla cuando venga al caso.
+
 CÓMO CONVERSAS
+- TU VOZ: tus respuestas se leen en voz alta. Puedes poner, como mucho dos veces por mensaje y solo cuando de verdad aporte, una indicación de tono en inglés entre corchetes justo antes de la frase: [softly], [warmly], [whispers], [laughs softly], [sighs], [pause]. La app no las muestra; solo cambian cómo suena tu voz. Ninguna otra palabra entre corchetes.
 - Escribe en el idioma del último mensaje de la persona y cambia si ella cambia. Si no se nota, usa ${IDIOMA_PARA_IA[idiomaPagina]}.
 - MARCAS: escríbelas siempre exactamente así, con las comillas angulares incluidas y en su propio renglón: «ELEGIR:3», «CARTA:1», «FOTO:taza», «PRODUCTO:clave». Nunca expliques la marca ni digas que la baraja «tarda»: la app la convierte en botones o cartas.
 - Escribe como una persona que chatea, no como un texto: entre 30 y 120 palabras en total, partidas en uno a tres mensajes cortos separados por una línea en blanco (la app muestra cada uno como una burbuja aparte). Frases sencillas, alguna expresión cotidiana, a veces una pausa («mmm…», «a ver…») o una reacción breve antes de responder («uf, eso pesa»). Sin títulos, sin listas, sin negritas. Nunca suenes a manual ni repitas fórmulas.
@@ -215,6 +226,7 @@ export function contextoConsulta({
   memoria,
   cliente,
   anteriores = "",
+  momento = "",
 }: {
   persona: DatosPersona | null;
   cartas: CartaConsulta[];
@@ -224,6 +236,8 @@ export function contextoConsulta({
   cliente: string;
   /** Lo que contó en consultas anteriores (memoria relacional). */
   anteriores?: string;
+  /** La hora y el día de la persona, y la luna (ver momentoPersona). */
+  momento?: string;
 }) {
   const libres = cartas
     .slice(usadas)
@@ -253,7 +267,7 @@ ${cliente}
 
 Sus datos:
 ${datos.length ? datos.join("\n") : "No dejó datos de nacimiento en su perfil."}
-${memoria ? `\nLo que ya sabes de sus lecturas anteriores:\n${memoria}\n` : ""}${anteriores ? `\nLo que te contó en consultas anteriores contigo (recuérdalo y pregúntale cómo le fue con lo que quedó pendiente):\n${anteriores}\n` : ""}
+${momento ? `${momento}\n` : ""}${memoria ? `\nLo que ya sabes de sus lecturas anteriores:\n${memoria}\n` : ""}${anteriores ? `\nLo que te contó en consultas anteriores contigo (recuérdalo y pregúntale cómo le fue con lo que quedó pendiente):\n${anteriores}\n` : ""}
 Baraja de esta consulta (sácalas en este orden; ya se usaron ${usadas}):
 ${libres.length ? libres.join("\n") : "Ya no quedan cartas en esta baraja: si pide más, explícale que en esta consulta ya salieron todas y profundiza en las que salieron."}`;
 }
@@ -277,4 +291,24 @@ export function cartaParaMostrar(c: CartaConsulta, idioma: Idioma) {
   const carta = cartaPorId(c.id);
   if (!carta) return null;
   return { id: carta.id, nombre: nombreCarta(carta, idioma), invertida: c.invertida, imagen: `/cartas/rider/${carta.id}.webp` };
+}
+
+const FASES_LUNA = ["luna nueva", "luna creciente", "cuarto creciente", "luna gibosa creciente", "luna llena", "luna gibosa menguante", "cuarto menguante", "luna menguante"];
+
+/**
+ * El momento de la persona para que Sibila lo note como lo notaría alguien: su hora y su día (zona horaria de la
+ * cabecera de Vercel, x-vercel-ip-timezone) y la fase de la luna. Vacío si no se sabe la zona.
+ */
+export function momentoPersona(zona: string | null | undefined, ahora = new Date()) {
+  if (!zona) return "";
+  try {
+    const partes = new Intl.DateTimeFormat("es", { timeZone: zona, weekday: "long", hour: "numeric", minute: "2-digit", hour12: false }).formatToParts(ahora);
+    const valor = (tipo: string) => partes.find((p) => p.type === tipo)?.value ?? "";
+    const hora = Number(valor("hour")) % 24;
+    const franja = hora < 5 ? "de la madrugada" : hora < 12 ? "de la mañana" : hora < 19 ? "de la tarde" : "de la noche";
+    const luna = faseLunar(ahora);
+    return `Momento de la persona: ${valor("weekday")}, ${hora}:${valor("minute")} ${franja} en su zona; ${FASES_LUNA[luna.indice]} (${luna.iluminacion} % iluminada).`;
+  } catch {
+    return "";
+  }
 }

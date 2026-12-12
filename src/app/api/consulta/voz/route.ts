@@ -5,7 +5,7 @@ import { IDIOMA_PARA_IA } from "@/lib/i18n/idiomas";
 import { generarTexto } from "@/lib/ia";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
 import { memoriaConsultas } from "@/lib/consulta-memoria";
-import { AGENTE_VOZ, barajarConsulta, cartaParaVoz, resumenCliente, type CartaConsulta } from "@/lib/consulta";
+import { AGENTE_VOZ, barajarConsulta, cartaParaVoz, momentoPersona, resumenCliente, type CartaConsulta } from "@/lib/consulta";
 import { signoPorFecha } from "@/lib/zodiaco";
 import { tarifaValida } from "@/lib/consulta-tarifas";
 import { mercadoYFactor } from "@/lib/consulta-mercado";
@@ -83,6 +83,7 @@ export async function POST(request: Request) {
   const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
   const contexto = [
     `Idioma de la página: ${IDIOMA_PARA_IA[idioma]} (empieza en ese idioma; si te habla en otro, cambia).`,
+    momentoPersona(request.headers.get("x-vercel-ip-timezone")),
     perfil?.fecha_nacimiento ? `Nació el ${perfil.fecha_nacimiento}${perfil.hora_nacimiento ? ` a las ${perfil.hora_nacimiento}` : ""}${perfil.lugar_nacimiento ? ` en ${datoDeUsuario(perfil.lugar_nacimiento, 80)}` : ""}${signo ? ` (signo solar: ${signo})` : ""}.` : "No dejó datos de nacimiento.",
     resumenCliente({ tipos: (lecturas ?? []).map((l) => l.tipo), creditos: perfil?.ilimitado ? 999 : perfil?.creditos ?? 0, enCirculo, haComprado: Boolean(haComprado), pais: perfil?.pais ?? null }),
     memoria ? `Sus lecturas anteriores:\n${memoria}` : "",

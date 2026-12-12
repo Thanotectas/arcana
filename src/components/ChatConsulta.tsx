@@ -8,7 +8,8 @@ import { VideoSibila } from "./VideoSibila";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import { extraerError, limpiarMarcas } from "@/lib/lecturas/marcas";
-import { normalizarMarcas } from "@/lib/consulta-marcas";
+import { normalizarMarcas, sinEtiquetasVoz } from "@/lib/consulta-marcas";
+import { sonidos } from "@/lib/sonidos-consulta";
 import type { Tarifa } from "@/lib/consulta-tarifas";
 
 export interface CartaChat {
@@ -122,7 +123,7 @@ export function ChatConsulta({
   const medidor = useRef<AnalyserNode | null>(null);
   const vozActiva = useRef(true);
   const audio = useRef<HTMLAudioElement | null>(null);
-  const [mensajes, setMensajes] = useState<Mensaje[]>(() => mensajesIniciales.map((m, i) => ({ clave: `i${i}`, ...m, texto: normalizarMarcas(m.texto) })));
+  const [mensajes, setMensajes] = useState<Mensaje[]>(() => mensajesIniciales.map((m, i) => ({ clave: `i${i}`, ...m, texto: sinEtiquetasVoz(normalizarMarcas(m.texto)) })));
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<"sin_creditos" | "fallo" | "espera" | "foto" | null>(null);
@@ -150,6 +151,11 @@ export function ChatConsulta({
   const ultimoEsSibila = mensajes.at(-1)?.rol === "sibila";
   const pideElegir = ultimoEsSibila && ultimaSibila ? Number(/«ELEGIR:(\d)»/.exec(ultimaSibila.texto)?.[1] ?? 0) : 0;
   const temaFoto = [...mensajes].reverse().map((m) => (m.rol === "sibila" ? /«FOTO:([a-z]+)»/.exec(m.texto)?.[1] : undefined)).find(Boolean) ?? null;
+  // Al aparecer la baraja boca abajo se oye cómo Sibila baraja.
+  useEffect(() => {
+    if (pideElegir > 0) sonidos.barajar();
+  }, [pideElegir]);
+  useEffect(() => () => sonidos.ambiente(false), []);
   const pideFoto = Boolean(ultimoEsSibila && ultimaSibila && /«FOTO:[a-z]+»/.test(ultimaSibila.texto));
 
   /** Lee la respuesta que se transmite y la pinta en el mensaje de Sibila, después de una pausa natural. */
@@ -174,7 +180,7 @@ export function ChatConsulta({
     for (;;) {
       const error = extraerError(acumulado);
       if (error) break;
-      const partes = normalizarMarcas(limpiarMarcas(acumulado))
+      const partes = sinEtiquetasVoz(normalizarMarcas(limpiarMarcas(acumulado)))
         .split(/\n{2,}/)
         .map((b) => b.trim())
         .filter(Boolean);
@@ -190,6 +196,7 @@ export function ChatConsulta({
           await new Promise((r) => setTimeout(r, Math.min(falta, 120)));
           continue;
         }
+        if (/«CARTA:\d+»/.test(partes[mostradas])) sonidos.voltear();
         mostradas += 1;
         desde = Date.now();
         const texto = partes.slice(0, mostradas).join("\n\n");
@@ -215,6 +222,7 @@ export function ChatConsulta({
     a.dataset.listo = "1";
     a.src = SILENCIO;
     void a.play().catch(() => {});
+    if (vozActiva.current) sonidos.ambiente(true);
     // Medidor del volumen de su voz, para que la boca se mueva cuando de verdad suena (y pare en las pausas).
     // Se crea con el toque de la persona; si el navegador no lo permite, la boca sigue el audio sin medirlo.
     try {
@@ -272,6 +280,7 @@ export function ChatConsulta({
     }
     if (nueva) desbloquearAudio();
     else audio.current?.pause();
+    sonidos.ambiente(nueva);
   }
 
   /** Sibila abre la consulta (solo si todavía no hay mensajes). */

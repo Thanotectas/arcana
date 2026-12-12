@@ -8,6 +8,7 @@ import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import type { ProductoChat } from "./ChatConsulta";
 import { VideoSibila } from "./VideoSibila";
+import { sonidos } from "@/lib/sonidos-consulta";
 import type { Tarifa } from "@/lib/consulta-tarifas";
 
 interface CartaVoz {
@@ -87,6 +88,7 @@ function LlamadaSibilaInterna({
     clientTools: {
       elegir_cartas: async ({ cantidad }: { cantidad?: number }) => {
         const n = Math.min(3, Math.max(1, Number(cantidad) || 1));
+        sonidos.barajar();
         setSeleccion([]);
         setPedido(n);
         return new Promise<string>((resolver) => {
@@ -129,6 +131,12 @@ function LlamadaSibilaInterna({
   useEffect(() => {
     if (conectada && llamada && restante < -5000) conversacion.endSession();
   }, [conectada, llamada, restante, conversacion]);
+
+  // Ambiente de su mesa (velas) muy bajito mientras dura la llamada.
+  useEffect(() => {
+    sonidos.ambiente(conectada);
+    return () => sonidos.ambiente(false);
+  }, [conectada]);
 
   async function guardarTranscripcion() {
     const actual = llamadaRef.current;
@@ -209,6 +217,7 @@ function LlamadaSibilaInterna({
     setLlamada(nueva);
     llamadaRef.current = nueva;
     setReveladas((r) => [...r, ...escogidas]);
+    escogidas.forEach((_, i) => setTimeout(() => sonidos.voltear(), 250 + i * 450));
     setPedido(0);
     resolverEleccion.current(`La persona escogió ${escogidas.length} carta(s), en este orden: ${escogidas.map((c, i) => `${i + 1}) ${c.claves}`).join("; ")}. Revélalas una por una y léelas para su pregunta.`);
     resolverEleccion.current = null;
