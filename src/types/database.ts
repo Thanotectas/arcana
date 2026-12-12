@@ -109,6 +109,27 @@ type PreguntaRow = {
   creado_en: string;
 };
 
+type ConsultaRow = {
+  id: string;
+  usuario_id: string;
+  idioma: string;
+  vence_en: string;
+  minutos: number;
+  creditos_usados: number;
+  gratis: boolean;
+  cartas: Json;
+  creado_en: string;
+};
+
+type ConsultaMensajeRow = {
+  id: number;
+  consulta_id: string;
+  usuario_id: string;
+  rol: "persona" | "sibila";
+  texto: string;
+  creado_en: string;
+};
+
 type MensajeAsistenteRow = {
   id: string;
   usuario_id: string;
@@ -524,6 +545,18 @@ export type Database = {
         Row: OrdenRow;
         Insert: Insertable<OrdenRow, "id" | "moneda" | "estado" | "transaccion_id" | "metodo_pago" | "es_prueba" | "codigo" | "origen" | "creado_en" | "actualizado_en">;
         Update: Partial<OrdenRow>;
+        Relationships: [];
+      };
+      consultas: {
+        Row: ConsultaRow;
+        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "creado_en">;
+        Update: Partial<ConsultaRow>;
+        Relationships: [];
+      };
+      consultas_mensajes: {
+        Row: ConsultaMensajeRow;
+        Insert: Insertable<ConsultaMensajeRow, "id" | "creado_en">;
+        Update: Partial<ConsultaMensajeRow>;
         Relationships: [];
       };
       preguntas_lectura: {
@@ -965,6 +998,14 @@ export type Database = {
       reservar_carta_dia: {
         Args: Record<string, never>;
         Returns: boolean;
+      };
+      iniciar_consulta: {
+        Args: { p_idioma: string };
+        Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
+      };
+      extender_consulta: {
+        Args: { p_consulta: string };
+        Returns: string | null;
       };
       crear_pregunta: {
         Args: { p_lectura: string; p_pregunta: string };
