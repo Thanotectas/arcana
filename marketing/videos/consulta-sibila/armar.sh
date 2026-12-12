@@ -2,13 +2,14 @@
 # Uso: ./armar.sh <idioma>  → consulta-sibila-<idioma>.mp4 (24 s, 720×1280)
 set -e
 L=${1:-es}
+S=""; [ "$L" != es ] && S="-$L"
 V="scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,fps=24,setsar=1,format=yuv420p"
 ffmpeg -v error -y \
   -ss 0.4 -t 3.2 -i /root/.claude/uploads/2092c604-c3b6-5654-9379-93e62208a2e2/b68c21ee-Person_lying_in_bed_scrolling_21153a60.mp4 \
   -ss 1 -t 1.8 -i hablando.mp4 \
-  -ss 0.9 -t 7 -i chat.webm \
+  -ss 0.9 -t 7 -i chat$S.webm \
   -ss 3 -t 3 -i /root/.claude/uploads/2092c604-c3b6-5654-9379-93e62208a2e2/a9c9fda6-gemini_generated_video_679d31e9.mp4 \
-  -ss 0.9 -t 3 -i llamada.webm \
+  -ss 0.9 -t 3 -i llamada$S.webm \
   -ss 0 -t 6 -i /root/.claude/uploads/2092c604-c3b6-5654-9379-93e62208a2e2/0c7c0565-Young_adult_smiling_with_phone_be84c9dd.mp4 \
   -i txt-$L-t1.png -i txt-$L-t2.png -i txt-$L-t3.png -i txt-$L-t4.png -i txt-$L-t5.png -i txt-$L-cierre.png \
   -i narr-$L.mp3 -i /home/user/arcana/public/marca/musica/arcana-escenario.mp3 \
