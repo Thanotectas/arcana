@@ -83,6 +83,8 @@ export async function POST(request: Request) {
   const firmada = (await res.json().catch(() => ({}))) as { signed_url?: string; detail?: unknown };
   if (!res.ok || !firmada.signed_url) {
     console.error("[voz] ElevenLabs no dio la URL firmada", res.status, JSON.stringify(firmada.detail ?? "").slice(0, 200));
+    // La llamada no pudo empezar: lo que pagó queda guardado para cuando vuelva (los minutos gratis no se guardan).
+    await admin.rpc("pausar_consulta", { p_usuario: user.id, p_consulta: fila.id }).then(() => null, () => null);
     return Response.json({ error: "voz_no_disponible" }, { status: 502 });
   }
 
