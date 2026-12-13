@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Camera, Clock, Send, Volume2, VolumeX } from "lucide-react";
 import { BotonVoz } from "./BotonVoz";
+import { GraficoConsulta } from "./GraficoConsulta";
 import { VideoSibila } from "./VideoSibila";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
@@ -45,7 +46,7 @@ interface Consulta {
   guardable?: boolean;
 }
 
-const MARCA = /«(CARTA|PRODUCTO|ELEGIR|FOTO|RUNA|LENORMAND|ESPANOLA):([a-z0-9-]{1,30})»/g;
+const MARCA = /«(CARTA|PRODUCTO|ELEGIR|FOTO|RUNA|LENORMAND|ESPANOLA|GRAFICO):([a-z0-9-]{1,30})»/g;
 const AVATAR = "/marca/sibila/rostro-almanaque.jpg";
 /** Un instante de silencio (MP3) para desbloquear el audio con el primer toque en el celular. */
 const SILENCIO =
@@ -461,6 +462,16 @@ export function ChatConsulta({
     }
   }
 
+  /** Los últimos mensajes de la persona antes de este (con sus fechas, hora o ciudad), igual que los usa el servidor. */
+  function textoAntesDe(m: Mensaje) {
+    const i = mensajes.findIndex((x) => x.clave === m.clave);
+    return (i < 0 ? mensajes : mensajes.slice(0, i))
+      .filter((x) => x.rol === "persona")
+      .slice(-3)
+      .map((x) => x.texto)
+      .join("\n");
+  }
+
   /** Texto de Sibila partido en burbujas, con sus marcas convertidas en cartas, botones y productos. */
   function burbujasSibila(m: Mensaje) {
     const bloques = m.texto.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
@@ -492,6 +503,9 @@ export function ChatConsulta({
               <img key={`r${c.index}`} src={imagen} alt="" className={`my-1 animate-[aparecer_0.6s_ease-out] rounded-lg shadow-lg ${c[1] === "RUNA" ? "w-20" : "w-24 border border-oro/40"}`} />,
             );
           }
+        } else if (c[1] === "GRAFICO") {
+          // La carta, la revolución solar, el cielo de hoy o la sinastría: se calcula con lo que la persona dijo antes.
+          partes.push(<GraficoConsulta key={`g${c.index}`} tipo={c[2]} texto={textoAntesDe(m)} />);
         } else if (c[1] === "CARTA") {
           const carta = consulta?.cartas[Number(c[2]) - 1];
           if (carta) {

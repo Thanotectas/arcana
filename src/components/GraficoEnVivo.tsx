@@ -177,7 +177,7 @@ function RuedaDoble({ g }: { g: Extract<GraficoVivo, { tipo: "sinastria" }> }) {
 }
 
 /** El gráfico de la lectura con su leyenda: se dibuja de a poco mientras Sibila habla. */
-export function GraficoEnVivo({ grafico, tamano = 400 }: { grafico: GraficoVivo; tamano?: number }) {
+export function GraficoEnVivo({ grafico, tamano = 400, leyenda = true }: { grafico: GraficoVivo; tamano?: number | string; leyenda?: boolean }) {
   const nombre = (lon: number) => SIGNOS[Math.floor(lon / 30) % 12];
   const chips: { texto: string; color: string }[] = [];
   if (grafico.tipo === "carta") {
@@ -196,13 +196,13 @@ export function GraficoEnVivo({ grafico, tamano = 400 }: { grafico: GraficoVivo;
       <div style={{ width: tamano, height: tamano }}>
         {grafico.tipo === "carta" ? <RuedaCarta g={grafico} /> : grafico.tipo === "cielo" ? <RuedaCielo g={grafico} /> : <RuedaDoble g={grafico} />}
       </div>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
+      {leyenda && <div className="mt-3 flex flex-wrap justify-center gap-2">
         {chips.map((c) => (
           <span key={c.texto} className="rounded-full border px-4 py-1 text-xl" style={{ borderColor: `${c.color}88`, color: c.color, background: "rgba(0,0,0,0.45)" }}>
             {c.texto}
           </span>
         ))}
-      </div>
+      </div>}
     </div>
   );
 }

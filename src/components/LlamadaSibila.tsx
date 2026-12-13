@@ -7,6 +7,8 @@ import { ArrowRight, Clock, Mic, MicOff, Phone, PhoneOff } from "lucide-react";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
 import type { ProductoChat } from "./ChatConsulta";
+import { GraficoConsulta } from "./GraficoConsulta";
+import type { GraficoVivo } from "@/lib/en-vivo-graficos";
 import { VideoSibila } from "./VideoSibila";
 import { sonidos } from "@/lib/sonidos-consulta";
 import { dorsoDe, type SistemaPiezas } from "@/lib/consulta-marcas";
@@ -88,6 +90,8 @@ function LlamadaSibilaInterna({
   const resolverFoto = useRef<((texto: string) => void) | null>(null);
   const [seleccion, setSeleccion] = useState<number[]>([]);
   const [reveladas, setReveladas] = useState<CartaVoz[]>([]);
+  // La carta astral, la revolución solar, el cielo de hoy o la sinastría que Sibila dibuja mientras la lee.
+  const [grafico, setGrafico] = useState<{ n: number; g: GraficoVivo } | null>(null);
   const [producto, setProducto] = useState<ProductoChat | null>(null);
   const [subtitulo, setSubtitulo] = useState("");
   const [usadas, setUsadas] = useState(0);
@@ -115,6 +119,16 @@ function LlamadaSibilaInterna({
         return new Promise<string>((resolver) => {
           resolverFoto.current = resolver;
         });
+      },
+      // Carta astral, revolución solar, cielo de hoy o sinastría: el servidor la calcula, aquí se dibuja y Sibila recibe los datos reales.
+      mostrar_grafico: async ({ tipo, datos }: { tipo?: string; datos?: string }) => {
+        const res = await fetch("/api/consulta/grafico", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, texto: String(datos ?? "") }) }).catch(() => null);
+        const d = res?.ok ? ((await res.json().catch(() => ({}))) as { grafico?: GraficoVivo; entrada?: string; falta?: string }) : {};
+        if (d.falta) return d.falta;
+        if (!d.grafico) return "No se pudo calcular ahora: sigue la lectura con lo que sabes, sin inventar posiciones.";
+        const g = d.grafico;
+        setGrafico((antes) => ({ n: (antes?.n ?? 0) + 1, g }));
+        return `Gráfico dibujado en la pantalla de la persona. Datos CALCULADOS (reales, úsalos tal cual):\n${d.entrada ?? ""}`;
       },
       mostrar_lectura: ({ clave }: { clave?: string }) => {
         const p = porClave.get(String(clave ?? ""));
@@ -215,6 +229,7 @@ function LlamadaSibilaInterna({
       llamadaRef.current = nueva;
       setUsadas(0);
       setReveladas([]);
+      setGrafico(null);
       setProducto(null);
       const segundos = segundosDeLlamada(d.venceEn);
       conversacion.startSession({
@@ -320,6 +335,7 @@ function LlamadaSibilaInterna({
       </div>
       <p className="font-display text-2xl">{tx.sibila}</p>
       {!conectada && !llamada && <p className="max-w-md text-sm text-texto-suave">{tx.vozIntro}</p>}
+      {grafico && <GraficoConsulta key={grafico.n} tipo={grafico.g.tipo} texto="" grafico={grafico.g} />}
 
       {pedido > 0 && libres > 0 && (
         <div className="w-full space-y-3 rounded-2xl border border-oro/30 bg-superficie-2/40 p-3">

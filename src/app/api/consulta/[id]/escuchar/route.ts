@@ -10,7 +10,7 @@ const MAXIMO_CARACTERES = 1200;
 /** El mensaje como se dice: sin marcas (cartas, botones), sin enlaces y con «miarcana.com» pronunciable. */
 function paraDecir(texto: string) {
   return normalizarMarcas(texto)
-    .replace(/«(CARTA|PRODUCTO|ELEGIR|FOTO):[a-z0-9-]+»/g, " ")
+    .replace(/«[A-Z]+:[a-z0-9-]+»/g, " ")
     .replace(/https?:\/\/\S+/g, " ")
     .replace(/miarcana\.com(\/[\w-]+)*/gi, "mi arcana punto com")
     .replace(/[*_#>`]/g, "")

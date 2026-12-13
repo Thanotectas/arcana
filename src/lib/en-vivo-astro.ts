@@ -47,12 +47,19 @@ export async function prepararCarta(autor: string, texto: string): Promise<{ ent
     lugar: lugar?.nombre ?? "",
     ...(lugar ? { latitud: lugar.latitud, longitud: lugar.longitud, zonaHoraria: lugar.zonaHoraria } : BOGOTA),
   };
+  return cartaVivo(datos, completa, lugar ? `${lugar.nombre}${lugar.pais ? `, ${lugar.pais}` : ""}` : null);
+}
+
+/** Carta astral ya con sus datos de nacimiento (de un mensaje o del perfil): resumen para Sibila y gráfico. */
+export function cartaVivo(datos: DatosNacimiento, completa: boolean, lugarTexto: string | null): { entrada: string; grafico: GraficoVivo } {
+  const { fecha } = datos;
+  const hora = datos.horaDesconocida ? null : datos.hora;
   const c = calcularCarta(datos);
   const sig = (cuerpo: Cuerpo) => c.planetas.find((p) => p.cuerpo === cuerpo)!;
   const linea = (cuerpo: Cuerpo) => `${NOMBRES_CUERPO[cuerpo]} en ${sig(cuerpo).signo.nombre}${completa ? ` (casa ${sig(cuerpo).casa})` : ""}`;
   const aspectos = c.aspectos.filter((a) => CUERPOS.includes(a.a) && CUERPOS.includes(a.b)).slice(0, 8);
   const entrada = [
-    `Nacimiento: ${fechaCorta(fecha)}${hora ? ` a las ${hora}` : " (sin hora)"}${lugar ? ` en ${lugar.nombre}${lugar.pais ? `, ${lugar.pais}` : ""}` : " (sin ciudad)"}.`,
+    `Nacimiento: ${fechaCorta(fecha)}${hora ? ` a las ${hora}` : " (sin hora)"}${lugarTexto ? ` en ${lugarTexto}` : " (sin ciudad)"}.`,
     [linea("sol"), linea("luna"), completa ? `Ascendente en ${c.ascendente.signo.nombre}` : "Sin Ascendente (falta la hora o la ciudad)"].join(". ") + ".",
     `${linea("mercurio")}, ${linea("venus")}, ${linea("marte")}.`,
     `Aspectos más exactos: ${aspectos.slice(0, 4).map((a) => `${NOMBRES_CUERPO[a.a]} ${NOMBRES_ASPECTO[a.tipo].toLowerCase()} ${NOMBRES_CUERPO[a.b]}`).join("; ") || "ninguno estrecho"}.`,
@@ -67,7 +74,7 @@ export async function prepararCarta(autor: string, texto: string): Promise<{ ent
       aspectos: aspectos.map((a) => ({ a: a.a, b: a.b, t: a.tipo })),
       fecha: fechaCorta(fecha),
       hora,
-      lugar: lugar?.nombre ?? null,
+      lugar: lugarTexto?.split(",")[0] ?? null,
     },
   };
 }

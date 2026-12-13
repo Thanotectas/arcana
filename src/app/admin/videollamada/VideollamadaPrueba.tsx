@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Room, RoomEvent, Track, type RemoteTrack } from "livekit-client";
 import { dorsoDe, type SistemaPiezas } from "@/lib/consulta-marcas";
 import { reducirFoto } from "@/lib/foto-cliente";
+import { GraficoConsulta } from "@/components/GraficoConsulta";
+import type { GraficoVivo } from "@/lib/en-vivo-graficos";
 
 interface CartaVoz {
   id: string;
@@ -40,6 +42,7 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
   const [subiendo, setSubiendo] = useState(false);
   const [seleccion, setSeleccion] = useState<number[]>([]);
   const [reveladas, setReveladas] = useState<CartaVoz[]>([]);
+  const [grafico, setGrafico] = useState<{ n: number; g: GraficoVivo } | null>(null);
   const [inicio, setInicio] = useState(0);
   const [ahora, setAhora] = useState(0);
   const sala = useRef<Room | null>(null);
@@ -57,6 +60,14 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
   }, [estado]);
 
   useEffect(() => () => void colgar(), []);
+
+  // Carta astral, revolución solar, cielo de hoy o sinastría: el servidor la calcula, aquí se dibuja y Sibila recibe los datos.
+  async function dibujarGrafico(id: string, tipo: string, datos: string) {
+    const res = await fetch("/api/consulta/grafico", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo, texto: datos }) }).catch(() => null);
+    const d = res?.ok ? ((await res.json().catch(() => ({}))) as { grafico?: GraficoVivo; entrada?: string; falta?: string }) : {};
+    if (d.grafico) setGrafico((antes) => ({ n: (antes?.n ?? 0) + 1, g: d.grafico! }));
+    responderHerramienta(id, d.falta ?? (d.grafico ? `Gráfico dibujado en la pantalla de la persona. Datos CALCULADOS (reales, úsalos tal cual):\n${d.entrada ?? ""}` : "No se pudo calcular ahora: sigue sin inventar posiciones."));
+  }
 
   function responderHerramienta(id: string, resultado: string) {
     const mensaje = { event_type: "elevenlabs_agent_command", elevenlabs_event_type: "client_tool_result", data: { tool_call_id: id, result: resultado, is_error: false } };
@@ -89,6 +100,8 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
         setPedido({ id, n: Math.min(3, Math.max(1, Number(llamada.parameters?.cantidad) || 1)), sistema: s === "runas" || s === "lenormand" || s === "baraja" ? s : "tarot" });
       } else if (llamada.tool_name === "pedir_foto") {
         setFoto({ id, tema: String(llamada.parameters?.tema ?? "taza") });
+      } else if (llamada.tool_name === "mostrar_grafico") {
+        void dibujarGrafico(id, String(llamada.parameters?.tipo ?? "carta"), String(llamada.parameters?.datos ?? ""));
       } else {
         responderHerramienta(id, llamada.tool_name === "mostrar_lectura" ? "Botón mostrado." : "Herramienta no disponible en la prueba.");
       }
@@ -286,6 +299,8 @@ export function VideollamadaPrueba({ avatares }: { avatares: { id: string; nombr
           </button>
         )}
       </div>
+
+      {grafico && <GraficoConsulta key={grafico.n} tipo={grafico.g.tipo} texto="" grafico={grafico.g} />}
 
       {foto && (
         <label className="boton boton-primario w-full cursor-pointer justify-center">
