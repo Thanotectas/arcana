@@ -73,13 +73,16 @@ export async function POST(request: Request) {
     await admin.from("consultas").update({ cartas: cartas as unknown as never }).eq("id", fila.id);
   }
 
-  const res = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${AGENTE_VOZ}`, {
-    headers: { "xi-api-key": clave },
-    cache: "no-store",
-  });
-  const firmada = (await res.json().catch(() => ({}))) as { signed_url?: string };
+  // La URL firmada necesita una clave con permiso de Agentes: si la principal no lo tiene (401), se usa la de la
+  // videollamada (ELEVENLABS_LIVEAVATAR_KEY, con lectura de Agentes).
+  const pedirUrl = (k: string) =>
+    fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${AGENTE_VOZ}`, { headers: { "xi-api-key": k }, cache: "no-store" });
+  let res = await pedirUrl(clave);
+  const respaldo = (process.env.ELEVENLABS_LIVEAVATAR_KEY ?? "").trim();
+  if ((res.status === 401 || res.status === 403) && respaldo) res = await pedirUrl(respaldo);
+  const firmada = (await res.json().catch(() => ({}))) as { signed_url?: string; detail?: unknown };
   if (!res.ok || !firmada.signed_url) {
-    console.error("[voz] ElevenLabs no dio la URL firmada", res.status);
+    console.error("[voz] ElevenLabs no dio la URL firmada", res.status, JSON.stringify(firmada.detail ?? "").slice(0, 200));
     return Response.json({ error: "voz_no_disponible" }, { status: 502 });
   }
 
