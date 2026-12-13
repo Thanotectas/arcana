@@ -771,8 +771,8 @@ export function EscenarioEnVivo({
             </MarcoCamara>
             <div className="absolute left-[60px] top-[1395px] z-10 h-[150px] w-[150px] overflow-hidden rounded-full border-4 border-oro/70 bg-[#160d33]" style={{ boxShadow: "0 0 30px rgba(241,217,154,0.35)" }}>
               {escena ? (
-                <div className="absolute" style={{ left: -174, top: -64, width: 792, height: 445 }}>
-                  <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} />
+                <div className="absolute" style={{ left: -127, top: -45, width: 400, height: 400 }}>
+                  <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} toma="almanaque" />
                 </div>
               ) : (
                 <div className="flex h-full items-center justify-center">
@@ -791,8 +791,8 @@ export function EscenarioEnVivo({
             </MarcoCamara>
             <div className="absolute left-[96px] top-[1262px] z-10 h-[150px] w-[150px] overflow-hidden rounded-full border-4 border-oro/70 bg-[#160d33]" style={{ boxShadow: "0 0 30px rgba(241,217,154,0.35)" }}>
               {escena ? (
-                <div className="absolute" style={{ left: -174, top: -64, width: 792, height: 445 }}>
-                  <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} />
+                <div className="absolute" style={{ left: -127, top: -45, width: 400, height: 400 }}>
+                  <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} toma="almanaque" />
                 </div>
               ) : (
                 <div className="flex h-full items-center justify-center">
@@ -807,8 +807,8 @@ export function EscenarioEnVivo({
             <CieloEnVivo ancho={W} alto={H} centro={{ x: 540, y: 400 }} nivel={nivel} modo="cielo" />
             <div className="absolute left-0 right-0 top-[110px] h-[520px] overflow-hidden border-y-2 border-oro/40" style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }}>
               {escena ? (
-                <div className="absolute" style={{ left: -230, top: -40, width: 1885, height: 1060 }}>
-                  <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} />
+                <div className="absolute" style={{ left: 0, top: -60, width: 1080, height: 1080 }}>
+                  <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} toma="almanaque" />
                 </div>
               ) : (
                 <div className="flex h-full items-center justify-center" style={{ background: "radial-gradient(circle, rgba(139,108,246,0.45), rgba(11,7,22,0.9) 70%)" }}>
@@ -827,8 +827,14 @@ export function EscenarioEnVivo({
           </>
         ) : (
           <>
-            {escena && <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} />}
-            <CieloEnVivo ancho={ANCHO} alto={ALTO} centro={escena ? { x: 144, y: 745 } : { x: 64 + 280, y: 180 + 165 }} nivel={nivel} modo={escena ? "escena" : "cielo"} />
+            {/* Sibila con el almanaque (toma cuadrada) a la izquierda; a la derecha, el cielo para la lectura. */}
+            {escena && (
+              <div className="absolute left-0 top-0" style={{ width: ALTO, height: ALTO }}>
+                <RetratoSibila nivel={nivel} version={retrato ?? ""} video={video} toma="almanaque" />
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-[320px]" style={{ background: "linear-gradient(90deg, rgba(11,7,22,0) 0%, #0b0716 100%)" }} />
+              </div>
+            )}
+            <CieloEnVivo ancho={ANCHO} alto={ALTO} centro={escena ? { x: 540, y: 810 } : { x: 64 + 280, y: 180 + 165 }} nivel={nivel} modo={escena ? "escena" : "cielo"} />
           </>
         )}
         {/* Encabezado */}

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import QRCode from "qrcode";
-import { statSync } from "node:fs";
-import { join } from "node:path";
 import { claveValida } from "@/lib/en-vivo";
 import { sitio } from "@/lib/correo";
 import { EscenarioEnVivo } from "@/components/EscenarioEnVivo";
@@ -15,24 +13,11 @@ export default async function PaginaEscenario({ searchParams }: { searchParams: 
     return <p className="p-10 text-center text-texto-suave">Falta la clave del escenario: copia la dirección completa desde /admin/en-vivo.</p>;
   }
   const qr = await QRCode.toString(`${sitio()}/yt/vivo`, { type: "svg", margin: 1, color: { dark: "#0b0716", light: "#f1d99a" } });
-  // Retrato realista (public/marca/sibila/{base,habla,ojos}.jpg); si falta alguno, el rostro vectorial.
-  let retrato: string | null = null;
-  try {
-    const fechas = ["base", "habla", "ojos"].map((n) => statSync(join(process.cwd(), "public", "marca", "sibila", `${n}.jpg`)).mtimeMs);
-    retrato = String(Math.floor(Math.max(...fechas)));
-  } catch {
-    retrato = null;
-  }
-  // Videos de Sibila (quieta.mp4 y hablando.mp4, la misma toma): si están los dos, reemplazan a las imágenes.
-  let video: string | null = null;
-  if (retrato) {
-    try {
-      const fechas = ["quieta", "hablando"].map((n) => statSync(join(process.cwd(), "public", "marca", "sibila", `${n}.mp4`)).mtimeMs);
-      video = String(Math.floor(Math.max(...fechas)));
-    } catch {
-      video = null;
-    }
-  }
+  // Sibila con el almanaque: fotos (public/marca/sibila/almanaque-{base,ojos}.jpg) y videos (quieta-almanaque y
+  // hablando-almanaque, la misma toma). Versión fija para refrescar la caché de OBS cuando cambien: los archivos de
+  // public/ no llegan a la función en Vercel, así que no se leen del disco.
+  const retrato: string | null = "20261213";
+  const video: string | null = "20261213";
   // ?formato=vertical: 1080×1920 para TikTok LIVE; &camara=grande: la cámara del presentador arriba y Sibila en un círculo
   // (&camara=completa: la cámara ocupa la mitad de arriba y la lectura va compacta debajo);
   // &espejo=1: no toma consultas, repite lo que muestra y dice el escenario principal (para transmitir a dos plataformas);

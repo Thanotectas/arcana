@@ -88,6 +88,20 @@ export function RetratoSibila({
     );
   }
 
+  // La toma del almanaque en foto (el directo de TikTok, donde Sibila no suena): respira y parpadea, sin boca.
+  if (toma === "almanaque") {
+    return (
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 retrato-respira">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/marca/sibila/almanaque-base.jpg${v}`} alt="" className="absolute inset-0 h-full w-full object-cover" style={posicion} draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/marca/sibila/almanaque-ojos.jpg${v}`} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ ...posicion, opacity: ojosCerrados ? 1 : 0 }} draggable={false} />
+        </div>
+      </div>
+    );
+  }
+
   const boca = Math.min(1, Math.max(0, nivel * 1.8));
   return (
     <div className="absolute inset-0 overflow-hidden">
