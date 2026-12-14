@@ -60,7 +60,7 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
   try {
     let referencia: string;
     if (f.red === "instagram") {
-      if (f.idioma !== "es" && f.idioma !== "ar" && f.idioma !== "hi") throw new Error(`no hay cuenta de Instagram para ${f.idioma}`);
+      if (f.idioma !== "es" && f.idioma !== "ar" && f.idioma !== "hi" && f.idioma !== "tr") throw new Error(`no hay cuenta de Instagram para ${f.idioma}`);
       // El mensaje real de Meta queda en el detalle (antes se perdía y solo se veía «no hay cuenta»).
       const cuenta = await cuentaInstagram(f.idioma).catch((e: unknown) => {
         throw new Error(`Instagram (cuenta ${f.idioma}): ${e instanceof Error ? e.message : String(e)}`);
@@ -72,8 +72,8 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
       const titulo = (f.titulo ?? f.texto.split("\n")[0]).trim();
       referencia = await subirDesdePanel(admin, await alBucket(admin, f), { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
     } else {
-      if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma === "hi" ? "hi" : "ar")) throw new Error(`no hay página de Facebook para ${f.idioma}`);
-      referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : f.idioma);
+      if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma)) throw new Error(`no hay página de Facebook para ${f.idioma}`);
+      referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : (f.idioma as "ar" | "hi" | "tr"));
     }
     await admin.from("videos_programados").update({ estado: "publicada", referencia, detalle: null, actualizado_en: new Date().toISOString() }).eq("id", f.id);
     return `${f.id} ${f.red} ${f.idioma}: publicada`;

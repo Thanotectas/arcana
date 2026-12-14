@@ -13,7 +13,7 @@ import { idPaginaDeIdioma, resolverPagina, tokenPaginaDeIdioma, type PaginaResue
  */
 const API = "https://graph.facebook.com/v25.0";
 
-export type IdiomaInstagram = "es" | "ar" | "hi";
+export type IdiomaInstagram = "es" | "ar" | "hi" | "tr";
 
 export function instagramConfigurado() {
   return Boolean(process.env.IG_USER_ID && process.env.IG_PAGE_TOKEN);
@@ -27,6 +27,7 @@ async function paginasConInstagram(): Promise<{ idioma: IdiomaInstagram; pagina:
     { idioma: "es", token: tokenPrincipal() },
     { idioma: "ar", token: tokenPaginaDeIdioma("ar"), id: idPaginaDeIdioma("ar") },
     { idioma: "hi", token: tokenPaginaDeIdioma("hi"), id: idPaginaDeIdioma("hi") },
+    { idioma: "tr", token: tokenPaginaDeIdioma("tr"), id: idPaginaDeIdioma("tr") },
   ];
   const resueltas = await Promise.all(
     candidatas.filter((c) => c.token).map(async (c) => ({ idioma: c.idioma, pagina: await resolverPagina(c.token, c.id).catch(() => null) })),

@@ -16,13 +16,13 @@ const API = "https://graph.facebook.com/v25.0";
  * Token de la página de un idioma: FB_PAGE_TOKEN_AR (árabe) y FB_PAGE_TOKEN_HI (hindi; también se acepta
  * FB_PAGE_TOKEN_IN, «India», que es como quedó en Vercel).
  */
-export function tokenPaginaDeIdioma(idioma: "ar" | "hi") {
+export function tokenPaginaDeIdioma(idioma: "ar" | "hi" | "tr") {
   const k = idioma.toUpperCase();
   return (process.env[`FB_PAGE_TOKEN_${k}`] || (idioma === "hi" ? process.env.FB_PAGE_TOKEN_IN : "") || "").trim();
 }
 
 /** Id de la página de un idioma (solo hace falta si el token es de usuario): FB_PAGE_ID_AR, FB_PAGE_ID_HI o FB_PAGE_ID_IN. */
-export function idPaginaDeIdioma(idioma: "ar" | "hi") {
+export function idPaginaDeIdioma(idioma: "ar" | "hi" | "tr") {
   return process.env[`FB_PAGE_ID_${idioma.toUpperCase()}`] || (idioma === "hi" ? process.env.FB_PAGE_ID_IN : undefined) || undefined;
 }
 
