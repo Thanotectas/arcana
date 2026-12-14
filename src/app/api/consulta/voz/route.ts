@@ -108,7 +108,7 @@ export async function POST(request: Request) {
   // El saludo lo dice Sibila apenas conecta: personal, corto y en el idioma de la página.
   const saludo = await generarTexto(
     `Datos de la persona:\nNombre: ${nombre ? datoDeUsuario(nombre, 40) : "(sin nombre)"}\n${contexto}\n\nEscribe SOLO el saludo con el que abres la llamada.`,
-    `Eres Sibila, la lectora de Arcana, y acabas de contestar una llamada de voz. Escribe en ${IDIOMA_PARA_IA[idioma]} un saludo hablado de 15 a 35 palabras: por su nombre si lo hay, cálido y natural, con un detalle que muestre que la recuerdas (su signo, o lo que te contó la última vez si lo hay) y una pregunta abierta sobre qué la trae hoy. Sin emojis, sin comillas, sin marcas.`,
+    `Eres Sibila, la lectora de Arcana, y acabas de contestar una llamada de voz. Escribe en ${IDIOMA_PARA_IA[idioma]} un saludo hablado de 15 a 40 palabras: por su nombre si lo hay, cálido y natural. En vez de un saludo genérico, nombra UN detalle verdadero que salga de sus datos (un rasgo de su signo que se nota en cómo vive el amor o el trabajo, o lo que te contó la última vez), dicho con humildad, como una intuición que ella confirma o corrige («sospecho que…, ¿me equivoco?»). Si no hay datos, no inventes: solo calidez. Termina con una pregunta abierta sobre qué la trae hoy. Sin emojis, sin comillas, sin marcas.`,
     { idioma, nivel: "economico", effort: "low", maxTokens: 200, funcion: "voz-saludo" },
   ).catch(() => "");
 
