@@ -477,7 +477,7 @@ type EmbajadorRow = {
   usuario_id: string;
   desde: string;
   estado: "activo" | "suspendido";
-  metodo_pago: "nequi" | "daviplata" | "banco" | "paypal" | null;
+  metodo_pago: "nequi" | "daviplata" | "banco" | "paypal" | "remesa" | null;
   datos_pago: string | null;
   titular: string | null;
   actualizado_en: string;
