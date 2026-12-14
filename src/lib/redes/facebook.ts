@@ -25,12 +25,12 @@ export function facebookConfigurado() {
 }
 
 /**
- * Páginas de Facebook por idioma («Mi Arcana عربي», «Mi Arcana India»), cada una con su grupo vinculado: Meta ya no
+ * Páginas de Facebook por idioma («Mi Arcana عربي», «Mi Arcana India», «Mi Arcana Türkiye»), cada una con su grupo vinculado: Meta ya no
  * deja publicar en grupos con la API, así que se publica en la página y desde ahí se comparte al grupo.
- * Token: FB_PAGE_TOKEN_AR / FB_PAGE_TOKEN_HI (de página, con pages_manage_posts). Sin token, esa página no publica.
+ * Token: FB_PAGE_TOKEN_AR / FB_PAGE_TOKEN_HI / FB_PAGE_TOKEN_TR (de página, con pages_manage_posts). Sin token, esa página no publica.
  */
-export type PaginaIdioma = "ar" | "hi";
-export const PAGINAS_IDIOMA: PaginaIdioma[] = ["ar", "hi"];
+export type PaginaIdioma = "ar" | "hi" | "tr";
+export const PAGINAS_IDIOMA: PaginaIdioma[] = ["ar", "hi", "tr"];
 
 export function tokenPaginaIdioma(idioma: PaginaIdioma) {
   return tokenPaginaDeIdioma(idioma);

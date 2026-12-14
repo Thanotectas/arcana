@@ -8,7 +8,7 @@ import type { Database } from "@/types/database";
  * cron se repite; si el intento anterior falló o quedó colgado (más de 10
  * minutos en 'pendiente'), se retoma.
  */
-export type RedRegistro = "instagram" | "facebook" | "facebook_ar" | "facebook_hi" | "correo" | "youtube" | "telegram";
+export type RedRegistro = "instagram" | "facebook" | "facebook_ar" | "facebook_hi" | "facebook_tr" | "correo" | "youtube" | "telegram";
 export type TipoRegistro = "carta_dia" | "carta_dia_tr" | "carta_dia_ar" | "carta_dia_hi" | "historia" | "carrusel" | "kit_tiktok" | "kit_canal" | "publicacion" | "juego";
 export type Resultado = { publicada: string } | { omitida: string } | { error: string };
 

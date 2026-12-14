@@ -363,7 +363,7 @@ export default async function PaginaAdminRedes({ searchParams }: { searchParams:
         {paginasIdioma.map(({ idioma, estado }) => (
           <div key={idioma} className="space-y-2 rounded-xl border border-borde p-3">
             <p className={`text-sm ${estado.suscrita ? "text-exito" : estado.error ? "text-peligro" : "text-oro-suave"}`}>
-              Página {idioma === "ar" ? "en árabe" : "en hindi"}{estado.pagina?.nombre ? ` «${estado.pagina.nombre}»` : ""}:{" "}
+              Página {idioma === "ar" ? "en árabe" : idioma === "tr" ? "en turco" : "en hindi"}{estado.pagina?.nombre ? ` «${estado.pagina.nombre}»` : ""}:{" "}
               {estado.error
                 ? `no se pudo leer la suscripción: ${estado.error}`
                 : estado.suscrita

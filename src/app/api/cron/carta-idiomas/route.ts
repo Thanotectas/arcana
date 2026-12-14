@@ -15,7 +15,7 @@ export const maxDuration = 300;
 /**
  * Carta del día en turco, árabe e hindi (vercel.json, 06:00 UTC = 09:00 en Estambul y Riad, 11:30 en la India): un reel
  * aparte por idioma en las cuentas principales (según REDES_IDIOMAS) y en la página de Facebook de ese idioma
- * («Mi Arcana عربي», «Mi Arcana India»: FB_PAGE_TOKEN_AR / FB_PAGE_TOKEN_HI), que lo lleva a su grupo. Si algo falla no se publica la imagen en español: ese día se omite y
+ * («Mi Arcana عربي», «Mi Arcana India», «Mi Arcana Türkiye»: FB_PAGE_TOKEN_AR / FB_PAGE_TOKEN_HI / FB_PAGE_TOKEN_TR), que lo lleva a su grupo. Si algo falla no se publica la imagen en español: ese día se omite y
  * queda el error en publicaciones_redes. CARTA_IDIOMAS (p. ej. «tr» o «tr,ar») limita los idiomas; «0» lo apaga.
  *
  * Sin ?idioma=, la ruta solo reparte: llama a ?idioma=tr, ?idioma=ar e ?idioma=hi en paralelo, cada una con sus 300 s
