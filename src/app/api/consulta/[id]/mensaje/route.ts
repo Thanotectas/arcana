@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { generarTexto, type ImagenEntrada } from "@/lib/ia";
-import { manual } from "@/lib/conocimiento";
+import { manualJyotish, manualPara } from "@/lib/conocimiento";
 import { memoriaConsultas } from "@/lib/consulta-memoria";
 import { marcaError } from "@/lib/lecturas/marcas";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
@@ -174,7 +174,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           ? `La persona pidió ${tipoGrafico === "carta" ? "su carta astral" : tipoGrafico === "revolucion" ? "su revolución solar" : tipoGrafico === "cielo" ? "el cielo de hoy" : "una sinastría"}, pero ${calculado.falta} Cuando te dé los datos, se la dibujas.`
           : `La persona pidió ${tipoGrafico === "carta" ? "su carta astral" : tipoGrafico === "revolucion" ? "su revolución solar" : tipoGrafico === "cielo" ? "el cielo de hoy para su signo" : "una sinastría"}. Estos son los datos CALCULADOS (reales, úsalos tal cual y no inventes otras posiciones):\n${calculado.entrada}\nEmpieza con una frase corta y luego escribe «GRAFICO:${tipoGrafico}» sola en su propio renglón: ahí se dibuja la rueda frente a la persona, signo por signo y planeta por planeta. Después léesela con calma (lo más importante primero) y termina con tu predicción.`;
       const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
-      const sistema = sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras));
+      const sistema =
+        sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras)) +
+        // En hindi, la astrología védica con su vocabulario y sus límites (sin asustar con Sade Sati ni vender piedras).
+        (idiomaPagina === "hi" && manualJyotish() ? `\n\nManual de referencia de Arcana para la astrología védica (sus reglas mandan):\n\n${manualJyotish()}` : "");
       const contexto = contextoConsulta({
         persona: perfil ?? null,
         cartas,
@@ -212,7 +215,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           maxTokens: foto ? 1200 : 700,
           cachear: true,
           funcion: inicio ? "consulta-inicio" : foto ? "consulta-foto" : "consulta",
-          ...(imagenes ? { imagenes, conocimiento: foto?.tema ? manual(foto.tema) : undefined } : {}),
+          ...(imagenes ? { imagenes, conocimiento: foto?.tema ? manualPara(foto.tema, idiomaPagina) : undefined } : {}),
         }, enviar);
       await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "sibila", texto: normalizarMarcas(texto.trim()) });
       if (ultimaPregunta) await admin.from("consultas").update({ vence_en: new Date().toISOString() }).eq("id", id);
