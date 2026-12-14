@@ -1,7 +1,7 @@
 # Medir cada comentario de la ronda en grupos (skill 9)
 
 Para saber qué comentarios de Sibila traen gente, cada uno se anota en la tabla `comentarios_grupos` (migración 0107,
-pendiente de aplicar con el sí de Alejandro). Sin nombres ni textos de otras personas.
+aplicada el 14 dic 2026). Sin nombres ni textos de otras personas.
 
 ## Al publicar (quien hace la ronda)
 
