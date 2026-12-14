@@ -890,6 +890,8 @@ export const pt: Diccionario = {
       notaPesos: "De fora da Colômbia você paga em pesos colombianos com seu cartão Visa ou Mastercard; seu banco faz a conversão e, se o seu cartão permitir, a Bold oferece cobrar na sua própria moeda. Os valores em dólares são aproximados.",
       nota: "Pagamento internacional em dólares com PayPal: com sua conta PayPal ou cartão, de qualquer país.",
       enlaceFuera: "Está fora da Colômbia? Pague em dólares",
+      playAlternativa: "O PayPal não deixa pagar? Compre seus créditos no app da Arcana no Google Play: aceita cartão, saldo do Google Play e, em muitos países, cobrança na conta da operadora. Seus créditos são os mesmos no app e na web.",
+      playBoton: "Comprar no Google Play",
       enlaceColombia: "Está na Colômbia? Pague em pesos",
       sinConfigurar: "O pagamento internacional ainda não está ativo. Escreva para nós e resolvemos manualmente.",
     },

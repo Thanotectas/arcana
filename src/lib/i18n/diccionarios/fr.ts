@@ -892,6 +892,8 @@ export const fr: Diccionario = {
       notaPesos: "Depuis l'étranger, tu paies en pesos colombiens avec ta carte Visa ou Mastercard ; ta banque fait la conversion et, si ta carte le permet, Bold te propose de payer dans ta propre devise. Les montants en dollars sont approximatifs.",
       nota: "Paiement international en dollars avec PayPal : avec ton compte PayPal ou une carte, depuis n'importe quel pays.",
       enlaceFuera: "Tu es hors de Colombie ? Paie en dollars",
+      playAlternativa: "PayPal ne passe pas ? Achète tes crédits dans l’app Arcana sur Google Play : carte, solde Google Play et, dans beaucoup de pays, paiement via l’opérateur mobile. Tes crédits sont les mêmes dans l’app et sur le web.",
+      playBoton: "Acheter sur Google Play",
       enlaceColombia: "Tu es en Colombie ? Paie en pesos",
       sinConfigurar: "Le paiement international n'est pas encore actif. Écris-nous et nous réglerons ça à la main.",
     },

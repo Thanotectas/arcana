@@ -892,6 +892,8 @@ export const tr: Diccionario = {
       notaPesos: "Kolombiya dışından Visa ya da Mastercard kartınla Kolombiya pesosu olarak ödersin; dönüşümü bankan yapar ve kartın izin veriyorsa Bold sana kendi para biriminde ödeme seçeneği sunar. Dolar tutarları yaklaşıktır.",
       nota: "PayPal ile ABD doları cinsinden uluslararası ödeme: her ülkeden PayPal hesabınla ya da kartla.",
       enlaceFuera: "Kolombiya dışında mısın? Dolarla öde",
+      playAlternativa: "PayPal ile ödeme yapamıyor musun? Kredilerini Google Play'deki Arcana uygulamasından al: kart, Google Play bakiyesi ve birçok ülkede operatör faturasıyla ödeme kabul edilir. Kredilerin uygulamada ve web'de aynıdır.",
+      playBoton: "Google Play'den al",
       enlaceColombia: "Kolombiya'da mısın? Pesoyla öde",
       sinConfigurar: "Uluslararası ödeme henüz aktif değil. Bize yaz, elle halledelim.",
     },

@@ -893,6 +893,8 @@ export const en: Diccionario = {
       notaPesos: "From outside Colombia you pay in Colombian pesos with your Visa or Mastercard; your bank does the conversion and, if your card allows it, Bold offers to charge you in your own currency. Dollar amounts are approximate.",
       nota: "International payment in US dollars with PayPal: use your PayPal account or a card, from any country.",
       enlaceFuera: "Outside Colombia? Pay in dollars",
+      playAlternativa: "PayPal not working for you? Buy your credits in the Arcana app on Google Play: it takes cards, Google Play balance and, in many countries, carrier billing. Your credits are the same in the app and on the web.",
+      playBoton: "Buy on Google Play",
       enlaceColombia: "In Colombia? Pay in pesos",
       sinConfigurar: "International payment is not active yet. Write to us and we will sort it out by hand.",
     },

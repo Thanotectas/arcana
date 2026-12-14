@@ -892,6 +892,8 @@ export const es = {
       notaPesos: "Desde fuera de Colombia pagas en pesos colombianos con tu tarjeta Visa o Mastercard; tu banco hace la conversión y, si tu tarjeta lo permite, Bold te ofrece pagar en tu propia moneda. Los valores en dólares son aproximados.",
       nota: "Pago internacional en dólares con PayPal: con tu cuenta PayPal o con tarjeta, desde cualquier país.",
       enlaceFuera: "¿Estás fuera de Colombia? Paga en dólares",
+      playAlternativa: "¿PayPal no te deja pagar? Compra tus créditos desde la app de Arcana en Google Play: acepta tarjeta, saldo de Google Play y, en muchos países, el pago con tu operador móvil. Tus créditos son los mismos en la app y en la web.",
+      playBoton: "Comprar en Google Play",
       enlaceColombia: "¿Estás en Colombia? Paga en pesos",
       sinConfigurar: "El pago internacional todavía no está activo. Escríbenos y lo resolvemos a mano.",
     },

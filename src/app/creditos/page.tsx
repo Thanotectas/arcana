@@ -1,6 +1,6 @@
 import { registrarEventoCompra } from "@/lib/eventos-compra";
 import { ComprasPlay } from "@/components/ComprasPlay";
-import { PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
+import { PAQUETE_APP, PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
 import { codigoPromo, promoActiva } from "@/lib/promo";
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
@@ -109,6 +109,16 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
           <Link href="/creditos?moneda=usd" className="text-oro-suave underline">{t.creditos.internacional.enlaceFuera}</Link>
         ) : null}
       </p>
+
+      {/* PayPal falla mucho en Egipto y otros países: la app de Google Play cobra con tarjeta, saldo de Play u operador. */}
+      {internacional && playConfigurado() && (
+        <div className="tarjeta flex flex-wrap items-center gap-4 border-violeta/40 p-4">
+          <p className="flex-1 text-sm text-texto-suave">{t.creditos.internacional.playAlternativa}</p>
+          <a href={`https://play.google.com/store/apps/details?id=${PAQUETE_APP}`} target="_blank" rel="noopener noreferrer" className="boton boton-secundario px-4 py-2 text-sm">
+            {t.creditos.internacional.playBoton}
+          </a>
+        </div>
+      )}
 
       <SelectorMoneda etiqueta={t.creditos.monedaLocal.etiqueta} nota={internacional ? t.creditos.monedaLocal.notaUSD : t.creditos.monedaLocal.nota} idioma={idioma} />
 

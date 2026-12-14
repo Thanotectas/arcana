@@ -890,6 +890,8 @@ export const id: Diccionario = {
       notaPesos: "Dari luar Kolombia, kamu membayar dalam peso Kolombia dengan Visa atau Mastercard; bankmu yang melakukan konversi dan, jika kartumu memungkinkan, Bold menawarkan penagihan dalam mata uangmu sendiri. Jumlah dalam dolar bersifat perkiraan.",
       nota: "Pembayaran internasional dalam dolar AS dengan PayPal: pakai akun PayPal atau kartu, dari negara mana pun.",
       enlaceFuera: "Di luar Kolombia? Bayar dalam dolar",
+      playAlternativa: "PayPal tidak bisa dipakai? Beli kreditmu di aplikasi Arcana di Google Play: bisa kartu, saldo Google Play, dan di banyak negara lewat pulsa operator. Kreditmu sama di aplikasi dan di web.",
+      playBoton: "Beli di Google Play",
       enlaceColombia: "Di Kolombia? Bayar dalam peso",
       sinConfigurar: "Pembayaran internasional belum aktif. Kirimi kami pesan dan kami akan mengurusnya secara manual.",
     },
