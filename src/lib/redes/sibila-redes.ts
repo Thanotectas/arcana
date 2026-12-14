@@ -28,6 +28,7 @@ import { anotarFoto, leerMarcas, type MarcaFoto } from "./foto-anotada";
 import { BUCKET } from "./reel";
 import { sinEnlaces } from "./sin-enlaces";
 import { cierreComentario } from "./cierre-comentario";
+import { ENGANCHE_COMENTARIO, ENGANCHE_MENSAJE, engancheFoto, pistaApertura, terminaEnPregunta } from "@/lib/sibila/enganche";
 import { randomInt } from "node:crypto";
 import { MAZO } from "@/lib/tarot/deck";
 import { idiomaConversacion, idiomaEquivocado, respuestaFotoFija, respuestaLimite, respuestasDirecto } from "./respuestas-fijas";
@@ -532,7 +533,25 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   } else {
     entrada = `Comentario de ${i.remitente ? `@${i.remitente}` : "una persona"} en ${NOMBRE_RED[i.red]}${i.red === "youtube" ? " (comentario en un Short del canal)" : ""}: «${i.texto.replace(/»/g, "”")}»${signo ? `\n(Menciona el signo ${signo.nombre}.)` : ""}`;
     if (i.red === "facebook") entrada += "\n(Es Facebook: no escribas direcciones web; si invitas, di «miarcana punto com» o «el enlace está en nuestro perfil».)";
+    // Conversación que sigue: si Sibila ya le respondió hoy en esta publicación (quizá con una pregunta), lo ve.
+    if (i.objetoId) {
+      const { data: anterior } = await admin
+        .from("interacciones_redes")
+        .select("respuesta")
+        .eq("red", i.red)
+        .eq("tipo", "comentario")
+        .eq("remitente_id", i.remitenteId)
+        .eq("objeto_id", i.objetoId)
+        .eq("estado", "respondida")
+        .neq("id_meta", i.idMeta)
+        .gte("creado_en", new Date(Date.now() - 86_400_000).toISOString())
+        .order("creado_en", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (anterior?.respuesta) entrada += `\nTu respuesta anterior a esta persona en esta publicación: «${anterior.respuesta.replace(/»/g, "”").slice(0, 400)}»`;
+    }
   }
+  if (i.tipo === "comentario") entrada += `\n${pistaApertura()}`;
 
   // La foto (una limpia con huevo, casi siempre): lectura corta con la imagen, dentro del tope diario.
   let foto: ImagenEntrada | null = null;
@@ -565,11 +584,11 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
         if (respuestaDefectuosa(respuesta, idiomaEsperado)) respuesta = respuestaLimite(idiomaFijo);
       }
     }
-    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${await hechos()}`, { effort: "low", maxTokens: 1600, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: TEMAS_MANUAL.map((t) => manual(t)).join("\n\n") });
+    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${engancheFoto(i.tipo)}\n\n${await hechos()}`, { effort: "low", maxTokens: 1600, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: TEMAS_MANUAL.map((t) => manual(t)).join("\n\n") });
     else {
       // Comentarios y mensajes directos con el modelo estándar: son públicos o llevan la lectura gratis, y la calidad
       // es lo que da confianza. El económico queda para las respuestas cortas que llevan a la página.
-      const sistema = `${i.tipo === "comentario" ? INSTRUCCION_COMENTARIO : INSTRUCCION_MENSAJE}\n\n${EJEMPLOS_REDES}\n\n${await contexto(signo)}`;
+      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}`}\n\n${EJEMPLOS_REDES}\n\n${await contexto(signo)}`;
       // Comentarios con Haiku razonando (la prueba en paralelo lo dejó a la altura en los comentarios); si falla o sale
       // defectuoso, se rehace con Sonnet abajo. Los mensajes directos siguen con Sonnet (deciden compras y lecturas) y
       // siguen en la prueba en paralelo.
@@ -616,7 +635,8 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   if (i.tipo === "comentario" && i.red === "facebook") respuesta = sinEnlaces(respuesta);
   // Al final de las respuestas públicas: el grupo de Facebook del idioma y la app en Google Play.
   if (i.tipo === "comentario" && (i.red === "facebook" || i.red === "instagram")) {
-    const cierre = cierreComentario(i.red, idiomaEsperado, i.texto);
+    // Si Sibila cerró con una pregunta, el cierre espera a que la persona conteste (si no, nadie responde la pregunta).
+    const cierre = terminaEnPregunta(respuesta) ? "" : cierreComentario(i.red, idiomaEsperado, i.texto);
     if (cierre) respuesta = `${respuesta}\n\n${cierre}`;
   }
 
