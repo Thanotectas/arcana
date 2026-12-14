@@ -19,8 +19,8 @@ Formato: guion de video según `marketing/sibila-voz/guion-videos.md` (unas 85 p
   como Al-Thurayyā (las Pléyades).
 - **Guion:** «[whispers] ¿Sabías que la Luna tiene 28 casas? [pause] Cuenta el almanaque que en Bagdad, hacia el año 770,
   Hind anotaba cada noche en qué casa dormía la Luna. Decía que cada una trae su propio ánimo: unas para empezar, otras
-  para esperar. La noche en que naciste, la Luna también estaba en una. Escribe tu fecha de nacimiento en los
-  comentarios y te digo cuál era.»
+  para esperar. La noche en que naciste, la Luna también estaba en una. ¿Naciste de día o de noche? Comenta ☀️ o 🌙.»
+- **Nota:** no pedir la fecha para calcular en comentarios: Sibila no calcula casas de la Luna a ojo (regla de redes).
 - **Llamado:** calendario lunar gratis en miarcana.com/luna.
 - **Idiomas:** primero árabe y español.
 
@@ -46,7 +46,8 @@ Formato: guion de video según `marketing/sibila-voz/guion-videos.md` (unas 85 p
 - **Hecho real:** la astrología védica divide el cielo en 27 nakshatras (नक्षत्र), las mansiones lunares de la India; las
   tablas que llegaron a Bagdad venían de la India.
 - **Guion:** «Antes de llegar a Bagdad, el almanaque empezó en la India. [pause] Allí el cielo se divide en 27 nakshatras, y la
-  de tu nacimiento dice cómo sientes y cómo amas. Escribe tu fecha y te digo cuál es la tuya.»
+  de tu nacimiento dice cómo sientes y cómo amas. ¿Ya sabes cuál es la tuya? Comenta 🌙 si quieres que la busquemos.»
+- **Nota:** la nakshatra se calcula en la página con los datos reales, nunca a ojo en comentarios.
 - **Llamado:** kundli gratis de muestra o rashifal en miarcana.com (en hindi, miarcana.com/hi).
 - **Idiomas:** primero hindi.
 
