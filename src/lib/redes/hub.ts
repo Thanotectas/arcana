@@ -109,6 +109,7 @@ export async function consultarSeguidores(admin: Admin, fecha = fechaBogota()): 
     },
     "facebook-ar": () => seguidoresPaginaIdioma("ar"),
     "facebook-hi": () => seguidoresPaginaIdioma("hi"),
+    "facebook-tr": () => seguidoresPaginaIdioma("tr"),
     // Telegram no tiene «seguidores»: contamos a quienes reciben la carta cada mañana (/diaria).
     telegram: async () => {
       const { count, error } = await admin.from("suscriptores_telegram").select("chat_id", { count: "exact", head: true }).eq("activo", true);
