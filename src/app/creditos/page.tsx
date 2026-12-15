@@ -2,6 +2,8 @@ import { registrarEventoCompra } from "@/lib/eventos-compra";
 import { ComprasPlay } from "@/components/ComprasPlay";
 import { PAQUETE_APP, PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
 import { codigoPromo, promoActiva } from "@/lib/promo";
+import { FIN_PROMO_DICIEMBRE, PROMO_DICIEMBRE, TEXTOS_PROMO_DICIEMBRE, descontarCOP, descontarUSD, tieneDescuentoDiciembre } from "@/lib/promo-diciembre";
+import { BadgePercent } from "lucide-react";
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { requerirUsuario, getPerfil, getHaComprado, circuloActivo } from "@/lib/dal";
@@ -34,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PaginaCreditos({ searchParams }: { searchParams: Promise<{ error?: string; moneda?: string; codigo?: string }> }) {
-  await requerirUsuario();
+  const usuario = await requerirUsuario();
   const [{ error, moneda, codigo: codigoUrl }, perfil, t, haComprado, idioma, h, oferta, jar, tasas] = await Promise.all([searchParams, getPerfil(), getT(), getHaComprado(), getIdioma(), headers(), estadoOfertaFundadores(), cookies(), tasasDelDia()]);
   // Código de oferta: de la URL (?codigo=) o de la cookie del enlace corto /c/CODIGO.
   // Durante la promoción (Black Friday / viernes blanco), su código se aplica solo si no hay otro.
@@ -42,7 +44,7 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
   const codigo = textoCodigo ? await validarCodigo(getSupabaseAdmin(), textoCodigo) : null;
   // Fuera de Colombia (país según Vercel) se cobra en dólares con PayPal (o Lemon Squeezy si se reactiva); la persona puede cambiar con el enlace.
   const pais = h.get("x-vercel-ip-country") ?? "CO";
-  const internacionalDisponible = pagoInternacionalDisponible((await requerirUsuario()).email);
+  const internacionalDisponible = pagoInternacionalDisponible(usuario.email);
   // Sin pago en dólares activo (sin claves de PayPal), todos ven pesos, aunque llegue ?moneda=usd.
   const internacional = internacionalDisponible && (moneda === "usd" || (moneda !== "cop" && pais !== "CO"));
   const accion = internacional ? accionComprarInternacional : accionComprar;
@@ -51,9 +53,16 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
   // En pesos, debajo de cada precio va el aproximado en la moneda que elija la persona (o la de su país).
   // Fuera de Colombia el precio grande va en dólares (lo que entiende cualquier visitante) y debajo lo que se cobra en pesos.
   // En dólares, el precio va ajustado al país (paridad de poder adquisitivo: India, Indonesia, África, Turquía…).
-  const usd = (centavos: number) => precioUSDPara(centavos, pais);
+  // Promoción de diciembre: −20 % para cuentas creadas antes del 1 de diciembre (la orden se crea con el mismo precio).
+  const descuento = tieneDescuentoDiciembre(usuario.created_at);
+  const usdBase = (centavos: number) => precioUSDPara(centavos, pais);
+  const usd = (centavos: number) => (descuento ? descontarUSD(usdBase(centavos)) : usdBase(centavos));
+  const cop = (pesos: number) => (descuento ? descontarCOP(pesos) : pesos);
   const precio = (p: { precioCOP: number; precioUSDCentavos: number }) =>
-    internacional ? <PrecioDolares usdCentavos={usd(p.precioUSDCentavos)} /> : <PrecioPrincipal cop={p.precioCOP} usdCentavos={usd(p.precioUSDCentavos)} />;
+    internacional ? <PrecioDolares usdCentavos={usd(p.precioUSDCentavos)} /> : <PrecioPrincipal cop={cop(p.precioCOP)} usdCentavos={usd(p.precioUSDCentavos)} />;
+  const precioAntes = (p: { precioCOP: number; precioUSDCentavos: number }) =>
+    internacional ? <PrecioDolares usdCentavos={usdBase(p.precioUSDCentavos)} /> : <PrecioPrincipal cop={p.precioCOP} usdCentavos={usdBase(p.precioUSDCentavos)} />;
+  const textoPromo = TEXTOS_PROMO_DICIEMBRE[idioma] ?? TEXTOS_PROMO_DICIEMBRE.es;
   await registrarEventoCompra("vio_paquetes");
   const miembro = circuloActivo(perfil);
   if (!(await comprasVisibles())) {
@@ -73,7 +82,7 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
   }
   const precioAstral = internacional || fuera
     ? formatoUSD(Math.round((usd(PAQUETES[1].precioUSDCentavos) / PAQUETES[1].creditos) * COSTOS.carta_astral))
-    : formatoCOP(Math.round((PAQUETES[1].precioCOP / PAQUETES[1].creditos) * COSTOS.carta_astral));
+    : formatoCOP(Math.round((cop(PAQUETES[1].precioCOP) / PAQUETES[1].creditos) * COSTOS.carta_astral));
   const configurado = internacional ? internacionalDisponible : pagosConfigurados();
   const errores = t.creditos.errores as Record<string, string>;
   const precioBase = PAQUETES[0].precioCOP / PAQUETES[0].creditos;
@@ -90,6 +99,17 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
       </div>
 
       {error && <Aviso>{errores[error] ?? t.creditos.errores.generico}</Aviso>}
+      {descuento && (
+        <div className="tarjeta aparecer flex items-center gap-4 border-oro/60 bg-gradient-to-r from-oro/15 via-oro/5 to-violeta/10 p-5">
+          <BadgePercent className="h-9 w-9 shrink-0 text-oro" aria-hidden />
+          <div>
+            <p className="font-display text-2xl text-oro-suave">{textoPromo.titulo}</p>
+            <p className="text-sm text-texto-suave">
+              {textoPromo.texto} · <CuentaRegresiva hasta={FIN_PROMO_DICIEMBRE} plantillaDias={t.creditos.fundadores.terminaDias} plantillaHoras={t.creditos.fundadores.terminaHoras} />
+            </p>
+          </div>
+        </div>
+      )}
       {!haComprado && !perfil?.ilimitado && (
         <div className="tarjeta aparecer flex items-center gap-4 border-oro/50 bg-oro/5 p-5">
           <Gift className="h-8 w-8 shrink-0 text-oro" aria-hidden />
@@ -144,7 +164,7 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
       <div className="grid gap-4 sm:grid-cols-3">
         {PAQUETES.map((p) => {
           const textos = t.creditos.paquetes[p.id as keyof typeof t.creditos.paquetes];
-          const porCredito = p.precioCOP / p.creditos;
+          const porCredito = cop(p.precioCOP) / p.creditos;
           const ahorro = Math.round((1 - porCredito / precioBase) * 100);
           return (
             <form key={p.id} action={accion} className={`tarjeta tarjeta-modulo flex flex-col p-6 ${p.destacado ? "border-oro/50 shadow-[0_0_40px_rgba(217,180,90,0.12)]" : ""}`}>
@@ -156,7 +176,8 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
                 {ahorro > 0 && <span className="rounded-full bg-exito/15 px-2 py-0.5 text-xs text-exito">{plantilla(t.creditos.ahorro, { pct: ahorro })}</span>}
               </div>
               <h2 className="font-display mt-1 text-2xl font-semibold">{textos?.nombre ?? p.nombre}</h2>
-              <p className="mt-2 text-3xl font-semibold text-oro-suave">{precio(p)}</p>
+              {descuento && <p className="mt-2 text-sm text-texto-suave">{textoPromo.antes}: <span className="line-through">{precioAntes(p)}</span> <span className="ml-1 rounded-full bg-oro/20 px-2 py-0.5 text-xs font-semibold text-oro-suave">−{PROMO_DICIEMBRE.pct} %</span></p>}
+              <p className={`${descuento ? "mt-1" : "mt-2"} text-3xl font-semibold text-oro-suave`}>{precio(p)}</p>
               <p className="text-sm text-texto-suave">
                 {p.creditos} {t.comun.creditos} · {plantilla(t.creditos.porCredito, { precio: internacional || fuera ? formatoUSD(Math.round(usd(p.precioUSDCentavos) / p.creditos)) : formatoCOP(Math.round(porCredito)) })}
               </p>
@@ -183,6 +204,7 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
           </div>
         </div>
         <div className="flex items-center gap-4">
+          {descuento && <p className="text-sm text-texto-suave line-through">{precioAntes(PAQUETE_PRUEBA)}</p>}
           <p className="text-2xl font-semibold text-oro-suave">{precio(PAQUETE_PRUEBA)}</p>
           <BotonEnviar className="boton boton-secundario px-4 py-2 text-sm" cargando={t.creditos.preparando}>{t.creditos.prueba.boton}</BotonEnviar>
         </div>
@@ -214,14 +236,17 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
           <div className="w-full text-center sm:w-56">
             {oferta.activa ? (
               <>
-                <p className="text-lg text-texto-suave line-through">{precio(PAQUETE_CIRCULO)}</p>
+                <p className="text-lg text-texto-suave line-through">{precioAntes(PAQUETE_CIRCULO)}</p>
                 <p className="text-4xl font-semibold text-oro-suave">{precio(OFERTA_FUNDADORES)}</p>
               </>
             ) : (
-              <p className="text-4xl font-semibold text-oro-suave">{precio(PAQUETE_CIRCULO)}</p>
+              <>
+                {descuento && <p className="text-lg text-texto-suave line-through">{precioAntes(PAQUETE_CIRCULO)}</p>}
+                <p className="text-4xl font-semibold text-oro-suave">{precio(PAQUETE_CIRCULO)}</p>
+              </>
             )}
             <p className="text-sm text-texto-suave">{plantilla(t.circulo.porDias, { dias: CIRCULO.diasPorCompra })}</p>
-            {!internacional && !oferta.activa && <p className="text-sm text-oro-suave"><TextoTresMonedas texto={t.crecimiento.porDia} cop={precioCirculoPorDia()} usdCentavos={Math.ceil(PAQUETE_CIRCULO.precioUSDCentavos / CIRCULO.diasPorCompra)} /></p>}
+            {!internacional && !oferta.activa && <p className="text-sm text-oro-suave"><TextoTresMonedas texto={t.crecimiento.porDia} cop={descuento ? Math.ceil(cop(PAQUETE_CIRCULO.precioCOP) / CIRCULO.diasPorCompra / 100) * 100 : precioCirculoPorDia()} usdCentavos={Math.ceil(usd(PAQUETE_CIRCULO.precioUSDCentavos) / CIRCULO.diasPorCompra)} /></p>}
             <p className="mt-1 text-xs text-texto-suave">{plantilla(t.circulo.incluyeCreditos, { n: PAQUETE_CIRCULO.creditos })}</p>
             <BotonEnviar className="boton boton-primario mt-4 w-full" cargando={t.creditos.preparando}>
               {miembro ? t.circulo.extender : t.circulo.unirme}
