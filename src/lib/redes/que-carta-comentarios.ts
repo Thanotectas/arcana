@@ -20,7 +20,7 @@ function normalizar(t: string) {
 /** El texto del post es el del test (en cualquiera de sus idiomas). */
 export function esPublicacionQueCarta(texto: string) {
   const t = normalizar(texto);
-  return /que carta del tarot eres|which tarot card are you|اي ورقة تاروت|कौन-?सा टैरो कार्ड/.test(t);
+  return /que carta del tarot eres|which tarot card are you|hangi tarot kartısın|hangi tarot kartisin|اي ورقة تاروت|कौन-?सा टैरो कार्ड/.test(t);
 }
 
 /** Idioma del post: árabe o hindi por la escritura; inglés si es la versión en inglés; si no, español. */
@@ -75,6 +75,11 @@ export function respuestaQueCarta(comentario: string, publicacion: string, red: 
   if (!respuestas) return null;
   const id = cartaDelTest(respuestas);
   const carta = cartaPorId(id);
+  // Turco: el test de la web aún no tiene la esencia en turco, así que la respuesta da la carta y el enlace.
+  if (/hangi tarot kart/i.test(publicacion)) {
+    if (!carta) return null;
+    return `🔮 Kartın: ${nombreCarta(carta, "tr")}. Yeteneğin ve sınavın tam testte seni bekliyor, bağlantı ${red === "instagram" ? "biyografide" : "sayfamızda"} ✨`;
+  }
   const idioma = idiomaDelPost(publicacion);
   const r = textosTest(idioma).resultados[id];
   if (!carta || !r) return null;
