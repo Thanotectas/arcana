@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Reel 91 · «Tu tarot de 2027»: tirada colectiva (12 meses + La Balanza) y la carta personal (día + mes + 2027).
-# Uso: ./armar.sh <es|ar|hi> → 91-tarot-2027-<idioma>.mp4 (< 10 MB). Capas: tarot.html + datos.js; fondo: clips/inicio.mp4 y clips/final.mp4.
+# Uso: ./armar.sh <es|ar|hi|en|tr> → 91-tarot-2027-<idioma>.mp4 (< 10 MB). Capas: tarot.html + datos.js; fondo: clips/inicio.mp4 y clips/final.mp4.
 set -euo pipefail
 cd "$(dirname "$0")"; L=${1:-es}; T=$(mktemp -d)
 # Momentos de cada voz (segundos desde su inicio): «La Balanza» · «Suma» · «14 de marzo» · «2044» · «10» · «Guarda»
 case "$L" in
- es) W="4.32 2.72 7.04 8.56 10.64 4.80";; ar) W="3.28 2.05 7.20 9.16 11.44 4.64";; hi) W="4.40 2.84 8.08 9.32 11.04 5.24";;
+ es) W="4.32 2.72 7.04 8.56 10.64 4.80";; ar) W="3.28 2.05 7.20 9.16 11.44 4.64";; hi) W="4.40 2.84 8.08 9.32 11.04 5.24";; en) W="5.16 1.68 6.08 10.72 15.20 5.12";; tr) W="4.44 1.60 5.68 10.32 15.64 5.12";;
 esac
 J=$(python3 - "$L" "$W" <<'P'
 import json,subprocess,sys

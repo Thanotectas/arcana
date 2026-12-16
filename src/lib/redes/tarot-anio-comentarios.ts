@@ -183,7 +183,29 @@ const ARCANA_IDIOMAS: Record<number, Partial<Record<Idioma, Textos>>> = {
 };
 
 /** Nombre de la carta Arcana en un idioma; sin traducción propia, el del arcano clásico equivalente. */
+
+/** Turco: nombres del mazo Arcana y frases del año (las cuentas turcas publican el reel desde diciembre de 2026). */
+const ARCANA_TR: Record<number, Textos> = {
+  0: { nombre: "Yolcu", frase: "" }, 1: { nombre: "Simyacı", frase: "" }, 2: { nombre: "Sibila", frase: "" }, 3: { nombre: "Bahçe", frase: "" },
+  4: { nombre: "Koruyucu", frase: "" },
+  5: { nombre: "Öğretmen", frase: "öğrenmek, rehberlik aramak ve bildiklerini paylaşmak için bir yıl" },
+  6: { nombre: "Karşılaşma", frase: "kalpten seçimlerin ve önemli karşılaşmaların yılı" },
+  7: { nombre: "Atılım", frase: "istediğine kararlılıkla ilerlemek için bir yıl" },
+  8: { nombre: "Dingin", frase: "sakin gücün yılı: sabrın senin gücün olacak" },
+  9: { nombre: "Fener", frase: "içine bakıp kendi cevaplarını bulmak için bir yıl" },
+  10: { nombre: "Gökyüzü Çarkı", frase: "dönüşlerin ve fırsatların yılı: değişime hazırlan" },
+  11: { nombre: "Terazi", frase: "hayatını dengelemek ve netlikle karar vermek için bir yıl" },
+  12: { nombre: "Asılı Olan", frase: "durup her şeye yeni gözlerle bakmak için bir yıl" },
+  13: { nombre: "Başkalaşım", frase: "dönemleri kapatıp daha güçlü yeniden doğmak için bir yıl" },
+  14: { nombre: "Nehir", frase: "akmak, iyileşmek ve dengeni bulmak için bir yıl" },
+  15: { nombre: "Gölge", frase: "seni bağlayanı bırakıp özgürlüğünü geri almak için bir yıl" },
+  16: { nombre: "Şimşek", frase: "özgürleştiren gerçeklerin ve yol açan değişimlerin yılı" },
+  17: { nombre: "Yıldız", frase: "umudun, iyileşmenin ve yeniden parlayan hayallerin yılı" },
+  18: { nombre: "Ay", frase: "" }, 19: { nombre: "Güneş", frase: "" }, 20: { nombre: "Uyanış", frase: "" }, 21: { nombre: "Kozmos", frase: "" },
+};
+
 export function nombreArcana(carta: CartaTarot, idioma: Idioma) {
+  if (idioma === "tr" && ARCANA_TR[carta.numero]) return ARCANA_TR[carta.numero].nombre;
   const propio = ARCANA_IDIOMAS[carta.numero]?.[idioma]?.nombre;
   if (propio) return propio;
   const clasica = MAZO.find((c) => c.arcano === "mayor" && c.numero === carta.numero)!;
@@ -192,6 +214,7 @@ export function nombreArcana(carta: CartaTarot, idioma: Idioma) {
 
 /** Frase del año de la carta; sin traducción, sus dos primeras palabras clave (del arcano clásico equivalente). */
 export function fraseArcana(carta: CartaTarot, idioma: Idioma) {
+  if (idioma === "tr" && ARCANA_TR[carta.numero]?.frase) return ARCANA_TR[carta.numero].frase;
   const propia = ARCANA_IDIOMAS[carta.numero]?.[idioma]?.frase;
   if (propia) return propia;
   if (idioma === "es") return carta.palabrasClave.slice(0, 2).join(" · ");
