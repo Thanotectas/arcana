@@ -31,6 +31,8 @@ T = {
   5: ["शुरू में यह ताश का एक खेल था।", "सदियों बाद\\Nकिसी ने उन्हें पढ़ना सीखा।"],
   6: ["मेरी गड्डी का तारा…", "इसी किताब से आया था।"],
   "fin": ["अगला एपिसोड", "जयपुर", "महल जितनी बड़ी घड़ियाँ ✦", "ARCANA · miarcana.com/hi"]},
+ "en": {"serie": "THE ALMANAC TRAVELS · EPISODE 3", "gancho": "The third circle:\\Nwhere tarot cards were born.", 1: ["Milan, 1450.", "The most powerful family in the city\\Nordered a deck like no other."], 2: ["The painter Bonifacio Bembo\\Nmade the cards by hand, with gold leaf."], 3: ["Bianca Maria Visconti brought him\\Na book with drawings of the sky.", "My almanac."], 4: ["The Star. The Moon.", "The Sun. The World."], 5: ["At first it was a card game.", "Centuries later,\\Nsomeone learned to read them."], 6: ["The star in my deck…", "came from this book."], "fin": ["NEXT EPISODE", "Jaipur", "Clocks the size of a palace ✦", "ARCANA · miarcana.com/en"]},
+ "tr": {"serie": "ALMANAK YOLCULUKTA · 3. BÖLÜM", "gancho": "Üçüncü daire:\\Ntarot kartlarının doğduğu yer.", 1: ["Milano, 1450.", "Şehrin en güçlü ailesi, benzeri\\Nolmayan bir deste ısmarladı."], 2: ["Ressam Bonifacio Bembo kartları\\Nelle, altın varakla yaptı."], 3: ["Bianca Maria Visconti ona gökyüzü\\Nçizimleriyle dolu bir kitap getirdi.", "Benim almanağım."], 4: ["Yıldız. Ay.", "Güneş. Dünya."], 5: ["Başta bir kart oyunuydu.", "Yüzyıllar sonra,\\Nbiri onları okumayı öğrendi."], 6: ["Destemdeki yıldız…", "bu kitaptan geliyordu."], "fin": ["SONRAKİ BÖLÜM", "Jaipur", "Saray büyüklüğünde saatler ✦", "ARCANA · miarcana.com/tr"]}
 }
 
 def tiempos(f):
@@ -58,7 +60,8 @@ def ts(t): return f"0:{int(t // 60):02d}:{t % 60:05.2f}"
 
 L = sys.argv[1]; tx = T[L]
 w = lambda s: s if L != "ar" else RLM + s.replace("\\N", RLM + "\\N" + RLM) + RLM
-cab = open(f"../../sibila-historia/ep3/subs-{L}.ass", encoding="utf-8").read().split("[Events]")[0]
+import os
+cab = open(f"../../sibila-historia/ep3/subs-{L if os.path.exists(f'../../sibila-historia/ep3/subs-{L}.ass') else 'es'}.ass", encoding="utf-8").read().split("[Events]")[0]
 ev = ["[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
       f"Dialogue: 0,{ts(0)},{ts(4.4)},Serie,,0,0,0,,{{\\fad(200,300)}}{w(tx['serie'])}",
       f"Dialogue: 0,{ts(0)},{ts(4.4)},Gancho,,0,0,0,,{{\\fad(200,300)}}{w(tx['gancho'])}"]

@@ -1,50 +1,62 @@
 [
- {
-  "id": "amor",
-  "titulo": {
-   "es": "Elige una carta · Amor",
-   "ar": "اختر ورقة · الحب",
-   "hi": "एक कार्ड चुनें · प्यार"
+  {
+    "id": "amor",
+    "titulo": {
+      "es": "Elige una carta · Amor",
+      "ar": "اختر ورقة · الحب",
+      "hi": "एक कार्ड चुनें · प्यार",
+      "en": "Pick a card · Love",
+      "tr": "Bir kart seç · Aşk"
+    }
+  },
+  {
+    "id": "dinero",
+    "titulo": {
+      "es": "Elige una carta · Dinero y trabajo",
+      "ar": "اختر ورقة · المال والعمل",
+      "hi": "एक कार्ड चुनें · पैसा और काम",
+      "en": "Pick a card · Money & work",
+      "tr": "Bir kart seç · Para ve iş"
+    }
+  },
+  {
+    "id": "solsticio",
+    "titulo": {
+      "es": "Elige una carta · Solsticio",
+      "ar": "اختر ورقة · الانقلاب الشمسي",
+      "hi": "एक कार्ड चुनें · संक्रांति",
+      "en": "Pick a card · Solstice",
+      "tr": "Bir kart seç · Gündönümü"
+    }
+  },
+  {
+    "id": "deseo",
+    "titulo": {
+      "es": "Elige una carta · Un deseo",
+      "ar": "اختر ورقة · أمنية",
+      "hi": "एक कार्ड चुनें · एक इच्छा",
+      "en": "Pick a card · A wish",
+      "tr": "Bir kart seç · Bir dilek"
+    }
+  },
+  {
+    "id": "dejar",
+    "titulo": {
+      "es": "Elige una carta · Lo que dejas en 2026",
+      "ar": "اختر ورقة · ما تتركه في 2026",
+      "hi": "एक कार्ड चुनें · 2026 में क्या छोड़ें",
+      "en": "Pick a card · What you leave in 2026",
+      "tr": "Bir kart seç · 2026'da bıraktığın"
+    }
+  },
+  {
+    "id": "mensaje-2027",
+    "titulo": {
+      "es": "Elige una carta · Tu mensaje para 2027",
+      "ar": "اختر ورقة · رسالتك لعام 2027",
+      "hi": "एक कार्ड चुनें · 2027 के लिए आपका संदेश",
+      "en": "Pick a card · Your message for 2027",
+      "tr": "Bir kart seç · 2027 için mesajın"
+    }
   }
- },
- {
-  "id": "dinero",
-  "titulo": {
-   "es": "Elige una carta · Dinero y trabajo",
-   "ar": "اختر ورقة · المال والعمل",
-   "hi": "एक कार्ड चुनें · पैसा और काम"
-  }
- },
- {
-  "id": "solsticio",
-  "titulo": {
-   "es": "Elige una carta · Solsticio",
-   "ar": "اختر ورقة · الانقلاب الشمسي",
-   "hi": "एक कार्ड चुनें · संक्रांति"
-  }
- },
- {
-  "id": "deseo",
-  "titulo": {
-   "es": "Elige una carta · Un deseo",
-   "ar": "اختر ورقة · أمنية",
-   "hi": "एक कार्ड चुनें · एक इच्छा"
-  }
- },
- {
-  "id": "dejar",
-  "titulo": {
-   "es": "Elige una carta · Lo que dejas en 2026",
-   "ar": "اختر ورقة · ما تتركه في 2026",
-   "hi": "एक कार्ड चुनें · 2026 में क्या छोड़ें"
-  }
- },
- {
-  "id": "mensaje-2027",
-  "titulo": {
-   "es": "Elige una carta · Tu mensaje para 2027",
-   "ar": "اختر ورقة · رسالتك لعام 2027",
-   "hi": "एक कार्ड चुनें · 2027 के लिए आपका संदेश"
-  }
- }
 ]

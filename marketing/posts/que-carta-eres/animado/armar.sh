@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reel animado «¿Qué carta del tarot eres?» (15 s). Uso: ./armar.sh es|ar|hi → ../que-carta-eres-<L>.mp4
+# Reel animado «¿Qué carta del tarot eres?» (15 s). Uso: ./armar.sh es|ar|hi|en|tr → ../que-carta-eres-<L>.mp4
 set -e
 cd "$(dirname "$0")"; L=$1; T=$(mktemp -d)
 node cuadros.cjs $L $T 15
