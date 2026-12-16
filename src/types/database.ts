@@ -265,7 +265,7 @@ type VideoProgramadoRow = {
   archivo: string;
   video: string | null;
   red: "instagram" | "facebook" | "youtube";
-  idioma: "es" | "ar" | "hi" | "tr";
+  idioma: "es" | "ar" | "hi" | "tr" | "en";
   texto: string;
   /** Solo YouTube: el título del Short (si falta, la primera línea del texto). */
   titulo: string | null;
