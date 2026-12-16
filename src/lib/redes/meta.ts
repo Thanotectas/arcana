@@ -50,7 +50,7 @@ export function firmaValidaMeta(cuerpo: string, cabecera: string | null) {
  * con el token de esa página: el aviso trae el id de la página (entry.id) y se atiende dentro de `conPagina`.
  * Para que lleguen, la página se conecta una vez desde /admin/redes, y su token tiene que ser de la misma app de Meta.
  */
-export const IDIOMAS_PAGINA = ["ar", "hi", "tr"] as const;
+export const IDIOMAS_PAGINA = ["ar", "hi", "tr", "en"] as const;
 export type IdiomaPagina = (typeof IDIOMAS_PAGINA)[number];
 
 export function paginasIdiomaConToken(): IdiomaPagina[] {

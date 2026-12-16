@@ -23,9 +23,14 @@ const DESTINO: Record<string, string> = {
   "facebook-es": "Facebook «Mi Arcana»",
   "facebook-ar": "Facebook «Mi Arcana - سيبيلا»",
   "facebook-hi": "Facebook «Mi Arcana India»",
+  "facebook-tr": "Facebook (página en turco)",
+  "facebook-en": "Facebook «Mi Arcana English»",
+  "instagram-tr": "Instagram (cuenta en turco)",
   "youtube-es": "YouTube Shorts (español)",
   "youtube-ar": "YouTube Shorts (árabe)",
   "youtube-hi": "YouTube Shorts (hindi)",
+  "youtube-tr": "YouTube Shorts (turco)",
+  "youtube-en": "YouTube Shorts (inglés)",
 };
 
 /** Desde hace 3 días (para mostrar también lo recién publicado). */

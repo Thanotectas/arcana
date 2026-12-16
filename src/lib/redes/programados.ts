@@ -73,7 +73,7 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
       referencia = await subirDesdePanel(admin, await alBucket(admin, f), { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
     } else {
       if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma)) throw new Error(`no hay página de Facebook para ${f.idioma}`);
-      referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : (f.idioma as "ar" | "hi" | "tr"));
+      referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : (f.idioma as "ar" | "hi" | "tr" | "en"));
     }
     await admin.from("videos_programados").update({ estado: "publicada", referencia, detalle: null, actualizado_en: new Date().toISOString() }).eq("id", f.id);
     return `${f.id} ${f.red} ${f.idioma}: publicada`;
