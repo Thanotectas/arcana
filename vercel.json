@@ -27,6 +27,10 @@
     {
       "path": "/api/cron/aviso-diario",
       "schedule": "5 * * * *"
+    },
+    {
+      "path": "/api/cron/sibila-diario",
+      "schedule": "0 8 * * *"
     }
   ]
 }

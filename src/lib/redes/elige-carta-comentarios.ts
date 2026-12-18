@@ -1,5 +1,6 @@
 import { cartaPorId } from "@/lib/tarot/deck";
 import { nombreCarta } from "@/lib/juego/cartas-idiomas";
+import { EDICIONES_DIARIAS } from "./elige-ediciones-diarias";
 
 /**
  * «Elige una carta» (pick a card): el reel muestra tres cartas boca abajo y pide comentar 1, 2 o 3. Cada edición
@@ -81,6 +82,8 @@ export const EDICIONES_ELIGE: EdicionElige[] = [
       { es: "2027 te trae claridad: busca lo que te da alegría y deja que crezca.", ar: "2027 يحمل لك الوضوح: ابحث عمّا يفرحك ودعه ينمو.", hi: "2027 आपके लिए स्पष्टता लाता है: जो आपको ख़ुशी देता है, उसे खोजिए और बढ़ने दीजिए।", en: "2027 brings you clarity: look for what brings you joy and let it grow.", tr: "2027 sana netlik getiriyor: sana neşe vereni bul ve büyümesine izin ver." },
     ],
   },
+  // Las del video diario «Elige una carta con Sibila» (sibila-diario.tsx), después de las fijas.
+  ...EDICIONES_DIARIAS,
 ];
 
 function normalizar(t: string) {
