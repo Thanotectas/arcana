@@ -4,7 +4,7 @@ import type { Database } from "@/types/database";
 import { generarTexto } from "@/lib/ia";
 import { horoscopoDelDia } from "@/lib/horoscopo";
 import { SIGNOS } from "@/lib/zodiaco";
-import { instagramDeIdioma } from "./instagram";
+import { cuentaInstagram } from "./instagram";
 import { paginaIdiomaConfigurada } from "./facebook";
 import { BUCKET, asegurarBucket } from "./reel";
 import { consejoDelHoroscopo, consejoValido, mayuscula, textoPost, tituloYoutube, videoEligeSibila, videoSignosHoy, IDIOMAS_DIARIO, type IdiomaDiario } from "./sibila-diario";
@@ -72,7 +72,9 @@ export async function programarDia(admin: Admin, fecha: string, idioma: IdiomaDi
       continue;
     }
     const redes: ("instagram" | "facebook" | "youtube")[] = [];
-    if (idioma !== "en" && (await instagramDeIdioma(idioma).catch(() => null))) redes.push("instagram");
+    // cuentaInstagram y no instagramDeIdioma: esa deja fuera el turco (la carta del día en turco no va a Instagram),
+    // pero @miarcana.turkey sí tiene cuenta y la cola de videos programados ya publica ahí.
+    if (idioma !== "en" && (await cuentaInstagram(idioma).catch(() => null))) redes.push("instagram");
     if (idioma === "es" || paginaIdiomaConfigurada(idioma)) redes.push("facebook");
     if (idioma === "es" || idioma === "en") redes.push("youtube");
     if (!redes.length) {
