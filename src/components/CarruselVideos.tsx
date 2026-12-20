@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
+import { urlVideo } from "@/lib/videos";
 
 export interface VideoCarrusel {
   id: string;
@@ -70,8 +71,8 @@ export function CarruselVideos({ videos, textos }: { videos: VideoCarrusel[]; te
             <div className="relative aspect-[9/16] bg-black">
               <video
                 data-id={v.id}
-                src={`/videos/portada/${v.id}.mp4`}
-                poster={`/videos/portada/${v.id}.jpg`}
+                src={urlVideo(`portada/${v.id}.mp4`)}
+                poster={urlVideo(`portada/${v.id}.jpg`)}
                 muted
                 loop
                 playsInline

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Funciones de borde de Supabase (Deno, fuera del build de Next).
+    "supabase/functions/**",
   ]),
 ]);
 

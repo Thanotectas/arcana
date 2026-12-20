@@ -20,7 +20,7 @@ import { AvisoDirecto } from "@/components/AvisoDirecto";
 import { ParaTi } from "@/components/ParaTi";
 import { headers } from "next/headers";
 
-/** Reels de Sibila para la portada (versiones web en public/videos/portada, sin fechas que venzan). */
+/** Reels de Sibila para la portada (versiones web en el bucket «videos» de Supabase, carpeta portada, sin fechas que venzan). */
 
 /** La portada en cada idioma tiene su dirección (/fr, /tr…) para Google. */
 export async function generateMetadata(): Promise<Metadata> {

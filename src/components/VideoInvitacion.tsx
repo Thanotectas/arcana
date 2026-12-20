@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { urlVideo } from "@/lib/videos";
 
 /**
  * Video vertical del aviso del directo: arranca solo y sin sonido (salvo con
@@ -31,8 +32,8 @@ export function VideoInvitacion({ id, textos }: { id: string; textos: { activarS
     <div className="relative h-full w-full">
       <video
         ref={video}
-        src={`/videos/portada/${id}.mp4`}
-        poster={`/videos/portada/${id}.jpg`}
+        src={urlVideo(`portada/${id}.mp4`)}
+        poster={urlVideo(`portada/${id}.jpg`)}
         muted
         loop
         playsInline

@@ -9,6 +9,7 @@ import { SIGNOS } from "@/lib/zodiaco";
 import { ALTO, ANCHO, ejecutar, png, rutaFfmpeg } from "./reel";
 import { EDICIONES_DIARIAS } from "./elige-ediciones-diarias";
 import type { EdicionElige } from "./elige-carta-comentarios";
+import { urlVideo } from "@/lib/videos";
 
 /**
  * Dos videos diarios de Sibila, hechos solos cada mañana (cron /api/cron/sibila-diario) en es, ar, hi, tr y en:
@@ -16,7 +17,7 @@ import type { EdicionElige } from "./elige-carta-comentarios";
  *   escena de Sibila. Es el formato que más alcance y guardados trae («2027 por signo»), y cada día es distinto.
  * - «Elige una carta con Sibila»: tres cartas boca abajo y «comenta 1, 2 o 3»; la respuesta automática revela la carta
  *   (elige-carta-comentarios.ts) e invita a la página. Una edición nueva por día, en rueda (elige-ediciones-diarias.ts).
- * Las escenas vienen del repositorio de Sibila (public/videos/sibila-escenas, 720×1280, 12 s, sin audio; las arma
+ * Las escenas vienen del bucket «videos» de Supabase (sibila-escenas/; en local, public/videos/sibila-escenas, 720×1280, 12 s, sin audio; las arma
  * marketing/videos/96-sibila-diario/escenas.sh) y se bajan por URL: no entran en la función. Los textos van debajo de
  * la cara, nunca encima. Sin voz (no gasta créditos de ElevenLabs): música de la marca.
  */
@@ -245,7 +246,7 @@ async function insumos(dir: string, escena: string, opciones: { local?: string }
     await writeFile(escenaRuta, await readFile(join(opciones.local, "public/videos/sibila-escenas", `${escena}.mp4`)));
     await writeFile(musica, await readFile(join(opciones.local, "public/marca/musica/arcana-escenario.mp3")));
   } else {
-    await Promise.all([bajarA(`${SITIO}/videos/sibila-escenas/${escena}.mp4`, escenaRuta), bajarA(`${SITIO}/marca/musica/arcana-escenario.mp3`, musica)]);
+    await Promise.all([bajarA(urlVideo(`sibila-escenas/${escena}.mp4`), escenaRuta), bajarA(`${SITIO}/marca/musica/arcana-escenario.mp3`, musica)]);
   }
   return { escenaRuta, musica };
 }
