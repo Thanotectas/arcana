@@ -10,7 +10,8 @@ import { BUCKET } from "./reel";
  * Videos hechos aparte (series, reels, «2027 por signo»…) programados por red e idioma (tabla videos_programados).
  * Cada fila es un destino con su texto y su hora. El MP4 se sube una vez en /admin/programados y queda en todas las
  * filas que esperan ese nombre de archivo. El cron /api/cron/programados (cada 10 minutos) publica lo que ya venció.
- * - Instagram: la cuenta de ese idioma (español @miarcana.es, árabe @miarcana.oficial, hindi @miarcana.india).
+ * - Instagram: la cuenta de ese idioma (español @miarcana.es, árabe @miarcana.oficial, hindi @miarcana.india,
+ *   turco @miarcana.turkey, inglés @miarcana.english).
  * - Facebook: la página de ese idioma («Mi Arcana», «Mi Arcana - سيبيلا», «Mi Arcana India»).
  * - YouTube: el canal de la marca, como Short (con su título; queda también en publicaciones_youtube).
  */
@@ -60,7 +61,7 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
   try {
     let referencia: string;
     if (f.red === "instagram") {
-      if (f.idioma !== "es" && f.idioma !== "ar" && f.idioma !== "hi" && f.idioma !== "tr") throw new Error(`no hay cuenta de Instagram para ${f.idioma}`);
+      if (f.idioma !== "es" && f.idioma !== "ar" && f.idioma !== "hi" && f.idioma !== "tr" && f.idioma !== "en") throw new Error(`no hay cuenta de Instagram para ${f.idioma}`);
       // El mensaje real de Meta queda en el detalle (antes se perdía y solo se veía «no hay cuenta»).
       const cuenta = await cuentaInstagram(f.idioma).catch((e: unknown) => {
         throw new Error(`Instagram (cuenta ${f.idioma}): ${e instanceof Error ? e.message : String(e)}`);
