@@ -1,7 +1,7 @@
 import type { Idioma } from "./i18n/idiomas";
 
 /** Productos y herramientas de los mercados nuevos: textos del menú y de Explorar en los 8 idiomas. */
-export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "endulzamiento" | "ank" | "manglik" | "sadesati" | "rashifal";
+export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "endulzamiento" | "prosperidad" | "trabajo" | "abundancia" | "ank" | "manglik" | "sadesati" | "rashifal";
 
 type Texto = { titulo: string; texto: string };
 
@@ -27,6 +27,9 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "Rashifal de hoy", texto: "El horóscopo védico de cada día por signo lunar, con el panchang y el tránsito real de los grahas. Gratis." },
     firasa: { titulo: "Firasa: lee tu rostro", texto: "La lectura árabe del carácter en el rostro: tu frente, tus ojos, tu nariz y tus labios, con una foto." },
     endulzamiento: { titulo: "Endulzamiento con tu foto", texto: "El ritual de la miel: tu foto con lazo rojo, la frase de dulzura y el viernes para encender tu vela." },
+    prosperidad: { titulo: "Ritual de prosperidad", texto: "Tu foto con lazo verde, monedas y tu frase, y el jueves para encender tu vela verde." },
+    trabajo: { titulo: "Ritual para el trabajo", texto: "Tu foto con lazo naranja, laurel y tu frase, y el domingo para abrir caminos." },
+    abundancia: { titulo: "Ritual de abundancia", texto: "Tu foto con lazo dorado, trigo y tu frase, y la luna creciente para agradecer y pedir." },
   },
   en: {
     kundli: { titulo: "Vedic kundli", texto: "Indian astrology: your sidereal chart, Moon sign (rashi), nakshatra and the periods of your life (dashas)." },
@@ -49,6 +52,9 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "Today's Rashifal", texto: "The daily Vedic horoscope by Moon sign, with the panchang and the real transit of the grahas. Free." },
     firasa: { titulo: "Firasa: face reading", texto: "The Arab art of reading character in the face: your forehead, eyes, nose and lips, from one photo." },
     endulzamiento: { titulo: "Honey sweetening ritual", texto: "The honey ritual: your photo with a red ribbon, the sweetening phrase and the Friday to light your candle." },
+    prosperidad: { titulo: "Prosperity ritual", texto: "Your photo with a green ribbon, coins and your phrase, and the Thursday to light your green candle." },
+    trabajo: { titulo: "Work ritual", texto: "Your photo with an orange ribbon, bay leaves and your phrase, and the Sunday to open doors." },
+    abundancia: { titulo: "Abundance ritual", texto: "Your photo with a golden ribbon, wheat and your phrase, and the waxing moon to give thanks and ask." },
   },
   pt: {
     kundli: { titulo: "Kundli védico", texto: "A astrologia da Índia: seu mapa sideral, seu signo lunar (rashi), seu nakshatra e os períodos da sua vida (dashas)." },
@@ -71,6 +77,9 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "Rashifal de hoje", texto: "O horóscopo védico de cada dia pelo signo lunar, com o panchang e o trânsito real dos grahas. Grátis." },
     firasa: { titulo: "Firasa: leia seu rosto", texto: "A leitura árabe do caráter no rosto: testa, olhos, nariz e lábios, com uma foto." },
     endulzamiento: { titulo: "Adoçamento com sua foto", texto: "O ritual do mel: sua foto com fita vermelha, a frase de doçura e a sexta-feira para acender sua vela." },
+    prosperidad: { titulo: "Ritual de prosperidade", texto: "Sua foto com fita verde, moedas e a sua frase, e a quinta-feira para acender sua vela verde." },
+    trabajo: { titulo: "Ritual para o trabalho", texto: "Sua foto com fita laranja, louro e a sua frase, e o domingo para abrir caminhos." },
+    abundancia: { titulo: "Ritual de abundância", texto: "Sua foto com fita dourada, trigo e a sua frase, e a lua crescente para agradecer e pedir." },
   },
   fr: {
     kundli: { titulo: "Kundli védique", texto: "L'astrologie de l'Inde : ton thème sidéral, ton signe lunaire (rashi), ton nakshatra et les périodes de ta vie (dashas)." },
@@ -93,6 +102,9 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "Rashifal du jour", texto: "L'horoscope védique quotidien par signe lunaire, avec le panchang et le transit réel des grahas. Gratuit." },
     firasa: { titulo: "Firasa : lis ton visage", texto: "L'art arabe de lire le caractère dans le visage : front, yeux, nez et lèvres, avec une photo." },
     endulzamiento: { titulo: "Adoucissement avec ta photo", texto: "Le rituel du miel : ta photo avec un ruban rouge, la phrase de douceur et le vendredi pour allumer ta bougie." },
+    prosperidad: { titulo: "Rituel de prospérité", texto: "Ta photo avec ruban vert, pièces et ta phrase, et le jeudi pour allumer ta bougie verte." },
+    trabajo: { titulo: "Rituel pour le travail", texto: "Ta photo avec ruban orange, laurier et ta phrase, et le dimanche pour ouvrir les portes." },
+    abundancia: { titulo: "Rituel d'abondance", texto: "Ta photo avec ruban doré, blé et ta phrase, et la lune croissante pour remercier et demander." },
   },
   tr: {
     kundli: { titulo: "Vedik kundli", texto: "Hint astrolojisi: yıldızsal haritan, ay burcun (rashi), nakshatran ve hayatının dönemleri (dasha)." },
@@ -115,6 +127,9 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "Bugünün Rashifal'ı", texto: "Ay burcuna göre günlük Vedik burç yorumu; panchang ve grahaların gerçek transitiyle. Ücretsiz." },
     firasa: { titulo: "Firasa: yüz okuma", texto: "Karakteri yüzde okumanın Arap sanatı: alnın, gözlerin, burnun ve dudakların, tek fotoğrafla." },
     endulzamiento: { titulo: "Fotoğrafınla tatlandırma", texto: "Bal ritüeli: kırmızı kurdeleli fotoğrafın, tatlılık dileği ve mumunu yakacağın cuma." },
+    prosperidad: { titulo: "Bolluk ritüeli", texto: "Yeşil kurdeleli, madeni paralı fotoğrafın ve dileğin; yeşil mumunu yakacağın perşembe." },
+    trabajo: { titulo: "İş ritüeli", texto: "Turuncu kurdeleli, defneli fotoğrafın ve dileğin; kapıları açacak pazar günü." },
+    abundancia: { titulo: "Bereket ritüeli", texto: "Altın kurdeleli, buğdaylı fotoğrafın ve dileğin; şükredip dileyeceğin büyüyen ay." },
   },
   ar: {
     kundli: { titulo: "الكوندلي الفيدي", texto: "علم الفلك الهندي: خريطتك النجمية، وبرجك القمري (راشي)، ونكشاترا، ومراحل حياتك (داشا)." },
@@ -137,6 +152,9 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "راشيفال اليوم", texto: "الأبراج الفيدية اليومية حسب البرج القمري، مع البانشانغ والعبور الحقيقي للكواكب. مجانًا." },
     firasa: { titulo: "علم الفراسة: اقرأ وجهك", texto: "قراءة الطبع في الوجه على طريقة العرب: جبهتك وعيناك وأنفك وشفتاك، بصورة واحدة." },
     endulzamiento: { titulo: "طقس العسل بالصورة", texto: "طقس العسل: الصورة مع شريط أحمر وعبارة الحلاوة ويوم الجمعة لإشعال الشمعة." },
+    prosperidad: { titulo: "طقس الرزق", texto: "الصورة مع شريط أخضر وعملات والعبارة، ويوم الخميس لإشعال الشمعة الخضراء." },
+    trabajo: { titulo: "طقس العمل", texto: "الصورة مع شريط برتقالي وورق الغار والعبارة، ويوم الأحد لفتح الأبواب." },
+    abundancia: { titulo: "طقس الوفرة", texto: "الصورة مع شريط ذهبي وقمح والعبارة، والقمر المتزايد للشكر والطلب." },
   },
   id: {
     kundli: { titulo: "Kundli Weda", texto: "Astrologi India: peta sideralmu, zodiak bulanmu (rashi), nakshatra, dan periode hidupmu (dasha)." },
@@ -159,6 +177,9 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "Rashifal hari ini", texto: "Horoskop Weda harian menurut rasi Bulan, dengan panchang dan transit nyata para graha. Gratis." },
     firasa: { titulo: "Firasa: baca wajahmu", texto: "Seni Arab membaca watak di wajah: dahi, mata, hidung, dan bibirmu, dari satu foto." },
     endulzamiento: { titulo: "Ritual madu dengan fotomu", texto: "Ritual madu: fotomu dengan pita merah, kalimat kemanisan, dan hari Jumat untuk menyalakan lilin." },
+    prosperidad: { titulo: "Ritual rezeki", texto: "Fotomu dengan pita hijau, koin, dan kalimatmu, serta hari Kamis untuk menyalakan lilin hijau." },
+    trabajo: { titulo: "Ritual pekerjaan", texto: "Fotomu dengan pita oranye, daun laurel, dan kalimatmu, serta hari Minggu untuk membuka jalan." },
+    abundancia: { titulo: "Ritual kelimpahan", texto: "Fotomu dengan pita emas, gandum, dan kalimatmu, serta bulan membesar untuk bersyukur dan memohon." },
   },
   hi: {
     kundli: { titulo: "वैदिक कुंडली", texto: "भारतीय ज्योतिष: आपकी निरयण कुंडली, चंद्र राशि, नक्षत्र और जीवन की दशाएँ।" },
@@ -181,5 +202,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     rashifal: { titulo: "आज का राशिफल", texto: "चंद्र राशि के अनुसार रोज़ का वैदिक राशिफल, पंचांग और ग्रहों के असली गोचर के साथ। मुफ़्त।" },
     firasa: { titulo: "फ़िरासा: चेहरा पढ़ना", texto: "चेहरे में स्वभाव पढ़ने की अरबी कला: माथा, आँखें, नाक और होंठ, एक फ़ोटो से।" },
     endulzamiento: { titulo: "फ़ोटो के साथ मधु अनुष्ठान", texto: "शहद का अनुष्ठान: लाल रिबन वाली आपकी फ़ोटो, मिठास का वाक्य और मोमबत्ती जलाने का शुक्रवार।" },
+    prosperidad: { titulo: "समृद्धि अनुष्ठान", texto: "हरे रिबन, सिक्कों और आपके वाक्य वाली फ़ोटो, और हरी मोमबत्ती जलाने का गुरुवार।" },
+    trabajo: { titulo: "काम का अनुष्ठान", texto: "नारंगी रिबन, तेज़पत्ते और आपके वाक्य वाली फ़ोटो, और राहें खोलने का रविवार।" },
+    abundancia: { titulo: "प्रचुरता अनुष्ठान", texto: "सुनहरे रिबन, गेहूँ और आपके वाक्य वाली फ़ोटो, और आभार के लिए बढ़ता चाँद।" },
   },
 };

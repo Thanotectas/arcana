@@ -121,6 +121,7 @@ export const es = {
       yildizname: "Yıldızname",
       firasa: "Firasa (lectura del rostro)",
       endulzamiento: "Endulzamiento",
+      ritual_foto: "Ritual con tu foto",
     },
     lista: {
       titulo: "Mis lecturas",

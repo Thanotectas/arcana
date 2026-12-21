@@ -119,6 +119,7 @@ export const pt: Diccionario = {
       yildizname: "Yıldızname",
       firasa: "Firasa (leitura do rosto)",
       endulzamiento: "Adoçamento",
+      ritual_foto: "Ritual com a sua foto",
     },
     lista: {
       titulo: "Minhas leituras",

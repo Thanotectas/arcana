@@ -54,6 +54,9 @@ export const CATALOGO: ItemCatalogo[] = [
   { clave: "sinastria", href: "/sinastria", grupo: "pareja", costo: COSTOS.sinastria },
   { clave: "quiromancia", href: "/quiromancia", grupo: "profundo", costo: COSTOS.quiromancia, destacadoEn: ["hi"] },
   { clave: "endulzamiento", href: "/endulzamiento", grupo: "pareja", costo: COSTOS.endulzamiento },
+  { clave: "prosperidad", href: "/ritual/prosperidad", grupo: "profundo", costo: COSTOS.ritual_foto },
+  { clave: "trabajo", href: "/ritual/trabajo", grupo: "profundo", costo: COSTOS.ritual_foto },
+  { clave: "abundancia", href: "/ritual/abundancia", grupo: "profundo", costo: COSTOS.ritual_foto },
   { clave: "firasa", href: "/firasa", grupo: "profundo", costo: COSTOS.firasa, requiereCuenta: true, destacadoEn: ["ar", "hi"] },
   { clave: "cruce", href: "/cruce", grupo: "profundo", costo: COSTOS.cruce },
   // Mercados nuevos: productos de cada tradición y herramientas gratis.

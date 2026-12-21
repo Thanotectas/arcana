@@ -11,6 +11,7 @@ import { promptWeton, promptWetonJodoh } from "@/lib/weton/prompt";
 import { promptYildizname } from "@/lib/yildizname/prompt";
 import { promptFirasa } from "@/lib/firasa/prompt";
 import { promptEndulzamiento } from "@/lib/endulzamiento/prompt";
+import { promptRitualFoto } from "@/lib/rituales-foto/prompt";
 
 /**
  * Productos con módulo propio (src/lib/<producto>/prompt.ts): cada uno arma su propio mensaje para Sibila.
@@ -30,4 +31,5 @@ export const PROMPTS_EXTERNOS: Partial<Record<TipoLectura, ConstructorPrompt>> =
   yildizname: promptYildizname,
   firasa: promptFirasa,
   endulzamiento: promptEndulzamiento,
+  ritual_foto: promptRitualFoto,
 };

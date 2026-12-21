@@ -119,6 +119,7 @@ export const id: Diccionario = {
       yildizname: "Yıldızname",
       firasa: "Firasa (membaca wajah)",
       endulzamiento: "Ritual madu",
+      ritual_foto: "Ritual dengan fotomu",
     },
     lista: {
       titulo: "Bacaanku",

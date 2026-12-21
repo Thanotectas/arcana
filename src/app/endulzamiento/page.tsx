@@ -5,6 +5,7 @@ import { FormularioEndulzamiento } from "@/components/FormularioEndulzamiento";
 import { getPerfil, getUsuarioOpcional } from "@/lib/dal";
 import { COSTOS } from "@/lib/creditos";
 import { TEXTOS_ENDULZAMIENTO } from "@/lib/endulzamiento/textos";
+import { RITUALES_FOTO, TEXTOS_COMUN_RITUAL } from "@/lib/rituales-foto/textos";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { alternativas } from "@/lib/i18n/rutas";
 import { plantilla } from "@/lib/i18n/formato";
@@ -47,6 +48,17 @@ export default async function PaginaEndulzamiento() {
         <p className="mt-4 text-sm text-texto-suave">{t.comoTexto}</p>
         <p className="mt-3 text-xs text-texto-suave">{t.marco}</p>
       </details>
+
+      <nav className="tarjeta p-6">
+        <h2 className="font-display text-xl text-oro-suave">{TEXTOS_COMUN_RITUAL[idioma].otros}</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {RITUALES_FOTO.map((r) => (
+            <li key={r}>
+              <Link href={`/ritual/${r}`} className="boton boton-secundario">{TEXTOS_COMUN_RITUAL[idioma].nombres[r]}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

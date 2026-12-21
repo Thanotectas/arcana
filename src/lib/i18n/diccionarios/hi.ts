@@ -119,6 +119,7 @@ export const hi: Diccionario = {
       yildizname: "यिल्दिज़नामे",
       firasa: "फ़िरासा (चेहरा पढ़ना)",
       endulzamiento: "मधु अनुष्ठान",
+      ritual_foto: "फ़ोटो के साथ अनुष्ठान",
     },
     lista: {
       titulo: "मेरी रीडिंग",

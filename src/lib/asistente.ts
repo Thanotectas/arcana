@@ -58,6 +58,7 @@ export const RUTAS: Record<TipoLectura, string> = {
   yildizname: "/yildizname",
   firasa: "/firasa",
   endulzamiento: "/endulzamiento",
+  ritual_foto: "/ritual/prosperidad",
 };
 
 /** Sistema para el chat: quién es, qué sabe de la persona y de la app. */

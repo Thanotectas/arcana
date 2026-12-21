@@ -121,6 +121,7 @@ export const tr: Diccionario = {
       yildizname: "Yıldızname",
       firasa: "Firasa (yüz okuma)",
       endulzamiento: "Tatlandırma ritüeli",
+      ritual_foto: "Fotoğrafınla ritüel",
     },
     lista: {
       titulo: "Fallarım",

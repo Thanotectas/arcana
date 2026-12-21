@@ -119,6 +119,7 @@ export const ar: Diccionario = {
       yildizname: "يلدز نامه (كتاب النجوم)",
       firasa: "علم الفراسة (قراءة الوجه)",
       endulzamiento: "طقس العسل",
+      ritual_foto: "طقس بالصورة",
     },
     lista: {
       titulo: "قراءاتي",

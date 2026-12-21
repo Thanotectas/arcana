@@ -165,7 +165,7 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
       <p className="text-xs text-texto-suave">{t.comun.aviso}</p>
       <div className="flex flex-wrap gap-3">
         <Link href="/lecturas" className="boton boton-secundario">{t.comun.misLecturas}</Link>
-        <Link href={rutaNueva(lectura.tipo)} className="boton boton-fantasma">{t.lecturas.detalle.nuevaLectura}</Link>
+        <Link href={(lectura.tipo === "ritual_foto" ? `/ritual/${String(lectura.entrada.ritual ?? "prosperidad")}` : rutaNueva(lectura.tipo))} className="boton boton-fantasma">{t.lecturas.detalle.nuevaLectura}</Link>
       </div>
     </article>
   );
