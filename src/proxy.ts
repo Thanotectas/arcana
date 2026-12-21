@@ -10,6 +10,18 @@ import { CABECERA_IDIOMA, separarPrefijo } from "@/lib/i18n/rutas";
 import { COOKIE_IDIOMA } from "@/lib/i18n/idiomas";
 import { CABECERA_RUTA, COOKIE_YA_ENTRO, rutaInterna, rutaSinSesion } from "@/lib/seguridad";
 
+/** Quita la puntuación pegada al final de la ruta (coma, punto, signos árabes, comillas…), decodificada o no. */
+function quitarPuntuacionFinal(ruta: string) {
+  let r = ruta;
+  try {
+    r = decodeURIComponent(ruta);
+  } catch {
+    return ruta;
+  }
+  const sin = r.replace(/[\s.,;:!?¡¿،؛؟۔"'»«)\]]+$/u, "");
+  return sin === r || !sin ? ruta : sin;
+}
+
 const RUTAS_PRIVADAS = [
   "/tarot",
   "/carta-astral",
@@ -27,6 +39,14 @@ const RUTAS_PRIVADAS = [
 ];
 
 export async function proxy(request: NextRequest) {
+  // Un enlace pegado a la puntuación que lo sigue en un mensaje («miarcana.com/ar/cafe،», «…/tarot.», «…/hoy؟»)
+  // llega con ese signo al final y daba 404: se redirige a la misma ruta sin él.
+  const limpia = quitarPuntuacionFinal(request.nextUrl.pathname);
+  if (limpia !== request.nextUrl.pathname) {
+    const url = request.nextUrl.clone();
+    url.pathname = limpia;
+    return NextResponse.redirect(url, 308);
+  }
   // /fr/horoscopo, /tr/runas…: se sirve la página sin el prefijo, en ese idioma (y queda recordado en la cookie).
   const prefijo = separarPrefijo(request.nextUrl.pathname);
   const cabeceras = new Headers(request.headers);
