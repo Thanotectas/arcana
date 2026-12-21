@@ -1,7 +1,7 @@
 import type { Idioma } from "./i18n/idiomas";
 
 /** Productos y herramientas de los mercados nuevos: textos del menú y de Explorar en los 8 idiomas. */
-export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "ank" | "manglik" | "sadesati" | "rashifal";
+export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "endulzamiento" | "ank" | "manglik" | "sadesati" | "rashifal";
 
 type Texto = { titulo: string; texto: string };
 
@@ -26,6 +26,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "Sade Sati", texto: "¿Estás en Sade Sati? Tu fase de Shani hoy y las fechas de las Sade Sati de tu vida. Gratis." },
     rashifal: { titulo: "Rashifal de hoy", texto: "El horóscopo védico de cada día por signo lunar, con el panchang y el tránsito real de los grahas. Gratis." },
     firasa: { titulo: "Firasa: lee tu rostro", texto: "La lectura árabe del carácter en el rostro: tu frente, tus ojos, tu nariz y tus labios, con una foto." },
+    endulzamiento: { titulo: "Endulzamiento con tu foto", texto: "El ritual de la miel: tu foto con lazo rojo, la frase de dulzura y el viernes para encender tu vela." },
   },
   en: {
     kundli: { titulo: "Vedic kundli", texto: "Indian astrology: your sidereal chart, Moon sign (rashi), nakshatra and the periods of your life (dashas)." },
@@ -47,6 +48,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "Sade Sati", texto: "Are you in Sade Sati? Your Shani phase today and the dates of every Sade Sati in your life. Free." },
     rashifal: { titulo: "Today's Rashifal", texto: "The daily Vedic horoscope by Moon sign, with the panchang and the real transit of the grahas. Free." },
     firasa: { titulo: "Firasa: face reading", texto: "The Arab art of reading character in the face: your forehead, eyes, nose and lips, from one photo." },
+    endulzamiento: { titulo: "Honey sweetening ritual", texto: "The honey ritual: your photo with a red ribbon, the sweetening phrase and the Friday to light your candle." },
   },
   pt: {
     kundli: { titulo: "Kundli védico", texto: "A astrologia da Índia: seu mapa sideral, seu signo lunar (rashi), seu nakshatra e os períodos da sua vida (dashas)." },
@@ -68,6 +70,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "Sade Sati", texto: "Você está em Sade Sati? Sua fase de Shani hoje e as datas das Sade Sati da sua vida. Grátis." },
     rashifal: { titulo: "Rashifal de hoje", texto: "O horóscopo védico de cada dia pelo signo lunar, com o panchang e o trânsito real dos grahas. Grátis." },
     firasa: { titulo: "Firasa: leia seu rosto", texto: "A leitura árabe do caráter no rosto: testa, olhos, nariz e lábios, com uma foto." },
+    endulzamiento: { titulo: "Adoçamento com sua foto", texto: "O ritual do mel: sua foto com fita vermelha, a frase de doçura e a sexta-feira para acender sua vela." },
   },
   fr: {
     kundli: { titulo: "Kundli védique", texto: "L'astrologie de l'Inde : ton thème sidéral, ton signe lunaire (rashi), ton nakshatra et les périodes de ta vie (dashas)." },
@@ -89,6 +92,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "Sade Sati", texto: "Es-tu en Sade Sati ? Ta phase de Shani aujourd'hui et les dates des Sade Sati de ta vie. Gratuit." },
     rashifal: { titulo: "Rashifal du jour", texto: "L'horoscope védique quotidien par signe lunaire, avec le panchang et le transit réel des grahas. Gratuit." },
     firasa: { titulo: "Firasa : lis ton visage", texto: "L'art arabe de lire le caractère dans le visage : front, yeux, nez et lèvres, avec une photo." },
+    endulzamiento: { titulo: "Adoucissement avec ta photo", texto: "Le rituel du miel : ta photo avec un ruban rouge, la phrase de douceur et le vendredi pour allumer ta bougie." },
   },
   tr: {
     kundli: { titulo: "Vedik kundli", texto: "Hint astrolojisi: yıldızsal haritan, ay burcun (rashi), nakshatran ve hayatının dönemleri (dasha)." },
@@ -110,6 +114,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "Sade Sati", texto: "Sade Sati'de misin? Bugünkü Shani evren ve hayatındaki Sade Sati tarihleri. Ücretsiz." },
     rashifal: { titulo: "Bugünün Rashifal'ı", texto: "Ay burcuna göre günlük Vedik burç yorumu; panchang ve grahaların gerçek transitiyle. Ücretsiz." },
     firasa: { titulo: "Firasa: yüz okuma", texto: "Karakteri yüzde okumanın Arap sanatı: alnın, gözlerin, burnun ve dudakların, tek fotoğrafla." },
+    endulzamiento: { titulo: "Fotoğrafınla tatlandırma", texto: "Bal ritüeli: kırmızı kurdeleli fotoğrafın, tatlılık dileği ve mumunu yakacağın cuma." },
   },
   ar: {
     kundli: { titulo: "الكوندلي الفيدي", texto: "علم الفلك الهندي: خريطتك النجمية، وبرجك القمري (راشي)، ونكشاترا، ومراحل حياتك (داشا)." },
@@ -131,6 +136,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "سادي ساتي", texto: "هل أنت في سادي ساتي؟ مرحلتك مع شاني اليوم وتواريخ سادي ساتي في حياتك. مجانًا." },
     rashifal: { titulo: "راشيفال اليوم", texto: "الأبراج الفيدية اليومية حسب البرج القمري، مع البانشانغ والعبور الحقيقي للكواكب. مجانًا." },
     firasa: { titulo: "علم الفراسة: اقرأ وجهك", texto: "قراءة الطبع في الوجه على طريقة العرب: جبهتك وعيناك وأنفك وشفتاك، بصورة واحدة." },
+    endulzamiento: { titulo: "طقس العسل بالصورة", texto: "طقس العسل: الصورة مع شريط أحمر وعبارة الحلاوة ويوم الجمعة لإشعال الشمعة." },
   },
   id: {
     kundli: { titulo: "Kundli Weda", texto: "Astrologi India: peta sideralmu, zodiak bulanmu (rashi), nakshatra, dan periode hidupmu (dasha)." },
@@ -152,6 +158,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "Sade Sati", texto: "Sedang Sade Sati? Fase Shani-mu hari ini dan tanggal semua Sade Sati dalam hidupmu. Gratis." },
     rashifal: { titulo: "Rashifal hari ini", texto: "Horoskop Weda harian menurut rasi Bulan, dengan panchang dan transit nyata para graha. Gratis." },
     firasa: { titulo: "Firasa: baca wajahmu", texto: "Seni Arab membaca watak di wajah: dahi, mata, hidung, dan bibirmu, dari satu foto." },
+    endulzamiento: { titulo: "Ritual madu dengan fotomu", texto: "Ritual madu: fotomu dengan pita merah, kalimat kemanisan, dan hari Jumat untuk menyalakan lilin." },
   },
   hi: {
     kundli: { titulo: "वैदिक कुंडली", texto: "भारतीय ज्योतिष: आपकी निरयण कुंडली, चंद्र राशि, नक्षत्र और जीवन की दशाएँ।" },
@@ -173,5 +180,6 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     sadesati: { titulo: "शनि की साढ़ेसाती", texto: "क्या साढ़ेसाती चल रही है? आज शनि का चरण और जीवन की सभी साढ़ेसाती की तारीख़ें। मुफ़्त।" },
     rashifal: { titulo: "आज का राशिफल", texto: "चंद्र राशि के अनुसार रोज़ का वैदिक राशिफल, पंचांग और ग्रहों के असली गोचर के साथ। मुफ़्त।" },
     firasa: { titulo: "फ़िरासा: चेहरा पढ़ना", texto: "चेहरे में स्वभाव पढ़ने की अरबी कला: माथा, आँखें, नाक और होंठ, एक फ़ोटो से।" },
+    endulzamiento: { titulo: "फ़ोटो के साथ मधु अनुष्ठान", texto: "शहद का अनुष्ठान: लाल रिबन वाली आपकी फ़ोटो, मिठास का वाक्य और मोमबत्ती जलाने का शुक्रवार।" },
   },
 };

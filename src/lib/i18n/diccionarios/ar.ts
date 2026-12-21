@@ -118,6 +118,7 @@ export const ar: Diccionario = {
       iskambil: "قراءة أوراق اللعب (إسكامبيل)",
       yildizname: "يلدز نامه (كتاب النجوم)",
       firasa: "علم الفراسة (قراءة الوجه)",
+      endulzamiento: "طقس العسل",
     },
     lista: {
       titulo: "قراءاتي",

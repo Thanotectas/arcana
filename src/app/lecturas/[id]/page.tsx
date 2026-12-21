@@ -183,6 +183,7 @@ function rutaNueva(tipo: string) {
   if (tipo === "sinastria") return "/sinastria";
   if (tipo === "chocolate") return "/chocolate";
   if (tipo === "velas") return "/velas";
+  if (tipo === "endulzamiento") return "/endulzamiento";
   if (tipo === "aura") return "/aura";
   if (tipo === "tabaco") return "/tabaco";
   const nuevas: Record<string, string> = {

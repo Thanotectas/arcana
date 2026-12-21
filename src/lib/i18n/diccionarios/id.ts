@@ -118,6 +118,7 @@ export const id: Diccionario = {
       iskambil: "Iskambil falı (kartu remi)",
       yildizname: "Yıldızname",
       firasa: "Firasa (membaca wajah)",
+      endulzamiento: "Ritual madu",
     },
     lista: {
       titulo: "Bacaanku",

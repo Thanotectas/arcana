@@ -11,6 +11,7 @@ import { VistaMarsella } from "./VistaMarsella";
 import { VistaIskambil } from "./VistaIskambil";
 import { VistaYildizname } from "./VistaYildizname";
 import { VistaFirasa } from "./VistaFirasa";
+import { VistaEndulzamiento } from "./VistaEndulzamiento";
 
 /** Vista del resultado de cada producto con módulo propio (la lectura escrita va debajo, como en todos). */
 export type PropsVista = { entrada: Record<string, unknown>; resultado: Record<string, unknown>; idioma: Idioma };
@@ -26,4 +27,5 @@ export const VISTAS_EXTERNAS: Partial<Record<TipoLectura, ComponentType<PropsVis
   iskambil: VistaIskambil,
   yildizname: VistaYildizname,
   firasa: VistaFirasa,
+  endulzamiento: VistaEndulzamiento,
 };

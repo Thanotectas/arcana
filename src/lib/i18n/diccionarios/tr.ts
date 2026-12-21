@@ -120,6 +120,7 @@ export const tr: Diccionario = {
       iskambil: "İskambil falı",
       yildizname: "Yıldızname",
       firasa: "Firasa (yüz okuma)",
+      endulzamiento: "Tatlandırma ritüeli",
     },
     lista: {
       titulo: "Fallarım",

@@ -120,6 +120,7 @@ export const es = {
       iskambil: "Iskambil falı (baraja francesa)",
       yildizname: "Yıldızname",
       firasa: "Firasa (lectura del rostro)",
+      endulzamiento: "Endulzamiento",
     },
     lista: {
       titulo: "Mis lecturas",

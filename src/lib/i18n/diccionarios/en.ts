@@ -121,6 +121,7 @@ export const en: Diccionario = {
       iskambil: "Iskambil falı (French deck)",
       yildizname: "Yıldızname",
       firasa: "Firasa (face reading)",
+      endulzamiento: "Honey sweetening ritual",
     },
     lista: {
       titulo: "My readings",

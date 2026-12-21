@@ -120,6 +120,7 @@ export const fr: Diccionario = {
       iskambil: "Iskambil falı (jeu de cartes)",
       yildizname: "Yıldızname",
       firasa: "Firasa (lecture du visage)",
+      endulzamiento: "Adoucissement",
     },
     lista: {
       titulo: "Mes lectures",
