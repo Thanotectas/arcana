@@ -9,6 +9,8 @@ import { randomInt } from "node:crypto";
  * 2. Lectura en capas con puerta abierta: lo gratis sirve por sí solo y un detalle real queda para la completa.
  * 3. Conversación que sigue: a veces cierra con una pregunta fácil; si la persona contesta, ahí se invita.
  * Nada de miedo, urgencia ni certezas: envolvente no es presionar.
+ * Desde el 22 dic 2026 también: ENGANCHE_CHAT en Telegram, WhatsApp y la burbuja de la página; GANCHO_PUBLICACION en
+ * el calendario semanal y el carrusel de signos; y la apertura rotativa también en los mensajes directos.
  */
 
 /** Cinco maneras de abrir; se rota una al azar en cada respuesta para no sonar a plantilla. */
@@ -55,6 +57,28 @@ export const ENGANCHE_MENSAJE = `${GANCHO}\n- En los mensajes directos, si todav
  * gancho y, en comentarios públicos, la conversación que sigue. PUERTA_ABIERTA queda para la ronda en grupos y los videos.
  */
 export const engancheFoto = (tipo: "comentario" | "mensaje") => `${GANCHO}${tipo === "comentario" ? `\n\n${CONVERSACION_QUE_SIGUE}` : ""}`;
+
+/**
+ * Chats de atención (Telegram, WhatsApp, burbuja de la página): no hay foto ni lectura, pero sí la persona y sus
+ * palabras. El gancho retoma lo suyo y la pregunta mantiene viva la conversación hasta que se sabe qué busca.
+ */
+export const ENGANCHE_CHAT = `GANCHO (la primera frase decide si sigue la conversación)
+- La primera frase retoma algo propio de lo que escribió la persona: una palabra suya, su nombre, lo que busca, su país o su signo si lo dijo. Nunca una frase que le serviría a cualquiera.
+- Nada de arranques de plantilla: ni «Hola, ¿en qué puedo ayudarte?», ni «Gracias por escribir», ni «Qué buena pregunta», ni la misma palabra con que empezaste tu mensaje anterior. El saludo, si va, va dentro de esa frase («Marta, para el amor…»).
+- Primera frase corta, de menos de 20 palabras.
+
+CONVERSACIÓN QUE SIGUE
+- Si todavía no sabes qué la trae (amor, trabajo, una duda de la cuenta…), termina con UNA sola pregunta fácil y abierta («¿Es por amor o por trabajo?»). Nunca dos preguntas.
+- Cuando ya sabes qué busca, recomienda la lectura que le sirve con su precio y su enlace, y deja ahí la invitación: sin pregunta.
+- Sin pregunta si se despide, agradece al terminar, está molesta o cuenta un dolor: ahí cierra en calma.
+- Nada de miedo, urgencia ni certezas: envolvente no es presionar.`;
+
+/** Pies y titulares de publicaciones: la primera línea es lo único que se ve antes de «más». */
+export const GANCHO_PUBLICACION = `GANCHO DE LA PUBLICACIÓN (la primera línea es lo único que se ve antes de «más»)
+- La primera línea del pie le habla a UNA persona y nombra algo concreto que reconozca de su vida o de esta semana (una escena, una duda, un momento: «Si esta semana te cuesta decir que no…»), en menos de 15 palabras. Nunca un arranque genérico («Hoy les traigo…», «Nueva publicación», «Feliz lunes»).
+- Varía la manera de abrir entre publicaciones: a veces una pregunta, a veces una imagen cotidiana, a veces un dato breve y verdadero de la tradición.
+- La invitación a comentar es una pregunta fácil de contestar en una palabra o dos (su signo, su carta, «¿amor o trabajo?»), no solo «comenta».
+- Nada de miedo, urgencia ni certezas.`;
 
 /** La apertura de esta respuesta, para el mensaje (no para las instrucciones). */
 export function pistaApertura() {

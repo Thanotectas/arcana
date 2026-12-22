@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { generarTexto } from "@/lib/ia";
+import { GANCHO_PUBLICACION } from "@/lib/sibila/enganche";
 import { COSTOS, OFERTA_FUNDADORES, PAQUETE_CIRCULO, PAQUETE_PRUEBA } from "@/lib/creditos";
 import { tresMonedas } from "@/lib/monedas";
 import { estadoOfertaFundadores } from "@/lib/pagos/fundadores";
@@ -370,7 +371,9 @@ const INSTRUCCION = `Tarea: redactar publicaciones para Instagram y Facebook de 
 - "texto": el pie de la publicación, de 350 a 650 caracteres: 2 o 3 párrafos cortos separados por línea en blanco, una llamada a la acción con el enlace indicado (escríbelo tal cual, sin https), luego una línea que invite a comentar el signo (por ejemplo «Comenta tu signo y Sibila te responde») y al final una línea con 5 hashtags en español que incluya #miarcana. Aquí sí puedes usar 1 o 2 emojis con mesura.
 - Usa solo los datos del contexto: precios, fechas, cupos y enlaces tal como vienen. No inventes testimonios ni cifras.
 - Tono: cercano, sereno, sin prometer resultados ni predicciones absolutas. Nada de salud, dinero garantizado ni miedo.
-- Escribe en español de Colombia neutro (tú, no vos ni usted).`;
+- Escribe en español de Colombia neutro (tú, no vos ni usted).
+
+${GANCHO_PUBLICACION}`;
 
 /** Pide a Sibila los textos de los encargos (una sola llamada). */
 export async function redactar(encargos: Encargo[]): Promise<Redaccion[]> {

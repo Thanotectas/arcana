@@ -551,7 +551,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
       if (anterior?.respuesta) entrada += `\nTu respuesta anterior a esta persona en esta publicación: «${anterior.respuesta.replace(/»/g, "”").slice(0, 400)}»`;
     }
   }
-  if (i.tipo === "comentario") entrada += `\n${pistaApertura()}`;
+  entrada += `\n${pistaApertura()}`;
 
   // La foto (una limpia con huevo, casi siempre): lectura corta con la imagen, dentro del tope diario.
   let foto: ImagenEntrada | null = null;
