@@ -5,6 +5,7 @@ import { cuentaInstagram, publicarReel } from "./instagram";
 import { publicarVideoFacebook, paginaIdiomaConfigurada } from "./facebook";
 import { privacidadYoutube, subirDesdePanel, youtubeConectado } from "./youtube";
 import { BUCKET } from "./reel";
+import { esClaveTablero, publicarPin } from "./pinterest";
 
 /**
  * Videos hechos aparte (series, reels, «2027 por signo»…) programados por red e idioma (tabla videos_programados).
@@ -14,6 +15,7 @@ import { BUCKET } from "./reel";
  *   turco @miarcana.turkey, inglés @miarcana.english).
  * - Facebook: la página de ese idioma («Mi Arcana», «Mi Arcana - سيبيلا», «Mi Arcana India»).
  * - YouTube: el canal de la marca, como Short (con su título; queda también en publicaciones_youtube).
+ * - Pinterest: la cuenta de ese idioma, como pin (imagen o video) con su título, su enlace al sitio y su tablero.
  */
 export type VideoProgramado = Database["public"]["Tables"]["videos_programados"]["Row"];
 type Admin = SupabaseClient<Database>;
@@ -72,6 +74,9 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
       if (!(await youtubeConectado(admin))) throw new Error("YouTube no está conectado");
       const titulo = (f.titulo ?? f.texto.split("\n")[0]).trim();
       referencia = await subirDesdePanel(admin, await alBucket(admin, f), { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
+    } else if (f.red === "pinterest") {
+      const tablero = esClaveTablero(f.tablero) ? f.tablero : "rituales";
+      referencia = await publicarPin(admin, f.idioma, { titulo: (f.titulo ?? f.texto.split("\n")[0]).trim(), descripcion: f.texto, enlace: f.enlace, tablero, medio: f.video });
     } else {
       if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma)) throw new Error(`no hay página de Facebook para ${f.idioma}`);
       referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : (f.idioma as "ar" | "hi" | "tr" | "en"));
@@ -98,7 +103,7 @@ const MAX_REINTENTOS = 3;
 
 /** Fallos que suelen arreglarse solos: Meta no informó la cuenta, límites de uso, errores temporales o de red. */
 function esPasajero(mensaje: string) {
-  return /no hay cuenta de Instagram para (es|ar|hi) \(Meta|Instagram \(cuenta|temporar|try again|timeout|timed out|ECONN|ETIMEDOUT|fetch failed|socket|código (1|2|4|17|32|341|368|613|80001)\)|\b5\d\d\b/i.test(mensaje);
+  return /no hay cuenta de Instagram para (es|ar|hi) \(Meta|Instagram \(cuenta|temporar|try again|timeout|timed out|ECONN|ETIMEDOUT|fetch failed|socket|Pinterest.*\(temporal\)|código (1|2|4|17|32|341|368|613|80001)\)|\b5\d\d\b/i.test(mensaje);
 }
 
 /**

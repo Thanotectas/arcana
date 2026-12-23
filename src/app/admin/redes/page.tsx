@@ -18,6 +18,7 @@ import { diagnosticoMensajesInstagram, estadoSuscripcion, metaConfigurado, pagin
 import { cuentaTiktok, tiktokConfigurado } from "@/lib/redes/tiktok";
 import { vozConfigurada } from "@/lib/redes/voz";
 import { cuentaYoutube, privacidadYoutube, youtubeConfigurado } from "@/lib/redes/youtube";
+import { cuentasPinterest, IDIOMAS_PINTEREST, pinterestConfigurado, pinterestEnSandbox, redirectPinterest } from "@/lib/redes/pinterest";
 import { BotonDesconectarYoutube, BotonShortDelDia, SubirYoutube } from "@/components/admin/SubirYoutube";
 import { BotonDesconectarTiktok, BotonEstadosTiktok, PublicarTiktok, type FuenteTiktok } from "@/components/admin/PublicarTiktok";
 import { PublicarReelMeta } from "@/components/admin/PublicarReelMeta";
@@ -47,7 +48,7 @@ function vista(p: PublicacionProgramada): PublicacionVista {
 }
 
 /** Panel del agente de redes: borradores por aprobar, programadas e historial. Solo administración. */
-export default async function PaginaAdminRedes({ searchParams }: { searchParams: Promise<{ tiktok?: string; youtube?: string; motivo?: string }> }) {
+export default async function PaginaAdminRedes({ searchParams }: { searchParams: Promise<{ tiktok?: string; youtube?: string; pinterest?: string; motivo?: string }> }) {
   await requerirAdmin();
   const avisoTiktok = await searchParams;
   const hoy = fechaBogota();
@@ -77,6 +78,7 @@ export default async function PaginaAdminRedes({ searchParams }: { searchParams:
     youtubeConfigurado() ? cuentaYoutube(getSupabaseAdmin()) : Promise.resolve(null),
     getSupabaseAdmin().from("publicaciones_youtube").select("id, video_id, titulo, privacidad, estado, detalle, creado_en").order("creado_en", { ascending: false }).limit(8),
   ]);
+  const pinterest = pinterestConfigurado() ? await cuentasPinterest(getSupabaseAdmin()) : [];
   const [tiktok, tiktokAr, { data: enviosTiktok }] = await Promise.all([
     tiktokConfigurado() ? cuentaTiktok(getSupabaseAdmin()) : Promise.resolve(null),
     tiktokConfigurado() ? cuentaTiktok(getSupabaseAdmin(), 2) : Promise.resolve(null),
@@ -319,6 +321,46 @@ export default async function PaginaAdminRedes({ searchParams }: { searchParams:
                 </ul>
               </div>
             )}
+          </div>
+        )}
+      </section>
+
+      <section id="pinterest" className="tarjeta space-y-3 p-5">
+        <h2 className="font-display text-2xl font-semibold">Pinterest</h2>
+        {avisoTiktok.pinterest === "conectada" && <Aviso tipo="exito">{`Pinterest quedó conectado (${avisoTiktok.motivo ?? ""}).`}</Aviso>}
+        {avisoTiktok.pinterest === "error" && <Aviso>{`No se pudo conectar Pinterest: ${avisoTiktok.motivo ?? "error desconocido"}`}</Aviso>}
+        {!pinterestConfigurado() ? (
+          <p className="text-sm text-texto-suave">
+            Falta configurar Pinterest: agrega <code>PINTEREST_APP_ID</code> y <code>PINTEREST_APP_SECRET</code> en Vercel (developers.pinterest.com → la app de Arcana). La dirección de retorno de la app es <code>{redirectPinterest()}</code>.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-sm text-texto-suave">
+              Una cuenta de empresa por idioma. Antes de cada «Conectar», entra a pinterest.com con la cuenta de ese idioma (o cierra sesión y entra con ella): Pinterest autoriza la cuenta que tenga la sesión abierta. Al conectar se crean sus cinco tableros.
+              {pinterestEnSandbox() && " Modo de prueba (sandbox): los pines solo los ves tú hasta que Pinterest apruebe el acceso estándar."}
+            </p>
+            <ul className="space-y-2 text-sm">
+              {IDIOMAS_PINTEREST.map((idioma) => {
+                const c = pinterest.find((x) => x.idioma === idioma);
+                return (
+                  <li key={idioma} className="flex flex-wrap items-center gap-3">
+                    <span className="w-8 font-semibold uppercase">{idioma}</span>
+                    {c ? (
+                      <span>
+                        Conectada: <strong>@{c.usuario ?? "?"}</strong>
+                        <span className="text-texto-suave"> · {Object.keys((c.tableros ?? {}) as object).length} tableros</span>
+                      </span>
+                    ) : (
+                      <span className="text-texto-suave">Sin conectar</span>
+                    )}
+                    <a href={`/api/pinterest/conectar?idioma=${idioma}`} className="boton boton-secundario">
+                      {c ? "Reconectar" : "Conectar"}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="text-sm text-texto-suave">Los pines salen de /admin/programados (red «pinterest»), con su enlace al sitio y su tablero.</p>
           </div>
         )}
       </section>

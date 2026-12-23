@@ -259,16 +259,32 @@ type PublicacionTiktokRow = {
   actualizado_en: string;
 };
 
+type PinterestCuentaRow = {
+  idioma: "es" | "en" | "tr" | "ar" | "hi";
+  usuario: string | null;
+  refresh_token: string;
+  access_token: string | null;
+  expira_en: string | null;
+  /** Tableros creados en la cuenta: clave → id de Pinterest. */
+  tableros: Json;
+  conectada_en: string;
+  actualizado_en: string;
+};
+
 type VideoProgramadoRow = {
   id: number;
   /** Nombre del MP4 que espera esta fila (la subida se empareja por nombre). */
   archivo: string;
   video: string | null;
-  red: "instagram" | "facebook" | "youtube";
+  red: "instagram" | "facebook" | "youtube" | "pinterest";
   idioma: "es" | "ar" | "hi" | "tr" | "en";
   texto: string;
-  /** Solo YouTube: el título del Short (si falta, la primera línea del texto). */
+  /** YouTube y Pinterest: el título del Short o del pin (si falta, la primera línea del texto). */
   titulo: string | null;
+  /** Solo Pinterest: la página de miarcana.com a la que lleva el pin. */
+  enlace: string | null;
+  /** Solo Pinterest: la clave del tablero (ver TABLEROS en lib/redes/pinterest.ts). */
+  tablero: string | null;
   publicar_en: string;
   estado: "esperando_video" | "lista" | "publicando" | "publicada" | "error" | "descartada";
   referencia: string | null;
@@ -766,8 +782,14 @@ export type Database = {
       };
       videos_programados: {
         Row: VideoProgramadoRow;
-        Insert: Insertable<VideoProgramadoRow, "id" | "video" | "titulo" | "estado" | "referencia" | "detalle" | "creado_en" | "actualizado_en">;
+        Insert: Insertable<VideoProgramadoRow, "id" | "video" | "titulo" | "enlace" | "tablero" | "estado" | "referencia" | "detalle" | "creado_en" | "actualizado_en">;
         Update: Partial<VideoProgramadoRow>;
+        Relationships: [];
+      };
+      pinterest_cuentas: {
+        Row: PinterestCuentaRow;
+        Insert: Insertable<PinterestCuentaRow, "usuario" | "access_token" | "expira_en" | "tableros" | "conectada_en" | "actualizado_en">;
+        Update: Partial<PinterestCuentaRow>;
         Relationships: [];
       };
       tiktok_cuenta: {
