@@ -24,6 +24,16 @@ const HORAS: Record<IdiomaDiario, Record<Formato, string>> = {
   en: { signos: "08:30", elige: "15:30" },
 };
 
+/**
+ * Pausas por idioma, con fechas de Bogotá incluidas. Alejandro pidió el 27 dic 2026 quitar los dos videos en árabe
+ * mientras sale la serie «Tu amor en 2027» (28 dic – 8 ene); el 9 de enero vuelven solos.
+ */
+const PAUSAS: { idioma: IdiomaDiario; desde: string; hasta: string }[] = [{ idioma: "ar", desde: "2026-12-28", hasta: "2027-01-08" }];
+
+export function enPausa(fecha: string, idioma: IdiomaDiario) {
+  return PAUSAS.some((p) => p.idioma === idioma && fecha >= p.desde && fecha <= p.hasta);
+}
+
 /** Idiomas activos: SIBILA_DIARIO=1 (todos) o una lista («es,ar»). Sin la variable, o con «0», está apagado. */
 export function idiomasActivos(): IdiomaDiario[] {
   const v = (process.env.SIBILA_DIARIO ?? "").trim();
@@ -62,6 +72,7 @@ function instante(fecha: string, hora: string) {
  * de donde los publica el cron /api/cron/programados con sus reintentos. Si las filas del día ya existen, no repite.
  */
 export async function programarDia(admin: Admin, fecha: string, idioma: IdiomaDiario) {
+  if (enPausa(fecha, idioma)) return { signos: "en_pausa", elige: "en_pausa" };
   await asegurarBucket(admin);
   const resultado: Record<Formato, string> = { signos: "", elige: "" };
   for (const formato of ["signos", "elige"] as const) {
