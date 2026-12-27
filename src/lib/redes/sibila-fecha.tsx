@@ -107,8 +107,25 @@ function linea(arriba: number, hijo: React.ReactNode) {
 
 const cifra = (t: string, size: number, color = ORO) => <span style={{ fontFamily: "Cormorant", fontSize: size, color, lineHeight: 1 }}>{t}</span>;
 
+/** Fechas de ejemplo, una por día: así ninguna emisión de «رقم حياتك» es igual a otra. */
+const EJEMPLOS = ["14/03/1995", "27/08/1988", "05/11/2001", "19/06/1979", "30/01/1993", "08/09/1985", "22/12/1990", "11/04/1998", "03/07/1983", "16/02/2000", "25/10/1976", "09/05/1992", "12/06/1987", "28/11/1995"];
+
+function sumaCifras(n: number) {
+  return String(n).split("").reduce((a, c) => a + Number(c), 0);
+}
+
 /** «رقم حياتك» (20 s): gancho, una fecha de ejemplo que se suma cifra por cifra, los 9 números y la invitación. */
-async function capasNumero() {
+async function capasNumero(fecha: string) {
+  const ejemplo = EJEMPLOS[dia(fecha) % EJEMPLOS.length];
+  const cifras = ejemplo.replace(/\D/g, "").split("");
+  const total = cifras.reduce((a, c) => a + Number(c), 0);
+  const pasos = [`${cifras.join("+")} = ${total}`];
+  let n = total;
+  while (n > 9) {
+    const sig = sumaCifras(n);
+    pasos.push(`${String(n).split("").join(" + ")} = ${sig}`);
+    n = sig;
+  }
   const significados = ["القائد", "السلام", "المبدع", "البنّاء", "الحرية", "القلب", "الحكيم", "النجاح", "الكرم"];
   const fichas = [];
   for (let n = 1; n <= 9; n++) {
@@ -122,9 +139,9 @@ async function capasNumero() {
   const moneda = (
     <div style={{ display: "flex", alignItems: "center", gap: 28, flexDirection: "row-reverse" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 150, height: 150, borderRadius: 999, background: "radial-gradient(circle, #fff4cf 0%, #f1d99a 45%, #b98d2c 100%)", boxShadow: "0 0 60px rgba(241,217,154,0.75)" }}>
-        {cifra("5", 96, "#2a1a05")}
+        {cifra(String(n), 96, "#2a1a05")}
       </div>
-      {await bloque("ar", "رقم حياتك ٥: الحرية", { size: 46, color: ORO, display: true, ancho: 560 })}
+      {await bloque("ar", `رقم حياتك ${"٠١٢٣٤٥٦٧٨٩"[n]}: ${significados[n - 1]}`, { size: 46, color: ORO, display: true, ancho: 560 })}
     </div>
   );
   return {
@@ -132,9 +149,8 @@ async function capasNumero() {
     capas: [
       { n: "caja.png", b: await caja(1100, 650), inicio: 3.4, fin: 10.2 },
       { n: "ej.png", b: await linea(1138, await bloque("ar", "مثال: تاريخ الميلاد", { size: 32, color: LILA })), inicio: 3.5, fin: 10.2 },
-      { n: "fecha.png", b: await linea(1200, cifra("14 · 03 · 1995", 110)), inicio: 3.7, fin: 10.2 },
-      { n: "suma1.png", b: await linea(1360, cifra("1+4+0+3+1+9+9+5 = 32", 58, BLANCO)), inicio: 5.2, fin: 10.2 },
-      { n: "suma2.png", b: await linea(1440, cifra("3 + 2 = 5", 58, BLANCO)), inicio: 6.4, fin: 10.2 },
+      { n: "fecha.png", b: await linea(1200, cifra(ejemplo.split("/").join(" · "), 110)), inicio: 3.7, fin: 10.2 },
+      ...(await Promise.all(pasos.slice(0, 2).map(async (p, i) => ({ n: `suma${i}.png`, b: await linea(1360 + i * 80, cifra(p, 58, BLANCO)), inicio: 5.2 + i * 1.2, fin: 10.2 })))),
       { n: "moneda.png", b: await linea(1560, moneda), inicio: 7.4, fin: 10.2, flota: 8 },
       {
         n: "rejilla.png",
@@ -194,7 +210,8 @@ async function onda(periodo: number, color: string, fase: number) {
 }
 
 /** «إيقاعك الحيوي» (19 s): gancho, tres ondas que se mueven (energía, emociones, mente) y la invitación debajo. */
-async function capasBiorritmo() {
+async function capasBiorritmo(fecha: string) {
+  const giro = (dia(fecha) % 7) * 0.9;
   const ondas: [number, string, number, number][] = [
     [230, "#f1d99a", 0, 46],
     [280, "#ff8fb6", 1.3, 38],
@@ -202,7 +219,7 @@ async function capasBiorritmo() {
   ];
   const capasOndas = [];
   for (const [i, [periodo, color, fase, vel]] of ondas.entries()) {
-    capasOndas.push({ n: `onda${i}.png`, b: await onda(periodo, color, fase), inicio: 3.6 + i * 0.4, fin: 19, x: 90, y: 1060, filtro: `crop=900:260:'mod(t*${vel}\\,${periodo})':0` });
+    capasOndas.push({ n: `onda${i}.png`, b: await onda(periodo, color, fase + giro * (i + 1)), inicio: 3.6 + i * 0.4, fin: 19, x: 90, y: 1060, filtro: `crop=900:260:'mod(t*${vel}\\,${periodo})':0` });
   }
   const etiquetas = [];
   for (const [t, c] of [["الطاقة", "#f1d99a"], ["المشاعر", "#ff8fb6"], ["العقل", "#b7a5ff"]] as const) {
@@ -241,7 +258,7 @@ export async function videoFechaArabe(fecha: string, juego: JuegoFecha, opciones
   try {
     const escena = ESCENAS[juego][dia(fecha) % ESCENAS[juego].length];
     const { escenaRuta, musica } = await insumos(dir, escena, opciones);
-    const armado = juego === "numero" ? await capasNumero() : juego === "nacimiento" ? await capasNacimiento(fecha) : await capasBiorritmo();
+    const armado = juego === "numero" ? await capasNumero(fecha) : juego === "nacimiento" ? await capasNacimiento(fecha) : await capasBiorritmo(fecha);
     const base = [
       { n: "cabecera.png", b: await cabecera("ar", T[juego].etiqueta, T[juego].sub), inicio: 0.3, fin: armado.duracion },
       { n: "gancho.png", b: await gancho(juego, fecha), inicio: 0.4, fin: 3.4 },
