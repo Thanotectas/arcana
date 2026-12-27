@@ -27,10 +27,10 @@ export type IdiomaDiario = (typeof IDIOMAS_DIARIO)[number];
 const SITIO = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://miarcana.com").replace(/\/$/, "");
 const ESCENAS_SIGNOS = ["mapa-cielo", "signos", "estrellas", "velo-oro", "perfil", "mirada"];
 const ESCENAS_ELIGE = ["mesa-manana", "cartas-colgadas", "vela-cartas", "diosa-noche", "jardin-noche", "velas-agua", "almanaque"];
-const FPS = 24;
-const ORO = "#f1d99a";
-const LILA = "#b7a5ff";
-const BLANCO = "#ece6f7";
+export const FPS = 24;
+export const ORO = "#f1d99a";
+export const LILA = "#b7a5ff";
+export const BLANCO = "#ece6f7";
 
 /** Día del año (UTC) de una fecha AAAA-MM-DD: elige escena y edición sin repetir hasta dar la vuelta. */
 function diaDelAnio(fecha: string) {
@@ -140,7 +140,7 @@ const rtl = (i: IdiomaDiario) => i === "ar";
 const complejo = (i: IdiomaDiario) => i === "ar" || i === "hi";
 
 /** Un texto: <span> con las fuentes de la marca, o imagen de Pango en árabe o hindi. */
-async function bloque(idioma: IdiomaDiario, texto: string, e: { size: number; color: string; display?: boolean; ancho?: number; extra?: React.CSSProperties }) {
+export async function bloque(idioma: IdiomaDiario, texto: string, e: { size: number; color: string; display?: boolean; ancho?: number; extra?: React.CSSProperties }) {
   if (complejo(idioma)) {
     const img = await textoPango(texto, Math.round(e.size * (e.display ? 0.95 : 1.1) * (idioma === "hi" ? 0.9 : 1)), e.color, e.ancho ?? 880, idioma === "hi" ? "hi" : "ar");
     // eslint-disable-next-line @next/next/no-img-element -- ImageResponse no usa next/image
@@ -154,7 +154,7 @@ async function bloque(idioma: IdiomaDiario, texto: string, e: { size: number; co
 }
 
 /** Logo, etiqueta y fecha arriba, pequeños, sobre una franja oscura que no tapa la cara. */
-async function cabecera(idioma: IdiomaDiario, etiqueta: string, sub: string) {
+export async function cabecera(idioma: IdiomaDiario, etiqueta: string, sub: string) {
   return png(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 70 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -169,7 +169,7 @@ async function cabecera(idioma: IdiomaDiario, etiqueta: string, sub: string) {
 }
 
 /** Panel inferior oscuro (y ≥ 1000): ahí va todo el texto, debajo de la cara de Sibila. */
-function panel(hijos: React.ReactNode[], alto = 760, borde = 0.3) {
+export function panel(hijos: React.ReactNode[], alto = 760, borde = 0.3) {
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "center", paddingBottom: 130 }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: 980, minHeight: Math.min(alto, 300), padding: "34px 40px", borderRadius: 40, background: "rgba(11,7,22,0.78)", border: `2px solid rgba(241,217,154,${borde})` }}>
@@ -181,7 +181,7 @@ function panel(hijos: React.ReactNode[], alto = 760, borde = 0.3) {
 }
 
 /** Degradado oscuro arriba y abajo para que se lea el texto sobre la escena. */
-function degradado() {
+export function degradado() {
   return png(
     <div style={{ width: "100%", height: "100%", display: "flex", background: "linear-gradient(180deg, rgba(11,7,22,0.75) 0%, rgba(11,7,22,0) 20%, rgba(11,7,22,0) 46%, rgba(11,7,22,0.55) 62%, rgba(11,7,22,0.9) 100%)" }} />,
   );
@@ -239,7 +239,7 @@ async function bajarA(url: string, destino: string) {
 }
 
 /** Escena y música: de una carpeta local (pruebas) o del sitio. */
-async function insumos(dir: string, escena: string, opciones: { local?: string }) {
+export async function insumos(dir: string, escena: string, opciones: { local?: string }) {
   const escenaRuta = join(dir, "escena.mp4");
   const musica = join(dir, "musica.mp3");
   if (opciones.local) {
@@ -255,7 +255,7 @@ async function insumos(dir: string, escena: string, opciones: { local?: string }
  * Compone el MP4: la escena dos veces (12 s + 12 s, más larga que cualquier video), oscurecida por el
  * degradado, y encima las capas en sus tramos [inicio, fin]. Las capas «flotan» si llevan amplitud.
  */
-async function componer(dir: string, escena: string, musica: string, duracion: number, capas: { archivo: string; inicio: number; fin: number; x?: number; y?: number; flota?: number; fase?: number }[], inicioMusica: number) {
+export async function componer(dir: string, escena: string, musica: string, duracion: number, capas: { archivo: string; inicio: number; fin: number; x?: number; y?: number; flota?: number; fase?: number; filtro?: string }[], inicioMusica: number) {
   const salida = join(dir, "video.mp4");
   const entradas = ["-i", escena, "-i", escena, "-loop", "1", "-framerate", String(FPS), "-t", String(duracion), "-i", join(dir, "degradado.png")];
   for (const c of capas) entradas.push("-loop", "1", "-framerate", String(FPS), "-t", String(duracion), "-i", c.archivo);
@@ -272,7 +272,7 @@ async function componer(dir: string, escena: string, musica: string, duracion: n
   capas.forEach((c, i) => {
     const n = i + 3;
     const sale = Math.min(c.fin, duracion) - 0.45;
-    f.push(`[${n}:v]format=rgba,fade=t=in:st=${c.inicio}:d=0.45:alpha=1${c.fin < duracion ? `,fade=t=out:st=${sale}:d=0.45:alpha=1` : ""}[c${i}]`);
+    f.push(`[${n}:v]format=rgba,${c.filtro ? `${c.filtro},` : ""}fade=t=in:st=${c.inicio}:d=0.45:alpha=1${c.fin < duracion ? `,fade=t=out:st=${sale}:d=0.45:alpha=1` : ""}[c${i}]`);
     const y = c.flota ? `'${c.y ?? 0}+${c.flota}*sin(2*PI*t/2.6+${c.fase ?? 0})'` : String(c.y ?? 0);
     f.push(`[${previo}][c${i}]overlay=x=${c.x ?? 0}:y=${y}:eval=frame:enable='between(t,${c.inicio},${Math.min(c.fin, duracion)})'[v${i}]`);
     previo = `v${i}`;
