@@ -22,8 +22,22 @@ export const ENLACE_TIENDA_PLAY =
  * medios de cada país (saldo del celular, tarjetas locales). Para sumar otro país basta con añadir su código.
  */
 export const PAISES_PLAY_PRIMERO: readonly string[] = [
-  "AE", "BH", "DZ", "EG", "IQ", "JO", "KW", "LB", "LY", "MA", "MR", "OM", "PS", "QA", "SA", "SD", "SY", "TN", "YE",
+  "AE", "BH", "DZ", "EG", "IQ", "JO", "KW", "LB", "MA", "MR", "OM", "PS", "QA", "SA", "TN",
 ];
+
+/**
+ * Países donde la app de Google Play no sirve para pagar (ficha pública revisada el 27 dic 2026): en Siria la app no
+ * está disponible, y en Yemen, Libia y Sudán se instala pero la ficha no anuncia compras dentro de la app. Allí no se
+ * manda a nadie a Play, porque dentro de la app tampoco hay PayPal. Si en Play Console se activan los productos para
+ * alguno, basta con quitarlo de aquí (y sumarlo arriba si conviene).
+ */
+export const PAISES_SIN_COMPRA_PLAY: readonly string[] = ["LY", "SD", "SY", "YE"];
+
+/** ¿Vale la pena ofrecer «Comprar en Google Play» a esta visita? No en países sin compras ni en iPhone o iPad. */
+export function ofrecerPlay(pais: string | null | undefined, userAgent: string | null | undefined) {
+  if (!pais || PAISES_SIN_COMPRA_PLAY.includes(pais.toUpperCase())) return false;
+  return !/iPhone|iPad|iPod/i.test(userAgent ?? "");
+}
 
 export function playPrimero(pais: string | null | undefined) {
   return Boolean(pais && PAISES_PLAY_PRIMERO.includes(pais.toUpperCase()));
