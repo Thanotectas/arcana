@@ -7,6 +7,7 @@ import { SIGNOS } from "@/lib/zodiaco";
 import { instagramDeIdioma } from "./instagram";
 import { paginaIdiomaConfigurada } from "./facebook";
 import { BUCKET, asegurarBucket } from "./reel";
+import { juegosDelDia, textoPostFecha, videoFechaArabe } from "./sibila-fecha";
 import { consejoDelHoroscopo, consejoValido, mayuscula, textoPost, tituloYoutube, videoEligeSibila, videoSignosHoy, IDIOMAS_DIARIO, type IdiomaDiario } from "./sibila-diario";
 
 type Admin = SupabaseClient<Database>;
@@ -72,7 +73,7 @@ function instante(fecha: string, hora: string) {
  * de donde los publica el cron /api/cron/programados con sus reintentos. Si las filas del día ya existen, no repite.
  */
 export async function programarDia(admin: Admin, fecha: string, idioma: IdiomaDiario) {
-  if (enPausa(fecha, idioma)) return { signos: "en_pausa", elige: "en_pausa" };
+  if (enPausa(fecha, idioma)) return idioma === "ar" ? programarFechaArabe(admin, fecha) : { signos: "en_pausa", elige: "en_pausa" };
   await asegurarBucket(admin);
   const resultado: Record<Formato, string> = { signos: "", elige: "" };
   for (const formato of ["signos", "elige"] as const) {
@@ -108,6 +109,39 @@ export async function programarDia(admin: Admin, fecha: string, idioma: IdiomaDi
     const { error: e2 } = await admin.from("videos_programados").insert(filas);
     if (e2) throw new Error(`programar ${archivo}: ${e2.message}`);
     resultado[formato] = `programado en ${redes.join(", ")}`;
+  }
+  return resultado;
+}
+
+/**
+ * Mientras los diarios en árabe están en pausa, en sus mismas horas (05:00 y 13:30 Bogotá) salen dos videos que piden
+ * la fecha de nacimiento (sibila-fecha.tsx), en Instagram y Facebook en árabe. Lejos de la serie «Tu amor en 2027»,
+ * que sale a las 10:30–12:00. La respuesta automática de cada juego contesta los comentarios con la fecha.
+ */
+async function programarFechaArabe(admin: Admin, fecha: string) {
+  await asegurarBucket(admin);
+  const resultado: Record<string, string> = {};
+  const horas = [HORAS.ar.signos, HORAS.ar.elige];
+  const redes: ("instagram" | "facebook")[] = [];
+  if (await instagramDeIdioma("ar").catch(() => null)) redes.push("instagram");
+  if (paginaIdiomaConfigurada("ar")) redes.push("facebook");
+  if (!redes.length) return { fecha: "sin_cuentas" };
+  for (const [i, juego] of juegosDelDia(fecha).entries()) {
+    const archivo = `sibila-fecha-${juego}-${fecha}-ar.mp4`;
+    const { count } = await admin.from("videos_programados").select("id", { count: "exact", head: true }).eq("archivo", archivo);
+    if (count) {
+      resultado[juego] = "ya_programado";
+      continue;
+    }
+    const video = await videoFechaArabe(fecha, juego);
+    const ruta = `programados/${Date.now()}-${archivo}`;
+    const { error } = await admin.storage.from(BUCKET).upload(ruta, video, { contentType: "video/mp4", upsert: true, cacheControl: "86400" });
+    if (error) throw new Error(`subir ${archivo}: ${error.message}`);
+    const url = admin.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+    const filas = redes.map((red) => ({ archivo, video: url, red, idioma: "ar" as const, texto: textoPostFecha(juego, red), titulo: null, publicar_en: instante(fecha, horas[i]), estado: "lista" as const }));
+    const { error: e2 } = await admin.from("videos_programados").insert(filas);
+    if (e2) throw new Error(`programar ${archivo}: ${e2.message}`);
+    resultado[juego] = `programado en ${redes.join(", ")}`;
   }
   return resultado;
 }
