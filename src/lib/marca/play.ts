@@ -31,12 +31,12 @@ export const enlacePlayWeb = (boton: BotonPlay) => enlacePlay("miarcana.com", "w
  * por país el 27 dic 2026), en código de Vercel (x-vercel-ip-country). Fuera de aquí no se manda a nadie a Play: dentro de
  * la app tampoco hay PayPal y la persona se quedaría sin cómo comprar.
  *
- * Faltan a propósito LB, TN, VE, YE, GT y DO (la app se instala, pero la ficha no anuncia compras), LY y SD (igual) y SY (la
+ * Faltan a propósito LB, TN, VE, YE, GT, DO y UY (la app se instala, pero la ficha no anuncia compras), LY y SD (igual) y SY (la
  * app no existe). Los demás países no se han leído. Para sumar uno: abrir
  * play.google.com/store/apps/details?id=com.miarcana.app&gl=XX y ver que diga «Compras directas desde la app».
  */
 const PAISES_COMPRA_PLAY = new Set(
-  "AE AR BH BR CA CL CO CR DE DZ EC EG ES FR GB ID IL IN IQ IT JO KW MA MX NO OM PE QA SA SE TR US".split(" "),
+  "AE AR BH BO BR CA CL CO CR DE DZ EC EG ES FR GB ID IL IN IQ IT JO KW MA MX NL NO OM PA PE PK PY QA SA SE TR US".split(" "),
 );
 
 export function playVende(pais: string | null | undefined) {
