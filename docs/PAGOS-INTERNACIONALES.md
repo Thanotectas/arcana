@@ -19,6 +19,8 @@ Código: `src/lib/pagos/paypal.ts`, `src/lib/pagos/internacional.ts` (elige PayP
 4. En la app Live → **Webhooks → Add Webhook**: URL `https://miarcana.com/api/webhooks/paypal`, eventos `CHECKOUT.ORDER.APPROVED`, `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.REFUNDED`, `PAYMENT.CAPTURE.REVERSED`.
 5. Redespliega. Las claves nunca van al repositorio ni al chat.
 
+**Pago con tarjeta sin cuenta (27 dic 2026):** la orden pide `landing_page: GUEST_CHECKOUT`, para que PayPal abra en el formulario de tarjeta y no en «inicia sesión». Solo funciona si en la cuenta Mi Arcana está activada **«Cuenta PayPal opcional»** (Configuración de la cuenta → Pagos en el sitio web → Preferencias del sitio web → Actualizar), y PayPal decide según el país y el riesgo si la muestra. Google Play se ofrece como alternativa donde la app vende (`ofrecerPlay` en `src/lib/marca/play.ts`), también en la compra rápida de la invitación sin créditos.
+
 **Modo de prueba en producción:** mientras `PAYPAL_PUBLICO` no sea `1`, PayPal solo lo ven las cuentas administradoras (`ADMIN_CORREOS`); los clientes siguen con Bold. Para probar: claves Live en Production con `PAYPAL_ENV=live`, entrar como administrador a `miarcana.com/creditos?moneda=usd`, comprar el paquete de prueba (US$0,99) y reembolsarlo desde PayPal (el webhook anula la orden). Para abrirlo a todos: `PAYPAL_PUBLICO=1` y Redeploy.
 
 `PAYPAL_ACTIVO=0` apaga el pago en dólares sin borrar las claves. Sin claves de PayPal, todos pagan en pesos con Bold como hasta ahora.

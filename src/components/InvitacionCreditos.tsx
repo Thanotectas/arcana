@@ -1,11 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/cliente";
 import { accionCompraRapida } from "@/lib/pagos/acciones";
+import { ENLACE_TIENDA_PLAY } from "@/lib/marca/play";
 import type { Idioma } from "@/lib/i18n/idiomas";
+
+interface Oferta {
+  precio: string;
+  paypal: boolean;
+  play: boolean;
+}
 
 const TEXTOS: Record<Idioma, { titulo: string; texto: string; boton: string; invitar: string; rapido: string; rapidoNota: string; app: string; appInvitar: string }> = {
   es: { titulo: "Sibila tiene más para decirte", texto: "Se terminaron tus créditos, pero tu lectura te está esperando. Con el paquete más pequeño —por menos de lo que cuesta un café— la sigues ahora mismo.", boton: "Ver los paquetes", invitar: "¿Prefieres no pagar? Invita a alguien y los dos ganan créditos", rapido: "Seguir ahora · 5 créditos", rapidoNota: "Pago seguro en un minuto. En tu primera compra, 2 créditos más de regalo.", app: "Se terminaron tus créditos por ahora. Tu carta del día sigue siendo gratis, y si invitas a alguien, los dos ganan créditos.", appInvitar: "Invitar a alguien" },
@@ -30,15 +37,20 @@ const modo = () => {
 
 /** En lugar del error «sin créditos»: una invitación cálida a seguir la lectura (paquetes o invitar a alguien). */
 export function InvitacionCreditos() {
-  const { idioma } = useT();
+  const { idioma, t: dic } = useT();
+  const [oferta, setOferta] = useState<Oferta | null>(null);
   const t = TEXTOS[idioma] ?? TEXTOS.es;
   // En la app de Google Play no se ofrecen pagos externos (política de facturación de Play): los paquetes se compran
   // con Google Play en /creditos, o, sin tienda de Play, solo queda lo gratis e invitar.
   const m = useSyncExternalStore(sinCambios, modo, () => "web");
   const app = m === "app";
-  // Embudo de compra: cuántas personas ven esta invitación (una vez por montaje).
+  // Embudo de compra: cuántas personas ven esta invitación (una vez por montaje). La respuesta trae el precio que se va
+  // a cobrar y si Google Play sirve en su país: antes el botón salía directo a PayPal sin decir precio ni otra opción.
   useEffect(() => {
-    fetch("/api/evento-compra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ evento: "vio_invitacion", via: location.pathname }), keepalive: true }).catch(() => undefined);
+    fetch("/api/evento-compra", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ evento: "vio_invitacion", via: location.pathname }), keepalive: true })
+      .then((r) => r.json())
+      .then((d: { oferta?: Oferta | null }) => setOferta(d.oferta ?? null))
+      .catch(() => undefined);
   }, []);
   return (
     <div role="status" className="tarjeta space-y-3 border-oro/50 bg-oro/5 p-5">
@@ -48,9 +60,21 @@ export function InvitacionCreditos() {
       <p className="text-sm">{app ? t.app : t.texto}</p>
       {m === "web" && (
         <form action={accionCompraRapida} className="space-y-1.5">
-          <button type="submit" className="boton boton-primario w-full sm:w-auto">{t.rapido}</button>
+          <button type="submit" className="boton boton-primario w-full sm:w-auto">
+            {t.rapido}
+            {oferta && <> · <bdi>{oferta.precio}</bdi></>}
+          </button>
           <p className="text-xs text-texto-suave">{t.rapidoNota}</p>
+          {oferta?.paypal && <p className="text-xs text-texto-suave">{dic.persuasion.pagoSeguroUSD}</p>}
         </form>
+      )}
+      {m === "web" && oferta?.play && (
+        <div className="space-y-2 border-t border-borde pt-3">
+          <p className="text-xs text-texto-suave">{dic.creditos.internacional.playAlternativa}</p>
+          <a href={ENLACE_TIENDA_PLAY} target="_blank" rel="noopener noreferrer" className="boton boton-secundario px-4 py-2 text-sm">
+            {dic.creditos.internacional.playBoton}
+          </a>
+        </div>
       )}
       <div className="flex flex-wrap items-center gap-4">
         {m === "web" && <Link href="/creditos" className="text-sm underline">{t.boton}</Link>}

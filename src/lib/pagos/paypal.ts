@@ -158,6 +158,9 @@ export async function crearOrdenPaypal(opciones: { referencia: string; montoCent
             brand_name: "Mi Arcana",
             shipping_preference: "NO_SHIPPING",
             user_action: "PAY_NOW",
+            // Abre en el formulario de tarjeta y no en «inicia sesión»: quien tiene cuenta igual puede entrar desde ahí.
+            // Necesita «Cuenta PayPal opcional» activada en la cuenta de Mi Arcana y que PayPal la ofrezca en ese país.
+            landing_page: "GUEST_CHECKOUT",
             locale: localePaypal(opciones.idioma, opciones.pais),
             return_url: opciones.urlRetorno,
             cancel_url: opciones.urlCancelar,
