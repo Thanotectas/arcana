@@ -13,6 +13,8 @@ import { creditosVisibles, getPlataforma } from "@/lib/plataforma";
 import { META_PIXEL_ID } from "@/lib/marca/medicion";
 import { MedicionAnuncios } from "@/components/MedicionAnuncios";
 import { ContarVisita } from "@/components/ContarVisita";
+import { headers } from "next/headers";
+import { instalarDesdePlay } from "@/lib/marca/play";
 import { BannerInstalar } from "@/components/BannerInstalar";
 import { BienvenidaApp } from "@/components/BienvenidaApp";
 import { ContarApp } from "@/components/ContarApp";
@@ -39,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [idioma, t, plataforma, creditos] = await Promise.all([getIdioma(), getT(), getPlataforma(), creditosVisibles()]);
+  const [idioma, t, plataforma, creditos, h] = await Promise.all([getIdioma(), getT(), getPlataforma(), creditosVisibles(), headers()]);
   // Nunca en la app de Google Play: su ficha de seguridad de datos dice que no se usan para publicidad.
   const pixel = META_PIXEL_ID && plataforma !== "android" ? META_PIXEL_ID : "";
   return (
@@ -49,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="estrellas" aria-hidden />
           <CieloAnimado />
           <Encabezado />
-          {plataforma === "web" ? <BannerInstalar /> : <BienvenidaApp />}
+          {plataforma === "web" ? <BannerInstalar play={instalarDesdePlay(h.get("x-vercel-ip-country"), h.get("user-agent"))} /> : <BienvenidaApp />}
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">{children}</main>
           <PiePagina />
           <AsistenteFlotante />

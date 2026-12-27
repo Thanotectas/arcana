@@ -118,6 +118,13 @@ export async function getLectura(id: string): Promise<Lectura | null> {
   return (data as Lectura | null) ?? null;
 }
 
+/** Cuántas lecturas ya escritas tiene la persona. */
+export async function getCuantasLecturas(): Promise<number> {
+  const supabase = await createClient();
+  const { count } = await supabase.from("lecturas").select("id", { count: "exact", head: true }).eq("estado", "lista");
+  return count ?? 0;
+}
+
 /** ¿La persona aún puede sacar su carta del día gratis hoy? (día local; ilimitados siempre) */
 export const cartaDiaDisponible = cache(async (): Promise<boolean> => {
   const supabase = await createClient();

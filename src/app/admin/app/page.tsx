@@ -14,12 +14,13 @@ const n = (x: number) => new Intl.NumberFormat("es-CO").format(x);
 export default async function PaginaApp() {
   await requerirAdmin();
   const admin = getSupabaseAdmin();
-  const [{ data: eventos, error }, { data: cuentas }, { data: probadores }, { count: avisos }, { data: jugadores }] = await Promise.all([
+  const [{ data: eventos, error }, { data: cuentas }, { data: probadores }, { count: avisos }, { data: jugadores }, { data: salidas, error: sinSalidas }] = await Promise.all([
     admin.from("app_eventos").select("fecha, evento, sistema, plataforma").gte("fecha", hace(90)).limit(50_000),
     admin.from("app_instalaciones").select("plataforma, creado_en"),
     admin.from("movimientos_creditos").select("usuario_id").eq("motivo", MOTIVO_PROBADOR),
     admin.from("suscripciones_push").select("id", { count: "exact", head: true }),
     admin.from("juego_partidas").select("usuario_id").gte("fecha", hace(7)),
+    admin.from("app_eventos").select("fecha, evento, canal").in("evento", ["ir_play", "resena"]).gte("fecha", hace(30)).limit(50_000),
   ]);
   const lista = eventos ?? [];
   const contar = (evento: string, desde?: string, filtro?: (e: (typeof lista)[number]) => boolean) =>
@@ -66,6 +67,31 @@ export default async function PaginaApp() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="tarjeta space-y-3 p-5">
+        <h2 className="font-display text-2xl">Hacia Google Play (30 días)</h2>
+        {sinSalidas ? (
+          <p className="text-sm text-peligro">Falta aplicar la migración 0116_app_eventos_play.sql: sin ella no se cuentan los toques.</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-white/10 text-sm">
+              {Object.entries((salidas ?? []).reduce<Record<string, number>>((m, s) => ({ ...m, [s.canal ?? "sin canal"]: (m[s.canal ?? "sin canal"] ?? 0) + 1 }), {}))
+                .sort((a, b) => b[1] - a[1])
+                .map(([canal, total]) => (
+                  <li key={canal} className="flex justify-between gap-4 py-1.5">
+                    <span>{canal === "app:lectura" ? "Reseñas: tocaron el botón" : canal}</span>
+                    <span className="font-semibold">{n(total)}</span>
+                  </li>
+                ))}
+            </ul>
+            {!salidas?.length && <p className="text-sm text-texto-suave">Nadie ha salido todavía hacia Google Play.</p>}
+          </>
+        )}
+        <p className="text-xs text-texto-suave">
+          Son toques, no instalaciones. Cuántas instalaciones trajo cada uno se ve en Google Play Console → Análisis de conversión de la ficha, con el filtro de origen
+          y campaña UTM.
+        </p>
       </section>
 
       <section className="tarjeta overflow-x-auto p-5">

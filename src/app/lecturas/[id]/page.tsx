@@ -4,8 +4,12 @@ import { VISTAS_EXTERNAS } from "@/components/vistas";
 import { AudioSibila } from "@/components/AudioSibila";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getLectura, requerirUsuario, getPreguntas, getPerfil, circuloActivo } from "@/lib/dal";
-import { comprasVisibles } from "@/lib/plataforma";
+import { headers } from "next/headers";
+import { getLectura, requerirUsuario, getPreguntas, getPerfil, getCuantasLecturas, circuloActivo } from "@/lib/dal";
+import { comprasVisibles, getPlataforma } from "@/lib/plataforma";
+import { instalarDesdePlay } from "@/lib/marca/play";
+import { TiendaPlay } from "@/components/TiendaPlay";
+import { PedirResena } from "@/components/PedirResena";
 import { ConversacionLectura } from "@/components/ConversacionLectura";
 import { AvisoDiario } from "@/components/AvisoDiario";
 import { COSTO_PREGUNTA, PREGUNTAS_GRATIS_POR_LECTURA } from "@/lib/creditos";
@@ -65,8 +69,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PaginaLectura({ params }: { params: Promise<{ id: string }> }) {
   await requerirUsuario();
   const { id } = await params;
-  const [lectura, t, idioma, perfil, compras] = await Promise.all([getLectura(id), getT(), getIdioma(), getPerfil(), comprasVisibles()]);
+  const [lectura, t, idioma, perfil, compras, plataforma, h] = await Promise.all([getLectura(id), getT(), getIdioma(), getPerfil(), comprasVisibles(), getPlataforma(), headers()]);
   if (!lectura) notFound();
+  const lista = lectura.estado === "lista";
+  // En el navegador de un Android: la app. Dentro de la app de Google Play, desde la segunda lectura: la reseña.
+  const invitaApp = lista && plataforma === "web" && instalarDesdePlay(h.get("x-vercel-ip-country"), h.get("user-agent"));
+  const pideResena = lista && plataforma === "android" && (await getCuantasLecturas()) >= 2;
   const preguntas = lectura.estado === "lista" ? await getPreguntas(lectura.id) : [];
 
   const esQuiromancia = lectura.tipo === "quiromancia";
@@ -153,6 +161,8 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
         />
       )}
       {lectura.estado === "lista" && <SiguientePaso tipo={lectura.tipo} />}
+      {invitaApp && <TiendaPlay idioma={idioma} lugar="lectura" />}
+      {pideResena && <PedirResena />}
       {lectura.estado === "lista" && perfil && !perfil.ilimitado && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-texto-suave">
           {plantilla(t.crecimiento.saldoLectura, { n: perfil.creditos })}

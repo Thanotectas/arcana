@@ -9,38 +9,58 @@ export const ENLACE_PRUEBA_PLAY = "https://play.google.com/apps/testing/com.miar
 export const CREDITOS_PROBADOR = 30;
 export const MOTIVO_PROBADOR = "prueba_play";
 
-/**
- * Ficha pública de la app en Google Play (acceso a producción desde el 8 dic 2026). El referrer deja ver en Play Console
- * cuántas instalaciones llegan desde la web.
- */
-export const ENLACE_TIENDA_PLAY =
-  "https://play.google.com/store/apps/details?id=com.miarcana.app&referrer=utm_source%3Dmiarcana.com%26utm_medium%3Dweb%26utm_campaign%3Dapp";
+export const FICHA_PLAY = "https://play.google.com/store/apps/details?id=com.miarcana.app";
 
 /**
- * Países árabes (código de Vercel, x-vercel-ip-country). Desde aquí llega mucho público por Instagram y PayPal no funciona
- * o funciona a medias en varios (Irak, Siria…): en Android se les ofrece primero la app de Google Play, que cobra con los
- * medios de cada país (saldo del celular, tarjetas locales). Para sumar otro país basta con añadir su código.
+ * Enlace a la ficha pública de Google Play (en producción desde el 8 dic 2026) con la marca de por dónde llegó la persona.
+ * Play Console la muestra en Informes de la ficha → Análisis de conversión, filtrando por origen y campaña UTM; con pocas
+ * instalaciones las agrupa en «Otros».
+ *  - fuente: la red o «miarcana.com»; medio: bio, web…; campana: el botón o la serie.
  */
-export const PAISES_PLAY_PRIMERO: readonly string[] = [
-  "AE", "BH", "DZ", "EG", "IQ", "JO", "KW", "LB", "MA", "MR", "OM", "PS", "QA", "SA", "TN",
-];
+export function enlacePlay(fuente: string, medio: string, campana: string) {
+  const utm = new URLSearchParams({ utm_source: fuente, utm_medium: medio, utm_campaign: campana }).toString();
+  return `${FICHA_PLAY}&${utm}&referrer=${encodeURIComponent(utm)}`;
+}
+
+/** Botones de la web que llevan a Google Play. El nombre queda en la medición (app_eventos.canal y la campaña UTM). */
+export type BotonPlay = "app" | "lectura" | "franja" | "creditos" | "invitacion";
+export const enlacePlayWeb = (boton: BotonPlay) => enlacePlay("miarcana.com", "web", boton);
 
 /**
- * Países donde la app de Google Play no sirve para pagar (ficha pública revisada el 27 dic 2026): en Siria la app no
- * está disponible, y en Yemen, Libia y Sudán se instala pero la ficha no anuncia compras dentro de la app. Allí no se
- * manda a nadie a Play, porque dentro de la app tampoco hay PayPal. Si en Play Console se activan los productos para
- * alguno, basta con quitarlo de aquí (y sumarlo arriba si conviene).
+ * Países donde la app se puede instalar Y comprar: la ficha pública anuncia «Compras directas desde la app» (leída país
+ * por país el 27 dic 2026), en código de Vercel (x-vercel-ip-country). Fuera de aquí no se manda a nadie a Play: dentro de
+ * la app tampoco hay PayPal y la persona se quedaría sin cómo comprar.
+ *
+ * Faltan a propósito LB, TN, VE, YE, GT y DO (la app se instala, pero la ficha no anuncia compras), LY y SD (igual) y SY (la
+ * app no existe). Los demás países no se han leído. Para sumar uno: abrir
+ * play.google.com/store/apps/details?id=com.miarcana.app&gl=XX y ver que diga «Compras directas desde la app».
  */
-export const PAISES_SIN_COMPRA_PLAY: readonly string[] = ["LY", "SD", "SY", "YE"];
+const PAISES_COMPRA_PLAY = new Set(
+  "AE AR BH BR CA CL CO CR DE DZ EC EG ES FR GB ID IL IN IQ IT JO KW MA MX NO OM PE QA SA SE TR US".split(" "),
+);
+
+export function playVende(pais: string | null | undefined) {
+  return Boolean(pais && PAISES_COMPRA_PLAY.has(pais.toUpperCase()));
+}
 
 /** ¿Vale la pena ofrecer «Comprar en Google Play» a esta visita? No en países sin compras ni en iPhone o iPad. */
 export function ofrecerPlay(pais: string | null | undefined, userAgent: string | null | undefined) {
-  if (!pais || PAISES_SIN_COMPRA_PLAY.includes(pais.toUpperCase())) return false;
-  return !/iPhone|iPad|iPod/i.test(userAgent ?? "");
+  return playVende(pais) && !/iPhone|iPad|iPod/i.test(userAgent ?? "");
 }
 
-export function playPrimero(pais: string | null | undefined) {
-  return Boolean(pais && PAISES_PLAY_PRIMERO.includes(pais.toUpperCase()));
+/** ¿Se le ofrece instalar la app de Google Play? Solo en un Android y donde la app vende. */
+export function instalarDesdePlay(pais: string | null | undefined, userAgent: string | null | undefined) {
+  return playVende(pais) && esAndroid(userAgent);
+}
+
+/** Enlaces cortos para redes: miarcana.com/play/ig, /play/ig/amor-2027… La primera parte es la red; la segunda, la campaña. */
+const REDES_PLAY: Record<string, string> = { ig: "instagram", fb: "facebook", yt: "youtube", tt: "tiktok", wa: "whatsapp", tg: "telegram", in: "linkedin", pi: "pinterest" };
+
+export function canalPlay(partes: string[] | undefined) {
+  const [red = "", pieza = ""] = (partes ?? []).map((p) => p.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 32));
+  const fuente = REDES_PLAY[red] ?? "enlace";
+  const campana = pieza || "bio";
+  return { fuente, campana, canal: `${fuente}:${campana}` };
 }
 
 /**

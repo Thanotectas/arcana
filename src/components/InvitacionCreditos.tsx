@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/cliente";
 import { accionCompraRapida } from "@/lib/pagos/acciones";
-import { ENLACE_TIENDA_PLAY } from "@/lib/marca/play";
+import { EnlacePlay } from "./EnlacePlay";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
 interface Oferta {
@@ -71,9 +71,9 @@ export function InvitacionCreditos() {
       {m === "web" && oferta?.play && (
         <div className="space-y-2 border-t border-borde pt-3">
           <p className="text-xs text-texto-suave">{dic.creditos.internacional.playAlternativa}</p>
-          <a href={ENLACE_TIENDA_PLAY} target="_blank" rel="noopener noreferrer" className="boton boton-secundario px-4 py-2 text-sm">
+          <EnlacePlay boton="invitacion" nuevaPestana className="boton boton-secundario px-4 py-2 text-sm">
             {dic.creditos.internacional.playBoton}
-          </a>
+          </EnlacePlay>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-4">

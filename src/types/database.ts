@@ -667,9 +667,9 @@ export type Database = {
         Relationships: [];
       };
       app_eventos: {
-        Row: { id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; creado_en: string };
-        Insert: { id?: number; fecha: string; evento: string; sistema: string; plataforma: string; pais?: string | null; creado_en?: string };
-        Update: Partial<{ id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; creado_en: string }>;
+        Row: { id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; canal: string | null; creado_en: string };
+        Insert: { id?: number; fecha: string; evento: string; sistema: string; plataforma: string; pais?: string | null; canal?: string | null; creado_en?: string };
+        Update: Partial<{ id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; canal: string | null; creado_en: string }>;
         Relationships: [];
       };
       app_instalaciones: {

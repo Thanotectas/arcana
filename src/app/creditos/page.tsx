@@ -1,7 +1,8 @@
 import { registrarEventoCompra } from "@/lib/eventos-compra";
 import { ComprasPlay } from "@/components/ComprasPlay";
 import { PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
-import { ENLACE_TIENDA_PLAY, ofrecerPlay } from "@/lib/marca/play";
+import { ofrecerPlay } from "@/lib/marca/play";
+import { EnlacePlay } from "@/components/EnlacePlay";
 import { codigoPromo, promoActiva } from "@/lib/promo";
 import { FIN_PROMO_DICIEMBRE, PROMO_DICIEMBRE, TEXTOS_PROMO_DICIEMBRE, descontarCOP, descontarUSD, tieneDescuentoDiciembre } from "@/lib/promo-diciembre";
 import { BadgePercent } from "lucide-react";
@@ -135,9 +136,9 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
       {internacional && playConfigurado() && ofrecerPlay(pais, h.get("user-agent")) && (
         <div className="tarjeta flex flex-wrap items-center gap-4 border-violeta/40 p-4">
           <p className="flex-1 text-sm text-texto-suave">{t.creditos.internacional.playAlternativa}</p>
-          <a href={ENLACE_TIENDA_PLAY} target="_blank" rel="noopener noreferrer" className="boton boton-secundario px-4 py-2 text-sm">
+          <EnlacePlay boton="creditos" nuevaPestana className="boton boton-secundario px-4 py-2 text-sm">
             {t.creditos.internacional.playBoton}
-          </a>
+          </EnlacePlay>
         </div>
       )}
 

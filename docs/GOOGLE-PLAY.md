@@ -143,3 +143,21 @@ como actualización para Google: hay que subir versiones nuevas a la prueba cerr
 - Pedir a los probadores que usen la app varios días por semana y que dejen comentarios privados en Play.
 - Volver a solicitar después de 14 días más de prueba desde el último rechazo (no antes del 10–11 nov) y
   con 12 probadores activos.
+
+## Llevar gente a la ficha (27 dic 2026)
+
+**Dónde sale el botón.** Solo en un Android y en los países donde la ficha anuncia compras (`PAISES_COMPRA_PLAY` en
+`src/lib/marca/play.ts`): en `/app` (primero, con la instalación web debajo), al final de cada lectura en el navegador y en la
+franja «Instala Arcana». En esos tres lugares no se anuncia el crédito de regalo por instalar.
+
+**Un solo enlace para redes: `miarcana.com/play/<red>[/<campaña>]`** (`ig`, `fb`, `yt`, `tt`, `wa`, `tg`, `in`, `pi`; con idioma delante:
+`miarcana.com/ar/play/ig`). En Android abre la ficha; en iPhone, computador o un país sin compras, abre `/app`.
+
+**Medición.**
+- Toques: `/admin/app` → «Hacia Google Play» (tabla `app_eventos`, eventos `ir_play` y `resena`, migración 0116).
+- Instalaciones por red o botón: Play Console → Análisis de conversión de la ficha → filtro de origen y campaña UTM. Con pocas
+  instalaciones Google las junta en «Otros».
+
+**Reseñas.** `PedirResena` sale solo dentro de la app de Google Play, desde la segunda lectura terminada. No ofrece nada a cambio, no
+pregunta antes si gustó y le sale igual a todos. «Ahora no» la guarda 60 días. Es web: no necesita versión nueva. La ventana de
+reseña integrada de Google (In-App Review API) sí exigiría código nativo y una versión nueva, y Google pide no ponerla detrás de un botón.
