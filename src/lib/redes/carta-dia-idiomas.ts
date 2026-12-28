@@ -121,7 +121,7 @@ export async function traducirCarta(fecha: string, idioma: IdiomaCarta): Promise
   // Reglas aprendidas para este idioma: si las hay, se pide además una primera línea propia de ese público.
   const reglas = await reglasPara(idioma).catch(() => "");
   const pedidoGancho = reglas
-    ? `\n\nAdemás agrega la clave "gancho": una primera línea de máximo 90 caracteres, escrita desde cero en ese idioma (no traducida), que abra la publicación de esta carta. Sin promesas, sin salud ni dinero${idioma === "ar" ? ", sin nada religioso" : ""}, sin enlaces. ${reglas}`
+    ? `\n\nAdemás agrega la clave "gancho": una primera línea de máximo 90 caracteres, escrita desde cero en ese idioma (no traducida), que abra la publicación de esta carta, con el mismo trato que el resto del texto. Sin promesas, sin salud ni dinero${idioma === "ar" ? ", sin nada religioso" : ""}, sin enlaces. ${reglas}`
     : "";
   const salida = await generarTexto(
     `Traduce al ${NOMBRE_IDIOMA[idioma]} esta carta del día de tarot, con un tono cálido y natural (tutea en turco; en árabe, segunda persona sencilla; en hindi, «आप»). ` +
@@ -139,8 +139,14 @@ export async function traducirCarta(fecha: string, idioma: IdiomaCarta): Promise
     amor: t.amor.trim(),
     trabajo: t.trabajo.trim(),
     claves: Array.isArray(t.claves) && t.claves.length ? t.claves.slice(0, 3).map(String) : palabrasCarta(c, idioma).luz.slice(0, 3),
-    gancho: reglas && typeof t.gancho === "string" && !/https?:|www\./i.test(t.gancho) ? t.gancho.replace(/\s+/g, " ").trim().slice(0, 90) || undefined : undefined,
+    gancho: reglas && typeof t.gancho === "string" && !/https?:|www\./i.test(t.gancho) ? cortarGancho(t.gancho) : undefined,
   };
+}
+
+/** La primera línea va entera o no va: se pide de 90 caracteres y se acepta hasta 120; más larga se omite (cortarla dejaría una frase a medias). */
+function cortarGancho(texto: string): string | undefined {
+  const limpio = texto.replace(/\s+/g, " ").trim();
+  return limpio && limpio.length <= 120 ? limpio : undefined;
 }
 
 function precioUsd() {
