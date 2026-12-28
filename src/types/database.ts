@@ -226,7 +226,7 @@ type PublicacionProgramadaRow = {
   creado_en: string;
   actualizado_en: string;
   publicado_en: string | null;
-  /** Nota del filtro de calidad (1 a 5) y su motivo; columnas de la migración 0103. */
+  /** Nota del filtro de calidad (1 a 5) y su motivo; columnas de la migración 0117. */
   calidad: number | null;
   calidad_motivo: string | null;
 };
