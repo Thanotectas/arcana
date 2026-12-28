@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Megaphone, Mail, BarChart3, MessageCircle, HandCoins, Radio, Send, Gift, Share2, Filter, Smartphone, Gamepad2, MessageSquareHeart, Mic, MessagesSquare, Cpu, Music2, CalendarClock, Globe2 } from "lucide-react";
+import { Megaphone, Mail, BarChart3, MessageCircle, HandCoins, Radio, Send, Gift, Share2, Filter, Smartphone, Gamepad2, MessageSquareHeart, Mic, MessagesSquare, Cpu, Music2, CalendarClock, Globe2, Video } from "lucide-react";
 import { requerirAdmin } from "@/lib/admin";
 
 export const metadata: Metadata = { title: "Administración", robots: { index: false, follow: false } };
 
 const HERRAMIENTAS = [
+  { href: "/admin/promo-diciembre", icono: Mail, titulo: "📩 Promoción de diciembre (−20 %)", texto: "Correo a las cuentas creadas antes del 1 de diciembre: −20 % en todos los paquetes hasta el 31. Prueba y envío con un botón." },
   { href: "/admin/promo-extendida", icono: Mail, titulo: "📩 Black Friday extendido (hoy)", texto: "Correo a todas las cuentas: +2 créditos con BLACK2 hasta la medianoche de Colombia. Prueba y envío con un botón." },
   { href: "/admin/resumen", icono: BarChart3, titulo: "Estado del negocio", texto: "Registros, ventas, lecturas, correos y redes de la última semana. Llega por correo cada lunes a las 7:00." },
   { href: "/admin/ia", icono: Cpu, titulo: "Gasto de IA", texto: "Cuánto cuesta Claude por función y por modelo: hoy, los últimos 7 y 30 días, y qué llamada sale más cara." },
@@ -20,6 +21,7 @@ const HERRAMIENTAS = [
   { href: "/admin/tiktok", icono: Music2, titulo: "Respuestas para TikTok", texto: "Pega los comentarios de un video y Sibila calcula cada respuesta (nombre, fecha, inicial, pareja) lista para copiar." },
   { href: "/admin/hub", icono: Share2, titulo: "Hub de redes", texto: "miarcana.com/redes: clics hacia cada canal por origen, seguidores de cada red y enlaces con QR para cada sitio." },
   { href: "/admin/embajadores", icono: HandCoins, titulo: "Embajadores", texto: "Retiros de comisiones por pagar y quién trae más ventas con su enlace." },
+  { href: "/admin/videollamada", icono: Video, titulo: "Videollamada (prueba)", texto: "Prueba la videollamada con Sibila: un avatar de LiveAvatar con su voz y su agente de ElevenLabs, sesiones de 2 minutos." },
   { href: "/admin/voz", icono: Mic, titulo: "Voz de Sibila", texto: "Pega el guion de un video en español, elige los idiomas y descarga la voz de Sibila en cada uno (traducida y narrada con ElevenLabs)." },
   { href: "/admin/en-vivo", icono: Radio, titulo: "Sibila en vivo", texto: "Directos de YouTube: Sibila lee tarot, aura, numerología, horóscopo, tazas y manos en voz alta." },
   { href: "/admin/telegram", icono: Send, titulo: "Telegram", texto: "El bot de Sibila: responde dudas, manda la carta del día y la envía cada mañana a quien escribió /diaria." },

@@ -11,6 +11,9 @@ import { diccionario } from "@/lib/i18n/diccionarios";
 import { creditosVisibles } from "@/lib/plataforma";
 import { datoDeUsuario } from "@/lib/seguridad";
 import { normalizarMarcas } from "@/lib/consulta-marcas";
+import { MARCA_SISTEMA, esSistema, mazoPara, type Sistema } from "@/lib/consulta-mazos";
+import { graficoConsulta, pideGrafico, type TipoGrafico } from "@/lib/consulta-astro";
+import type { Idioma } from "@/lib/i18n/idiomas";
 import {
   ESPERA_ENTRE_MENSAJES_MS,
   GRACIA_MS,
@@ -21,6 +24,7 @@ import {
   type TemaFoto,
   cartasMostradas,
   contextoConsulta,
+  momentoPersona,
   sistemaConsulta,
   productosConsulta,
   resumenCliente,
@@ -45,9 +49,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   let mensaje = "";
   let inicio = false;
   let elegidas: number[] = [];
+  let sistema: Sistema = "tarot";
   let foto: { tema: TemaFoto | null; base64: string } | null = null;
   try {
-    const cuerpo = (await request.json()) as { mensaje?: string; inicio?: boolean; elegidas?: unknown; foto?: { tema?: unknown; base64?: unknown } };
+    const cuerpo = (await request.json()) as { mensaje?: string; inicio?: boolean; elegidas?: unknown; sistema?: unknown; foto?: { tema?: unknown; base64?: unknown } };
+    if (esSistema(cuerpo.sistema)) sistema = cuerpo.sistema;
     mensaje = String(cuerpo.mensaje ?? "").trim().slice(0, LARGO_MENSAJE);
     inicio = cuerpo.inicio === true;
     if (Array.isArray(cuerpo.elegidas)) elegidas = [...new Set(cuerpo.elegidas.filter((n): n is number => Number.isInteger(n)))];
@@ -67,7 +73,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     supabase.from("consultas_mensajes").select("rol, texto, creado_en").eq("consulta_id", id).order("creado_en", { ascending: true }).limit(200),
     supabase
       .from("perfiles")
-      .select("nombre, fecha_nacimiento, hora_nacimiento, lugar_nacimiento, creditos, ilimitado, circulo_hasta, pais")
+      .select("nombre, fecha_nacimiento, hora_nacimiento, lugar_nacimiento, latitud, longitud, zona_horaria, creditos, ilimitado, circulo_hasta, pais")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.from("lecturas").select("tipo").eq("usuario_id", user.id).eq("estado", "lista").order("creado_en", { ascending: false }).limit(60),
@@ -97,7 +103,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   let cartas = (Array.isArray(consulta.cartas) ? consulta.cartas : []) as unknown as CartaConsulta[];
   const usadasAntes = cartasMostradas(historial.filter((m) => m.rol === "sibila").map((m) => normalizarMarcas(m.texto)));
   let notaEleccion = "";
-  if (elegidas.length) {
+  if (elegidas.length && sistema !== "tarot") {
+    // Runas, Lenormand o baraja española: el servidor saca al azar las piezas que la persona tocó boca abajo.
+    if (elegidas.length > 3) return Response.json({ error: "eleccion_invalida" }, { status: 400 });
+    const piezas = mazoPara(sistema, (consulta.idioma as Idioma) ?? "es", elegidas.length);
+    const marca = MARCA_SISTEMA[sistema];
+    notaEleccion = `La persona acaba de escoger ${piezas.length} pieza(s) de ${sistema === "runas" ? "runas" : sistema === "lenormand" ? "Lenormand" : "baraja española"}, en este orden: ${piezas.map((p, i) => `${i + 1}) «${marca}:${p.id}» = ${p.claves}`).join("; ")}. Revélalas ahora una por una, cada una con su marca en su propio renglón, y léelas para su pregunta con la tradición de ese sistema (no las conviertas en tarot).`;
+  } else if (elegidas.length) {
     const validas = elegidas.length <= 3 && elegidas.every((n) => n > usadasAntes && n <= cartas.length);
     if (!validas) return Response.json({ error: "eleccion_invalida" }, { status: 400 });
     const escogidas = elegidas.map((n) => cartas[n - 1]);
@@ -143,10 +155,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     try {
       const idiomaPagina = esIdioma(consulta.idioma) ? consulta.idioma : IDIOMA_PREDETERMINADO;
       const usadas = usadasAntes;
-      const [memoria, anteriores] = await Promise.all([
+      // Carta astral, revolución solar, cielo de hoy o sinastría: se calcula de verdad y Sibila la dibuja con «GRAFICO:tipo».
+      // Lo pidió en este mensaje, o lo pidió hace poco y ahora responde con la fecha que Sibila le preguntó.
+      const recientes = [...deLaPersona.slice(-2).map((m) => m.texto), mensaje];
+      const ultimaDeSibila = historial.filter((m) => m.rol === "sibila").at(-1)?.texto ?? "";
+      let tipoGrafico: TipoGrafico | null = inicio ? null : pideGrafico(mensaje);
+      if (!tipoGrafico && !inicio && !ultimaDeSibila.includes("«GRAFICO:") && /\d/.test(mensaje)) {
+        tipoGrafico = recientes.slice(0, -1).map(pideGrafico).filter(Boolean).at(-1) ?? null;
+      }
+      const [memoria, anteriores, calculado] = await Promise.all([
         memoriaDeLaPersona(supabase, user.id, { maximo: 2 }).catch(() => ""),
         memoriaConsultas(supabase, user.id, id).catch(() => ""),
+        tipoGrafico ? graficoConsulta(tipoGrafico, perfil ?? null, recientes.join("\n")).catch(() => null) : Promise.resolve(null),
       ]);
+      const notaGrafico = !tipoGrafico || !calculado
+        ? ""
+        : "falta" in calculado
+          ? `La persona pidió ${tipoGrafico === "carta" ? "su carta astral" : tipoGrafico === "revolucion" ? "su revolución solar" : tipoGrafico === "cielo" ? "el cielo de hoy" : "una sinastría"}, pero ${calculado.falta} Cuando te dé los datos, se la dibujas.`
+          : `La persona pidió ${tipoGrafico === "carta" ? "su carta astral" : tipoGrafico === "revolucion" ? "su revolución solar" : tipoGrafico === "cielo" ? "el cielo de hoy para su signo" : "una sinastría"}. Estos son los datos CALCULADOS (reales, úsalos tal cual y no inventes otras posiciones):\n${calculado.entrada}\nEmpieza con una frase corta y luego escribe «GRAFICO:${tipoGrafico}» sola en su propio renglón: ahí se dibuja la rueda frente a la persona, signo por signo y planeta por planeta. Después léesela con calma (lo más importante primero) y termina con tu predicción.`;
       const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
       const sistema = sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras));
       const contexto = contextoConsulta({
@@ -156,6 +182,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         minutosRestantes: Math.max(0, Math.ceil(restanteMs / 60_000)),
         memoria,
         anteriores,
+        momento: momentoPersona(request.headers.get("x-vercel-ip-timezone")),
         cliente: resumenCliente({
           tipos: (lecturas ?? []).map((l) => l.tipo),
           creditos: perfil?.ilimitado ? 999 : perfil?.creditos ?? 0,
@@ -174,6 +201,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         : (conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : "Es el primer mensaje de la persona en la consulta.\n\n") +
           `Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}\n\n` +
           (notaEleccion ? `${notaEleccion}\n\n` : "") +
+          (notaGrafico ? `${notaGrafico}\n\n` : "") +
           (ultimaPregunta ? "Es el último mensaje de esta pregunta suelta: responde completa (con tu predicción) y despídete con calidez; si quiere seguir, puede abrir otra consulta.\n\n" : "") +
           (foto ? `La persona te envió la foto${foto.tema ? ` (${foto.tema})` : ""} que le pediste: está adjunta. Mírala con atención y nombra lo que ves antes de interpretarla.\n\n` : "") +
           "Responde como Sibila, solo con tu mensaje de chat.");

@@ -3,7 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getIdioma } from "@/lib/i18n/servidor";
 import { barajarConsulta, cartaParaMostrar, type CartaConsulta } from "@/lib/consulta";
 import { tarifaValida } from "@/lib/consulta-tarifas";
-import { mercadoActual } from "@/lib/consulta-mercado";
+import { mercadoYFactor } from "@/lib/consulta-mercado";
 
 /**
  * Abre una consulta con Sibila (o devuelve la que sigue abierta). La base
@@ -18,20 +18,27 @@ export async function POST(request: Request) {
 
   const idioma = await getIdioma();
   let minutos: unknown = 15;
+  let usarGuardados = false;
   try {
-    minutos = ((await request.json()) as { minutos?: unknown }).minutos;
+    const cuerpo = (await request.json()) as { minutos?: unknown; guardados?: unknown };
+    minutos = cuerpo.minutos;
+    usarGuardados = cuerpo.guardados === true;
   } catch {
     /* sin cuerpo: sesión corta */
   }
-  const mercado = await mercadoActual();
+  const { mercado, factor } = await mercadoYFactor();
   const admin = getSupabaseAdmin();
-  const { data, error } = await admin.rpc("iniciar_consulta", {
-    p_usuario: user.id,
-    p_idioma: idioma,
-    p_minutos: tarifaValida(mercado, "chat", minutos).minutos,
-    p_modo: "chat",
-    p_mercado: mercado,
-  });
+  // Con «guardados» abre la consulta con los minutos que la persona guardó (sin cobrar).
+  const { data, error } = usarGuardados
+    ? await admin.rpc("retomar_consulta", { p_usuario: user.id, p_idioma: idioma, p_modo: "chat" })
+    : await admin.rpc("iniciar_consulta", {
+        p_usuario: user.id,
+        p_idioma: idioma,
+        p_minutos: tarifaValida(mercado, "chat", minutos).minutos,
+        p_modo: "chat",
+        p_mercado: mercado,
+        p_factor: factor,
+      });
   if (error) {
     console.error("[consulta] no se pudo abrir", error.message);
     return Response.json({ error: "guardar" }, { status: 500 });

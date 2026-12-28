@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Consulta con سيبيلا</title>
+<style>
+@font-face { font-family: 'Noto Naskh Arabic'; src: url('fuentes/fontsource-noto-naskh-arabic-5.3.1/files/noto-naskh-arabic-arabic-700-normal.woff2'); font-weight: 700; }
+@font-face { font-family: 'Noto Sans Arabic'; src: url('fuentes/fontsource-noto-sans-arabic-5.3.1/files/noto-sans-arabic-arabic-400-normal.woff2'); font-weight: 400; }
+
+  :root { --noche:#0b0817; --sup:#150f26; --sup2:#1d1633; --borde:#2d2450; --oro:#f1d99a; --oro2:#d4af37; --violeta:#7c5cff; --texto:#efe9ff; --suave:#a99fc8; --peligro:#e5484d; --exito:#3ccf8e; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:720px; height:1280px; overflow:hidden; background:radial-gradient(120% 70% at 50% 0%, #2a1a5e 0%, var(--noche) 60%); color:var(--texto); font-family: 'Noto Sans Arabic', system-ui, sans-serif; }
+  .escena { position:absolute; inset:0; padding:40px 34px; display:flex; flex-direction:column; gap:22px; opacity:0; transition:opacity .5s; }
+  .escena.on { opacity:1; }
+  .cab { display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--borde); }
+  .cab img { width:64px; height:64px; border-radius:50%; object-fit:cover; object-position:30% 30%; }
+  .cab b { font-family: 'Noto Naskh Arabic', serif; font-size:30px; font-weight:600; }
+  .cab small { display:block; color:var(--exito); font-size:20px; }
+  .reloj { margin-right:auto; margin-left:0; color:var(--suave); font-size:22px; }
+  .video { position:relative; border-radius:26px; overflow:hidden; border:2px solid rgba(241,217,154,.35); background:#000; }
+  .video video { width:100%; height:100%; object-fit:cover; object-position:30% 35%; display:block; }
+  .vivo { position:absolute; right:18px; top:18px; background:var(--peligro); color:#fff; font-weight:800; font-size:18px; letter-spacing:.06em; text-transform:uppercase; padding:6px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; }
+  .vivo i { width:9px; height:9px; border-radius:50%; background:#fff; animation:lat 1s infinite; }
+  @keyframes lat { 50% { opacity:.3 } }
+  .msgs { display:flex; flex-direction:column; gap:14px; }
+  .b { max-width:82%; padding:16px 22px; border-radius:26px; font-size:26px; line-height:1.35; opacity:0; transform:translateY(12px); transition:all .4s; }
+  .b.on { opacity:1; transform:none; }
+  .s { background:rgba(29,22,51,.85); border:1px solid var(--borde); border-bottom-left-radius:6px; }
+  .p { margin-right:auto; margin-left:0; background:rgba(124,92,255,.32); border-bottom-right-radius:6px; }
+  .dots { display:inline-flex; gap:8px; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:var(--suave); animation:sal 1s infinite; }
+  .dots i:nth-child(2){animation-delay:.15s} .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes sal { 50% { transform:translateY(-8px) } }
+  .baraja { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; padding:18px; border-radius:24px; border:1px solid rgba(241,217,154,.35); background:rgba(29,22,51,.5); opacity:0; transition:opacity .4s; }
+  .baraja.on { opacity:1; }
+  .baraja img { width:100%; border-radius:8px; border:1px solid var(--borde); transition:transform .35s, filter .35s; }
+  .baraja img.sel { transform:translateY(-14px); filter:drop-shadow(0 0 14px rgba(212,175,55,.9)); border-color:var(--oro2); }
+  .reveladas { display:flex; gap:18px; justify-content:center; }
+  .reveladas figure { width:150px; opacity:0; transform:rotateY(90deg); transition:all .6s; text-align:center; }
+  .reveladas figure.on { opacity:1; transform:none; }
+  .reveladas img { width:100%; border-radius:12px; border:1px solid rgba(241,217,154,.5); box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .reveladas figcaption { color:var(--oro); font-family:'Noto Naskh Arabic',serif; font-size:20px; margin-top:6px; }
+  .sub { position:absolute; left:22px; right:22px; bottom:22px; background:rgba(0,0,0,.62); color:#fff; font-style:italic; font-size:26px; line-height:1.35; padding:14px 18px; border-radius:14px; }
+  .botones { display:flex; justify-content:center; gap:22px; margin-top:auto; }
+  .bt { border-radius:999px; padding:20px 34px; font-size:26px; font-weight:700; display:flex; align-items:center; gap:12px; }
+  .mic { border:1px solid var(--borde); color:var(--texto); }
+  .colgar { background:var(--peligro); color:#fff; }
+  .nota { text-align:center; color:var(--suave); font-size:20px; }
+</style>
+</head>
+<body>
+<!-- Escena 1: chat con la baraja boca abajo -->
+<section class="escena" id="chat">
+  <div class="cab"><img src="base.jpg" alt=""><div><b>سيبيلا</b><small id="estado">متصلة</small></div><span class="reloj">⏱ 14:52</span></div>
+  <div class="video" style="height:330px"><video src="quieta.mp4" autoplay muted loop playsinline></video><span class="vivo"><i></i>مباشر · لك وحدك</span></div>
+  <div class="msgs">
+    <div class="b p" id="m1">هل ستعود العلاقة؟</div>
+    <div class="b s" id="m2"><span class="dots"><i></i><i></i><i></i></span></div>
+    <div class="b s" id="m3">لحظةُ هدوء… والآن ثلاث أوراق: ما في القلب، وما يعيق، وما هو آتٍ.</div>
+  </div>
+  <div class="baraja" id="baraja"></div>
+  <div class="reveladas" id="reveladas">
+    <figure><img src="la-estrella.webp" alt=""><figcaption>النجمة</figcaption></figure>
+    <figure><img src="el-rio.webp" alt=""><figcaption>النهر</figcaption></figure>
+    <figure><img src="el-sol.webp" alt=""><figcaption>الشمس</figcaption></figure>
+  </div>
+</section>
+
+<!-- Escena 2: la llamada, سيبيلا en grande con subtítulos -->
+<section class="escena" id="llamada">
+  <div class="cab"><img src="base.jpg" alt=""><div><b>سيبيلا</b><small>تتحدث…</small></div><span class="reloj">⏱ 13:40</span></div>
+  <div class="video" style="height:860px"><video src="hablando.mp4" autoplay muted loop playsinline></video><span class="vivo"><i></i>مباشر · لك وحدك</span><p class="sub" id="sub">«النجمة تقول إن التواصل يعود…»</p></div>
+  <div class="botones"><span class="bt mic">🎙</span><span class="bt colgar">✆ إنهاء</span></div>
+  <p class="nota">مكالمة خاصة · بأيّ لغة</p>
+</section>
+
+<script>
+  const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+  const $ = (id) => document.getElementById(id);
+  const baraja = $("baraja");
+  for (let i = 0; i < 12; i++) { const img = new Image(); img.src = "dorso.webp"; baraja.appendChild(img); }
+  async function chat() {
+    $("chat").classList.add("on");
+    await esperar(300); $("m1").classList.add("on");
+    await esperar(500); $("m2").classList.add("on"); $("estado").textContent = "تكتب…";
+    await esperar(1100); $("m2").style.display = "none"; $("m3").classList.add("on"); $("estado").textContent = "متصلة";
+    await esperar(500); baraja.classList.add("on");
+    const cartas = baraja.querySelectorAll("img");
+    for (const i of [2, 7, 10]) { await esperar(380); cartas[i].classList.add("sel"); }
+    await esperar(400); baraja.style.display = "none";
+    for (const f of document.querySelectorAll("#reveladas figure")) { await esperar(350); f.classList.add("on"); }
+  }
+  async function llamada() {
+    $("chat").classList.remove("on"); $("llamada").classList.add("on");
+    await esperar(2600); $("sub").textContent = "«…على الأرجح قبل نهاية الشهر.»";
+  }
+  window.escena = (n) => (n === 1 ? chat() : llamada());
+</script>
+</body>
+</html>

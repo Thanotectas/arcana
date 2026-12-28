@@ -15,7 +15,7 @@ let fuentesPango: Promise<void> | null = null;
  * Se le da a Pango (fontconfig) la carpeta de nuestras fuentes, así lo que falte lo dibuja Inter o Cormorant.
  * Debe quedar fijado antes del primer texto de sharp en el proceso.
  */
-function prepararFuentesPango() {
+export function prepararFuentesPango() {
   return (fuentesPango ??= (async () => {
     if (process.env.FONTCONFIG_FILE) return;
     const conf = join(tmpdir(), "arcana-fonts.conf");

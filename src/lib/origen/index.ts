@@ -2,6 +2,8 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { getIdioma } from "@/lib/i18n/servidor";
+import { IDIOMA_PREDETERMINADO } from "@/lib/i18n/idiomas";
 import { COOKIE_ORIGEN, OPCIONES_COOKIE_ORIGEN, detalleOrigen, leerOrigen, serializarOrigen, type Origen } from "./comun";
 
 export { ENLACES_CORTOS } from "./comun";
@@ -41,6 +43,18 @@ export async function registrarOrigenPendiente(usuarioId: string) {
     } catch (e) {
       console.error("[origen] país:", e instanceof Error ? e.message : e);
     }
+  }
+  // Idioma con el que creó la cuenta (prefijo /ar, cookie o idioma del navegador). Antes solo se guardaba si la persona
+  // tocaba el selector, y casi todos quedaban con el «es» por defecto: los correos y avisos les llegaban en español.
+  // Solo se cambia el valor por defecto de una cuenta de hoy; nunca lo que la persona ya eligió.
+  try {
+    const idioma = await getIdioma();
+    if (idioma !== IDIOMA_PREDETERMINADO) {
+      const { error } = await getSupabaseAdmin().from("perfiles").update({ idioma }).eq("id", usuarioId).eq("idioma", IDIOMA_PREDETERMINADO).gte("creado_en", desde);
+      if (error) console.error("[origen] idioma:", error.message);
+    }
+  } catch (e) {
+    console.error("[origen] idioma:", e instanceof Error ? e.message : e);
   }
 }
 

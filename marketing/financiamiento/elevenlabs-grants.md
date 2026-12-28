@@ -80,3 +80,10 @@ Las respuestas van en inglés, que es el idioma del formulario. Las cifras son r
 1. **Correo de la cuenta de ElevenLabs:** si la cuenta usa un Gmail y el formulario exige que el correo de la cuenta sea de empresa, cámbialo a `sibila@miarcana.com` en Settings, o escribe a soporte. No hay que crear una cuenta nueva, porque ahí está la voz de Sibila.
 2. **Cifras:** revisar que sigan siendo ciertas el día del envío.
 3. **«Talk to Sibila»:** es un compromiso de producto. Si aprueban el grant, lo construimos.
+
+---
+
+## Estado
+- 9 dic 2026: solicitud enviada (pantalla «Thanks for your application!»).
+- 22 dic 2026: sin respuesta; se escribió a soporte desde sibila@miarcana.com. Soporte respondió que hay muchas solicitudes y que la revisión puede tardar hasta un mes desde el envío.
+- Si el 9 ene 2027 no hay respuesta: responder en ese mismo hilo de soporte para que lo revisen.

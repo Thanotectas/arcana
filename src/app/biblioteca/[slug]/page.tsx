@@ -56,7 +56,7 @@ export default async function PaginaFicha({ params }: { params: Promise<{ slug: 
             <source src={video} type="video/mp4" />
           </video>
           {video && (
-            <JsonLd datos={{ "@context": "https://schema.org", "@type": "VideoObject", name: f.titulo, description: f.descripcion, thumbnailUrl: `${sitio()}${e.portada ?? ""}`, uploadDate: e.publicada, contentUrl: `${sitio()}${video}`, inLanguage: idioma }} />
+            <JsonLd datos={{ "@context": "https://schema.org", "@type": "VideoObject", name: f.titulo, description: f.descripcion, thumbnailUrl: e.portada?.startsWith("http") ? e.portada : `${sitio()}${e.portada ?? ""}`, uploadDate: e.publicada, contentUrl: `${sitio()}${video}`, inLanguage: idioma }} />
           )}
         </figure>
       )}

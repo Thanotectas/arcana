@@ -31,6 +31,8 @@ T = {
   5: ["और एक पहाड़ से,\\Nसिर्फ़ क्षितिज देखकर…", "उसने पृथ्वी का आकार\\Nनिकाल लिया।"],
   6: ["घेरे के पास\\Nअरबी में एक पंक्ति…", "«आकाश की कोई\\Nएक भाषा नहीं होती।»"],
   "fin": ["अगला एपिसोड", "समरकंद", "हज़ार तारे और एक पलायन ✦", "ARCANA · miarcana.com/hi"]},
+ "en": {"serie": "THE ALMANAC TRAVELS · EPISODE 1", "gancho": "Under the cover there was a map.\\NFive cities.", 1: ["When I re-covered the old binding,\\Na map fell out.", "Five circles of ink."], 2: ["The first was in India,\\Na thousand years ago."], 3: ["A Persian scholar, Al-Biruni,\\Nlearned Sanskrit…", "to understand how they\\Nread the sky there."], 4: ["He copied their star tables\\Ninto his own language.", "Two traditions\\Non one page."], 5: ["And from a mountain,\\Njust by watching the horizon…", "he calculated the size\\Nof the Earth."], 6: ["Next to the circle,\\Na line in Arabic…", "«The sky does not have\\Njust one language.»"], "fin": ["NEXT EPISODE", "Samarkand", "A thousand stars and an escape ✦", "ARCANA · miarcana.com/en"]},
+ "tr": {"serie": "ALMANAK YOLCULUKTA · 1. BÖLÜM", "gancho": "Kapağın altında bir harita vardı.\\NBeş şehir.", 1: ["Eski kapağı yenilerken\\Nbir harita düştü.", "Beş mürekkep dairesi."], 2: ["İlki Hindistan'daydı,\\Nbin yıl önce."], 3: ["Fars bir bilgin, Bîrûnî,\\Noradakilerin gökyüzünü…", "nasıl okuduğunu anlamak için\\NSanskritçe öğrendi."], 4: ["Onların yıldız tablolarını\\Nkendi diline aktardı.", "Aynı sayfada\\Niki gelenek."], 5: ["Ve bir dağın tepesinden,\\Nyalnızca ufka bakarak…", "Dünya'nın büyüklüğünü\\Nhesapladı."], 6: ["Dairenin yanında,\\NArapça bir satır…", "«Gökyüzünün tek bir\\Ndili yoktur.»"], "fin": ["SONRAKİ BÖLÜM", "Semerkant", "Bin yıldız ve bir kaçış ✦", "ARCANA · miarcana.com/tr"]}
 }
 
 def tiempos(f):
@@ -58,7 +60,8 @@ def ts(t): return f"0:{int(t // 60):02d}:{t % 60:05.2f}"
 
 L = sys.argv[1]; tx = T[L]
 w = lambda s: s if L != "ar" else RLM + s.replace("\\N", RLM + "\\N" + RLM) + RLM
-cab = open(f"../../sibila-historia/ep3/subs-{L}.ass", encoding="utf-8").read().split("[Events]")[0]
+import os
+cab = open(f"../../sibila-historia/ep3/subs-{L if os.path.exists(f'../../sibila-historia/ep3/subs-{L}.ass') else 'es'}.ass", encoding="utf-8").read().split("[Events]")[0]
 ev = ["[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
       f"Dialogue: 0,{ts(0)},{ts(4.4)},Serie,,0,0,0,,{{\\fad(200,300)}}{w(tx['serie'])}",
       f"Dialogue: 0,{ts(0)},{ts(4.4)},Gancho,,0,0,0,,{{\\fad(200,300)}}{w(tx['gancho'])}"]

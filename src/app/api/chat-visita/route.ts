@@ -6,6 +6,7 @@ import { getIdioma } from "@/lib/i18n/servidor";
 import { marcaError } from "@/lib/lecturas/marcas";
 import { datoDeUsuario } from "@/lib/seguridad";
 import { CHAT_VISITAS, huellaDe, ipDe, sistemaVisitas, usoDeHoy } from "@/lib/chat-visitas";
+import { pistaApertura } from "@/lib/sibila/enganche";
 
 export const maxDuration = 60;
 
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
   const trabajo = (async () => {
     try {
       const contexto = historial.map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.contenido, 600)}` : `Tú: ${datoDeUsuario(m.contenido, 800)}`)).join("\n\n");
-      const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.`;
+      const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.\n${pistaApertura()}`;
       const respuesta = await generarTexto(usuario, await sistemaVisitas(request.headers.get("x-vercel-ip-country")), { idioma, effort: "low", maxTokens: 500, nivel: "economico", cachear: true, funcion: "chat de visitas" }, enviar);
       await admin.from("chat_visitas").update({ respuesta, estado: "lista" }).eq("id", fila.id);
     } catch (e) {

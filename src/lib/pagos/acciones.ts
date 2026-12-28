@@ -17,6 +17,7 @@ import { COOKIE_CODIGO, validarCodigo } from "./codigos";
 import { origenPendiente } from "../origen";
 import { registrarEventoCompra } from "../eventos-compra";
 import { codigoPromo, promoActiva } from "../promo";
+import { descontarCOP, descontarUSD, tieneDescuentoDiciembre } from "../promo-diciembre";
 
 /** Código de oferta del formulario o de la cookie del enlace corto; si vale para el paquete, créditos extra. */
 async function extrasPorCodigo(paquete: string) {
@@ -57,7 +58,8 @@ export async function accionComprar(formData: FormData) {
     usuario_id: user.id,
     paquete: paquete.id,
     creditos: paquete.creditos + extra,
-    monto_centavos: paquete.precioCOP * 100,
+    // Promoción de diciembre: −20 % para cuentas creadas antes del 1 de diciembre (Bold cobra el monto de la orden).
+    monto_centavos: (tieneDescuentoDiciembre(user.created_at) ? descontarCOP(paquete.precioCOP) : paquete.precioCOP) * 100,
     moneda: "COP",
     referencia,
     estado: "pendiente",
@@ -99,7 +101,9 @@ export async function accionComprarInternacional(formData: FormData) {
   const { codigo, extra } = await (await extrasPorCodigo(paquete.id))(formData);
   const origen = (await origenPendiente())?.fuente;
   // Precio ajustado al país de quien compra (India, Indonesia, África, Turquía…); el webhook valida este monto.
-  const monto = precioUSDPara(paquete.precioUSDCentavos, (await headers()).get("x-vercel-ip-country"));
+  const montoPais = precioUSDPara(paquete.precioUSDCentavos, (await headers()).get("x-vercel-ip-country"));
+  // Promoción de diciembre: −20 % sobre el precio del país para cuentas creadas antes del 1 de diciembre.
+  const monto = tieneDescuentoDiciembre(user.created_at) ? descontarUSD(montoPais) : montoPais;
   const { error } = await admin.from("ordenes").insert({
     usuario_id: user.id,
     paquete: paquete.id,

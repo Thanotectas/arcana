@@ -16,7 +16,7 @@ export const EMBAJADORES = {
   retiroMinimo: 20000,
 } as const;
 
-export const METODOS_PAGO = ["nequi", "daviplata", "banco", "paypal"] as const;
+export const METODOS_PAGO = ["nequi", "daviplata", "banco", "paypal", "remesa"] as const;
 export type MetodoPago = (typeof METODOS_PAGO)[number];
 
 export interface ResumenEmbajador {

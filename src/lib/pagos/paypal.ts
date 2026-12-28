@@ -136,11 +136,30 @@ export function localePaypal(idioma: string | undefined, pais: string | null | u
   }
 }
 
+interface DatosOrden {
+  referencia: string;
+  montoCentavos: number;
+  descripcion: string;
+  urlRetorno: string;
+  urlCancelar: string;
+  idioma?: string;
+  pais?: string | null;
+}
+
 /** Crea la orden en PayPal y devuelve el id y el enlace de aprobación. */
-export async function crearOrdenPaypal(opciones: { referencia: string; montoCentavos: number; descripcion: string; urlRetorno: string; urlCancelar: string; idioma?: string; pais?: string | null }) {
-  const r = await llamar<OrdenPaypal>("/v2/checkout/orders", {
+export async function crearOrdenPaypal(opciones: DatosOrden) {
+  // Primero con el formulario de tarjeta; si PayPal rechazara esa opción, la orden se crea como antes (inicio de sesión).
+  let r = await pedirOrden(opciones, "GUEST_CHECKOUT");
+  if (!r.ok && r.status >= 400 && r.status < 500) r = await pedirOrden(opciones, "NO_PREFERENCE");
+  if (!r.ok || !r.datos) return null;
+  const aprobar = r.datos.links?.find((l) => l.rel === "payer-action" || l.rel === "approve")?.href;
+  return aprobar ? { id: r.datos.id, urlAprobar: aprobar } : null;
+}
+
+function pedirOrden(opciones: DatosOrden, paginaInicial: "GUEST_CHECKOUT" | "NO_PREFERENCE") {
+  return llamar<OrdenPaypal>("/v2/checkout/orders", {
     method: "POST",
-    idempotencia: `crear-${opciones.referencia}`,
+    idempotencia: `crear-${opciones.referencia}${paginaInicial === "GUEST_CHECKOUT" ? "" : "-b"}`,
     body: {
       intent: "CAPTURE",
       purchase_units: [
@@ -158,6 +177,9 @@ export async function crearOrdenPaypal(opciones: { referencia: string; montoCent
             brand_name: "Mi Arcana",
             shipping_preference: "NO_SHIPPING",
             user_action: "PAY_NOW",
+            // Abre en el formulario de tarjeta y no en «inicia sesión»: quien tiene cuenta igual puede entrar desde ahí.
+            // Necesita «Cuenta PayPal opcional» activada en la cuenta de Mi Arcana y que PayPal la ofrezca en ese país.
+            landing_page: paginaInicial,
             locale: localePaypal(opciones.idioma, opciones.pais),
             return_url: opciones.urlRetorno,
             cancel_url: opciones.urlCancelar,
@@ -166,9 +188,6 @@ export async function crearOrdenPaypal(opciones: { referencia: string; montoCent
       },
     },
   });
-  if (!r.ok || !r.datos) return null;
-  const aprobar = r.datos.links?.find((l) => l.rel === "payer-action" || l.rel === "approve")?.href;
-  return aprobar ? { id: r.datos.id, urlAprobar: aprobar } : null;
 }
 
 export type ResultadoPaypal = "acreditada" | "pendiente" | "rechazada" | "error" | "ignorada";

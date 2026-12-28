@@ -31,6 +31,8 @@ T = {
   5: ["वेधशाला गिर गई।", "पर अली सूची को\\Nसीने से लगाए भाग निकला।"],
   6: ["और उन तारों की एक प्रति…", "मेरे पंचांग में छिपी मिली।"],
   "fin": ["अगला एपिसोड", "मिलान", "सोने से रंगे पत्ते ✦", "ARCANA · miarcana.com/hi"]},
+ "en": {"serie": "THE ALMANAC TRAVELS · EPISODE 2", "gancho": "The second circle:\\Nthe city of a thousand stars.", 1: ["Samarkand.", "A prince, Ulugh Beg,\\Nbuilt an observatory so large…", "that its arc for measuring the sky\\Nsank into the earth."], 2: ["Every night, he dictated\\Nand his student Ali wrote."], 3: ["One thousand and eighteen stars.", "The most precise\\Nof their time."], 4: ["Until one night,\\Nhis enemies arrived."], 5: ["The observatory fell.", "But Ali escaped\\Nwith the catalogue under his arm."], 6: ["And a copy of those stars…", "ended up hidden\\Nin my almanac."], "fin": ["NEXT EPISODE", "Milan", "Cards painted in gold ✦", "ARCANA · miarcana.com/en"]},
+ "tr": {"serie": "ALMANAK YOLCULUKTA · 2. BÖLÜM", "gancho": "İkinci daire:\\Nbin yıldızın şehri.", 1: ["Semerkant.", "Bir prens, Uluğ Bey,\\Nöyle büyük bir rasathane yaptırdı ki…", "gökyüzünü ölçen yayı\\Ntoprağın içine gömülüydü."], 2: ["Her gece o söylüyor,\\Nöğrencisi Ali yazıyordu."], 3: ["Bin on sekiz yıldız.", "Zamanının\\Nen doğruları."], 4: ["Ta ki bir gece\\Ndüşmanları gelene kadar."], 5: ["Rasathane yıkıldı.", "Ama Ali, katalogu\\Nkoltuğunun altında kaçırdı."], 6: ["Ve o yıldızların bir kopyası…", "benim almanağımda\\Nsaklı kaldı."], "fin": ["SONRAKİ BÖLÜM", "Milano", "Altınla boyanmış kartlar ✦", "ARCANA · miarcana.com/tr"]}
 }
 
 def tiempos(f):
@@ -58,7 +60,8 @@ def ts(t): return f"0:{int(t // 60):02d}:{t % 60:05.2f}"
 
 L = sys.argv[1]; tx = T[L]
 w = lambda s: s if L != "ar" else RLM + s.replace("\\N", RLM + "\\N" + RLM) + RLM
-cab = open(f"../../sibila-historia/ep3/subs-{L}.ass", encoding="utf-8").read().split("[Events]")[0]
+import os
+cab = open(f"../../sibila-historia/ep3/subs-{L if os.path.exists(f'../../sibila-historia/ep3/subs-{L}.ass') else 'es'}.ass", encoding="utf-8").read().split("[Events]")[0]
 ev = ["[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
       f"Dialogue: 0,{ts(0)},{ts(4.4)},Serie,,0,0,0,,{{\\fad(200,300)}}{w(tx['serie'])}",
       f"Dialogue: 0,{ts(0)},{ts(4.4)},Gancho,,0,0,0,,{{\\fad(200,300)}}{w(tx['gancho'])}"]

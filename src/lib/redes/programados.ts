@@ -4,14 +4,18 @@ import type { Database } from "@/types/database";
 import { cuentaInstagram, publicarReel } from "./instagram";
 import { publicarVideoFacebook, paginaIdiomaConfigurada } from "./facebook";
 import { privacidadYoutube, subirDesdePanel, youtubeConectado } from "./youtube";
+import { BUCKET } from "./reel";
+import { esClaveTablero, publicarPin } from "./pinterest";
 
 /**
  * Videos hechos aparte (series, reels, «2027 por signo»…) programados por red e idioma (tabla videos_programados).
  * Cada fila es un destino con su texto y su hora. El MP4 se sube una vez en /admin/programados y queda en todas las
  * filas que esperan ese nombre de archivo. El cron /api/cron/programados (cada 10 minutos) publica lo que ya venció.
- * - Instagram: la cuenta de ese idioma (español @miarcana.es, árabe @miarcana.oficial, hindi @miarcana.india).
+ * - Instagram: la cuenta de ese idioma (español @miarcana.es, árabe @miarcana.oficial, hindi @miarcana.india,
+ *   turco @miarcana.turkey, inglés @miarcana.english).
  * - Facebook: la página de ese idioma («Mi Arcana», «Mi Arcana - سيبيلا», «Mi Arcana India»).
  * - YouTube: el canal de la marca, como Short (con su título; queda también en publicaciones_youtube).
+ * - Pinterest: la cuenta de ese idioma, como pin (imagen o video) con su título, su enlace al sitio y su tablero.
  */
 export type VideoProgramado = Database["public"]["Tables"]["videos_programados"]["Row"];
 type Admin = SupabaseClient<Database>;
@@ -28,6 +32,25 @@ export async function adjuntarVideo(admin: Admin, archivo: string, url: string) 
   return data?.length ?? 0;
 }
 
+/**
+ * Un video servido desde el propio sitio (miarcana.com/videos/…, en public/) se copia una vez al bucket de redes:
+ * YouTube y TikTok solo suben videos del almacenamiento de Arcana. Deja la nueva URL en todas las filas que lo usan.
+ */
+async function alBucket(admin: Admin, f: VideoProgramado): Promise<string> {
+  const video = f.video ?? "";
+  if (!/^https:\/\/(www\.)?miarcana\.com\/videos\/[\w./-]+\.mp4$/i.test(video) || video.includes("..")) return video;
+  const res = await fetch(video, { cache: "no-store" });
+  if (!res.ok) throw new Error(`No se pudo leer el video del sitio (${res.status}).`);
+  const archivo = Buffer.from(await res.arrayBuffer());
+  const nombre = (video.split("/").pop() ?? "video.mp4").replace(/[^\w.-]/g, "-");
+  const ruta = `programados/${Date.now()}-${nombre}`;
+  const { error } = await admin.storage.from(BUCKET).upload(ruta, archivo, { contentType: "video/mp4", upsert: true, cacheControl: "86400" });
+  if (error) throw new Error(`No se pudo copiar el video al almacenamiento: ${error.message}`);
+  const url = admin.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+  await admin.from("videos_programados").update({ video: url }).eq("video", video).in("estado", ["lista", "publicando", "error"]);
+  return url;
+}
+
 async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
   const { data: tomada } = await admin
     .from("videos_programados")
@@ -40,7 +63,7 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
   try {
     let referencia: string;
     if (f.red === "instagram") {
-      if (f.idioma !== "es" && f.idioma !== "ar" && f.idioma !== "hi") throw new Error(`no hay cuenta de Instagram para ${f.idioma}`);
+      if (f.idioma !== "es" && f.idioma !== "ar" && f.idioma !== "hi" && f.idioma !== "tr" && f.idioma !== "en") throw new Error(`no hay cuenta de Instagram para ${f.idioma}`);
       // El mensaje real de Meta queda en el detalle (antes se perdía y solo se veía «no hay cuenta»).
       const cuenta = await cuentaInstagram(f.idioma).catch((e: unknown) => {
         throw new Error(`Instagram (cuenta ${f.idioma}): ${e instanceof Error ? e.message : String(e)}`);
@@ -50,10 +73,13 @@ async function publicarUno(admin: Admin, f: VideoProgramado): Promise<string> {
     } else if (f.red === "youtube") {
       if (!(await youtubeConectado(admin))) throw new Error("YouTube no está conectado");
       const titulo = (f.titulo ?? f.texto.split("\n")[0]).trim();
-      referencia = await subirDesdePanel(admin, f.video, { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
+      referencia = await subirDesdePanel(admin, await alBucket(admin, f), { titulo, descripcion: f.texto, privacidad: privacidadYoutube(), idioma: f.idioma });
+    } else if (f.red === "pinterest") {
+      const tablero = esClaveTablero(f.tablero) ? f.tablero : "rituales";
+      referencia = await publicarPin(admin, f.idioma, { titulo: (f.titulo ?? f.texto.split("\n")[0]).trim(), descripcion: f.texto, enlace: f.enlace, tablero, medio: f.video });
     } else {
-      if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma === "hi" ? "hi" : "ar")) throw new Error(`no hay página de Facebook para ${f.idioma}`);
-      referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : f.idioma);
+      if (f.idioma !== "es" && !paginaIdiomaConfigurada(f.idioma)) throw new Error(`no hay página de Facebook para ${f.idioma}`);
+      referencia = await publicarVideoFacebook(f.video, f.texto, f.idioma === "es" ? undefined : (f.idioma as "ar" | "hi" | "tr" | "en"));
     }
     await admin.from("videos_programados").update({ estado: "publicada", referencia, detalle: null, actualizado_en: new Date().toISOString() }).eq("id", f.id);
     return `${f.id} ${f.red} ${f.idioma}: publicada`;
@@ -77,7 +103,7 @@ const MAX_REINTENTOS = 3;
 
 /** Fallos que suelen arreglarse solos: Meta no informó la cuenta, límites de uso, errores temporales o de red. */
 function esPasajero(mensaje: string) {
-  return /no hay cuenta de Instagram para (es|ar|hi) \(Meta|Instagram \(cuenta|temporar|try again|timeout|timed out|ECONN|ETIMEDOUT|fetch failed|socket|código (1|2|4|17|32|341|368|613|80001)\)|\b5\d\d\b/i.test(mensaje);
+  return /no hay cuenta de Instagram para (es|ar|hi) \(Meta|Instagram \(cuenta|temporar|try again|timeout|timed out|ECONN|ETIMEDOUT|fetch failed|socket|Pinterest.*\(temporal\)|código (1|2|4|17|32|341|368|613|80001)\)|\b5\d\d\b/i.test(mensaje);
 }
 
 /**

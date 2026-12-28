@@ -42,3 +42,6 @@ next-env.d.ts
 
 !.env.example
 marketing/series/sibila-historia/pelicula/*-hq.mp4
+
+# Videos del sitio: viven en el bucket «videos» de Supabase (se suben con supabase/functions/subir-video).
+/public/videos/

@@ -118,10 +118,13 @@ type ConsultaRow = {
   creditos_usados: number;
   gratis: boolean;
   cartas: Json;
-  modo: "chat" | "voz";
+  modo: "chat" | "voz" | "video";
   /** «Pregunta suelta»: cuántos mensajes puede mandar la persona; null = por tiempo. */
   preguntas_max: number | null;
   mercado: string | null;
+  /** Segundos que la persona guardó al terminar antes de tiempo (para retomarlos otro día). */
+  guardado_seg: number;
+  pausada_en: string | null;
   creado_en: string;
 };
 
@@ -259,16 +262,32 @@ type PublicacionTiktokRow = {
   actualizado_en: string;
 };
 
+type PinterestCuentaRow = {
+  idioma: "es" | "en" | "tr" | "ar" | "hi";
+  usuario: string | null;
+  refresh_token: string;
+  access_token: string | null;
+  expira_en: string | null;
+  /** Tableros creados en la cuenta: clave → id de Pinterest. */
+  tableros: Json;
+  conectada_en: string;
+  actualizado_en: string;
+};
+
 type VideoProgramadoRow = {
   id: number;
   /** Nombre del MP4 que espera esta fila (la subida se empareja por nombre). */
   archivo: string;
   video: string | null;
-  red: "instagram" | "facebook" | "youtube";
-  idioma: "es" | "ar" | "hi";
+  red: "instagram" | "facebook" | "youtube" | "pinterest";
+  idioma: "es" | "ar" | "hi" | "tr" | "en";
   texto: string;
-  /** Solo YouTube: el título del Short (si falta, la primera línea del texto). */
+  /** YouTube y Pinterest: el título del Short o del pin (si falta, la primera línea del texto). */
   titulo: string | null;
+  /** Solo Pinterest: la página de miarcana.com a la que lleva el pin. */
+  enlace: string | null;
+  /** Solo Pinterest: la clave del tablero (ver TABLEROS en lib/redes/pinterest.ts). */
+  tablero: string | null;
   publicar_en: string;
   estado: "esperando_video" | "lista" | "publicando" | "publicada" | "error" | "descartada";
   referencia: string | null;
@@ -477,7 +496,7 @@ type EmbajadorRow = {
   usuario_id: string;
   desde: string;
   estado: "activo" | "suspendido";
-  metodo_pago: "nequi" | "daviplata" | "banco" | "paypal" | null;
+  metodo_pago: "nequi" | "daviplata" | "banco" | "paypal" | "remesa" | null;
   datos_pago: string | null;
   titular: string | null;
   actualizado_en: string;
@@ -556,8 +575,20 @@ export type Database = {
       };
       consultas: {
         Row: ConsultaRow;
-        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "modo" | "creado_en" | "preguntas_max" | "mercado">;
+        Insert: Insertable<ConsultaRow, "id" | "idioma" | "minutos" | "creditos_usados" | "gratis" | "cartas" | "modo" | "creado_en" | "preguntas_max" | "mercado" | "guardado_seg" | "pausada_en">;
         Update: Partial<ConsultaRow>;
+        Relationships: [];
+      };
+      consulta_saldos: {
+        Row: { usuario_id: string; modo: "chat" | "voz" | "video"; segundos: number; actualizado_en: string };
+        Insert: { usuario_id: string; modo: "chat" | "voz" | "video"; segundos?: number; actualizado_en?: string };
+        Update: Partial<{ segundos: number; actualizado_en: string }>;
+        Relationships: [];
+      };
+      ajustes: {
+        Row: { clave: string; valor: string; actualizado_en: string };
+        Insert: { clave: string; valor: string; actualizado_en?: string };
+        Update: Partial<{ clave: string; valor: string; actualizado_en: string }>;
         Relationships: [];
       };
       consultas_mensajes: {
@@ -639,9 +670,9 @@ export type Database = {
         Relationships: [];
       };
       app_eventos: {
-        Row: { id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; creado_en: string };
-        Insert: { id?: number; fecha: string; evento: string; sistema: string; plataforma: string; pais?: string | null; creado_en?: string };
-        Update: Partial<{ id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; creado_en: string }>;
+        Row: { id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; canal: string | null; creado_en: string };
+        Insert: { id?: number; fecha: string; evento: string; sistema: string; plataforma: string; pais?: string | null; canal?: string | null; creado_en?: string };
+        Update: Partial<{ id: number; fecha: string; evento: string; sistema: string; plataforma: string; pais: string | null; canal: string | null; creado_en: string }>;
         Relationships: [];
       };
       app_instalaciones: {
@@ -754,8 +785,14 @@ export type Database = {
       };
       videos_programados: {
         Row: VideoProgramadoRow;
-        Insert: Insertable<VideoProgramadoRow, "id" | "video" | "titulo" | "estado" | "referencia" | "detalle" | "creado_en" | "actualizado_en">;
+        Insert: Insertable<VideoProgramadoRow, "id" | "video" | "titulo" | "enlace" | "tablero" | "estado" | "referencia" | "detalle" | "creado_en" | "actualizado_en">;
         Update: Partial<VideoProgramadoRow>;
+        Relationships: [];
+      };
+      pinterest_cuentas: {
+        Row: PinterestCuentaRow;
+        Insert: Insertable<PinterestCuentaRow, "usuario" | "access_token" | "expira_en" | "tableros" | "conectada_en" | "actualizado_en">;
+        Update: Partial<PinterestCuentaRow>;
         Relationships: [];
       };
       tiktok_cuenta: {
@@ -1007,11 +1044,23 @@ export type Database = {
         Returns: boolean;
       };
       iniciar_consulta: {
-        Args: { p_usuario: string; p_idioma: string; p_minutos: number; p_modo: "chat" | "voz"; p_mercado: string };
+        Args: { p_usuario: string; p_idioma: string; p_minutos: number; p_modo: "chat" | "voz"; p_mercado: string; p_factor?: number };
+        Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
+      };
+      saldo_consulta: {
+        Args: { p_usuario: string; p_modo: "chat" | "voz" | "video" };
+        Returns: number;
+      };
+      pausar_consulta: {
+        Args: { p_usuario: string; p_consulta: string };
+        Returns: number;
+      };
+      retomar_consulta: {
+        Args: { p_usuario: string; p_idioma: string; p_modo: "chat" | "voz" };
         Returns: { id: string; vence_en: string; costo: number; gratis: boolean }[];
       };
       extender_consulta: {
-        Args: { p_usuario: string; p_consulta: string; p_minutos: number; p_mercado: string };
+        Args: { p_usuario: string; p_consulta: string; p_minutos: number; p_mercado: string; p_factor?: number };
         Returns: string | null;
       };
       crear_pregunta: {

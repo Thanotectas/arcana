@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reels «Elige una carta» (15 s): escena.html cuadro a cuadro + música. Uso: ./armar.sh <edicion> <es|ar|hi>
+# Reels «Elige una carta» (15 s): escena.html cuadro a cuadro + música. Uso: ./armar.sh <edicion> <es|ar|hi|en|tr>
 set -e
 cd "$(dirname "$0")"; E=$1; L=$2; T=$(mktemp -d)
 node cuadros.cjs $E $L $T 15

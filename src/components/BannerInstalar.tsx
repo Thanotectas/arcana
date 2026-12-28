@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { estaInstalada, pedirInstalacion, usePuedeInstalar } from "@/lib/instalar";
 import { useT } from "@/lib/i18n/cliente";
 import type { Idioma } from "@/lib/i18n/idiomas";
+import { EnlacePlay } from "./EnlacePlay";
 
 const CERRADO = "arcana_banner_app_cerrado";
 const SESIONES = "arcana_sesiones";
@@ -43,16 +44,29 @@ const TEXTOS: Record<Idioma, { titulo: string; texto: string; boton: string; cer
   hi: { titulo: "Arcana इंस्टॉल करें", texto: " · आज का छिपा कार्ड और आपका आकाश, एक टैप में। साथ में 1 क्रेडिट मुफ़्त।", boton: "इंस्टॉल करें", cerrar: "अभी नहीं" },
 };
 
-export function BannerInstalar() {
+/** En un Android donde la app vende, la franja lleva a Google Play (sin anunciar el crédito: ver TiendaPlay). */
+const TEXTOS_PLAY: Record<Idioma, { titulo: string; texto: string; boton: string }> = {
+  es: { titulo: "Arcana en Google Play", texto: " · tu carta escondida y tu cielo de hoy, a un toque.", boton: "Descargar" },
+  en: { titulo: "Arcana on Google Play", texto: " · today's hidden card and your sky, one tap away.", boton: "Get it" },
+  pt: { titulo: "Arcana no Google Play", texto: " · sua carta escondida e seu céu de hoje, a um toque.", boton: "Baixar" },
+  fr: { titulo: "Arcana sur Google Play", texto: " · ta carte cachée et ton ciel du jour, en un geste.", boton: "Télécharger" },
+  tr: { titulo: "Arcana Google Play'de", texto: " · günün gizli kartı ve gökyüzün tek dokunuşta.", boton: "İndir" },
+  ar: { titulo: "Arcana على Google Play", texto: " · البطاقة المخفية وسماء اليوم بلمسة واحدة.", boton: "تنزيل" },
+  id: { titulo: "Arcana di Google Play", texto: " · kartu tersembunyi dan langitmu hari ini, cukup sekali sentuh.", boton: "Unduh" },
+  hi: { titulo: "Google Play पर Arcana", texto: " · आज का छिपा कार्ड और आपका आकाश, एक टैप में।", boton: "डाउनलोड" },
+};
+
+export function BannerInstalar({ play }: { play: boolean }) {
   const enCliente = useSyncExternalStore(sinSuscripcion, () => true, () => false);
   const ruta = usePathname();
   if (!enCliente || OCULTAR.some((r) => ruta === r || ruta.startsWith(r + "/"))) return null;
-  return <Franja />;
+  return <Franja play={play} />;
 }
 
-function Franja() {
+function Franja({ play }: { play: boolean }) {
   const { idioma } = useT();
-  const tx = TEXTOS[idioma] ?? TEXTOS.es;
+  const web = TEXTOS[idioma] ?? TEXTOS.es;
+  const tx = play ? { ...web, ...TEXTOS_PLAY[idioma] } : web;
   const [visible, setVisible] = useState(tocaMostrar);
   const puede = usePuedeInstalar();
   if (!visible) return null;
@@ -73,7 +87,11 @@ function Franja() {
           <span className="font-semibold">{tx.titulo}</span>
           <span className="text-texto-suave">{tx.texto}</span>
         </p>
-        {puede ? (
+        {play ? (
+          <EnlacePlay boton="franja" className="boton boton-primario shrink-0 px-3 py-1.5 text-sm">
+            {tx.boton}
+          </EnlacePlay>
+        ) : puede ? (
           <button
             type="button"
             onClick={async () => {

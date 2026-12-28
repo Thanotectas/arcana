@@ -197,10 +197,15 @@ export async function infoCreador(admin: Admin, cuenta: IdCuentaTiktok = 1): Pro
   };
 }
 
-/** Solo se envían videos de nuestro bucket público de redes (no cualquier URL). */
+/**
+ * Solo se envían videos de los buckets públicos de Arcana (no cualquier URL): «redes», donde quedan los del panel y los
+ * automáticos, y «videos», donde están las series y los anuncios (migración 0112). En los dos solo escribe el rol de servicio.
+ */
+const BUCKETS_DE_VIDEO = ["redes", "videos"];
+
 export function videoPermitido(url: string) {
-  const base = `${(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/storage/v1/object/public/redes/`;
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) && url.startsWith(base) && !url.includes("..") && /\.mp4(\?|$)/i.test(url);
+  const base = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "");
+  return Boolean(base) && BUCKETS_DE_VIDEO.some((b) => url.startsWith(`${base}/storage/v1/object/public/${b}/`)) && !url.includes("..") && /\.mp4(\?|$)/i.test(url);
 }
 
 export interface OpcionesDirecto {

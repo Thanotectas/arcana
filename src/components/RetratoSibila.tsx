@@ -20,12 +20,15 @@ export function RetratoSibila({
   version = "",
   video = null,
   encuadre,
+  toma = "mesa",
 }: {
   nivel?: number;
   version?: string;
   video?: string | null;
   /** object-position del recorte (p. ej. «32% 30%» para centrar su rostro en un cuadro vertical). */
   encuadre?: string;
+  /** Qué toma en video: «mesa» (base.jpg, la de las cartas) o «almanaque» (con el libro abierto, la de las consultas). */
+  toma?: "mesa" | "almanaque";
 }) {
   const posicion = encuadre ? { objectPosition: encuadre } : undefined;
   const v = version ? `?v=${version}` : "";
@@ -60,12 +63,14 @@ export function RetratoSibila({
 
   if (video) {
     const w = `?v=${video}`;
+    const sufijo = toma === "almanaque" ? "-almanaque" : "";
+    const poster = toma === "almanaque" ? "almanaque.jpg" : "base.jpg";
     // WebM primero (cualquier Chromium lo reproduce) y MP4 de respaldo. Las velas ya titilan en el video.
     return (
       <div className="absolute inset-0">
-        <video poster={`/marca/sibila/base.jpg${v}`} className="absolute inset-0 h-full w-full object-cover" style={posicion} autoPlay muted loop playsInline>
-          <source src={`/marca/sibila/quieta.webm${w}`} type="video/webm" />
-          <source src={`/marca/sibila/quieta.mp4${w}`} type="video/mp4" />
+        <video poster={`/marca/sibila/${poster}${v}`} className="absolute inset-0 h-full w-full object-cover" style={posicion} autoPlay muted loop playsInline>
+          <source src={`/marca/sibila/quieta${sufijo}.webm${w}`} type="video/webm" />
+          <source src={`/marca/sibila/quieta${sufijo}.mp4${w}`} type="video/mp4" />
         </video>
         <video
           className="absolute inset-0 h-full w-full object-cover"
@@ -76,9 +81,23 @@ export function RetratoSibila({
           playsInline
           preload="auto"
         >
-          <source src={`/marca/sibila/hablando.webm${w}`} type="video/webm" />
-          <source src={`/marca/sibila/hablando.mp4${w}`} type="video/mp4" />
+          <source src={`/marca/sibila/hablando${sufijo}.webm${w}`} type="video/webm" />
+          <source src={`/marca/sibila/hablando${sufijo}.mp4${w}`} type="video/mp4" />
         </video>
+      </div>
+    );
+  }
+
+  // La toma del almanaque en foto (el directo de TikTok, donde Sibila no suena): respira y parpadea, sin boca.
+  if (toma === "almanaque") {
+    return (
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 retrato-respira">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/marca/sibila/almanaque-base.jpg${v}`} alt="" className="absolute inset-0 h-full w-full object-cover" style={posicion} draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/marca/sibila/almanaque-ojos.jpg${v}`} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ ...posicion, opacity: ojosCerrados ? 1 : 0 }} draggable={false} />
+        </div>
       </div>
     );
   }

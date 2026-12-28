@@ -7,6 +7,8 @@ const COMUN = {
   es: { consejo: "MI CONSEJO", cta: "Tu año completo<br>te espera ✨", producto: "Tu revolución solar", url: "miarcana.com/revolucion-solar" },
   ar: { consejo: "نصيحتي", cta: "عامك كاملًا<br>ينتظرك ✨", producto: "عودتك الشمسية", url: "miarcana.com/ar/revolucion-solar" },
   hi: { consejo: "मेरी सलाह", cta: "अपना पूरा साल<br>जानिए ✨", producto: "अपनी कुंडली के साथ", url: "miarcana.com/hi/kundli" },
+  en: { consejo: "MY ADVICE", cta: "Your full year<br>is waiting ✨", producto: "Your solar return", url: "miarcana.com/en/revolucion-solar" },
+  tr: { consejo: "TAVSİYEM", cta: "Yılının tamamı<br>seni bekliyor ✨", producto: "Güneş dönüşün", url: "miarcana.com/tr/revolucion-solar" },
 };
 
 const DATOS = {
@@ -51,5 +53,33 @@ const DATOS = {
     capricornio: { nombre: "मकर राशि", tarjetas: [["♃ गुरु सप्तम भाव में", "विवाह · साझेदारी के योग"], ["🪐 साल के बीच ढैया", "घर और परिवार पर ध्यान"], ["🏛️ नींव का साल", "धीरे-धीरे मज़बूती"]], consejo: "रिश्तों को<br>समय दीजिए" },
     acuario: { nombre: "कुंभ राशि", tarjetas: [["🎉 साढ़ेसाती खत्म", "साल के बीच शनि मेष में"], ["♃ गुरु छठे भाव में", "काम · मेहनत · अनुशासन"], ["🌅 दूसरा हिस्सा", "हिम्मत · नई शुरुआत"]], consejo: "जो सीखा,<br>साथ रखिए" },
     piscis: { nombre: "मीन राशि", tarjetas: [["🌤️ शनि राशि से निकलते हैं", "साढ़ेसाती का आखिरी दौर"], ["♃ गुरु पाँचवें भाव में", "प्रेम · संतान · पढ़ाई"], ["💰 ध्यान रखिए", "धन · परिवार"]], consejo: "वाणी मीठी,<br>खर्च सोच-समझकर" },
+  },
+  en: {
+    aries: { nombre: "Aries", tarjetas: [["🪐 Saturn & Neptune in your sign", "mature · know who you want to be"], ["♃ Jupiter in Leo, until August", "love · creativity · enjoy"], ["📅 From August", "focus on work and routines"]], consejo: "Less rush,<br>more direction" },
+    tauro: { nombre: "Taurus", tarjetas: [["♃ Jupiter in Leo, until August", "home · family · roots"], ["♅ Uranus moves your money", "new ways to earn"], ["🪐 Saturn & Neptune", "close cycles within"]], consejo: "Let go of what<br>has ended" },
+    geminis: { nombre: "Gemini", tarjetas: [["♅ Uranus in your sign", "reinvention · surprises"], ["♃ Jupiter in Leo, until August", "learn · write · travel"], ["🪐 Saturn in Aries", "the friendships that stay"]], consejo: "Dare to be<br>another you" },
+    cancer: { nombre: "Cancer", tarjetas: [["🪐 Saturn in your career", "goals · recognition"], ["♃ Jupiter in Leo, until August", "money · security"], ["🌕 Lunar eclipse in July", "relationships shift"]], consejo: "Consistency<br>before speed" },
+    leo: { nombre: "Leo", tarjetas: [["♃ Jupiter in your sign", "luck · growth · open doors"], ["🌑 August 2: eclipse in Leo", "a before and after"], ["🪐 Saturn in Aries", "study · travel for real"]], consejo: "Shine, but<br>choose where" },
+    virgo: { nombre: "Virgo", tarjetas: [["♃ August: Jupiter in your sign", "a new 12-year cycle"], ["♅ Uranus in your career", "changes that free you"], ["🪐 Saturn in Aries", "order with shared money"]], consejo: "Prepare the<br>ground now" },
+    libra: { nombre: "Libra", tarjetas: [["🪐 Saturn opposite you", "serious relationships"], ["♃ Jupiter in Leo, until August", "friends · projects"], ["♅ Uranus in Gemini", "travel · learn"]], consejo: "Choose who you<br>walk with" },
+    escorpio: { nombre: "Scorpio", tarjetas: [["♃ Jupiter in Leo, until August", "career · visibility"], ["🪐 Saturn in Aries", "daily order · habits"], ["♅ Uranus in Gemini", "what you share transforms"]], consejo: "Less control,<br>more strategy" },
+    sagitario: { nombre: "Sagittarius", tarjetas: [["♃ Jupiter in Leo, until August", "travel · studies · horizons"], ["🪐 Saturn in Aries", "serious love and projects"], ["♅ Uranus in Gemini", "surprises in relationships"]], consejo: "Say yes to what<br>expands you" },
+    capricornio: { nombre: "Capricorn", tarjetas: [["🪐 Saturn in your home", "firm foundations · family"], ["🌕 July: eclipse in your sign", "a chapter closes"], ["♃ Jupiter in Leo", "partners · investments"]], consejo: "Build from<br>the inside" },
+    acuario: { nombre: "Aquarius", tarjetas: [["🌑 February: eclipse in your sign", "rebirth"], ["♇ Pluto in Aquarius", "deep transformation"], ["♃ Jupiter in Leo, until August", "partners · alliances"]], consejo: "Let the old<br>fall away" },
+    piscis: { nombre: "Pisces", tarjetas: [["🌤️ Saturn left your sign", "the heaviest part is behind"], ["🪐 Saturn & Neptune in Aries", "money · self-worth"], ["♃ Jupiter in Leo, until August", "work · habits"]], consejo: "Charge what<br>you're worth" },
+  },
+  tr: {
+    aries: { nombre: "Koç", tarjetas: [["🪐 Satürn ve Neptün burcunda", "olgunlaşmak · kim olmak istediğin"], ["♃ Ağustosa kadar Jüpiter Aslan'da", "aşk · yaratıcılık · keyif"], ["📅 Ağustostan itibaren", "odak iş ve rutinlerde"]], consejo: "Daha az acele,<br>daha çok yön" },
+    tauro: { nombre: "Boğa", tarjetas: [["♃ Ağustosa kadar Jüpiter Aslan'da", "ev · aile · kökler"], ["♅ Uranüs paranı hareketlendiriyor", "kazanmanın yeni yolları"], ["🪐 Satürn ve Neptün", "içeride döngüleri kapatmak"]], consejo: "Bitmiş olanı<br>bırak" },
+    geminis: { nombre: "İkizler", tarjetas: [["♅ Uranüs burcunda", "yeniden doğuş · sürprizler"], ["♃ Ağustosa kadar Jüpiter Aslan'da", "öğrenmek · yazmak · seyahat"], ["🪐 Satürn Koç'ta", "kalan dostluklar"]], consejo: "Başka bir sen<br>olmaya cesaret et" },
+    cancer: { nombre: "Yengeç", tarjetas: [["🪐 Satürn kariyerinde", "hedefler · takdir"], ["♃ Ağustosa kadar Jüpiter Aslan'da", "para · güvenlik"], ["🌕 Temmuzda Ay tutulması", "ilişkiler hareketleniyor"]], consejo: "Hızdan önce<br>istikrar" },
+    leo: { nombre: "Aslan", tarjetas: [["♃ Jüpiter burcunda", "şans · büyüme · açılan kapılar"], ["🌑 2 Ağustos: Aslan'da tutulma", "bir öncesi ve sonrası"], ["🪐 Satürn Koç'ta", "ciddi eğitim · seyahat"]], consejo: "Parla, ama yerini<br>iyi seç" },
+    virgo: { nombre: "Başak", tarjetas: [["♃ Ağustos: Jüpiter burcunda", "12 yıllık yeni bir döngü"], ["♅ Uranüs kariyerinde", "özgürleştiren değişimler"], ["🪐 Satürn Koç'ta", "ortak parada düzen"]], consejo: "Zemini şimdi<br>hazırla" },
+    libra: { nombre: "Terazi", tarjetas: [["🪐 Satürn karşında", "ciddi ilişkiler"], ["♃ Ağustosa kadar Jüpiter Aslan'da", "dostluklar · projeler"], ["♅ Uranüs İkizler'de", "seyahat · öğrenmek"]], consejo: "Kiminle yürüyeceğini<br>seç" },
+    escorpio: { nombre: "Akrep", tarjetas: [["♃ Ağustosa kadar Jüpiter Aslan'da", "kariyer · görünürlük"], ["🪐 Satürn Koç'ta", "günlük düzen · alışkanlıklar"], ["♅ Uranüs İkizler'de", "paylaştıkların dönüşüyor"]], consejo: "Daha az kontrol,<br>daha çok strateji" },
+    sagitario: { nombre: "Yay", tarjetas: [["♃ Ağustosa kadar Jüpiter Aslan'da", "seyahat · eğitim · ufuklar"], ["🪐 Satürn Koç'ta", "ciddi aşk ve projeler"], ["♅ Uranüs İkizler'de", "ilişkilerde sürprizler"]], consejo: "Seni genişletene<br>evet de" },
+    capricornio: { nombre: "Oğlak", tarjetas: [["🪐 Satürn evinde", "sağlam temeller · aile"], ["🌕 Temmuz: burcunda tutulma", "bir dönem kapanıyor"], ["♃ Jüpiter Aslan'da", "ortaklar · yatırımlar"]], consejo: "İçeriden<br>inşa et" },
+    acuario: { nombre: "Kova", tarjetas: [["🌑 Şubat: burcunda tutulma", "yeniden doğuş"], ["♇ Plüton Kova'da", "derin dönüşüm"], ["♃ Ağustosa kadar Jüpiter Aslan'da", "ilişkiler · ortaklıklar"]], consejo: "Eskinin düşmesine<br>izin ver" },
+    piscis: { nombre: "Balık", tarjetas: [["🌤️ Satürn burcundan çıktı", "en ağırı geride kaldı"], ["🪐 Satürn ve Neptün Koç'ta", "para · öz değer"], ["♃ Ağustosa kadar Jüpiter Aslan'da", "iş · alışkanlıklar"]], consejo: "Değerin neyse<br>onu iste" },
   },
 };

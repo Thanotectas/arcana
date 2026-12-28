@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { generarTexto } from "@/lib/ia";
+import { GANCHO_PUBLICACION } from "@/lib/sibila/enganche";
 import { SIGNOS, type Signo } from "@/lib/zodiaco";
 import { simboloDataUri } from "@/lib/marca/simbolo";
 import { webpComoDataUri } from "@/lib/marca/imagenes";
@@ -63,7 +64,9 @@ const INSTRUCCION = `Tarea: escribir el carrusel semanal "Tu signo esta semana" 
 - "signos": un mensaje por signo para la semana, de 110 a 160 caracteres, con la voz de Sibila: una idea concreta (en qué fijarse, qué cuidar, qué aprovechar), apoyada en los rasgos del signo. Tutea. Sin emojis.
 - "titulo": máximo 40 caracteres, gancho para la portada (por ejemplo «Lo que la semana pide a tu signo»). Sin comillas ni punto final.
 - "texto": el pie de la publicación, de 350 a 600 caracteres: invita a deslizar para encontrar el signo, a guardar la publicación para leerla durante la semana y a comentar el signo («Comenta tu signo y Sibila te responde»); menciona que el horóscopo diario es gratis en miarcana.com/horoscopo (escríbelo tal cual, sin https). Al final una línea con 5 hashtags en español que incluya #miarcana y #horoscopo. 1 o 2 emojis como mucho.
-- Tono: cercano y sereno, sin predicciones absolutas ni promesas; nada de salud, dinero garantizado ni miedo. Español de Colombia neutro.`;
+- Tono: cercano y sereno, sin predicciones absolutas ni promesas; nada de salud, dinero garantizado ni miedo. Español de Colombia neutro.
+
+${GANCHO_PUBLICACION}`;
 
 /** Pide a Sibila los textos del carrusel de la semana que empieza en `lunes`. */
 export async function redactarCarrusel(lunes: string): Promise<ContenidoCarrusel> {

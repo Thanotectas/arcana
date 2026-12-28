@@ -7,7 +7,7 @@ import { ResolverRetiro } from "@/components/admin/ResolverRetiro";
 export const metadata: Metadata = { title: "Embajadores", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-const METODO: Record<string, string> = { nequi: "Nequi", daviplata: "Daviplata", banco: "Banco", paypal: "PayPal" };
+const METODO: Record<string, string> = { nequi: "Nequi", daviplata: "Daviplata", banco: "Banco", paypal: "PayPal", remesa: "Western Union" };
 
 function fecha(iso: string) {
   return new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short", year: "numeric", timeZone: "America/Bogota" }).format(new Date(iso));

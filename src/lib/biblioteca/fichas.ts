@@ -1,5 +1,6 @@
 import type { Idioma } from "@/lib/i18n/idiomas";
 import type { Curso } from "@/lib/lista-espera/textos";
+import { urlVideo } from "@/lib/videos";
 
 /**
  * «El Arcano de Sibila: saberes del mundo». Una ficha por práctica: su historia, cómo se hace, sus símbolos y
@@ -424,7 +425,7 @@ export const BIBLIOTECA: EntradaBiblioteca[] = [
     clave: "velas",
     href: "/velas",
     curso: "rituales",
-    portada: "/videos/portada/velas.jpg",
+    portada: urlVideo("portada/velas.jpg"),
     publicada: "2026-11-25",
     fuentes: [
       { titulo: "Wikipedia: Votive candle (la vela votiva)", url: "https://en.wikipedia.org/wiki/Votive_candle" },

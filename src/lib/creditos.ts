@@ -40,7 +40,9 @@ export type TipoLectura =
   | "marsella" // Francia: tarot de Marsella, tirada en cruz
   | "iskambil" // Turquía: lectura con la baraja francesa (iskambil falı)
   | "yildizname" // Turquía: el «libro de las estrellas» (nombre + nombre de la madre en ebced)
-  | "firasa"; // Mundo árabe: la lectura del carácter en el rostro (foto)
+  | "firasa" // Mundo árabe: la lectura del carácter en el rostro (foto)
+  | "endulzamiento" // Ritual de dulzura con foto: imagen con lazo rojo, miel y velas, y la cita del ritual
+  | "ritual_foto"; // Rituales con foto: prosperidad, trabajo o abundancia (misma imagen con otro lazo, adornos y día)
 
 export const COSTOS: Record<TipoLectura, number> = {
   tarot_carta: 0, // gratis: 1 por día (gancho de adquisición)
@@ -79,6 +81,8 @@ export const COSTOS: Record<TipoLectura, number> = {
   iskambil: 2,
   yildizname: 2,
   firasa: 3,
+  endulzamiento: 3,
+  ritual_foto: 3,
 };
 
 export const NOMBRES_LECTURA: Record<TipoLectura, string> = {
@@ -118,6 +122,8 @@ export const NOMBRES_LECTURA: Record<TipoLectura, string> = {
   iskambil: "Iskambil falı (baraja francesa)",
   yildizname: "Yıldızname",
   firasa: "Firasa (lectura del rostro)",
+  endulzamiento: "Endulzamiento",
+  ritual_foto: "Ritual con tu foto",
 };
 
 /** Pregunta de seguimiento sobre una lectura. */

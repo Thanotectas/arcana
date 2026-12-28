@@ -1,4 +1,5 @@
 import { idiomaConversacion, respuestaVacia } from "@/lib/redes/respuestas-fijas";
+import { ENGANCHE_CHAT, pistaApertura } from "@/lib/sibila/enganche";
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
@@ -79,7 +80,9 @@ Reglas de este canal:
 - Si la persona pide su carta del día, o pregunta qué carta salió hoy, escribe exactamente ${MARCA_CARTA} al final de tu respuesta y la app enviará la imagen.
 - Si pide hablar con una persona, tiene un problema de pago o de cuenta que no puedas resolver con los hechos, o se molesta, escribe exactamente ${MARCA_HUMANO} al final: avisaremos a una persona del equipo, y dile que le escribirán por este mismo chat.
 - No inventes precios, funciones ni plazos. Si algo no está en los hechos, dilo.
-- No pidas datos sensibles (contraseñas, números de tarjeta). Para la fecha de nacimiento o datos de la cuenta, remite a la app.`;
+- No pidas datos sensibles (contraseñas, números de tarjeta). Para la fecha de nacimiento o datos de la cuenta, remite a la app.
+
+${ENGANCHE_CHAT}`;
 
 /** ¿Cuántos mensajes mandó este número hoy? */
 async function mensajesHoy(admin: SupabaseClient<Database>, telefono: string) {
@@ -128,7 +131,7 @@ export async function atender(admin: SupabaseClient<Database>, telefono: string,
     .limit(CONTEXTO + 1);
   const hilo = (previos ?? []).reverse();
   const conversacion = hilo.slice(0, -1).map((m) => `${m.rol === "persona" ? "Persona" : "Sibila"}: «${m.contenido.replace(/»/g, "”")}»`).join("\n");
-  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de ${nombre ? `«${nombre}»` : "la persona"}: «${texto.replace(/»/g, "”")}»`;
+  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de ${nombre ? `«${nombre}»` : "la persona"}: «${texto.replace(/»/g, "”")}»\n${pistaApertura()}`;
 
   let respuesta = await generarTexto(entrada, `${INSTRUCCIONES}\n\n${await hechos()}`, { effort: "low", maxTokens: 1000, nivel: "economico", idioma: "auto", cachear: true, funcion: "whatsapp · conversación" });
 

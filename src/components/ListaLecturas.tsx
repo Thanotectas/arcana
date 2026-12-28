@@ -53,6 +53,8 @@ const ICONO: Record<TipoLectura, string> = {
   iskambil: "🂡",
   yildizname: "✶",
   firasa: "◐",
+  endulzamiento: "🍯",
+  ritual_foto: "🕯",
 };
 
 /** Historial con búsqueda y filtro por tipo, sin recargar. */

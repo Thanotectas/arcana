@@ -8,9 +8,11 @@ const UI = {
   es: { eti: "SIBILA TE ELIGE UNA", cta: "Comenta 1, 2 o 3", cta2: "y Sibila te revela tu carta" },
   ar: { eti: "اختر بقلبك", cta: "اكتب ١ أو ٢ أو ٣", cta2: "وستكشف لك سيبيلا ورقتك" },
   hi: { eti: "दिल से चुनें", cta: "कमेंट करें 1, 2 या 3", cta2: "सिबिला बताएगी आपका कार्ड" },
+  en: { eti: "SIBILA PICKS ONE FOR YOU", cta: "Comment 1, 2 or 3", cta2: "and Sibila reveals your card" },
+  tr: { eti: "KALBİNLE SEÇ", cta: "1, 2 ya da 3 yaz", cta2: "Sibila kartını açıklasın" },
 };
 const [tit, eti] = E.titulo[idioma].split(" · ");
-const T = { idioma, acento: ACENTO[edicion], eti: idioma === "es" ? eti.toUpperCase() : eti, tit, cta: UI[idioma].cta, cta2: UI[idioma].cta2 };
+const T = { idioma, acento: ACENTO[edicion], eti: idioma === "es" || idioma === "en" ? eti.toUpperCase() : idioma === "tr" ? eti.toLocaleUpperCase("tr") : eti, tit, cta: UI[idioma].cta, cta2: UI[idioma].cta2 };
 (async () => {
   fs.mkdirSync(salida, { recursive: true });
   const b = await chromium.launch({ args: ["--allow-file-access-from-files"] });

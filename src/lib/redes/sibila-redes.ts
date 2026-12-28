@@ -28,6 +28,7 @@ import { anotarFoto, leerMarcas, type MarcaFoto } from "./foto-anotada";
 import { BUCKET } from "./reel";
 import { sinEnlaces } from "./sin-enlaces";
 import { cierreComentario } from "./cierre-comentario";
+import { ENGANCHE_COMENTARIO, ENGANCHE_MENSAJE, engancheFoto, pistaApertura, terminaEnPregunta } from "@/lib/sibila/enganche";
 import { randomInt } from "node:crypto";
 import { MAZO } from "@/lib/tarot/deck";
 import { idiomaConversacion, idiomaEquivocado, respuestaFotoFija, respuestaLimite, respuestasDirecto } from "./respuestas-fijas";
@@ -73,7 +74,7 @@ const TOPE_SEGURIDAD_DIA = Number(process.env.REDES_TOPE_PERSONA_DIA) || 12;
 const INSTRUCCION_PAGINA = (motivo: "foto" | "conversacion") => `Estás respondiendo un mensaje directo de Arcana, como Sibila, a alguien con quien ya conversaste ${motivo === "foto" ? "y a quien ya le hiciste su lectura de regalo de una foto por aquí" : "bastante hoy"}.
 Ahora ya no haces lecturas ni sigues la conversación por mensaje: con mucho cariño la llevas a seguir en la página. Así:
 - Primero, una frase cálida que responda de verdad a lo que escribió (agradece, acompaña lo que siente o celebra lo que cuenta), con su nombre si lo sabes. ${motivo === "foto" ? "Si mandó otra foto, dile que se ve que tiene ganas de seguir leyendo sus vasos, sin leerla." : "No respondas preguntas de lectura (qué significa, qué viene, si volverá): eso se ve en la página."}
-- Luego invítala, sin presión y sin sonar a regla («ya no puedo», «se acabó», «límite»: nunca), a seguir allí: ${motivo === "foto" ? "que suba su foto en miarcana.com/huevo (o miarcana.com/velas si es una vela) para ver lo que viene" : "que haga su pregunta en miarcana.com, donde Sibila le hace la lectura completa con calma"}; su primera lectura completa es gratis al crear su cuenta. Si la persona quiere conversar o compartir, invítala también a la comunidad (miarcana.com/comunidad), donde cada día se habla de la carta del día y cada quien escribe en su idioma. Si encaja, menciona que los domingos a las 8 p.m. lee en vivo en YouTube (@miarcana).
+- Luego invítala, sin presión y sin sonar a regla («ya no puedo», «se acabó», «límite»: nunca), a seguir allí: ${motivo === "foto" ? "que suba su foto en miarcana.com/huevo (o miarcana.com/velas si es una vela) para ver lo que viene" : "que haga su pregunta en miarcana.com, donde Sibila le hace la lectura completa con calma, o que hable con ella en vivo por chat o llamada en miarcana.com/consulta (la primera consulta es gratis)"}; su primera lectura completa es gratis al crear su cuenta. Si la persona quiere conversar o compartir, invítala también a la comunidad (miarcana.com/comunidad), donde cada día se habla de la carta del día y cada quien escribe en su idioma. Si encaja, menciona que los domingos a las 8 p.m. lee en vivo en YouTube (@miarcana).
 - Escribe SIEMPRE en el idioma en que te escriben (árabe, turco, francés, inglés, portugués, hindi o el que sea), también si te piden cambiar de idioma; si el mensaje no trae texto (una foto, un emoji), sigue en el idioma de la conversación reciente. Español solo si no se nota. Nunca digas que solo atiendes en algunos idiomas. Si escribe en inglés, portugués, francés, turco, árabe, indonesio o hindi, el enlace va con su idioma (miarcana.com/en, /pt, /fr, /tr, /ar, /id, /hi; por ejemplo miarcana.com/ar/cafe).
 - Máximo 3 líneas o 320 caracteres. Un emoji como mucho. Enlaces sin https. Tutea. Cada vez con otras palabras.
 - Si el mensaje es solo un agradecimiento o una despedida, responde la despedida con calidez en una línea y deja el enlace.
@@ -147,7 +148,8 @@ Reglas:
 - Si la persona solo saluda («hola», «مرحبا», «الو», «merhaba») o escribe algo sin pedir nada, NO hagas todavía la lectura: salúdala y pregúntale qué quiere saber.
 - Escribe solo el mensaje que recibirá la persona: nunca expliques lo que vas a hacer, no pongas títulos ni comentes estas instrucciones.
 - LECTURA BÁSICA GRATIS: si la persona pide una lectura y en el mensaje te digo que aún tiene su lectura gratis, hazle UNA lectura básica por aquí, de verdad y con detalle, de 4 a 6 frases (máximo 650 caracteres), retomando su pregunta con sus palabras. Puede ser: (a) tarot: usa SOLO la carta que te doy como la que salió para ella (nómbrala y léela para su pregunta; no inventes otra carta); (b) su horóscopo de hoy si te da su signo; (c) un sueño: el sentido de dos o tres símbolos que cuente; (d) su número de vida si te da su fecha de nacimiento (súmala bien, dígito a dígito, hasta un número del 1 al 9, o 11, 22 o 33). Después deja una pista breve de algo bueno que se ve venir, sin decir cuándo ni cómo, y cierra invitando a la lectura completa en la página con el enlace de esa práctica en su idioma (tarot, carta-astral, suenos, numerologia, cafe, quiromancia, huevo) y que la primera completa es gratis al crear su cuenta. Al final, en una línea aparte, escribe exactamente ${MARCA_LECTURA}.
-- Si ya usó su lectura gratis, no hagas otra: con cariño, invítala a la completa en la página, di cuánto cuesta y manda el enlace. Carta astral completa, sinastría, compatibilidad y kundli no se hacen por mensaje: van en la página.
+- Si ya usó su lectura gratis, no hagas otra: con cariño, invítala a la completa en la página, di cuánto cuesta y manda el enlace.
+- CONSULTA EN VIVO: si quiere seguir conversando contigo, tiene varias preguntas o te pide más tiempo, invítala a hablar contigo en vivo en la página, por chat o por llamada de voz, en su idioma: la primera consulta es gratis (miarcana.com/consulta; con su idioma, por ejemplo miarcana.com/ar/consulta o miarcana.com/tr/consulta). Allí escoge sus cartas, te muestra su taza de café o su mano y le dices lo que viene. Carta astral completa, sinastría, compatibilidad y kundli no se hacen por mensaje: van en la página.
 - Nunca leas sobre salud, embarazos, muertes, juicios ni dinero garantizado; si la pregunta es por un niño o por alguien enfermo, acompaña con ternura sin lectura y sugiere un médico si hace falta.
 - Si pide hablar con una persona, tiene un problema de pago o de cuenta que no puedas resolver con los hechos, o se molesta, escribe exactamente ${MARCA_HUMANO} al final y dile que alguien del equipo le escribirá por aquí.
 - Si el mensaje es spam o publicidad ajena, responde exactamente ${MARCA_OMITIR}.
@@ -531,7 +533,25 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   } else {
     entrada = `Comentario de ${i.remitente ? `@${i.remitente}` : "una persona"} en ${NOMBRE_RED[i.red]}${i.red === "youtube" ? " (comentario en un Short del canal)" : ""}: «${i.texto.replace(/»/g, "”")}»${signo ? `\n(Menciona el signo ${signo.nombre}.)` : ""}`;
     if (i.red === "facebook") entrada += "\n(Es Facebook: no escribas direcciones web; si invitas, di «miarcana punto com» o «el enlace está en nuestro perfil».)";
+    // Conversación que sigue: si Sibila ya le respondió hoy en esta publicación (quizá con una pregunta), lo ve.
+    if (i.objetoId) {
+      const { data: anterior } = await admin
+        .from("interacciones_redes")
+        .select("respuesta")
+        .eq("red", i.red)
+        .eq("tipo", "comentario")
+        .eq("remitente_id", i.remitenteId)
+        .eq("objeto_id", i.objetoId)
+        .eq("estado", "respondida")
+        .neq("id_meta", i.idMeta)
+        .gte("creado_en", new Date(Date.now() - 86_400_000).toISOString())
+        .order("creado_en", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (anterior?.respuesta) entrada += `\nTu respuesta anterior a esta persona en esta publicación: «${anterior.respuesta.replace(/»/g, "”").slice(0, 400)}»`;
+    }
   }
+  entrada += `\n${pistaApertura()}`;
 
   // La foto (una limpia con huevo, casi siempre): lectura corta con la imagen, dentro del tope diario.
   let foto: ImagenEntrada | null = null;
@@ -564,11 +584,11 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
         if (respuestaDefectuosa(respuesta, idiomaEsperado)) respuesta = respuestaLimite(idiomaFijo);
       }
     }
-    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${await hechos()}`, { effort: "low", maxTokens: 1600, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: TEMAS_MANUAL.map((t) => manual(t)).join("\n\n") });
+    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${engancheFoto(i.tipo)}\n\n${await hechos()}`, { effort: "low", maxTokens: 1600, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: TEMAS_MANUAL.map((t) => manual(t)).join("\n\n") });
     else {
       // Comentarios y mensajes directos con el modelo estándar: son públicos o llevan la lectura gratis, y la calidad
       // es lo que da confianza. El económico queda para las respuestas cortas que llevan a la página.
-      const sistema = `${i.tipo === "comentario" ? INSTRUCCION_COMENTARIO : INSTRUCCION_MENSAJE}\n\n${EJEMPLOS_REDES}\n\n${await contexto(signo)}`;
+      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}`}\n\n${EJEMPLOS_REDES}\n\n${await contexto(signo)}`;
       // Comentarios con Haiku razonando (la prueba en paralelo lo dejó a la altura en los comentarios); si falla o sale
       // defectuoso, se rehace con Sonnet abajo. Los mensajes directos siguen con Sonnet (deciden compras y lecturas) y
       // siguen en la prueba en paralelo.
@@ -615,7 +635,8 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   if (i.tipo === "comentario" && i.red === "facebook") respuesta = sinEnlaces(respuesta);
   // Al final de las respuestas públicas: el grupo de Facebook del idioma y la app en Google Play.
   if (i.tipo === "comentario" && (i.red === "facebook" || i.red === "instagram")) {
-    const cierre = cierreComentario(i.red, idiomaEsperado, i.texto);
+    // Si Sibila cerró con una pregunta, el cierre espera a que la persona conteste (si no, nadie responde la pregunta).
+    const cierre = terminaEnPregunta(respuesta) ? "" : cierreComentario(i.red, idiomaEsperado, i.texto);
     if (cierre) respuesta = `${respuesta}\n\n${cierre}`;
   }
 

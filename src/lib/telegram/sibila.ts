@@ -1,5 +1,6 @@
 import "server-only";
 import { VOZ_NATURAL } from "@/lib/redes/voz-sibila";
+import { ENGANCHE_CHAT, pistaApertura } from "@/lib/sibila/enganche";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { generarTexto } from "@/lib/ia";
@@ -37,7 +38,9 @@ Reglas de este canal:
 - Cuando la persona se despida o te agradezca al terminar, invítala una sola vez en la conversación a seguir a Arcana en redes: https://miarcana.com/redes?ref=telegram (todas las redes en una página). Sin insistir y nunca en medio de una duda.
 - No inventes precios, funciones ni plazos. Si algo no está en los hechos, dilo.
 - No pidas datos sensibles (contraseñas, números de tarjeta). Para la fecha de nacimiento o datos de la cuenta, remite a la app.
-${VOZ_NATURAL}`;
+${VOZ_NATURAL}
+
+${ENGANCHE_CHAT}`;
 
 /** Enlace de inicio con el prefijo del idioma (miarcana.com/tg, /tg/ar…). */
 const enlaceInicio = (idioma: Idioma) => `https://miarcana.com/tg${idioma === "es" ? "" : `/${idioma}`}`;
@@ -183,7 +186,7 @@ export async function atenderTelegram(admin: Admin, aviso: AvisoTelegram): Promi
   const { data: previos } = await admin.from("mensajes_telegram").select("rol, contenido").eq("chat_id", chatId).order("creado_en", { ascending: false }).limit(CONTEXTO + 1);
   const hilo = (previos ?? []).reverse();
   const conversacion = hilo.slice(0, -1).map((x) => `${x.rol === "persona" ? "Persona" : "Sibila"}: «${x.contenido.replace(/»/g, "”")}»`).join("\n");
-  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de ${nombre ? `«${nombre}»` : "la persona"}: «${texto.replace(/»/g, "”")}»\n(Su enlace de inicio: ${enlaceInicio(idioma)})`;
+  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de ${nombre ? `«${nombre}»` : "la persona"}: «${texto.replace(/»/g, "”")}»\n(Su enlace de inicio: ${enlaceInicio(idioma)})\n${pistaApertura()}`;
 
   // Modelo estándar: es la conversación con la persona, y la calidad es lo que da confianza.
   let respuesta = await generarTexto(entrada, `${INSTRUCCIONES}\n\n${await hechos()}`, { effort: "low", maxTokens: 500, nivel: "estandar", idioma: idioma === "es" ? "auto" : idioma, cachear: true, funcion: "telegram · conversación" });

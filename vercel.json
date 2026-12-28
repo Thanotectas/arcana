@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)marketing'",
   "crons": [
     {
       "path": "/api/cron/carta-idiomas",
@@ -27,6 +28,10 @@
     {
       "path": "/api/cron/aviso-diario",
       "schedule": "5 * * * *"
+    },
+    {
+      "path": "/api/cron/sibila-diario",
+      "schedule": "0 8 * * *"
     }
   ]
 }

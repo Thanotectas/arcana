@@ -3,7 +3,7 @@ import type { VideoCarrusel } from "@/components/CarruselVideos";
 
 /**
  * Carrusel «Sibila en video» de la portada: cada idioma ve solo los videos grabados en su idioma (archivos livianos
- * en /public/videos/portada, 540×960). Si un idioma aún no tiene videos, la sección no se muestra.
+ * en el bucket «videos» de Supabase, carpeta portada, 540×960). Si un idioma aún no tiene videos, la sección no se muestra.
  */
 export const VIDEOS_PORTADA: Record<Idioma, VideoCarrusel[]> = {
   es: [

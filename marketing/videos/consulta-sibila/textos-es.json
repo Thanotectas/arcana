@@ -1,0 +1,8 @@
+{
+  "t1": { "donde": "arriba", "texto": "¿Son las 2 a. m. y no dejas de pensar en eso?" },
+  "t2": { "donde": "abajo", "texto": "Habla con Sibila. Ahora." },
+  "t3": { "donde": "abajo", "texto": "Tú escoges tus cartas" },
+  "t4": { "donde": "arriba", "texto": "Lo que siente. Lo que viene." },
+  "t5": { "donde": "abajo", "texto": "Chat o llamada · en tu idioma" },
+  "cierre": { "titulo": "Tu primera consulta<br>es gratis" }
+}

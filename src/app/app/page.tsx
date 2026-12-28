@@ -5,6 +5,9 @@ import { sitio } from "@/lib/correo";
 import { getIdioma } from "@/lib/i18n/servidor";
 import { alternativas } from "@/lib/i18n/rutas";
 import { TEXTOS_INSTALAR } from "@/lib/instalar-textos";
+import { headers } from "next/headers";
+import { TextoOtraOpcion, TiendaPlay } from "@/components/TiendaPlay";
+import { instalarDesdePlay, paisVisita } from "@/lib/marca/play";
 
 export async function generateMetadata(): Promise<Metadata> {
   const idioma = await getIdioma();
@@ -19,9 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const ICONOS = ["🔮", "🔔", "🎁", "⚡"];
 
-export default async function PaginaApp() {
-  const tx = TEXTOS_INSTALAR[await getIdioma()];
+export default async function PaginaApp({ searchParams }: { searchParams: Promise<{ pais?: string }> }) {
+  const [idioma, h, { pais: paisSimulado }] = await Promise.all([getIdioma(), headers(), searchParams]);
+  const tx = TEXTOS_INSTALAR[idioma];
   const qr = await QRCode.toString(`${sitio()}/app`, { type: "svg", margin: 1, color: { dark: "#0b0716", light: "#f1d99a" } });
+  // Android donde la app vende: primero la app de Google Play (allí se paga con los medios del país); la web queda debajo.
+  const conPlay = instalarDesdePlay(paisVisita(h.get("x-vercel-ip-country"), paisSimulado), h.get("user-agent"));
+  // El crédito de regalo no se anuncia junto al botón de Google Play (ver TiendaPlay).
+  const ventajas = tx.ventajas.map((b, n) => ({ ...b, icono: ICONOS[n] })).filter((b) => !conPlay || b.icono !== "🎁");
   return (
     <div className="mx-auto max-w-xl space-y-8">
       <header className="space-y-3 text-center">
@@ -32,12 +40,18 @@ export default async function PaginaApp() {
         <p className="mx-auto max-w-md text-texto-suave">{tx.subtitulo}</p>
       </header>
 
+      {conPlay && (
+        <>
+          <TiendaPlay idioma={idioma} lugar="app" />
+          <TextoOtraOpcion idioma={idioma} />
+        </>
+      )}
       <GuiaInstalar qr={qr} />
 
       <ul className="grid gap-3 sm:grid-cols-2">
-        {tx.ventajas.map((b, n) => (
+        {ventajas.map((b) => (
           <li key={b.t} className="tarjeta flex gap-3 p-4">
-            <span className="text-2xl">{ICONOS[n]}</span>
+            <span className="text-2xl">{b.icono}</span>
             <div>
               <p className="font-semibold">{b.t}</p>
               <p className="text-sm text-texto-suave">{b.d}</p>
