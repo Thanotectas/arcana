@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "../supabase/server";
-import { paquetePorId, OFERTA_FUNDADORES } from "../creditos";
+import { paquetePorId, OFERTA_FUNDADORES, PAQUETE_SUELTA } from "../creditos";
 import { estadoOfertaFundadores } from "./fundadores";
 import { nuevaReferencia, pagosConfigurados } from "./bold";
 import { crearCheckout } from "./lemon";
@@ -17,6 +17,8 @@ import { COOKIE_CODIGO, validarCodigo } from "./codigos";
 import { origenPendiente } from "../origen";
 import { registrarEventoCompra } from "../eventos-compra";
 import { codigoPromo, promoActiva } from "../promo";
+import { COOKIE_RUTA_SUELTA, ofertaSuelta } from "./suelta";
+import { rutaInterna } from "../seguridad";
 import { descontarCOP, descontarUSD, tieneDescuentoDiciembre } from "../promo-diciembre";
 
 /** Código de oferta del formulario o de la cookie del enlace corto; si vale para el paquete, créditos extra. */
@@ -40,6 +42,8 @@ export async function accionComprar(formData: FormData) {
   if (!paquete) redirect("/creditos?error=paquete");
   if (!pagosConfigurados()) redirect("/creditos?error=config");
   if (idPaquete === OFERTA_FUNDADORES.id && !(await estadoOfertaFundadores()).activa) redirect("/creditos?error=oferta");
+  // La lectura suelta es solo para la primera compra y mientras la prueba esté encendida.
+  if (idPaquete === PAQUETE_SUELTA.id && !(await ofertaSuelta())) redirect("/creditos");
 
   const supabase = await createClient();
   const {
@@ -87,6 +91,7 @@ export async function accionComprarInternacional(formData: FormData) {
   const paquete = paquetePorId(idPaquete);
   if (!paquete) redirect("/creditos?moneda=usd&error=paquete");
   if (idPaquete === OFERTA_FUNDADORES.id && !(await estadoOfertaFundadores()).activa) redirect("/creditos?moneda=usd&error=oferta");
+  if (idPaquete === PAQUETE_SUELTA.id && !(await ofertaSuelta())) redirect("/creditos");
 
   const supabase = await createClient();
   const {
@@ -127,7 +132,7 @@ export async function accionComprarInternacional(formData: FormData) {
     const orden = await crearOrdenPaypal({
       referencia,
       montoCentavos: monto,
-      descripcion: `Arcana · ${paquete.id === "circulo" || paquete.id === OFERTA_FUNDADORES.id ? "Círculo Arcana (30 días)" : `${creditos} créditos`}`,
+      descripcion: `Arcana · ${paquete.id === "circulo" || paquete.id === OFERTA_FUNDADORES.id ? "Círculo Arcana (30 días)" : paquete.id === PAQUETE_SUELTA.id ? "Una lectura completa" : `${creditos} créditos`}`,
       urlRetorno: `${base}/api/pagos/paypal/retorno?ref=${encodeURIComponent(referencia)}`,
       urlCancelar: `${base}/creditos?moneda=usd&error=cancelado`,
       idioma: await getIdioma(),
@@ -171,5 +176,28 @@ export async function accionCompraRapida(formData: FormData) {
   const codigo = formData.get("codigo");
   if (codigo) datos.set("codigo", String(codigo));
   if (pais !== "CO" && proveedorInternacional(user.email)) return accionComprarInternacional(datos);
+  return accionComprar(datos);
+}
+
+/**
+ * «Leerla ahora»: compra la lectura suelta desde la invitación o desde /creditos. Guarda la página en la que estaba la
+ * persona para que, al volver del pago, un botón la lleve otra vez a su lectura.
+ */
+export async function accionCompraSuelta(formData: FormData) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/entrar?volver=/creditos");
+  const h = await headers();
+  const ruta = rutaInterna(String(formData.get("ruta") ?? ""), "");
+  if (ruta) (await cookies()).set(COOKIE_RUTA_SUELTA, ruta, { path: "/", maxAge: 86_400, httpOnly: true, sameSite: "lax", secure: true });
+  const datos = new FormData();
+  datos.set("paquete", PAQUETE_SUELTA.id);
+  datos.set("via", String(formData.get("via") ?? "") === "pagina" ? "pagina" : "invitacion");
+  const codigo = formData.get("codigo");
+  if (codigo) datos.set("codigo", String(codigo));
+  const enDolares = String(formData.get("moneda") ?? "") === "usd" || (h.get("x-vercel-ip-country") ?? "CO") !== "CO";
+  if (enDolares && proveedorInternacional(user.email)) return accionComprarInternacional(datos);
   return accionComprar(datos);
 }
