@@ -948,6 +948,10 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      crecimiento_lectura: {
+        Args: Record<string, never>;
+        Returns: unknown;
+      };
       consumir_creditos: {
         Args: { p_cantidad: number; p_motivo: string; p_referencia?: string | null };
         Returns: boolean;
