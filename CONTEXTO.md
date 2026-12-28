@@ -285,3 +285,9 @@ Pendiente de seguridad que requiere decisión o cuenta externa:
   - Cálculo puro en `src/lib/embudo/calculo.ts`; consultas paginadas en `datos.ts`.
   - Sin la 0050, la página funciona sin visitas ni país y lo avisa.
   - La política de privacidad tiene la sección «Estadísticas propias».
+- **Cuidado primero** (28 dic 2026, rama `sibila/cuidado`, sin migración): cuando alguien habla de quitarse la vida o hacerse daño, de violencia en casa o de miedo a dañar a sus hijos, Sibila deja de leer, vender y mandar a la página en toda la conversación (14 días en redes), ningún tope la corta y sale un correo inmediato a `ADMIN_CORREOS`.
+  - `src/lib/sibila/cuidado.ts` (puro): palabras que lo reconocen en ocho idiomas (`senalDePeligro`), marca «CUIDADO» para lo que Sibila nota sola (solo en redes), instrucciones de cuidado, líneas de ayuda verificadas y respuesta fija por idioma si la IA falla.
+  - `src/lib/sibila/cuidado-aviso.ts`: el correo (dos intentos; en redes se reintenta con el mensaje siguiente si no llegó) y el texto que se manda, revisado antes de salir.
+  - Cubre Instagram, Facebook y YouTube (`atenderCuidado`), Telegram, la burbuja de la página, el chat de la cuenta y la consulta escrita. **No cubre** la llamada de voz ni el directo.
+  - En `interacciones_redes.detalle`: «cuidado: señal» y «cuidado: sigue»; `humano` = el aviso llegó.
+  - De paso: «PASAR_A_PERSONA» se reconoce aunque Sibila la escriba sin comillas (antes se publicaba y nadie recibía el aviso).
