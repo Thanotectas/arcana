@@ -291,3 +291,8 @@ Pendiente de seguridad que requiere decisión o cuenta externa:
   - Cubre Instagram, Facebook y YouTube (`atenderCuidado`), Telegram, la burbuja de la página, el chat de la cuenta y la consulta escrita. **No cubre** la llamada de voz ni el directo.
   - En `interacciones_redes.detalle`: «cuidado: señal» y «cuidado: sigue»; `humano` = el aviso llegó.
   - De paso: «PASAR_A_PERSONA» se reconoce aunque Sibila la escriba sin comillas (antes se publicaba y nadie recibía el aviso).
+- **Venta en el chat** (28 dic 2026, rama `sibila/venta-chat`, **apagada**, sin migración): en los mensajes directos de Instagram y Facebook, Sibila hace la mini lectura y después manda, en un mensaje aparte, la oferta de la completa con precio y enlace. Se enciende en `/admin/venta-chat` y solo funciona si también está encendida la lectura suelta (`ajustes.oferta_suelta`).
+  - `src/lib/redes/venta-chat.ts` (puro): textos por mercado (árabe, español, turco; los demás idiomas siguen igual), temas, cuándo nunca se vende, y la regla para decidir. El modelo solo escribe «OFERTA: tema»; el precio y el enlace los pone el código.
+  - En árabe, «اسمي فاطمة» recibe la lectura del nombre calculada con la tabla, sin IA; «اسمي» solo pide el nombre.
+  - Enlace medido `miarcana.com/<idioma>/chat/<ig|fb>/<tema>`: clic en `clics_redes` (origen `chat-…`, sin contar robots) y origen «chat · idioma-tema» en la cuenta. La oferta enviada queda en `interacciones_redes.detalle` («oferta:ar:nombre»).
+  - De paso, con la prueba apagada también: las respuestas por mensaje ya no llegan cortadas a media frase (`completa` en `src/lib/ia.ts`); en diciembre le pasaba a 1 de cada 4 mini lecturas de texto.
