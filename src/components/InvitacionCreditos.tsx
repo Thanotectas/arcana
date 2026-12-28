@@ -66,7 +66,7 @@ export function InvitacionCreditos() {
       <p className="text-sm">{app ? t.app : suelta ? (estrella ?? s).texto : t.texto}</p>
       {suelta && (
         <form action={accionCompraSuelta} className="space-y-1.5">
-          <input type="hidden" name="ruta" value={estrella?.ruta ?? location.pathname} />
+          <input type="hidden" name="ruta" value={estrella && location.pathname.endsWith("/inicio") ? estrella.ruta : location.pathname + location.search} />
           <button type="submit" className="boton boton-primario w-full sm:w-auto">{conPrecio(s.boton, suelta)}</button>
           <p className="text-xs text-texto-suave">{s.nota}</p>
           {oferta?.paypal && <p className="text-xs text-texto-suave">{dic.persuasion.pagoSeguroUSD}</p>}

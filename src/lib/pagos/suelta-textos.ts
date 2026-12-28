@@ -33,7 +33,7 @@ export const TEXTOS_SUELTA: Record<Idioma, TextosSuelta> = {
  */
 export const ESTRELLA_SUELTA: Partial<Record<Idioma, { pagina: string; ruta: string; titulo: string; nombre: string; texto: string }>> = {
   ar: { pagina: "/abjad", ruta: "/abjad#completa", titulo: "القراءة الكاملة لاسمك مقابل {precio}", nombre: "القراءة الكاملة لاسمك", texto: "حروف اسمك وعدده وعناصره، وما تقوله عن الحب والعمل. دفعة واحدة، دون باقة، وتصلح أيضًا لأي قراءة أخرى حتى 5 نقاط." },
-  es: { pagina: "/carta-astral", ruta: "/carta-astral", titulo: "Tu carta astral completa, por {precio}", nombre: "Tu carta astral completa", texto: "Tu Sol, tu Luna, tu ascendente y lo que dicen de ti, leídos por Sibila. Un solo pago, sin paquete, y también te sirve para cualquier otra lectura de hasta 5 créditos." },
+  es: { pagina: "/carta-astral", ruta: "/carta-astral", titulo: "Tu carta astral completa, por {precio}", nombre: "Tu carta astral completa", texto: "Tu Sol, tu Luna y tus planetas, y lo que dicen de ti, leídos por Sibila. Un solo pago, sin paquete, y también te sirve para cualquier otra lectura de hasta 5 créditos." },
 };
 
 /** ¿En esta página se ofrece la lectura estrella del mercado o la que la persona estaba haciendo? */
