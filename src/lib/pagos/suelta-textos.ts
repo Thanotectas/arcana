@@ -26,5 +26,22 @@ export const TEXTOS_SUELTA: Record<Idioma, TextosSuelta> = {
   hi: { titulo: "आपकी रीडिंग, {precio} में", texto: "पैक की ज़रूरत नहीं। एक ही भुगतान 5 क्रेडिट तक की किसी भी रीडिंग के लिए काफ़ी है, और सिबिला उसे अभी पूरा पढ़कर सुनाती है।", boton: "अभी पढ़ें · {precio}", nota: "सिर्फ़ आपकी पहली ख़रीद पर। एक भुगतान, कोई सब्सक्रिप्शन नहीं।", paquete: "या {precio} में 7 क्रेडिट", nombre: "एक पूरी रीडिंग", comprar: "मेरी रीडिंग ख़रीदें", volver: "मेरी रीडिंग पर वापस" },
 };
 
+/**
+ * La lectura estrella de cada mercado: la que se ofrece por su nombre en /inicio, en /creditos y en su propia página. En las
+ * demás páginas se ofrece la lectura que la persona estaba haciendo. En árabe es el nombre (17 de las 36 personas que se
+ * quedaron cortas estaban ahí); en español no hay una favorita clara y va la carta astral, que vale los 5 créditos.
+ */
+export const ESTRELLA_SUELTA: Partial<Record<Idioma, { pagina: string; ruta: string; titulo: string; nombre: string; texto: string }>> = {
+  ar: { pagina: "/abjad", ruta: "/abjad#completa", titulo: "القراءة الكاملة لاسمك مقابل {precio}", nombre: "القراءة الكاملة لاسمك", texto: "حروف اسمك وعدده وعناصره، وما تقوله عن الحب والعمل. دفعة واحدة، دون باقة، وتصلح أيضًا لأي قراءة أخرى حتى 5 نقاط." },
+  es: { pagina: "/carta-astral", ruta: "/carta-astral", titulo: "Tu carta astral completa, por {precio}", nombre: "Tu carta astral completa", texto: "Tu Sol, tu Luna, tu ascendente y lo que dicen de ti, leídos por Sibila. Un solo pago, sin paquete, y también te sirve para cualquier otra lectura de hasta 5 créditos." },
+};
+
+/** ¿En esta página se ofrece la lectura estrella del mercado o la que la persona estaba haciendo? */
+export function estrellaEn(idioma: Idioma, ruta: string) {
+  const e = ESTRELLA_SUELTA[idioma];
+  const limpia = ruta.replace(/^\/(?:es|en|pt|fr|tr|ar|id|hi)(?=\/|$)/, "") || "/";
+  return e && ["/inicio", "/creditos", e.pagina].includes(limpia) ? e : null;
+}
+
 /** Pone el precio en el texto, aislado para que «$0.99 USD» no se desordene dentro del árabe. */
 export const conPrecio = (texto: string, precio: string) => texto.replace("{precio}", `\u2068${precio}\u2069`);

@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/cliente";
 import { accionCompraRapida, accionCompraSuelta } from "@/lib/pagos/acciones";
-import { conPrecio, TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
+import { conPrecio, estrellaEn, TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
 import { EnlacePlay } from "./EnlacePlay";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
@@ -49,6 +49,7 @@ export function InvitacionCreditos() {
   const app = m === "app";
   const suelta = m === "web" ? (oferta?.suelta ?? null) : null;
   const s = TEXTOS_SUELTA[idioma] ?? TEXTOS_SUELTA.es;
+  const estrella = suelta ? estrellaEn(idioma, location.pathname) : null;
   // Embudo de compra: cuántas personas ven esta invitación (una vez por montaje). La respuesta trae el precio que se va
   // a cobrar y si Google Play sirve en su país: antes el botón salía directo a PayPal sin decir precio ni otra opción.
   useEffect(() => {
@@ -60,12 +61,12 @@ export function InvitacionCreditos() {
   return (
     <div role="status" className="tarjeta space-y-3 border-oro/50 bg-oro/5 p-5">
       <p className="flex items-center gap-2 font-display text-2xl text-oro-suave [font-variant-numeric:lining-nums]">
-        <Sparkles className="h-5 w-5 shrink-0" aria-hidden /> {suelta ? conPrecio(s.titulo, suelta) : t.titulo}
+        <Sparkles className="h-5 w-5 shrink-0" aria-hidden /> {suelta ? conPrecio((estrella ?? s).titulo, suelta) : t.titulo}
       </p>
-      <p className="text-sm">{app ? t.app : suelta ? s.texto : t.texto}</p>
+      <p className="text-sm">{app ? t.app : suelta ? (estrella ?? s).texto : t.texto}</p>
       {suelta && (
         <form action={accionCompraSuelta} className="space-y-1.5">
-          <input type="hidden" name="ruta" value={location.pathname} />
+          <input type="hidden" name="ruta" value={estrella?.ruta ?? location.pathname} />
           <button type="submit" className="boton boton-primario w-full sm:w-auto">{conPrecio(s.boton, suelta)}</button>
           <p className="text-xs text-texto-suave">{s.nota}</p>
           {oferta?.paypal && <p className="text-xs text-texto-suave">{dic.persuasion.pagoSeguroUSD}</p>}
