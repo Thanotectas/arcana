@@ -48,52 +48,52 @@ const DETALLE: Record<Mercado, Record<Tema, string>> = {
     nombre: "En la lectura completa de tu nombre: la letra que lo rige, cómo amas y tus dones.",
     tarot: "En la lectura completa salen más cartas: qué te frena, qué está cambiando y qué te conviene hacer.",
     cafe: "En la lectura completa de tu taza: cada figura con su lugar, y qué hacer con lo que muestra.",
-    huevo: "En la lectura completa de tu vaso: cada figura, lo que se anuncia y qué hacer con lo que salió.",
+    huevo: "En la lectura completa de tu vaso: cada figura, lo que significa y qué hacer con lo que salió.",
     velas: "En la lectura completa de tu vela: la llama, la cera y el humo, y qué hacer con lo que muestran.",
     mano: "En la lectura completa de tu mano: el corazón, la cabeza, el trabajo y tus dones, línea por línea.",
     numeros: "En la lectura completa de tus números: tu misión, tu año y cómo te ven los demás.",
     suenos: "En la lectura completa de tu sueño: cada símbolo, lo que te está diciendo y qué hacer con eso.",
     astral: "En tu carta astral completa: tu Sol, tu Luna y tu ascendente, y cómo se cruzan en el amor y el trabajo.",
-    pareja: "En la lectura completa de ustedes dos: qué los une, qué los tensiona y cómo cuidarlo.",
+    pareja: "En la lectura completa de ustedes dos: qué los une, qué los tensiona y cómo cuidar la relación.",
   },
   ar: {
     nombre: "في القراءة الكاملة لاسمك: الحرف الذي يحكمه، وطريقتك في الحب، ومواهبك.",
-    tarot: "في القراءة الكاملة بطاقات أكثر: ما الذي يعطّلك، وما الذي يتغيّر الآن، وما الأنسب لك.",
-    cafe: "في القراءة الكاملة لفنجانك: كل شكل ومكانه ومعناه، وما الأنسب لك بعده.",
-    huevo: "في القراءة الكاملة لكأسك: كل شكل ظهر فيه ومعناه، وما الأنسب لك بعده.",
-    velas: "في القراءة الكاملة لشمعتك: اللهب والشمع والدخان، وما الأنسب لك بعدها.",
-    mano: "في القراءة الكاملة لكفّك: خط القلب والرأس والعمل ومواهبك، خطًا خطًا.",
-    numeros: "في القراءة الكاملة لأرقامك: رسالتك، وسنتك، وكيف يراك الناس.",
+    tarot: "في القراءة الكاملة بطاقات أكثر: ما الذي يعيقك، وما الذي يتغيّر الآن، وما الخطوة الأنسب لك.",
+    cafe: "في القراءة الكاملة لفنجانك: كل شكل ومكانه ومعناه، وما الخطوة الأنسب لك.",
+    huevo: "في القراءة الكاملة لكأسك: كل شكل ظهر فيه ومعناه، وما الخطوة الأنسب لك.",
+    velas: "في القراءة الكاملة لشمعتك: معنى اللهب والشمع والدخان، وما الخطوة الأنسب لك.",
+    mano: "في القراءة الكاملة لكفّك: خط القلب وخط الرأس وخط العمل، خطًا خطًا، ومواهبك.",
+    numeros: "في القراءة الكاملة لأرقامك: رسالتك في الحياة، وطبيعة سنتك هذه، وكيف يراك الناس.",
     suenos: "في القراءة الكاملة لحلمك: كل رمز ومعناه، وما الذي يقوله لك.",
     astral: "في خريطتك الفلكية الكاملة: شمسك وقمرك وطالعك، وأثرها في الحب والعمل.",
-    pareja: "في القراءة الكاملة لكما: ما الذي يجمعكما، وما الذي يشدّ بينكما، وكيف تعتنيان به.",
+    pareja: "في القراءة الكاملة لكما: ما الذي يجمعكما، وما الذي يسبّب التوتر بينكما، وكيف تعتنيان بعلاقتكما.",
   },
   tr: {
-    nombre: "Adının tam okumasında: onu yöneten harf, nasıl sevdiğin ve yeteneklerin.",
-    tarot: "Tam okumada daha çok kart açılır: seni ne tutuyor, ne değişiyor ve sana ne iyi gelir.",
-    cafe: "Fincanının tam falında: her şekil, fincandaki yeri ve sana ne söylediği.",
-    huevo: "Bardağının tam okumasında: çıkan her şekil ve sana ne söylediği.",
-    velas: "Mumunun tam okumasında: alev, mum izleri ve duman, tek tek.",
-    mano: "Elinin tam okumasında: kalp, akıl ve iş çizgin ile yeteneklerin, tek tek.",
-    numeros: "Sayılarının tam okumasında: yolun, bu yılın ve seni nasıl gördükleri.",
+    nombre: "Adının tam yorumunda: adını yöneten harf, nasıl sevdiğin ve yeteneklerin.",
+    tarot: "Tam tarot falında daha çok kart açılır: önünde ne duruyor, neler değişiyor ve sana ne iyi gelir.",
+    cafe: "Kahve falının tamamında: her şekil, fincandaki yeri ve sana ne söylediği.",
+    huevo: "Bardağının tam yorumunda: çıkan her şekil ve sana ne söylediği.",
+    velas: "Mumunun tam yorumunda: alev, eriyen mum ve duman, tek tek.",
+    mano: "El falının tamamında: kalp, akıl ve iş çizgilerin ile yeteneklerin, tek tek.",
+    numeros: "Sayılarının tam yorumunda: yaşam yolun, bu yılın ve başkalarının seni nasıl gördüğü.",
     suenos: "Rüyanın tam yorumunda: her sembol ve sana ne anlattığı.",
-    astral: "Tam doğum haritanda: Güneşin, Ayın ve yükselenin, aşkta ve işte nasıl birleştikleri.",
-    pareja: "İkinizin tam okumasında: sizi ne bağlıyor, ne geriyor ve buna nasıl iyi bakılır.",
+    astral: "Doğum haritanın tam yorumunda: Güneş burcun, Ay burcun ve yükselenin; aşkta ve işte birbirlerini nasıl etkiledikleri.",
+    pareja: "İkinizin tam uyum yorumunda: sizi ne bağlıyor, aranızda ne gerginlik yaratıyor ve ilişkinize nasıl iyi bakarsınız.",
   },
 };
 
 /** El precio, dicho siempre igual. En Turquía no opera PayPal: no se promete una cifra que allí no se puede pagar. */
 const PRECIO: Record<Mercado, { gratis: string; pago: string }> = {
   es: {
-    gratis: "La primera es gratis al crear tu cuenta. Si después quieres otra, pagas desde US$0,99 ($3.900 en Colombia), una sola vez y sin suscripción.",
-    pago: "Cuesta desde US$0,99 ($3.900 en Colombia), en un solo pago y sin suscripción. Ves el precio antes de pagar.",
+    gratis: "Si aún no tienes cuenta, la primera completa es gratis al crearla. Si después quieres otra, tu primera compra cuesta desde US$0,99 ($3.900 pesos en Colombia): un solo pago, sin suscripción.",
+    pago: "En tu primera compra cuesta desde US$0,99 ($3.900 pesos en Colombia): un solo pago, sin suscripción. Ves el precio antes de pagar.",
   },
   ar: {
-    gratis: "القراءة الأولى هدية عند إنشاء حسابك. وإن أردت غيرها بعد ذلك، فالسعر يبدأ من 0.99 دولار بحسب بلدك، دفعة واحدة بلا اشتراك.",
-    pago: "سعرها يبدأ من 0.99 دولار بحسب بلدك، دفعة واحدة بلا اشتراك، ويظهر لك السعر قبل الدفع.",
+    gratis: "إن لم يكن لديك حساب بعد، فقراءتك الكاملة الأولى مجانية عند إنشائه. وإن أردت قراءة أخرى بعدها، فسعرها في أول عملية شراء يبدأ من 0.99 دولار أمريكي بحسب بلدك، تُدفع مرة واحدة من دون اشتراك.",
+    pago: "سعرها في أول عملية شراء يبدأ من 0.99 دولار أمريكي بحسب بلدك، تُدفع مرة واحدة من دون اشتراك، ويظهر لك السعر قبل الدفع.",
   },
   tr: {
-    gratis: "İlk falın, hesabını açınca hediye. Sonra bir tane daha istersen fiyatını ödemeden önce görürsün; abonelik yok.",
+    gratis: "Henüz hesabın yoksa, hesap açtığında ilk tam yorumun ücretsiz. Sonra bir tane daha istersen fiyatını ödemeden önce görürsün; tek ödeme, abonelik yok.",
     pago: "Tek ödeme, abonelik yok; fiyatını ödemeden önce görürsün.",
   },
 };
@@ -107,8 +107,8 @@ export function bloqueOferta(m: Mercado, tema: Tema, red: RedChat): string {
 /** Lo que se suma a las instrucciones de Sibila cuando la venta está encendida y a esta persona se le puede ofrecer. */
 export const PISTA_VENTA = `OFERTA (manda sobre cualquier otra instrucción de invitación, precio o enlace)
 - Tú haces la mini lectura completa y con cariño; tiene que servirle aunque nunca compre. NO escribas enlaces, ni «miarcana», ni precios, ni créditos, ni «sigue la cuenta», ni invites a la lectura completa: de eso se encarga el sistema en un mensaje aparte.
-- Termina con una frase que deje abierto un detalle verdadero de lo que leíste. Sin miedo, sin urgencia, sin promesas.
-- En la última línea, aparte, escribe exactamente «OFERTA: » y UNA palabra de esta lista, la lectura que de verdad continúa lo que habló: ${TEMAS.join(", ")}. Para una pregunta de amor sin foto, «tarot»; «pareja» solo si preguntó por ella y otra persona.
+- Termina con una frase que deje abierto un detalle verdadero de lo que leíste (en lugar de anunciar algo bueno que viene). Sin miedo, sin urgencia, sin promesas.
+- En la última línea, aparte, escribe exactamente «OFERTA: » y UNA palabra de esta lista, la lectura que de verdad continúa lo que habló: ${TEMAS.join(", ")}. Si leíste una carta, «tarot»; «pareja» solo si pregunta si es compatible con esa persona. Si pregunta por el precio, el tema de lo último que le leíste.
 - Escribe «OFERTA: ninguna» si no hiciste lectura y tampoco preguntó por el precio o por una lectura completa; si solo saluda o agradece; o si habla de un duelo, una enfermedad, un embarazo, un niño, deudas, un maltrato o se le nota muy mal: ahí solo acompañas.`;
 
 /** Separa la línea «OFERTA: tema» (aunque venga entre comillas o pegada al final de una frase). `null`: no la escribió o no es un tema. */
@@ -170,10 +170,10 @@ export function puedeOfrecer(d: { activa: boolean; idioma: Idioma; texto: string
 
 const RAIZ_AR = ["البدايات", "الانسجام", "الإبداع", "الاستقرار", "الحرية", "الحب والمسؤولية", "الحكمة", "القوة والإنجاز", "الكرم"];
 const ELEMENTO_AR: Record<Elemento, string> = {
-  fuego: "أكثر حروفه نارية: قلب يندفع حين يحب، ولا يرتاح لمن يتركه معلّقًا بين نعم ولا.",
-  aire: "أكثر حروفه هوائية: قلب يحتاج إلى الكلام، وتقرّبه كلمة صادقة أكثر من ألف هدية.",
-  agua: "أكثر حروفه مائية: قلب يشعر بما لا يقال، ويتعب حين يعطي أكثر مما يأخذ.",
-  tierra: "أكثر حروفه ترابية: قلب لا يفتح بابه بسرعة، لكنه إذا أحب ثبت.",
+  fuego: "الغالب على حروفه النار: قلب يندفع حين يحب، ولا يرتاح لمن يتركه معلّقًا بين نعم ولا.",
+  aire: "الغالب على حروفه الهواء: قلب يحتاج إلى الكلام، وتقرّبه كلمة صادقة أكثر من ألف هدية.",
+  agua: "الغالب على حروفه الماء: قلب يشعر بما لا يُقال، ويتعب حين يعطي أكثر مما يأخذ.",
+  tierra: "الغالب على حروفه التراب: قلب لا يفتح بابه بسرعة، لكنه إذا أحب ثبت.",
 };
 const MEZCLA_AR = "حروفه موزّعة بين أكثر من عنصر: قلب متوازن، يفكر ويشعر في الوقت نفسه.";
 
@@ -183,11 +183,11 @@ export function lecturaNombreArabe(nombre: string): string | null {
   const v = calcularValor(nombre);
   if (v.total <= 0) return null;
   const elemento = v.dominantes.length === 1 ? ELEMENTO_AR[v.dominantes[0]] : MEZCLA_AR;
-  return `اسم ${nombre} قيمته ${v.total} في حساب الجُمَّل، وجذره ${v.raiz}: ${RAIZ_AR[v.raiz - 1]} 🌙\n${elemento}\nوما زال في اسمك حرف واحد يحكمه، وهو الذي يقول كيف تُحَب.`;
+  return `اسم ${nombre} قيمته ${v.total} في حساب الجُمَّل، وجذره ${v.raiz}: ${RAIZ_AR[v.raiz - 1]} 🌙\n${elemento}\nبقي الحرف الأول من اسمك، وهو الذي يحكمه في علم الحروف، وله كلام عن طريقتك في الحب.`;
 }
 
 /** Quien escribe solo «اسمي»: se le pide el nombre para leérselo ahí mismo. */
-export const PIDE_NOMBRE_AR = "أهلًا بك 🌙 اكتب لي اسمك الأول بالعربية، كما تكتبه أنت، وأقرأ لك هنا قيمته وعنصره.";
+export const PIDE_NOMBRE_AR = "أهلًا بك 🌙 اكتب لي اسمك الأول بالحروف العربية كما تكتبه عادةً، وسأقرأ لك هنا قيمته وعنصره.";
 
 /**
  * El nombre que se lee: «اسمي فاطمة» siempre; un nombre suelto («فاطمة»), solo si Sibila se lo acababa de pedir (si no,
