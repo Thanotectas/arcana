@@ -1,0 +1,74 @@
+import "server-only";
+import { correosAdmin } from "@/lib/admin";
+import { enviarCorreo, escaparHtml, sitio } from "@/lib/correo";
+import { generarTexto } from "@/lib/ia";
+import type { Idioma } from "@/lib/i18n/idiomas";
+import { instruccionCuidado, leerMarcaCuidado, RESPUESTA_CUIDADO, senalDePeligro, vendeAlgo, type Peligro } from "./cuidado";
+
+const QUE_PASA: Record<Peligro, string> = {
+  vida: "habló de quitarse la vida o de hacerse daño",
+  violencia: "contó que vive violencia",
+  menores: "teme hacerles daño a sus hijos",
+};
+
+/**
+ * Aviso inmediato al equipo (todas las cuentas de ADMIN_CORREOS): alguien puede estar en peligro. Se intenta dos veces.
+ * Devuelve true si le llegó al menos a una persona; quien llama lo deja anotado y, si no llegó, vuelve a intentarlo con
+ * el siguiente mensaje.
+ */
+export async function avisarPeligro(d: { canal: string; quien: string; peligro: Peligro | "nota"; hilo: { rol: string; contenido: string }[]; donde: string; url?: string }): Promise<boolean> {
+  const hora = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(new Date());
+  const que = d.peligro === "nota" ? "puede estar en peligro (lo notó Sibila)" : QUE_PASA[d.peligro];
+  const conversacion = d.hilo.slice(-12).map((m) => `${m.rol === "persona" ? "Persona" : "Sibila"}: ${m.contenido.slice(0, 600)}`).join("\n");
+  const url = d.url ?? `${sitio()}/admin/redes`;
+  const cuerpo = `Una persona ${que}. Fue por ${d.canal}, el ${hora} (hora de Bogotá).\n\nQuién: ${d.quien}\nDónde responder: ${d.donde}\n\nSibila dejó de leer y de vender en esa conversación, y le preguntó si está a salvo. Escríbele tú en cuanto puedas: dile que eres una persona del equipo, pregúntale cómo está ahora y si hay alguien con ella. En violencia, escribe solo si es seguro: otra persona puede ver el chat.`;
+  const html = `<div style="font-family:Georgia,serif;color:#ece6f7;background:#0b0716;padding:28px;border-radius:16px">
+<p style="font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#ff9b9b;margin:0 0 8px">Urgente · ${escaparHtml(d.canal)}</p>
+<h1 style="font-size:22px;color:#f1d99a;margin:0 0 12px">Una persona ${escaparHtml(que)}</h1>
+<p style="white-space:pre-wrap;color:#ece6f7;line-height:1.5">${escaparHtml(cuerpo)}</p>
+<pre style="white-space:pre-wrap;font-family:inherit;color:#d9d2ea;line-height:1.5;border-top:1px solid #3a2f55;padding-top:12px">${escaparHtml(conversacion)}</pre>
+<p style="margin:20px 0 0"><a href="${url}" style="color:#f1d99a">Ver la conversación en el panel</a></p>
+</div>`;
+  let llego = false;
+  for (const para of correosAdmin()) {
+    for (let intento = 0; intento < 2; intento++) {
+      const r = await enviarCorreo({ para, asunto: `URGENTE · ${d.canal}: una persona puede estar en peligro`, html, texto: `${cuerpo}\n\n${conversacion}\n\n${url}`, etiqueta: "cuidado" });
+      if (r.ok) {
+        llego = true;
+        break;
+      }
+      console.error("[cuidado] aviso no enviado:", r.error);
+    }
+  }
+  return llego;
+}
+
+/**
+ * Para los chats que no son de redes (Telegram, la burbuja de la página, el chat de la cuenta y la consulta escrita):
+ * ¿este mensaje o los anteriores de la persona traen una señal? Si la trae este, sale el aviso. `anteriores`: solo lo que
+ * escribió la persona. Nunca lanza un error: la respuesta a la persona va primero.
+ */
+export async function revisarCuidado(d: { texto: string; anteriores: string[]; canal: string; quien: string; donde: string; url: string }): Promise<boolean> {
+  const peligro = senalDePeligro(d.texto);
+  if (peligro) {
+    const hilo = [...d.anteriores, d.texto].map((contenido) => ({ rol: "persona", contenido }));
+    await avisarPeligro({ ...d, peligro, hilo }).catch((e) => console.error("[cuidado] aviso:", e instanceof Error ? e.message : e));
+  }
+  return peligro !== null || d.anteriores.some((t) => senalDePeligro(t) !== null);
+}
+
+/**
+ * Lo que Sibila le responde a quien puede estar en peligro. Se revisa entero antes de mandarlo (por eso no se transmite
+ * letra a letra): si la IA falla, o si trae la página, precios o alguna marca, va la respuesta fija en su idioma.
+ */
+export async function textoCuidado(d: { entrada: string; idioma: Idioma; funcion: string; tipo?: "mensaje" | "comentario" | "chat" }): Promise<string> {
+  const tipo = d.tipo ?? "chat";
+  const escrita = await generarTexto(d.entrada, instruccionCuidado(tipo), { effort: "low", maxTokens: 2500, nivel: "estandar", idioma: d.idioma === "es" ? "auto" : d.idioma, funcion: d.funcion }).catch((e) => {
+    console.error("[cuidado] respuesta:", e instanceof Error ? e.message : e);
+    return "";
+  });
+  const texto = leerMarcaCuidado(escrita).texto.replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+  if (!texto || vendeAlgo(texto) || /OMITIR|PASAR_A_PERSONA|LECTURA_BASICA/.test(texto)) return RESPUESTA_CUIDADO[d.idioma];
+  if (tipo === "comentario" && texto.length > 400) return RESPUESTA_CUIDADO[d.idioma];
+  return texto;
+}

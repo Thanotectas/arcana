@@ -45,7 +45,7 @@ export type ResultadoEnvio = { ok: true; id: string } | { ok: false; error: stri
 // internos). El enlace lleva al hub de redes con el origen «correo-pie»: en /admin/hub se
 // ve cuántas entran desde los correos.
 export const ENLACE_REDES_CORREO = "https://miarcana.com/redes?ref=correo-pie";
-const ETIQUETAS_INTERNAS = new Set(["resumen_semanal", "redes_humano", "telegram_humano", "whatsapp_humano", "kit_canal", "kit_comentarios", "kit_tiktok", "agente_redes"]);
+const ETIQUETAS_INTERNAS = new Set(["resumen_semanal", "cuidado", "redes_humano", "telegram_humano", "whatsapp_humano", "kit_canal", "kit_comentarios", "kit_tiktok", "agente_redes"]);
 export const PIE_REDES_TEXTO = `Sigue a Arcana en redes (Telegram, canal de WhatsApp, Instagram, TikTok, YouTube y Facebook): ${ENLACE_REDES_CORREO}`;
 export const PIE_REDES_HTML = `<p style="font-family:Arial,sans-serif;font-size:12px;color:#9a90b8;max-width:560px;margin:16px auto 0;padding-top:10px;border-top:1px solid #2a2140;text-align:center;">Sigue a Arcana en redes: <a href="${ENLACE_REDES_CORREO}" style="color:#d9b45a;">Telegram, canal de WhatsApp, Instagram, TikTok, YouTube y Facebook</a></p>`;
 
