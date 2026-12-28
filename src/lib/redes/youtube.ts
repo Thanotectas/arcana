@@ -259,6 +259,20 @@ export async function textoDeVideo(admin: Admin, videoId: string): Promise<strin
   return texto;
 }
 
+/** Vistas, me gusta y comentarios de los videos del canal, de 50 en 50 (cada consulta: 1 unidad del cupo). */
+export async function estadisticasYoutube(admin: Admin, ids: string[]) {
+  const token = await tokenVigente(admin);
+  type Videos = { items?: { id: string; statistics?: { viewCount?: string; likeCount?: string; commentCount?: string } }[] };
+  const numero = (v?: string) => (v == null ? null : Number(v));
+  const mapa = new Map<string, { vistas: number | null; me_gusta: number | null; comentarios: number | null }>();
+  for (let i = 0; i < ids.length; i += 50) {
+    const lote = ids.slice(i, i + 50).map(encodeURIComponent).join(",");
+    const r = await api<Videos>(`videos?part=statistics&id=${lote}`, token);
+    for (const v of r.items ?? []) mapa.set(v.id, { vistas: numero(v.statistics?.viewCount), me_gusta: numero(v.statistics?.likeCount), comentarios: numero(v.statistics?.commentCount) });
+  }
+  return mapa;
+}
+
 export interface ComentarioYoutube {
   id: string;
   videoId: string;

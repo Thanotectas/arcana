@@ -226,6 +226,9 @@ type PublicacionProgramadaRow = {
   creado_en: string;
   actualizado_en: string;
   publicado_en: string | null;
+  /** Nota del filtro de calidad (1 a 5) y su motivo; columnas de la migración 0117. */
+  calidad: number | null;
+  calidad_motivo: string | null;
 };
 
 type TiktokCuentaRow = {
@@ -421,9 +424,9 @@ type SeguidorRedesRow = {
 
 type MetricaRedesRow = {
   id: number;
-  red: "instagram" | "facebook";
+  red: "instagram" | "facebook" | "youtube";
   media_id: string;
-  origen: "carta_dia" | "programada" | "carrusel" | "video";
+  origen: "carta_dia" | "programada" | "carrusel" | "video" | "juego";
   referencia: string;
   fecha: string;
   tipo: string;
@@ -932,7 +935,7 @@ export type Database = {
       };
       publicaciones_programadas: {
         Row: PublicacionProgramadaRow;
-        Insert: Insertable<PublicacionProgramadaRow, "id" | "redes" | "simbolos" | "carta" | "enlace" | "pie" | "estado" | "resultados" | "detalle" | "creado_en" | "actualizado_en" | "publicado_en">;
+        Insert: Insertable<PublicacionProgramadaRow, "id" | "redes" | "simbolos" | "carta" | "enlace" | "pie" | "estado" | "resultados" | "detalle" | "creado_en" | "actualizado_en" | "publicado_en" | "calidad" | "calidad_motivo">;
         Update: Partial<PublicacionProgramadaRow>;
         Relationships: [];
       };
