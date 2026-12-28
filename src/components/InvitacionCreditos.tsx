@@ -59,7 +59,7 @@ export function InvitacionCreditos() {
   }, []);
   return (
     <div role="status" className="tarjeta space-y-3 border-oro/50 bg-oro/5 p-5">
-      <p className="flex items-center gap-2 font-display text-2xl text-oro-suave">
+      <p className="flex items-center gap-2 font-display text-2xl text-oro-suave [font-variant-numeric:lining-nums]">
         <Sparkles className="h-5 w-5 shrink-0" aria-hidden /> {suelta ? conPrecio(s.titulo, suelta) : t.titulo}
       </p>
       <p className="text-sm">{app ? t.app : suelta ? s.texto : t.texto}</p>
