@@ -431,7 +431,7 @@ async function atenderCuidado(admin: SupabaseClient<Database>, i: Interaccion, p
 
   const idioma = idiomaConversacion(i.texto, previos.map((m) => m.texto));
   const conversacion = hilo.map((m) => `${m.rol === "persona" ? "Persona" : "Sibila"}: «${m.contenido.replace(/»/g, "”")}»`).join("\n");
-  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo ${i.tipo === "comentario" ? "comentario público" : "mensaje directo"}: «${i.texto.replace(/»/g, "”")}»${i.imagen ? "\n(Mandó una foto: no la leas.)" : ""}${avisado && i.tipo === "mensaje" ? "\n(Ya se le avisó al equipo de Arcana: díselo en media frase, sin prometer que alguien lo leyó ni cuándo le escribirá.)" : ""}`;
+  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo ${i.tipo === "comentario" ? "comentario público" : "mensaje directo"}: «${i.texto.replace(/»/g, "”")}»${i.imagen ? "\n(Mandó una foto: no la leas.)" : ""}${avisado && i.tipo === "mensaje" && peligro !== "violencia" ? "\n(Ya se le avisó al equipo de Arcana: díselo en media frase, sin prometer que alguien lo leyó ni cuándo le escribirá.)" : ""}`;
   let respuesta = await textoCuidado({ entrada, idioma, funcion: "redes · cuidado", tipo: i.tipo });
   if (respuestaDefectuosa(respuesta, idioma)) respuesta = RESPUESTA_CUIDADO[idioma];
 
