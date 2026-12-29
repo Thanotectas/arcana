@@ -19,6 +19,8 @@ export interface Serie {
   previo: number | null;
   /** Último registro guardado (ISO), o null si no hay ninguno. */
   ultimo: string | null;
+  /** Si el dato se empezó a contar dentro del periodo: desde cuándo (ISO). Antes de eso no es cero, es «sin datos». */
+  desde?: string | null;
 }
 
 export interface Fila { clave: string; n: number }
@@ -50,9 +52,10 @@ export interface LecturaMarca {
   ventas: (Serie & { montos: Monto[]; pendientes: number; montosPendientes: Monto[]; regalos: number | null }) | null;
   /** Páginas abiertas (todas, no solo la de entrada); null mientras no exista el contador. */
   vistas: Serie | null;
-  /** "vistas": todas las páginas abiertas. "entrada": la página por la que entró cada visitante nuevo. */
-  paginasDe: "vistas" | "entrada" | null;
+  /** Todas las páginas abiertas; vacía mientras no exista el contador. */
   paginas: Fila[];
+  /** La página por la que entró cada visitante nuevo; null si el sitio no cuenta visitas. */
+  entradas: Fila[] | null;
   origenes: Fila[];
   paises: Fila[];
   /** Visitas desde países donde las redes tienen sus servidores y casi nadie crea cuenta. */

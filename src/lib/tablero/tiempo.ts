@@ -40,7 +40,7 @@ export function serieDe(registros: { t: number; n?: number }[], r: Rango, primer
     }
   }
   const comparable = primero !== null && primero <= r.desdePrevio + DIA;
-  return { valores, previos: comparable ? previos : null, total, previo: comparable ? previo : null, ultimo: ultimo ? new Date(ultimo).toISOString() : null };
+  return { valores, previos: comparable ? previos : null, total, previo: comparable ? previo : null, ultimo: ultimo ? new Date(ultimo).toISOString() : null, desde: primero !== null && primero > r.desde ? new Date(primero).toISOString() : null };
 }
 
 export function enRango(t: number, r: Rango) {

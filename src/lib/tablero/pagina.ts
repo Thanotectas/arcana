@@ -116,12 +116,15 @@ const dinero = (m) => m.map((x) => x.moneda + ' ' + new Intl.NumberFormat('es-CO
 const guarda = (k, v) => { try { localStorage.setItem('tablero_' + k, v); } catch {} };
 const lee = (k) => { try { return localStorage.getItem('tablero_' + k); } catch { return null; } };
 
-const est = { marca: MARCAS.some((m) => m.id === lee('marca')) ? lee('marca') : MARCAS[0].id, per: PER[lee('per')] ? lee('per') : 'hoy', kpi: 'visitas', lista: 'paginas', todo: false, sel: null, tabla: false };
+const est = { marca: MARCAS.some((m) => m.id === lee('marca')) ? lee('marca') : MARCAS[0].id, per: PER[lee('per')] ? lee('per') : 'hoy', kpi: 'visitas', lista: null, todo: false, sel: null, tabla: false };
 const datos = {};
 let pedido = 0, ultimaVez = 0, fallo = false, antes = {};
 const llave = () => est.marca + ':' + est.per;
 
+const cuandoHoy = (iso) => (fClave.format(new Date(iso)) === fClave.format(new Date()) ? 'hoy, ' : '') + cuando(iso);
+const sinContar = (l, s, j) => !!s.desde && j + 1 < l.tramos.length && l.tramos[j + 1] <= s.desde;
 function delta(s) {
+  if (s.desde) return 'Se cuenta desde ' + cuandoHoy(s.desde);
   if (s.previo === null) return 'Sin periodo anterior completo';
   const d = s.total - s.previo;
   if (!d) return 'Igual que ' + COMP[est.per];
@@ -129,7 +132,7 @@ function delta(s) {
 }
 function frase(l) {
   const partes = [];
-  for (const k of [KPI[0], KPI[1]]) { const s = l[k[0]]; if (s) partes.push(n(s.total) + ' ' + k[2][s.total === 1 ? 0 : 1]); }
+  for (const k of [KPI[0], KPI[1]]) { const s = l[k[0]]; if (s && !(s.desde && est.per !== 'hoy')) partes.push(n(s.total) + ' ' + k[2][s.total === 1 ? 0 : 1]); }
   const v = l.ventas ? (l.ventas.total ? n(l.ventas.total) + ' ' + KPI[3][2][l.ventas.total === 1 ? 0 : 1] : 'ninguna venta') : '';
   if (v) partes.push(v);
   if (!partes.length) return 'Sin datos todavía';
@@ -147,7 +150,7 @@ function grafica(l) {
   const i = est.sel;
   const antesTxt = est.per === 'hoy' ? 'ayer' : 'periodo anterior';
   const lectura = i === null ? '<strong>' + esc(k[1]) + (l.tramo === 'hora' ? ' por hora' : ' por día') + '</strong>'
-    : '<strong>' + esc(etiqueta(l, i)) + ': ' + (i > ahora ? 'aún no llega' : n(s.valores[i])) + (s.previos ? ' (' + antesTxt + ': ' + n(s.previos[i]) + ')' : '') + '</strong>';
+    : '<strong>' + esc(etiqueta(l, i)) + ': ' + (i > ahora ? 'aún no llega' : sinContar(l, s, i) ? 'sin datos' : n(s.valores[i])) + (s.previos ? ' (' + antesTxt + ': ' + n(s.previos[i]) + ')' : '') + '</strong>';
   const cols = s.valores.map((v, j) => '<div' + (j === i ? ' class="sel"' : '') + '>' + (v ? '<b style="height:' + (100 * v / max) + '%"></b>' : '') + (s.previos && s.previos[j] ? '<u style="bottom:' + (100 * s.previos[j] / max) + '%"></u>' : '') + '</div>').join('');
   const m = l.tramos.length;
   const eje = l.tramo === 'hora' ? ['12 a. m.', '6 a. m.', '12 m.', '6 p. m.', '11 p. m.'] : [0, Math.floor(m / 2), m - 1].map((j) => fDia.format(new Date(l.tramos[j])));
@@ -155,7 +158,7 @@ function grafica(l) {
     + '<div class="graf" id="graf" tabindex="0" role="img" aria-label="' + esc(k[1] + ': ' + n(s.total) + '. Máximo ' + n(max) + '. Usa las flechas para leer cada barra.') + '"><div class="tope">' + n(max) + '</div><div class="cols">' + cols + '</div></div>'
     + '<div class="eje">' + eje.map((e) => '<span>' + esc(e) + '</span>').join('') + '</div>'
     + '<details id="det"' + (est.tabla ? ' open' : '') + '><summary>Ver en tabla</summary><div class="tabla"><table><tr><th>' + (l.tramo === 'hora' ? 'Hora' : 'Día') + '</th><th>' + (est.per === 'hoy' ? 'Hoy' : 'Ahora') + '</th>' + (s.previos ? '<th>' + (est.per === 'hoy' ? 'Ayer' : 'Antes') + '</th>' : '') + '</tr>'
-    + s.valores.map((v, j) => j > ahora ? '' : '<tr><td>' + esc(etiqueta(l, j)) + '</td><td>' + n(v) + '</td>' + (s.previos ? '<td>' + n(s.previos[j]) + '</td>' : '') + '</tr>').join('') + '</table></div></details>';
+    + s.valores.map((v, j) => j > ahora ? '' : '<tr><td>' + esc(etiqueta(l, j)) + '</td><td>' + (sinContar(l, s, j) ? 'sin datos' : n(v)) + '</td>' + (s.previos ? '<td>' + n(s.previos[j]) + '</td>' : '') + '</tr>').join('') + '</table></div></details>';
 }
 function kpis(l) {
   return '<div class="kpis">' + KPI.map(([k, t]) => {
@@ -168,12 +171,16 @@ function kpis(l) {
 const fila = (t, v, partes, max) => '<div class="fila"><p><span>' + esc(t) + '</span><span class="v">' + v + '</span></p><div class="barra">' + partes.map(([x, c]) => x ? '<i class="' + c + '" style="width:max(3px,' + (100 * x / max) + '%)"></i>' : '').join('') + '</div></div>';
 
 function secPaginas(l) {
-  const ops = [['paginas', 'Páginas'], ['origenes', 'Origen'], ['paises', 'Países']];
-  const f = l[est.lista], nom = est.lista === 'paises' ? pais : est.lista === 'origenes' ? (c) => RED[c] || c : (c) => c === '/' ? '/ (portada)' : c;
+  if (!l.vistas && !l.entradas) return '<section><h2>Visitas por página</h2><p class="vacio">Sin datos: el sitio todavía no cuenta sus visitas.</p></section>';
+  const ops = [...(l.vistas ? [['paginas', 'Abiertas']] : []), ...(l.entradas ? [['entradas', 'Entrada']] : []), ['origenes', 'Origen'], ['paises', 'Países']];
+  // Se abre en las páginas abiertas; si el contador es más nuevo que el periodo y las entradas sí lo cubren, en las entradas.
+  const auto = !l.vistas || (l.vistas.desde && l.entradas && l.visitas && !l.visitas.desde) ? 'entradas' : 'paginas';
+  const lista = ops.some(([k]) => k === est.lista) ? est.lista : auto;
+  const f = l[lista], nom = lista === 'paises' ? pais : lista === 'origenes' ? (c) => RED[c] || c : (c) => c === '/' ? '/ (portada)' : c;
   const max = Math.max(1, ...f.map((x) => x.n)), ver = est.todo ? f : f.slice(0, 7);
-  if (!l.paginasDe) return '<section><h2>Visitas por página</h2><p class="vacio">Sin datos: el sitio todavía no cuenta sus visitas.</p></section>';
-  const nota = est.lista === 'paginas' ? (l.paginasDe === 'vistas' ? 'Todas las páginas que se abrieron.' : 'La página por la que entró cada visitante nuevo. El total de páginas abiertas está sin datos.') : 'De cada visitante nuevo.';
-  return '<section><h2>Visitas por página</h2><p class="nota">' + nota + '</p>' + segm('lista', ops, est.lista) + (ver.length ? ver.map((x) => fila(nom(x.clave), n(x.n), [[x.n, '']], max)).join('') : '<p class="vacio">Todavía no hay visitas en este periodo.</p>')
+  const nota = lista === 'paginas' ? punto('Todas las páginas que se abrieron' + (l.vistas.desde ? ', contadas desde ' + cuandoHoy(l.vistas.desde) : ''))
+    : lista === 'entradas' ? 'La página por la que entró cada visitante nuevo.' : 'De cada visitante nuevo.';
+  return '<section><h2>Visitas por página</h2><p class="nota">' + nota + '</p>' + segm('lista', ops, lista) + (ver.length ? ver.map((x) => fila(nom(x.clave), n(x.n), [[x.n, '']], max)).join('') : '<p class="vacio">Todavía no hay visitas en este periodo.</p>')
     + (f.length > 7 ? '<button type="button" class="mas" data-todo>' + (est.todo ? 'Ver menos' : 'Ver las ' + f.length) + '</button>' : '')
     + (l.posiblesRobots ? '<p class="nota pie">' + n(l.posiblesRobots) + ' de las ' + n(l.visitas.total) + ' visitas nuevas llegaron de EE. UU., Suecia o Irlanda, desde donde casi nadie crea cuenta. Pueden ser robots de las redes.</p>' : '') + '</section>';
 }
