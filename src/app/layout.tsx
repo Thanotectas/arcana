@@ -13,6 +13,7 @@ import { creditosVisibles, getPlataforma } from "@/lib/plataforma";
 import { META_PIXEL_ID } from "@/lib/marca/medicion";
 import { MedicionAnuncios } from "@/components/MedicionAnuncios";
 import { ContarVisita } from "@/components/ContarVisita";
+import { ContarPagina } from "@/components/ContarPagina";
 import { headers } from "next/headers";
 import { instalarDesdePlay } from "@/lib/marca/play";
 import { BannerInstalar } from "@/components/BannerInstalar";
@@ -63,6 +64,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Analytics />
         {/* Primera visita de cada navegador, para el embudo: sin cookies ni datos personales. */}
         <ContarVisita />
+        {/* Total de páginas abiertas para el tablero en vivo: solo la ruta, sin datos de la persona. */}
+        <ContarPagina />
         {/* Instalaciones y primeras aperturas de la app, también sin datos personales. */}
         <ContarApp />
       </body>
