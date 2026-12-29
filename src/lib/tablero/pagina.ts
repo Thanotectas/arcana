@@ -169,6 +169,7 @@ function secPaginas(l) {
   const ops = [['paginas', 'Páginas'], ['origenes', 'De dónde llegan'], ['paises', 'Países']];
   const f = l[est.lista], nom = est.lista === 'paises' ? pais : est.lista === 'origenes' ? (c) => RED[c] || c : (c) => c === '/' ? '/ (portada)' : c;
   const max = Math.max(1, ...f.map((x) => x.n)), ver = est.todo ? f : f.slice(0, 7);
+  if (!l.paginasDe) return '<section><h2>Visitas por página</h2><p class="vacio">Sin datos: el sitio todavía no cuenta sus visitas.</p></section>';
   const nota = est.lista === 'paginas' ? (l.paginasDe === 'vistas' ? 'Todas las páginas que se abrieron.' : 'La página por la que entró cada visitante nuevo. El total de páginas abiertas está sin datos.') : 'De cada visitante nuevo.';
   return '<section><h2>Visitas por página</h2><p class="nota">' + nota + '</p>' + segm('lista', ops, est.lista) + (ver.length ? ver.map((x) => fila(nom(x.clave), n(x.n), [[x.n, '']], max)).join('') : '<p class="vacio">Todavía no hay visitas en este periodo.</p>')
     + (f.length > 7 ? '<button type="button" class="mas" data-todo>' + (est.todo ? 'Ver menos' : 'Ver las ' + f.length) + '</button>' : '')
@@ -178,9 +179,9 @@ function secRedes(l) {
   const max = Math.max(1, ...l.redes.map((r) => (r.comentarios || 0) + (r.mensajes || 0)));
   const filas = l.redes.map((r) => {
     const nada = r.comentarios === null && r.mensajes === null, t = (r.comentarios || 0) + (r.mensajes || 0);
-    return fila((RED[r.red] || r.red) + (r.ritmo === 'diario' ? ' · 2 veces al día' : ''), nada ? '<small>sin datos</small>' : n(t), nada ? [] : [[r.comentarios, ''], [r.mensajes, 'dos']], max);
+    return fila((RED[r.red] || r.red) + (r.ritmo === 'diario' ? ' (no es al momento)' : ''), nada ? '<small>sin datos</small>' : n(t), nada ? [] : [[r.comentarios, ''], [r.mensajes, 'dos']], max);
   }).join('');
-  let h = '<section><h2>Interacciones por red</h2><p class="nota">Lo que la gente te escribió. Llega al momento.</p><p class="ley"><span><i></i>Comentarios</span><span><i class="dos"></i>Mensajes</span></p>' + filas;
+  let h = '<section><h2>Interacciones por red</h2><p class="nota">Los comentarios y mensajes que llegaron.</p><p class="ley"><span><i></i>Comentarios</span><span><i class="dos"></i>Mensajes</span></p>' + filas;
   if (l.reacciones) {
     h += '<h3 class="sub">Me gusta de lo publicado</h3>';
     h += l.reacciones.length ? '<p class="nota">Se lee una vez al día. Última lectura: ' + esc(cuando(l.reacciones.reduce((u, r) => r.leido > u ? r.leido : u, ''))) + '.</p><table><tr><th>Red</th><th>Publicaciones</th><th>Me gusta</th><th>Compartidos</th></tr>' + l.reacciones.map((r) => '<tr><td>' + esc(RED[r.red] || r.red) + '</td><td>' + n(r.publicaciones) + '</td><td>' + n(r.meGusta) + '</td><td>' + (r.compartidos === null ? '<span class="gris">sin datos</span>' : n(r.compartidos)) + '</td></tr>').join('') + '</table>'
