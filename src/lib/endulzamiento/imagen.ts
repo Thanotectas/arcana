@@ -24,14 +24,16 @@ export interface Tema {
   halo: string;
   cinta: { base: string; sombra: string; brillo: string; puntas: string; texto: string };
   vela: string;
-  adorno: "miel" | "monedas" | "laurel" | "trigo";
+  adorno: "miel" | "monedas" | "laurel" | "trigo" | "rosas" | "plumas";
 }
 
-export const TEMAS: Record<"endulzamiento" | "prosperidad" | "trabajo" | "abundancia", Tema> = {
+export const TEMAS: Record<"endulzamiento" | "prosperidad" | "trabajo" | "abundancia" | "amor" | "mensaje", Tema> = {
   endulzamiento: { fondo: ["#1E0A2D", "#46101F"], halo: "#D6A046", cinta: { base: "#C0162F", sombra: "#6E0A1C", brillo: "#E0475C", puntas: "#8E0C22", texto: "#F6D58A" }, vela: "#EC96AA", adorno: "miel" },
   prosperidad: { fondo: ["#08201A", "#0F3B2A"], halo: "#C9A43E", cinta: { base: "#1E8A4A", sombra: "#0B4426", brillo: "#4FC27A", puntas: "#136536", texto: "#FBE7A6" }, vela: "#4DB373", adorno: "monedas" },
   trabajo: { fondo: ["#141330", "#3B2310"], halo: "#E0A040", cinta: { base: "#D9711A", sombra: "#7A3A08", brillo: "#F5A65A", puntas: "#A85412", texto: "#FFF1D6" }, vela: "#F2C94C", adorno: "laurel" },
   abundancia: { fondo: ["#1C0F2A", "#3A2608"], halo: "#E3B54A", cinta: { base: "#C8952A", sombra: "#6E4A0C", brillo: "#F2D27A", puntas: "#9A6E16", texto: "#3A2205" }, vela: "#E8BE52", adorno: "trigo" },
+  amor: { fondo: ["#22091F", "#4A1030"], halo: "#E58AA8", cinta: { base: "#E0669A", sombra: "#7E1E4A", brillo: "#F7A8C8", puntas: "#B23C70", texto: "#FFF2D6" }, vela: "#F4A6C2", adorno: "rosas" },
+  mensaje: { fondo: ["#0B1430", "#1C2B55"], halo: "#9EC3F0", cinta: { base: "#2F6FC0", sombra: "#123A70", brillo: "#7FB0EA", puntas: "#1F5096", texto: "#FFF4D8" }, vela: "#F3F0E6", adorno: "plumas" },
 };
 const FUENTES = join(process.cwd(), "src/app/fuentes");
 
@@ -168,6 +170,38 @@ function corona(tema: Tema, enOvalo: (a: number, d?: number) => number[], azar: 
       for (const lado of [-1, 1]) {
         svg += `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${(g + lado * 38).toFixed(1)})"><ellipse cx="0" cy="${lado * -16}" rx="7" ry="17" fill="${lado > 0 ? "#3F8A45" : "#2F7038"}"/><line x1="0" y1="${lado * -3}" x2="0" y2="${lado * -29}" stroke="#9CCB7A" stroke-width="1.5" opacity="0.8"/></g>`;
       }
+    }
+  } else if (tema.adorno === "rosas") {
+    svg = `<path d="${arco}" fill="none" stroke="#3E7A44" stroke-width="5" stroke-linecap="round"/>`;
+    for (let i = 0; i < 14; i++) {
+      const a = Math.PI * (1.13 + (0.74 * i) / 13);
+      const [cx, cy] = enOvalo(a);
+      const g = angulo(a);
+      for (const lado of [-1, 1]) svg += `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${(g + lado * 45).toFixed(1)})"><ellipse cx="0" cy="${lado * -15}" rx="6" ry="12" fill="#3F8A45"/></g>`;
+    }
+    for (let i = 0; i < 9; i++) {
+      const [cx, cy] = enOvalo(Math.PI * (1.14 + (0.72 * i) / 8), 2);
+      const r = i % 2 ? 17 : 22;
+      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#C8285A"/><circle cx="${cx}" cy="${cy}" r="${r * 0.72}" fill="#E04B7C"/><path d="M${cx - r * 0.45} ${cy} A${r * 0.45} ${r * 0.45} 0 1 1 ${cx + r * 0.2} ${cy + r * 0.35}" fill="none" stroke="#8E1238" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="${r * 0.22}" fill="#8E1238"/>`;
+    }
+    for (let i = 0; i < 8; i++) {
+      const [cx, cy] = enOvalo(Math.PI * (1.18 + (0.64 * i) / 7), -12);
+      const l = 25 + azar() * 60;
+      svg += `<ellipse cx="${(cx + (azar() - 0.5) * 30).toFixed(1)}" cy="${(cy + l).toFixed(1)}" rx="7" ry="10" transform="rotate(${Math.round(azar() * 180)} ${cx.toFixed(1)} ${(cy + l).toFixed(1)})" fill="#E8628F" opacity="0.9"/>`;
+    }
+  } else if (tema.adorno === "plumas") {
+    svg = `<path d="${arco}" fill="none" stroke="#C9D8F2" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`;
+    for (let i = 0; i < 11; i++) {
+      const a = Math.PI * (1.14 + (0.72 * i) / 10);
+      const [cx, cy] = enOvalo(a, 6);
+      const g = angulo(a) + (i % 2 ? 20 : -20);
+      svg += `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${g.toFixed(1)})"><path d="M0 -38 C14 -22 14 14 0 34 C-14 14 -14 -22 0 -38 Z" fill="#EEF4FF" stroke="#9EB8E0" stroke-width="2"/><line x1="0" y1="-34" x2="0" y2="44" stroke="#6F8FC4" stroke-width="2"/>`;
+      for (let k = -24; k <= 24; k += 8) svg += `<line x1="0" y1="${k}" x2="${k % 16 ? 10 : -10}" y2="${k - 7}" stroke="#B9CBEA" stroke-width="1.3"/>`;
+      svg += `</g>`;
+    }
+    for (let i = 0; i < 18; i++) {
+      const [cx, cy] = enOvalo(Math.PI * (1.12 + (0.76 * i) / 17), -14 - azar() * 40);
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(1.5 + azar() * 2.5).toFixed(1)}" fill="#DCE9FF" opacity="0.85"/>`;
     }
   } else {
     svg = `<path d="${arco}" fill="none" stroke="#B98A2A" stroke-width="4" stroke-linecap="round"/>`;

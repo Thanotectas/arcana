@@ -1,7 +1,7 @@
 import type { Idioma } from "./i18n/idiomas";
 
 /** Productos y herramientas de los mercados nuevos: textos del menú y de Explorar en los 8 idiomas. */
-export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "endulzamiento" | "prosperidad" | "trabajo" | "abundancia" | "ank" | "manglik" | "sadesati" | "rashifal";
+export type ClaveNueva = "kundli" | "milan" | "weton" | "jodoh" | "abjad" | "yildizname" | "geomancia" | "marsella" | "iskambil" | "siono" | "ascendente" | "nombres" | "angeles" | "biorritmo" | "firasa" | "endulzamiento" | "prosperidad" | "trabajo" | "abundancia" | "amor" | "mensaje" | "ank" | "manglik" | "sadesati" | "rashifal";
 
 type Texto = { titulo: string; texto: string };
 
@@ -30,6 +30,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "Ritual de prosperidad", texto: "Tu foto con lazo verde, monedas y tu frase, y el jueves para encender tu vela verde." },
     trabajo: { titulo: "Ritual para el trabajo", texto: "Tu foto con lazo naranja, laurel y tu frase, y el domingo para abrir caminos." },
     abundancia: { titulo: "Ritual de abundancia", texto: "Tu foto con lazo dorado, trigo y tu frase, y la luna creciente para agradecer y pedir." },
+    amor: { titulo: "Abrir caminos al amor", texto: "Tu foto con lazo rosa, rosas y tu frase, y el viernes de Venus para que el amor te encuentre." },
+    mensaje: { titulo: "El ritual del mensaje", texto: "Para la conversación pendiente: tu foto con lazo azul, plumas y tu frase, y el miércoles de Mercurio." },
   },
   en: {
     kundli: { titulo: "Vedic kundli", texto: "Indian astrology: your sidereal chart, Moon sign (rashi), nakshatra and the periods of your life (dashas)." },
@@ -55,6 +57,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "Prosperity ritual", texto: "Your photo with a green ribbon, coins and your phrase, and the Thursday to light your green candle." },
     trabajo: { titulo: "Work ritual", texto: "Your photo with an orange ribbon, bay leaves and your phrase, and the Sunday to open doors." },
     abundancia: { titulo: "Abundance ritual", texto: "Your photo with a golden ribbon, wheat and your phrase, and the waxing moon to give thanks and ask." },
+    amor: { titulo: "Open the paths of love", texto: "Your photo with a pink ribbon, roses and your phrase, and Venus' Friday so love finds you." },
+    mensaje: { titulo: "The message ritual", texto: "For that pending conversation: your photo with a blue ribbon, feathers and your phrase, and Mercury's Wednesday." },
   },
   pt: {
     kundli: { titulo: "Kundli védico", texto: "A astrologia da Índia: seu mapa sideral, seu signo lunar (rashi), seu nakshatra e os períodos da sua vida (dashas)." },
@@ -80,6 +84,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "Ritual de prosperidade", texto: "Sua foto com fita verde, moedas e a sua frase, e a quinta-feira para acender sua vela verde." },
     trabajo: { titulo: "Ritual para o trabalho", texto: "Sua foto com fita laranja, louro e a sua frase, e o domingo para abrir caminhos." },
     abundancia: { titulo: "Ritual de abundância", texto: "Sua foto com fita dourada, trigo e a sua frase, e a lua crescente para agradecer e pedir." },
+    amor: { titulo: "Abrir os caminhos do amor", texto: "Sua foto com laço rosa, rosas e sua frase, e a sexta de Vênus para o amor te encontrar." },
+    mensaje: { titulo: "O ritual da mensagem", texto: "Para a conversa pendente: sua foto com laço azul, penas e sua frase, e a quarta de Mercúrio." },
   },
   fr: {
     kundli: { titulo: "Kundli védique", texto: "L'astrologie de l'Inde : ton thème sidéral, ton signe lunaire (rashi), ton nakshatra et les périodes de ta vie (dashas)." },
@@ -105,6 +111,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "Rituel de prospérité", texto: "Ta photo avec ruban vert, pièces et ta phrase, et le jeudi pour allumer ta bougie verte." },
     trabajo: { titulo: "Rituel pour le travail", texto: "Ta photo avec ruban orange, laurier et ta phrase, et le dimanche pour ouvrir les portes." },
     abundancia: { titulo: "Rituel d'abondance", texto: "Ta photo avec ruban doré, blé et ta phrase, et la lune croissante pour remercier et demander." },
+    amor: { titulo: "Ouvrir les chemins de l'amour", texto: "Ta photo avec ruban rose, roses et ta phrase, et le vendredi de Vénus pour que l'amour te trouve." },
+    mensaje: { titulo: "Le rituel du message", texto: "Pour la conversation en attente : ta photo avec ruban bleu, plumes et ta phrase, et le mercredi de Mercure." },
   },
   tr: {
     kundli: { titulo: "Vedik kundli", texto: "Hint astrolojisi: yıldızsal haritan, ay burcun (rashi), nakshatran ve hayatının dönemleri (dasha)." },
@@ -130,6 +138,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "Bolluk ritüeli", texto: "Yeşil kurdeleli, madeni paralı fotoğrafın ve dileğin; yeşil mumunu yakacağın perşembe." },
     trabajo: { titulo: "İş ritüeli", texto: "Turuncu kurdeleli, defneli fotoğrafın ve dileğin; kapıları açacak pazar günü." },
     abundancia: { titulo: "Bereket ritüeli", texto: "Altın kurdeleli, buğdaylı fotoğrafın ve dileğin; şükredip dileyeceğin büyüyen ay." },
+    amor: { titulo: "Aşkın yollarını aç", texto: "Pembe kurdele, güller ve dileğinle fotoğrafın; aşk seni bulsun diye Venüs'ün cuması." },
+    mensaje: { titulo: "Mesaj ritüeli", texto: "Bekleyen konuşma için: mavi kurdele, tüyler ve dileğinle fotoğrafın, Merkür'ün çarşambası." },
   },
   ar: {
     kundli: { titulo: "الكوندلي الفيدي", texto: "علم الفلك الهندي: خريطتك النجمية، وبرجك القمري (راشي)، ونكشاترا، ومراحل حياتك (داشا)." },
@@ -155,6 +165,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "طقس الرزق", texto: "الصورة مع شريط أخضر وعملات والعبارة، ويوم الخميس لإشعال الشمعة الخضراء." },
     trabajo: { titulo: "طقس العمل", texto: "الصورة مع شريط برتقالي وورق الغار والعبارة، ويوم الأحد لفتح الأبواب." },
     abundancia: { titulo: "طقس الوفرة", texto: "الصورة مع شريط ذهبي وقمح والعبارة، والقمر المتزايد للشكر والطلب." },
+    amor: { titulo: "فتح طريق الحب", texto: "الصورة مع شريط وردي وورود والعبارة، ويوم الجمعة، يوم الزهرة، ليجد الحب طريقه." },
+    mensaje: { titulo: "طقس الرسالة", texto: "للحديث المؤجَّل: الصورة مع شريط أزرق وريش والعبارة، ويوم الأربعاء، يوم عطارد." },
   },
   id: {
     kundli: { titulo: "Kundli Weda", texto: "Astrologi India: peta sideralmu, zodiak bulanmu (rashi), nakshatra, dan periode hidupmu (dasha)." },
@@ -180,6 +192,8 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "Ritual rezeki", texto: "Fotomu dengan pita hijau, koin, dan kalimatmu, serta hari Kamis untuk menyalakan lilin hijau." },
     trabajo: { titulo: "Ritual pekerjaan", texto: "Fotomu dengan pita oranye, daun laurel, dan kalimatmu, serta hari Minggu untuk membuka jalan." },
     abundancia: { titulo: "Ritual kelimpahan", texto: "Fotomu dengan pita emas, gandum, dan kalimatmu, serta bulan membesar untuk bersyukur dan memohon." },
+    amor: { titulo: "Membuka jalan cinta", texto: "Fotomu dengan pita merah muda, mawar, dan kalimatmu, serta Jumat Venus agar cinta menemukanmu." },
+    mensaje: { titulo: "Ritual pesan", texto: "Untuk percakapan yang tertunda: fotomu dengan pita biru, bulu, dan kalimatmu, serta Rabu Merkurius." },
   },
   hi: {
     kundli: { titulo: "वैदिक कुंडली", texto: "भारतीय ज्योतिष: आपकी निरयण कुंडली, चंद्र राशि, नक्षत्र और जीवन की दशाएँ।" },
@@ -205,5 +219,7 @@ export const TEXTOS_CATALOGO_NUEVO: Record<Idioma, Record<ClaveNueva, Texto>> = 
     prosperidad: { titulo: "समृद्धि अनुष्ठान", texto: "हरे रिबन, सिक्कों और आपके वाक्य वाली फ़ोटो, और हरी मोमबत्ती जलाने का गुरुवार।" },
     trabajo: { titulo: "काम का अनुष्ठान", texto: "नारंगी रिबन, तेज़पत्ते और आपके वाक्य वाली फ़ोटो, और राहें खोलने का रविवार।" },
     abundancia: { titulo: "प्रचुरता अनुष्ठान", texto: "सुनहरे रिबन, गेहूँ और आपके वाक्य वाली फ़ोटो, और आभार के लिए बढ़ता चाँद।" },
+    amor: { titulo: "प्रेम के रास्ते खोलें", texto: "गुलाबी रिबन, गुलाब और आपके वाक्य के साथ आपकी फ़ोटो, और शुक्र का शुक्रवार ताकि प्रेम आप तक पहुँचे।" },
+    mensaje: { titulo: "संदेश का अनुष्ठान", texto: "रुकी हुई बातचीत के लिए: नीले रिबन, पंखों और आपके वाक्य के साथ आपकी फ़ोटो, और बुध का बुधवार।" },
   },
 };

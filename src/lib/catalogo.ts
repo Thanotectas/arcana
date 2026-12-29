@@ -57,6 +57,8 @@ export const CATALOGO: ItemCatalogo[] = [
   { clave: "prosperidad", href: "/ritual/prosperidad", grupo: "profundo", costo: COSTOS.ritual_foto },
   { clave: "trabajo", href: "/ritual/trabajo", grupo: "profundo", costo: COSTOS.ritual_foto },
   { clave: "abundancia", href: "/ritual/abundancia", grupo: "profundo", costo: COSTOS.ritual_foto },
+  { clave: "amor", href: "/ritual/amor", grupo: "pareja", costo: COSTOS.ritual_foto },
+  { clave: "mensaje", href: "/ritual/mensaje", grupo: "pareja", costo: COSTOS.ritual_foto },
   { clave: "firasa", href: "/firasa", grupo: "profundo", costo: COSTOS.firasa, requiereCuenta: true, destacadoEn: ["ar", "hi"] },
   { clave: "cruce", href: "/cruce", grupo: "profundo", costo: COSTOS.cruce },
   // Mercados nuevos: productos de cada tradición y herramientas gratis.
