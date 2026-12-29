@@ -99,7 +99,7 @@ function filasSeguidores(filas: { fecha: string; red: string; seguidores: number
     const orden = [...lista].sort((a, b) => a.fecha.localeCompare(b.fecha));
     const actual = orden[orden.length - 1];
     const antes = orden.filter((f) => f.fecha <= base).pop();
-    return { cuenta, n: actual.seguidores as number, cambio: antes ? (actual.seguidores as number) - (antes.seguidores as number) : null, leido: actual.creado_en };
+    return { cuenta, n: actual.seguidores as number, cambio: antes && actual.fecha > base ? (actual.seguidores as number) - (antes.seguidores as number) : null, leido: actual.creado_en };
   }).sort((a, b) => b.n - a.n);
 }
 

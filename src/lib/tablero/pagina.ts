@@ -19,8 +19,9 @@ header{background:var(--banda);color:#fff;padding:max(14px,env(safe-area-inset-t
 .marcas{display:flex;gap:18px}
 .marcas button{min-height:44px;font-size:20px;font-weight:600;opacity:.62;border-bottom:3px solid transparent}
 .marcas [aria-pressed=true]{opacity:1;border-color:var(--acento)}
-.pulso{display:flex;align-items:center;gap:7px;font-size:14px}
+.pulso{display:flex;align-items:center;gap:9px;font-size:14px}
 .pulso i{width:9px;height:9px;border-radius:50%;background:#5ff09a;animation:p 2s infinite}
+.pulso[data-e=nada] i{background:rgba(255,255,255,.5);animation:none}
 .pulso[data-e=mal] i{background:#ffb35c;animation:none}
 @keyframes p{0%{box-shadow:0 0 0 0 rgba(95,240,154,.6)}70%,100%{box-shadow:0 0 0 9px rgba(95,240,154,0)}}
 h1{font-size:clamp(27px,7.2vw,44px);line-height:1.1;font-weight:600;margin:14px 0 18px;max-width:24ch;text-wrap:balance}
@@ -28,7 +29,7 @@ h1{font-size:clamp(27px,7.2vw,44px);line-height:1.1;font-weight:600;margin:14px 
 .seg button{min-height:40px;padding:0 15px;border-radius:10px;font-weight:500;font-size:15px}
 .seg [aria-pressed=true]{background:#fff;color:#1b1430}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 20px}
-.kpi{text-align:left;padding:12px 14px 13px;border-radius:16px;background:var(--banda2);display:block;min-height:112px}
+.kpi{text-align:left;padding:12px 14px 13px;border-radius:16px;background:var(--banda2);display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;min-height:112px}
 .kpi[aria-pressed=true]{background:#fff;color:#1b1430}
 .kpi b{display:block;font-weight:500;font-size:14px}
 .kpi .num{display:block;font-size:36px;line-height:1.12;font-weight:600;margin:3px 0 2px}
@@ -109,6 +110,7 @@ const fClave = new Intl.DateTimeFormat('en-CA', { timeZone: TZ });
 let paises; try { paises = new Intl.DisplayNames(['es'], { type: 'region' }); } catch { paises = null; }
 const pais = (c) => { if (!c || c === '??') return 'Sin dato'; try { return paises.of(c); } catch { return c; } };
 const hora = (i) => { const h = i % 24; return (h % 12 || 12) + (h < 12 ? ' a. m.' : ' p. m.'); };
+const punto = (t) => t.endsWith('.') ? t : t + '.';
 const cuando = (iso) => { if (!iso) return ''; const d = new Date(iso), k = fClave.format(d); if (k === fClave.format(new Date())) return fHora.format(d); if (k === fClave.format(new Date(Date.now() - 864e5))) return 'ayer, ' + fHora.format(d); return fDia.format(d) + ', ' + fHora.format(d); };
 const dinero = (m) => m.map((x) => x.moneda + ' ' + new Intl.NumberFormat('es-CO', { minimumFractionDigits: x.valor % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(x.valor)).join(' + ');
 const guarda = (k, v) => { try { localStorage.setItem('tablero_' + k, v); } catch {} };
@@ -166,7 +168,7 @@ function kpis(l) {
 const fila = (t, v, partes, max) => '<div class="fila"><p><span>' + esc(t) + '</span><span class="v">' + v + '</span></p><div class="barra">' + partes.map(([x, c]) => x ? '<i class="' + c + '" style="width:max(3px,' + (100 * x / max) + '%)"></i>' : '').join('') + '</div></div>';
 
 function secPaginas(l) {
-  const ops = [['paginas', 'Páginas'], ['origenes', 'De dónde llegan'], ['paises', 'Países']];
+  const ops = [['paginas', 'Páginas'], ['origenes', 'Origen'], ['paises', 'Países']];
   const f = l[est.lista], nom = est.lista === 'paises' ? pais : est.lista === 'origenes' ? (c) => RED[c] || c : (c) => c === '/' ? '/ (portada)' : c;
   const max = Math.max(1, ...f.map((x) => x.n)), ver = est.todo ? f : f.slice(0, 7);
   if (!l.paginasDe) return '<section><h2>Visitas por página</h2><p class="vacio">Sin datos: el sitio todavía no cuenta sus visitas.</p></section>';
@@ -184,7 +186,7 @@ function secRedes(l) {
   let h = '<section><h2>Interacciones por red</h2><p class="nota">Los comentarios y mensajes que llegaron.</p><p class="ley"><span><i></i>Comentarios</span><span><i class="dos"></i>Mensajes</span></p>' + filas;
   if (l.reacciones) {
     h += '<h3 class="sub">Me gusta de lo publicado</h3>';
-    h += l.reacciones.length ? '<p class="nota">Se lee una vez al día. Última lectura: ' + esc(cuando(l.reacciones.reduce((u, r) => r.leido > u ? r.leido : u, ''))) + '.</p><table><tr><th>Red</th><th>Publicaciones</th><th>Me gusta</th><th>Compartidos</th></tr>' + l.reacciones.map((r) => '<tr><td>' + esc(RED[r.red] || r.red) + '</td><td>' + n(r.publicaciones) + '</td><td>' + n(r.meGusta) + '</td><td>' + (r.compartidos === null ? '<span class="gris">sin datos</span>' : n(r.compartidos)) + '</td></tr>').join('') + '</table>'
+    h += l.reacciones.length ? '<p class="nota">Se lee una vez al día. Última lectura: ' + esc(punto(cuando(l.reacciones.reduce((u, r) => r.leido > u ? r.leido : u, '')))) + '</p><table><tr><th>Red</th><th>Publicaciones</th><th>Me gusta</th><th>Compartidos</th></tr>' + l.reacciones.map((r) => '<tr><td>' + esc(RED[r.red] || r.red) + '</td><td>' + n(r.publicaciones) + '</td><td>' + n(r.meGusta) + '</td><td>' + (r.compartidos === null ? '<span class="gris">sin datos</span>' : n(r.compartidos)) + '</td></tr>').join('') + '</table>'
       : '<p class="nota">Lo de este periodo aún no se ha leído: pasa una vez al día.</p>';
   }
   return h + '</section>';
@@ -197,7 +199,7 @@ function secVenta(l) {
 function secSeguidores(l) {
   if (!l.seguidores || !l.seguidores.length) return '';
   const nom = (c) => { const [r, i] = c.split('-'); return (RED[r] || r) + (i ? ' (' + (IDI[i] || i) + ')' : ''); };
-  return '<section><h2>Seguidores</h2><p class="nota">Se lee una vez al día. Última lectura: ' + esc(cuando(l.seguidores.reduce((u, s) => s.leido > u ? s.leido : u, ''))) + '.</p><table><tr><th>Cuenta</th><th>Seguidores</th><th>Cambio</th></tr>' + l.seguidores.map((s) => '<tr><td>' + esc(nom(s.cuenta)) + '</td><td>' + n(s.n) + '</td><td>' + (s.cambio === null ? '<span class="gris">sin datos</span>' : s.cambio > 0 ? '<span class="sube">+' + n(s.cambio) + '</span>' : s.cambio < 0 ? '−' + n(-s.cambio) : '0') + '</td></tr>').join('') + '</table></section>';
+  return '<section><h2>Seguidores</h2><p class="nota">Se lee una vez al día. Última lectura: ' + esc(punto(cuando(l.seguidores.reduce((u, s) => s.leido > u ? s.leido : u, '')))) + '</p><table><tr><th>Cuenta</th><th>Seguidores</th><th>Cambio</th></tr>' + l.seguidores.map((s) => '<tr><td>' + esc(nom(s.cuenta)) + '</td><td>' + n(s.n) + '</td><td>' + (s.cambio === null ? '<span class="gris">sin datos</span>' : s.cambio > 0 ? '<span class="sube">+' + n(s.cambio) + '</span>' : s.cambio < 0 ? '−' + n(-s.cambio) : '0') + '</td></tr>').join('') + '</table></section>';
 }
 function secFuentes(l) {
   return '<section class="ancho"><h2>Qué tan al día está cada dato</h2><ul>' + l.fuentes.map((f) => '<li data-r="' + esc(f.ritmo) + '"><span>' + esc(f.dato) + '</span><em>' + esc(f.cada) + '</em><small>' + esc(f.nota || '') + '</small><small>' + (f.ultimo ? 'Último: ' + esc(cuando(f.ultimo)) : '') + '</small></li>').join('') + '</ul></section>';
@@ -222,8 +224,9 @@ function pintar() {
 }
 function reloj() {
   const p = $('pulso'), s = Math.round((Date.now() - ultimaVez) / 1000);
-  p.dataset.e = fallo ? 'mal' : 'bien';
-  $('hace').textContent = !ultimaVez ? 'Conectando' : fallo ? 'Sin conexión, datos de las ' + fHora.format(new Date(ultimaVez)) : s < 60 ? 'Leído hace ' + s + ' s' : 'Leído a las ' + fHora.format(new Date(ultimaVez));
+  const sin = datos[llave()] && !datos[llave()].ok;
+  p.dataset.e = fallo ? 'mal' : sin ? 'nada' : 'bien';
+  $('hace').textContent = !ultimaVez ? 'Conectando' : sin && !fallo ? 'Sin conectar' : fallo ? 'Sin conexión, datos de las ' + fHora.format(new Date(ultimaVez)) : s < 60 ? 'Leído hace ' + s + ' s' : 'Leído a las ' + fHora.format(new Date(ultimaVez));
 }
 async function leer() {
   const k = llave(), id = ++pedido;
