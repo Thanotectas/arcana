@@ -267,6 +267,7 @@ export const id: Diccionario = {
     copiarEnlace: "Salin tautan",
     enlaceCopiado: "Tautan disalin: tempel di browser kamu",
     comprobando: "Memeriksa bahwa kamu manusia…",
+    marcaCasilla: "Centang kotak di atas untuk lanjut",
     casillaNoCarga: "Pemeriksaan keamanan belum selesai dimuat. Coba lagi atau buka halaman di browser kamu.",
     casillaRed: "Di browser {red} pemeriksaan keamanan kadang tidak muncul. Buka halaman di browser kamu (ketuk ⋯ di atas → «Buka di browser») atau coba lagi.",
     reintentarCasilla: "Coba lagi",

@@ -4,8 +4,12 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { generarTexto } from "@/lib/ia";
-import { preciosEnMonedas, preciosParaPais, tresMonedas } from "@/lib/monedas";
-import { BONO_PRIMERA_COMPRA, COSTOS, OFERTA_FUNDADORES, PAQUETES, PAQUETE_CIRCULO, PAQUETE_PRUEBA } from "@/lib/creditos";
+import { proveedorInternacional } from "@/lib/pagos/internacional";
+import { playConfigurado } from "@/lib/pagos/play";
+import { lineasPrecio } from "@/lib/pagos/precios-sibila";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import type { Idioma } from "@/lib/i18n/idiomas";
+import { COSTOS, OFERTA_FUNDADORES } from "@/lib/creditos";
 import { estadoOfertaFundadores } from "@/lib/pagos/fundadores";
 import { diccionario } from "@/lib/i18n/diccionarios";
 import { enviarCorreo, escaparHtml, sitio } from "@/lib/correo";
@@ -29,39 +33,36 @@ const MAXIMO_POR_DIA = 40;
 /** Cuántos mensajes anteriores entran como contexto. */
 const CONTEXTO = 16;
 
+/** Las líneas de precio de Sibila para ese país e idioma (precios-sibila.ts), con lo que está encendido ahora. */
+export async function preciosDeSibila(pais?: string | null, idioma?: Idioma | null): Promise<string> {
+  const [f, { data, error }] = await Promise.all([estadoOfertaFundadores(), getSupabaseAdmin().from("ajustes").select("valor").eq("clave", "oferta_suelta").maybeSingle()]);
+  if (error) console.error("[precios de Sibila]", error.message);
+  return lineasPrecio({
+    pais: pais ?? null,
+    idioma: idioma ?? null,
+    dolares: proveedorInternacional(null) !== null,
+    play: playConfigurado(),
+    suelta: data?.valor ?? "",
+    fundadores: f.activa
+      ? { precioCOP: OFERTA_FUNDADORES.precioCOP, precioUSDCentavos: OFERTA_FUNDADORES.precioUSDCentavos, texto: `el Círculo Arcana, solo ${OFERTA_FUNDADORES.cupo} cupos, quedan ${f.restantes}, hasta el ${fechaLargaEs(OFERTA_FUNDADORES.hasta.slice(0, 10))}` }
+      : null,
+  }).join("\n");
+}
+
 /** Hechos del producto, calculados desde el código para que los precios nunca queden viejos. También los usa Sibila en redes. */
-export async function hechos(pais?: string | null) {
+export async function hechos(pais?: string | null, idioma?: Idioma | null) {
   const t = diccionario("es");
   const modulos = t.portada.modulos as Record<string, { titulo: string; texto: string }>;
   const lista = Object.values(modulos).map((m) => `- ${m.titulo}: ${m.texto}`).join("\n");
-  const paquetes = [PAQUETE_PRUEBA, ...PAQUETES, PAQUETE_CIRCULO]
-    .map((p) => `- ${p.nombre}: ${p.creditos} crédito${p.creditos === 1 ? "" : "s"} por ${tresMonedas(p.precioCOP, p.precioUSDCentavos)}${p.id === "circulo" ? ", incluye 30 días de Círculo" : ""}`)
-    .join("\n");
-  const [f, enMonedas, delPais] = await Promise.all([
-    estadoOfertaFundadores(),
-    preciosEnMonedas([PAQUETE_PRUEBA, ...PAQUETES, PAQUETE_CIRCULO]),
-    preciosParaPais(pais, [PAQUETE_PRUEBA, ...PAQUETES, PAQUETE_CIRCULO]),
-  ]);
-  const oferta = f.activa
-    ? `Oferta de fundadores vigente: el Círculo Arcana a ${tresMonedas(OFERTA_FUNDADORES.precioCOP, OFERTA_FUNDADORES.precioUSDCentavos)} en lugar de ${tresMonedas(PAQUETE_CIRCULO.precioCOP, PAQUETE_CIRCULO.precioUSDCentavos)}, solo ${OFERTA_FUNDADORES.cupo} cupos, quedan ${f.restantes}, hasta el ${fechaLargaEs(OFERTA_FUNDADORES.hasta.slice(0, 10))}. Se compra en ${sitio()}/creditos.`
-    : "No hay oferta especial vigente.";
+  const precios = await preciosDeSibila(pais, idioma);
   const c = cartaDelDia(fechaBogota());
   return `HECHOS DE ARCANA (usa solo esto; si no sabes algo, dilo y ofrece pasar con una persona):
-- Arcana es una app web en ${sitio()} (pronto también en Google Play) donde Sibila, la guía, escribe lecturas personales: tarot (Rider-Waite, Marsella, Oráculo de los Ángeles y Tarot Arcana), carta astral con cálculo astronómico real, numerología, sueños, lectura de la mano por foto, chocolate, tabaco, velas, I Ching, calendario chino, aura, compatibilidad, sinastría y lecturas cruzadas. La página está en 8 idiomas: español, inglés, portugués, francés, turco, árabe, indonesio e hindi (cada uno con su dirección: miarcana.com/en, /pt, /fr, /tr, /ar, /id, /hi), y Sibila conversa en el idioma de cada persona, cualquiera que sea. Nunca digas que solo atiendes en algunos idiomas.
+- Arcana es una app web en ${sitio()} (también en Google Play, para Android) donde Sibila, la guía, escribe lecturas personales: tarot (Rider-Waite, Marsella, Oráculo de los Ángeles y Tarot Arcana), carta astral con cálculo astronómico real, numerología, sueños, lectura de la mano por foto, chocolate, tabaco, velas, I Ching, calendario chino, aura, compatibilidad, sinastría y lecturas cruzadas. La página está en 8 idiomas: español, inglés, portugués, francés, turco, árabe, indonesio e hindi (cada uno con su dirección: miarcana.com/en, /pt, /fr, /tr, /ar, /id, /hi), y Sibila conversa en el idioma de cada persona, cualquiera que sea. Nunca digas que solo atiendes en algunos idiomas.
 - Comunidad Arcana (gratis, ${sitio()}/comunidad): cada día una conversación alrededor de la carta del día; cada quien escribe en su idioma y todos se leen traducidos al suyo, y Sibila responde. Para leer no hace falta cuenta; para escribir, sí (es gratis). Invita a ella cuando alguien quiera compartir, conversar o conocer a otras personas, o cuando ya usó su lectura gratis.
 - Gratis sin pagar: la carta del día (una por día), el horóscopo, el calendario lunar, las guías de rituales (${sitio()}/rituales) y las de velas. Al crear la cuenta se regalan 3 créditos.
 - Las lecturas cuestan créditos: tirada de tres cartas ${COSTOS.tarot_tres}, Cruz Celta ${COSTOS.tarot_celta}, carta astral ${COSTOS.carta_astral}, numerología ${COSTOS.numerologia}, sueños ${COSTOS.suenos}, lectura de la mano ${COSTOS.quiromancia}, limpia con huevo por foto ${COSTOS.huevo}, chocolate ${COSTOS.chocolate}, velas ${COSTOS.velas}, tabaco ${COSTOS.tabaco}, I Ching ${COSTOS.iching}, calendario chino ${COSTOS.chino}, aura ${COSTOS.aura}, compatibilidad ${COSTOS.compatibilidad}, sinastría ${COSTOS.sinastria}, cruce ${COSTOS.cruce}.
-- Paquetes de créditos (se compran en ${sitio()}/creditos con la cuenta abierta):
-${paquetes}
-- ${enMonedas}
-- PRECIOS SEGÚN EL PAÍS: primero averigua de dónde es la persona. ${delPais ?? "No sabemos su país: dedúcelo de lo que escribe (si nombra su país o ciudad, su moneda —soles, quetzales, lempiras, bolívares, euros—, el teléfono con su código, o palabras muy de su tierra como «lana» o «varo» en México, «plata» o «parce» en Colombia, «luca» o «che» en Argentina, «pata» en Perú, «chamo» en Venezuela). Si no hay ninguna pista, da los precios en las tres monedas de referencia y pregunta con naturalidad desde qué país escribe, para darle el valor exacto."}
-- Con su moneda: di primero el valor aproximado en su moneda (redondeado, con «≈» o «unos») y, entre paréntesis, la referencia en pesos colombianos y dólares. Ejemplo para Perú: «el paquete Inicial sale en unos 9 soles ($ 9.900 COP · $2.49 USD)». Si es de Colombia, solo pesos colombianos. Si es de México, pesos mexicanos.
-- Sin pistas del país, las tres monedas de referencia, así: «$ 9.900 COP · $2.49 USD · ≈ $46 MXN».
-- Siempre aclara, en media frase y una sola vez, que se cobra en pesos colombianos con Bold (acepta Visa y Mastercard de cualquier país) y que su banco hace la conversión, así que puede variar un poco.
-- Si preguntan cuánto es en su moneda, da el valor aproximado de esa lista (redondeado, con «aproximadamente») y aclara en media frase que se cobra en pesos colombianos y su banco hace la conversión. Si su moneda no está, dalo en dólares. Nunca digas que no sabes el precio.
-- La primera compra trae ${BONO_PRIMERA_COMPRA} créditos extra de regalo. El Círculo Arcana da 30 días con "tu cielo hoy" cada mañana y preguntas a Sibila sin cobro.
-- ${oferta}
-- Pago con Bold: en Colombia con Nequi, PSE o tarjeta de crédito o débito; desde otros países con tarjeta Visa o Mastercard, se cobra en pesos colombianos y el banco hace la conversión. Los créditos se acreditan solos al aprobarse el pago; si no aparecen en unos minutos, que escriba aquí y una persona lo revisa.
+${precios}
+- El Círculo Arcana da 30 días con "tu cielo hoy" cada mañana y preguntas a Sibila sin cobro.
 - Canales de contacto: no hay línea de WhatsApp de atención (Meta la desactivó). Para hablar con Sibila por chat: Telegram, @MiArcanaBot (https://t.me/MiArcanaBot), que responde dudas, manda la carta del día con /carta y cada mañana con /diaria, y con /persona avisa a alguien del equipo; también los mensajes de Instagram @miarcana.oficial. Comunidad: el grupo de Facebook «Carta Astral y Tarot en Español · Arcana» (${sitio()}/grupo). Directo de lecturas en YouTube los domingos a las 8 p.m. (Colombia), con lecturas gratis a quien escribe en el chat.
 - Cómo empezar: entrar a ${sitio()}, "Crear cuenta" con Google o correo, y ya puede sacar su carta del día gratis.
 - Invitar amigos: cada cuenta tiene un enlace en ${sitio()}/invitar; quien llega por él recibe créditos extra de bienvenida y quien invita también gana créditos cuando el invitado crea su cuenta.

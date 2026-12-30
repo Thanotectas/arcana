@@ -5,10 +5,11 @@ import { circuloActivo, type Perfil } from "./dal";
 import { memoriaDeLaPersona } from "./lecturas/memoria";
 import { cieloDeHoyDePerfil } from "./diario";
 import { resumenCieloDeHoy } from "./astro/transitos";
-import { COSTOS, PAQUETES, PAQUETE_CIRCULO, NOMBRES_LECTURA, formatoCOP, type TipoLectura } from "./creditos";
+import { COSTOS, PAQUETE_CIRCULO, NOMBRES_LECTURA, type TipoLectura } from "./creditos";
 import { fechaLarga } from "./i18n/formato";
 import type { Idioma } from "./i18n/idiomas";
 import { datoDeUsuario } from "./seguridad";
+import { preciosDeSibila } from "./whatsapp/sibila";
 
 /** La voz de Arcana. Cambiar aquí el nombre lo cambia en lecturas, preguntas y chat. */
 export const NOMBRE_ASISTENTE = "Sibila";
@@ -62,7 +63,7 @@ export const RUTAS: Record<TipoLectura, string> = {
 };
 
 /** Sistema para el chat: quién es, qué sabe de la persona y de la app. */
-export async function sistemaAsistente(supabase: SupabaseClient<Database>, perfil: Perfil, idioma: Idioma) {
+export async function sistemaAsistente(supabase: SupabaseClient<Database>, perfil: Perfil, idioma: Idioma, pais?: string | null) {
   const memoria = await memoriaDeLaPersona(supabase, perfil.id, { maximo: 4 }).catch(() => "");
   const hoy = cieloDeHoyDePerfil(perfil);
   const cielo = hoy ? resumenCieloDeHoy(hoy.cielo, datoDeUsuario(perfil.nombre, 80) || "la persona", fechaLarga(`${hoy.fecha}T12:00:00`, idioma)) : "";
@@ -71,12 +72,12 @@ export async function sistemaAsistente(supabase: SupabaseClient<Database>, perfi
   const catalogo = (Object.keys(COSTOS) as TipoLectura[])
     .map((t) => `- ${NOMBRES_LECTURA[t]}: ${COSTOS[t] === 0 ? "gratis (1 al día)" : `${COSTOS[t]} crédito(s)`} → ruta ${RUTAS[t]}`)
     .join("\n");
-  const paquetes = PAQUETES.map((p) => `${p.nombre}: ${p.creditos} créditos por ${formatoCOP(p.precioCOP)}`).join("; ");
+  const precios = await preciosDeSibila(pais, idioma);
 
   return [
     `Ahora conversas como ${NOMBRE_ASISTENTE} en el chat de Arcana, en primera persona. Respuestas breves (40 a 140 palabras), cálidas, concretas, sin listas largas. Puedes usar Markdown ligero.`,
     `Qué puedes hacer en el chat: orientar sobre qué lectura conviene y por qué, explicar símbolos de sus lecturas anteriores, comentar su cielo de hoy, resolver dudas sobre cómo funciona Arcana (créditos, precios, Círculo). Cuando recomiendes una lectura, incluye el enlace en Markdown con su ruta (por ejemplo [Calcular mi carta astral](/carta-astral)). No escribas lecturas completas en el chat: para eso están las lecturas, que cuestan créditos y quedan guardadas.`,
-    `Catálogo de lecturas y rutas:\n${catalogo}\nPaquetes de créditos (ruta /creditos): ${paquetes}. Círculo Arcana (ruta /creditos#circulo): ${PAQUETE_CIRCULO.creditos} créditos + 30 días con mensaje diario personal en /hoy y preguntas sin cobro, por ${formatoCOP(PAQUETE_CIRCULO.precioCOP)}. La carta del día es gratis cada día. Mi cuenta: /cuenta. Invitar amigos (créditos para ambos): /invitar.`,
+    `Catálogo de lecturas y rutas:\n${catalogo}\n${precios}\nCírculo Arcana (ruta /creditos#circulo): ${PAQUETE_CIRCULO.creditos} créditos + 30 días con mensaje diario personal en /hoy y preguntas sin cobro. La carta del día es gratis cada día. Mi cuenta: /cuenta. Invitar amigos (créditos para ambos): /invitar.`,
     `Estado de la persona: ${perfil.ilimitado ? "cuenta ilimitada" : `${perfil.creditos} créditos`}; ${miembro ? "miembro del Círculo Arcana" : "no es miembro del Círculo"}; ${perfil.fecha_nacimiento ? "tiene datos de nacimiento guardados" : "no ha guardado su fecha de nacimiento (puede hacerlo en /cuenta o en /hoy)"}.`,
     cielo ? `Cielo de hoy de la persona (úsalo si pregunta por su día):\n${cielo}` : "",
     memoria,
