@@ -269,6 +269,7 @@ export const fr: Diccionario = {
     copiarEnlace: "Copier le lien",
     enlaceCopiado: "Lien copié : collez-le dans votre navigateur",
     comprobando: "Vérification que vous êtes une personne…",
+    marcaCasilla: "Cochez la case ci-dessus pour continuer",
     casillaNoCarga: "La vérification de sécurité n'a pas fini de charger. Réessayez ou ouvrez la page dans votre navigateur.",
     casillaRed: "Dans le navigateur de {red}, la vérification de sécurité ne se charge parfois pas. Ouvrez la page dans votre navigateur (touchez ⋯ en haut → « Ouvrir dans le navigateur ») ou réessayez.",
     reintentarCasilla: "Réessayer",

@@ -23,7 +23,8 @@ const URL_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render
 /** Si en este tiempo no llega el token, se muestra el aviso (el widget sigue intentando por debajo). */
 const ESPERA_MAXIMA_MS = 12_000;
 
-export type EstadoCasilla = "esperando" | "lista" | "fallo";
+/** "marcar": la casilla cargó y pide que la persona la toque (no es un fallo). */
+export type EstadoCasilla = "esperando" | "marcar" | "lista" | "fallo";
 
 interface ApiTurnstile {
   render: (contenedor: HTMLElement, opciones: Record<string, unknown>) => string;
@@ -79,14 +80,17 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
   const [intento, setIntento] = useState(0);
   const red = useSyncExternalStore(sinCambios, navegadorDeRed, () => null);
 
+  const actual = useRef<EstadoCasilla>(CLAVE_SITIO ? "esperando" : "lista");
   function cambiar(e: EstadoCasilla) {
+    actual.current = e;
     setEstado(e);
     avisar.current?.(e);
   }
   function esperar() {
     if (temporizador.current) clearTimeout(temporizador.current);
     temporizador.current = setTimeout(() => {
-      if (!entrada.current?.value) cambiar("fallo");
+      // Solo es fallo si la casilla ni siquiera apareció; si pide que la toquen, se espera a la persona.
+      if (!entrada.current?.value && actual.current === "esperando") cambiar("fallo");
     }, ESPERA_MAXIMA_MS);
   }
 
@@ -107,6 +111,10 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
             if (entrada.current) entrada.current.value = token;
             if (temporizador.current) clearTimeout(temporizador.current);
             cambiar("lista");
+          },
+          "before-interactive-callback": () => {
+            if (temporizador.current) clearTimeout(temporizador.current);
+            cambiar("marcar");
           },
           "expired-callback": () => {
             if (entrada.current) entrada.current.value = "";

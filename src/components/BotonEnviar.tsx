@@ -9,6 +9,7 @@ export function BotonEnviar({
   className = "boton boton-primario",
   bloqueado = false,
   esperando,
+  quieto = false,
 }: {
   children: React.ReactNode;
   cargando?: string;
@@ -17,6 +18,8 @@ export function BotonEnviar({
   bloqueado?: boolean;
   /** Texto con giro mientras está bloqueado esperando algo que llega solo. */
   esperando?: string;
+  /** Muestra el texto de espera sin el giro (cuando lo que falta es un gesto de la persona). */
+  quieto?: boolean;
 }) {
   const { pending } = useFormStatus();
   const texto = pending ? cargando : bloqueado ? esperando : undefined;
@@ -24,7 +27,7 @@ export function BotonEnviar({
     <button type="submit" disabled={pending || bloqueado} className={className} aria-busy={pending || Boolean(texto)}>
       {texto ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          {(pending || !quieto) && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {texto}
         </>
       ) : (
