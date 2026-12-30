@@ -1,7 +1,7 @@
 import "server-only";
 import { createSign } from "node:crypto";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { PAQUETES } from "@/lib/creditos";
+import { PAQUETE_SUELTA, PAQUETES } from "@/lib/creditos";
 
 /**
  * Compras dentro de la app de Google Play (Trusted Web Activity con Play Billing): la web pide el pago con la
@@ -21,6 +21,15 @@ export const PRODUCTOS_PLAY: Record<string, string> = {
   arcana_buscador: "buscador",
   arcana_iniciado: "iniciado",
 };
+
+/**
+ * La lectura suelta (primera compra) en la app. Va aparte de PRODUCTOS_PLAY porque no es un paquete más: solo se muestra a
+ * quien le toca (sueltaEnApp). Mientras el producto no exista y esté activo en Play Console, la app no enseña nada.
+ */
+export const PRODUCTO_SUELTA_PLAY = "arcana_suelta";
+
+/** El paquete que acredita cada producto de Play. Una lectura suelta ya cobrada se acredita siempre, aunque la prueba se apague. */
+const paqueteDe = (sku: string) => (sku === PRODUCTO_SUELTA_PLAY ? PAQUETE_SUELTA : PAQUETES.find((p) => p.id === PRODUCTOS_PLAY[sku]));
 
 export function playConfigurado() {
   return Boolean((process.env.GOOGLE_PLAY_CUENTA ?? "").trim());
@@ -71,8 +80,7 @@ export type ResultadoPlay = { ok: true; creditos: number; yaAcreditada: boolean 
 
 /** Verifica, acredita (una sola vez) y consume una compra de la app. */
 export async function acreditarCompraPlay(usuarioId: string, sku: string, token: string): Promise<ResultadoPlay> {
-  const idPaquete = PRODUCTOS_PLAY[sku];
-  const paquete = PAQUETES.find((p) => p.id === idPaquete);
+  const paquete = paqueteDe(sku);
   if (!paquete || !token || token.length > 2000) return { ok: false, motivo: "producto" };
 
   const acceso = await tokenGoogle();

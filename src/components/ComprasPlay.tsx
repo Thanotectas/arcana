@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useT } from "@/lib/i18n/cliente";
 import type { Idioma } from "@/lib/i18n/idiomas";
+import { seNotaSuelta } from "@/lib/pagos/suelta-reglas";
 
 /**
  * Compra de créditos dentro de la app de Google Play (Trusted Web Activity con Play Billing). Los precios los pone
@@ -16,6 +17,15 @@ interface Paquete {
   sku: string;
   creditos: number;
   nombre: string;
+}
+
+/** La lectura suelta, si a esta persona le toca (primera compra). «inicial» es el producto con el que se compara el precio. */
+interface Suelta {
+  sku: string;
+  inicial: string;
+  nombre: string;
+  texto: string;
+  comprar: string;
 }
 
 interface DetalleItem {
@@ -45,7 +55,26 @@ async function acreditar(sku: string, token: string) {
   return { ok: Boolean(d.ok), creditos: d.creditos ?? 0, pendiente: r.status === 202 };
 }
 
-export function ComprasPlay({ paquetes }: { paquetes: Paquete[] }) {
+/** Mide la tarjeta de la lectura suelta en la app. Si falla, no pasa nada. */
+const medirSuelta = (evento: "suelta_app_vista" | "suelta_app_toque") =>
+  void fetch("/api/evento-compra", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ evento }), keepalive: true }).catch(() => undefined);
+
+/**
+ * El precio de la lectura suelta que Google tiene para este país, o null si el producto no existe todavía o si el paquete
+ * Inicial cuesta casi lo mismo. Se pide aparte: si Google no lo conoce, los paquetes se siguen vendiendo igual.
+ */
+async function precioSuelta(s: ServicioDigital, suelta: Suelta, detalles: DetalleItem[]) {
+  try {
+    const mio = (await s.getDetails([suelta.sku])).find((d) => d.itemId === suelta.sku)?.price;
+    const inicial = detalles.find((d) => d.itemId === suelta.inicial)?.price;
+    if (!mio || !inicial || mio.currency !== inicial.currency) return null;
+    return seNotaSuelta(Number(mio.value), Number(inicial.value)) ? mio : null;
+  } catch {
+    return null;
+  }
+}
+
+export function ComprasPlay({ paquetes, suelta }: { paquetes: Paquete[]; suelta: Suelta | null }) {
   const { idioma } = useT();
   const tx = T[idioma] ?? T.es;
   const [servicio, setServicio] = useState<ServicioDigital | null | undefined>(undefined);
@@ -76,6 +105,11 @@ export function ComprasPlay({ paquetes }: { paquetes: Paquete[] }) {
         setServicio(s);
         const detalles = await s.getDetails(paquetes.map((p) => p.sku));
         if (vivo) setPrecios(Object.fromEntries(detalles.map((d) => [d.itemId, formato(d.price)])));
+        const precio = suelta && (await precioSuelta(s, suelta, detalles));
+        if (vivo && suelta && precio) {
+          setPrecios((p) => ({ ...p, [suelta.sku]: formato(precio) }));
+          medirSuelta("suelta_app_vista");
+        }
         // Compras que quedaron sin acreditar o sin consumir (se cerró la app, se cortó la red…).
         let sumadas = 0;
         for (const c of await s.listPurchases()) {
@@ -93,11 +127,12 @@ export function ComprasPlay({ paquetes }: { paquetes: Paquete[] }) {
     return () => {
       vivo = false;
     };
-  }, [paquetes, formato, tx]);
+  }, [paquetes, suelta, formato, tx]);
 
   async function comprar(sku: string) {
     setComprando(sku);
     setAviso(null);
+    if (sku === suelta?.sku) medirSuelta("suelta_app_toque");
     try {
       const pedido = new PaymentRequest([{ supportedMethods: SERVICIO_PLAY, data: { sku } }], { total: { label: "Total", amount: { currency: "USD", value: "0" } } });
       const respuesta = await pedido.show();
@@ -128,6 +163,18 @@ export function ComprasPlay({ paquetes }: { paquetes: Paquete[] }) {
         <p role="status" className={`tarjeta p-4 text-center text-sm ${aviso.tipo === "ok" ? "border-oro/50 text-oro-suave" : aviso.tipo === "error" ? "text-peligro" : "text-texto-suave"}`}>
           {aviso.texto}
         </p>
+      )}
+      {suelta && precios[suelta.sku] && (
+        <div className="tarjeta aparecer flex flex-col items-center gap-3 border-oro/60 bg-gradient-to-r from-oro/15 via-oro/5 to-violeta/10 p-5 text-center">
+          <p className="font-display text-2xl text-oro-suave">{suelta.nombre}</p>
+          <p className="max-w-xl text-sm text-texto-suave">{suelta.texto}</p>
+          <p className="font-display text-3xl text-oro-suave [font-variant-numeric:lining-nums]">
+            <bdi>{precios[suelta.sku]}</bdi>
+          </p>
+          <button type="button" onClick={() => void comprar(suelta.sku)} disabled={comprando !== null} className="boton boton-primario w-full sm:w-auto">
+            {comprando === suelta.sku ? tx.comprando : suelta.comprar}
+          </button>
+        </div>
       )}
       <div className="grid gap-4 sm:grid-cols-3">
         {paquetes.map((p) => (

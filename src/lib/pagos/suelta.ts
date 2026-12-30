@@ -10,6 +10,7 @@ import { comprasVisibles } from "@/lib/plataforma";
 import { descontarCOP, descontarUSD, tieneDescuentoDiciembre } from "@/lib/promo-diciembre";
 import { proveedorInternacional } from "./internacional";
 import { precioUSDPara } from "./paridad";
+import { playConfigurado } from "./play";
 import { convieneSuelta, esGolfo, mercadoSuelta, MERCADOS_SUELTA, type MercadoSuelta } from "./suelta-reglas";
 
 /** Interruptor de la prueba: fila de la tabla ajustes con lo encendido («ar,es», y «golfo» si también va en el Golfo). Sin la fila, nadie ve la oferta. */
@@ -55,4 +56,24 @@ export const ofertaSuelta = cache(async (): Promise<{ precio: string } | null> =
   const suelta = monto(PAQUETE_SUELTA);
   if (!convieneSuelta({ pais, pagaConPaypal, suelta, inicial: monto(inicial) })) return null;
   return { precio: pagaConPaypal ? `${formatoUSD(suelta)} USD` : formatoCOP(suelta) };
+});
+
+/**
+ * ¿Se le ofrece la lectura suelta dentro de la app de Google Play? Las mismas reglas de persona y mercado que en la web
+ * (primera compra, mercado encendido, Golfo aparte). Aquí no cuentan ni PayPal ni el precio: cobra Google, y ComprasPlay
+ * compara los dos precios que Google tiene para el país antes de mostrarla.
+ */
+export const sueltaEnApp = cache(async (): Promise<boolean> => {
+  const mercado = mercadoSuelta(await getIdioma());
+  if (!mercado || (await comprasVisibles()) || !playConfigurado()) return false;
+  const encendido = await estadoSuelta();
+  if (!encendido.mercados.includes(mercado)) return false;
+  const [supabase, h, haComprado] = await Promise.all([createClient(), headers(), getHaComprado()]);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || haComprado) return false;
+  if (esGolfo(h.get("x-vercel-ip-country") ?? "") && !encendido.golfo) return false;
+  const { data: perfil } = await supabase.from("perfiles").select("ilimitado").eq("id", user.id).maybeSingle();
+  return !perfil?.ilimitado;
 });

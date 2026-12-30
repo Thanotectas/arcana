@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { formatoCOP, formatoUSD, PAQUETE_SUELTA } from "@/lib/creditos";
 import { AJUSTE_SUELTA, estadoSuelta } from "@/lib/pagos/suelta";
 import { ESTRELLA_SUELTA } from "@/lib/pagos/suelta-textos";
-import { decidirSuelta, mercadoSuelta, MERCADOS_SUELTA, REGLA_SUELTA, type Decision, type MercadoSuelta } from "@/lib/pagos/suelta-reglas";
+import { decidirSuelta, mercadoSuelta, MERCADOS_SUELTA, REGLA_SUELTA, VIA_APP, type Decision, type MercadoSuelta } from "@/lib/pagos/suelta-reglas";
 import { precioUSDPara } from "@/lib/pagos/paridad";
 import { fechaBogota } from "@/lib/redes/carta-dia";
 import { BotonEnviar } from "@/components/BotonEnviar";
@@ -52,8 +52,8 @@ const vacio = (): Conteo => ({ vieron: new Set(), tocaron: new Set(), abrieron: 
 async function calcular(mercado: MercadoSuelta) {
   const admin = getSupabaseAdmin();
   const [{ data: eventos, error: e1 }, { data: ordenes, error: e2 }] = await Promise.all([
-    admin.from("eventos_compra").select("evento, usuario_id, pais").eq("paquete", PAQUETE_SUELTA.id).eq("idioma", mercado).not("usuario_id", "is", null).order("id", { ascending: false }).limit(1000),
-    admin.from("ordenes").select("usuario_id, monto_centavos, moneda").eq("paquete", PAQUETE_SUELTA.id).eq("estado", "aprobada").eq("es_prueba", false),
+    admin.from("eventos_compra").select("evento, usuario_id, pais").eq("paquete", PAQUETE_SUELTA.id).eq("idioma", mercado).or(`via.is.null,via.neq.${VIA_APP}`).not("usuario_id", "is", null).order("id", { ascending: false }).limit(1000),
+    admin.from("ordenes").select("usuario_id, monto_centavos, moneda").eq("paquete", PAQUETE_SUELTA.id).eq("estado", "aprobada").eq("es_prueba", false).or("metodo_pago.is.null,metodo_pago.neq.google_play"),
   ]);
   if (e1 || e2) throw new Error((e1 ?? e2)!.message);
   const total = vacio();
@@ -86,6 +86,18 @@ async function calcular(mercado: MercadoSuelta) {
     ? await admin.from("ordenes").select("usuario_id").in("usuario_id", [...total.pagaron]).neq("paquete", PAQUETE_SUELTA.id).eq("estado", "aprobada").eq("es_prueba", false)
     : { data: [] };
   return { total, paises: [...paises.entries()].sort((a, b) => b[1].vieron.size - a[1].vieron.size), cop, usd, volvieron: new Set((otras ?? []).map((o) => o.usuario_id)).size };
+}
+
+/** Lo que pasa dentro de la app de Google Play, por personas. Va aparte: cobra Google y no entra en la regla de la web. */
+async function calcularApp() {
+  const admin = getSupabaseAdmin();
+  const [{ data: eventos, error: e1 }, { data: ordenes, error: e2 }] = await Promise.all([
+    admin.from("eventos_compra").select("evento, usuario_id").eq("paquete", PAQUETE_SUELTA.id).eq("via", VIA_APP).not("usuario_id", "is", null).order("id", { ascending: false }).limit(1000),
+    admin.from("ordenes").select("usuario_id").eq("paquete", PAQUETE_SUELTA.id).eq("estado", "aprobada").eq("es_prueba", false).eq("metodo_pago", "google_play"),
+  ]);
+  if (e1 || e2) throw new Error((e1 ?? e2)!.message);
+  const personas = (evento: string) => new Set((eventos ?? []).filter((e) => e.evento === evento).map((e) => e.usuario_id)).size;
+  return { vieron: personas("vio_paquetes"), tocaron: personas("toco_comprar"), pagaron: new Set((ordenes ?? []).map((o) => o.usuario_id)).size };
 }
 
 const n = (c: Conteo, p: Paso) => c[p].size;
@@ -156,7 +168,7 @@ function Interruptor({ clave, activo }: { clave: string; activo: boolean }) {
 /** Prueba «lectura suelta»: interruptor, embudo por personas y decisión de cada mercado, con la regla fijada antes de empezar. */
 export default async function PaginaOfertaSuelta() {
   await requerirAdmin();
-  const { mercados, golfo } = await estadoSuelta();
+  const [{ mercados, golfo }, app] = await Promise.all([estadoSuelta(), calcularApp()]);
   const r = REGLA_SUELTA;
   return (
     <div className="mx-auto max-w-3xl space-y-8">
@@ -178,6 +190,12 @@ export default async function PaginaOfertaSuelta() {
         </div>
         <Interruptor clave="golfo" activo={golfo} />
       </section>
+      <section className="tarjeta p-5">
+        <h2 className="font-display text-xl">En la app de Android</h2>
+        <p className="text-sm text-texto-suave">
+          La vieron {app.vieron} · Tocaron comprar {app.tocaron} · Pagaron {app.pagaron}. Cobra Google Play con el precio puesto en Play Console. Se enciende y se apaga con los mismos botones y no cuenta en la decisión de la web.
+        </p>
+      </section>
       <section className="tarjeta p-5 text-sm text-texto-suave">
         <h2 className="font-display text-xl text-texto">La regla de cada mercado, fijada antes de empezar</h2>
         <ul className="mt-2 list-disc space-y-1 ps-5">
@@ -186,7 +204,7 @@ export default async function PaginaOfertaSuelta() {
           <li>Un resultado intermedio sigue hasta {r.personasExtra} personas y se queda con {r.sirveExtra} compras o más.</li>
           <li>Si {r.pagosSinCerrar} personas abren el pago y ninguna termina, se pausa: el freno es el pago y no el precio.</li>
         </ul>
-        <p className="mt-3">No se ofrece en la app de Google Play, a quien ya compró, donde PayPal no opera (Irak, Siria, Líbano, Turquía…) ni donde el paquete Inicial ya cuesta casi lo mismo (Egipto, Argelia, India…).</p>
+        <p className="mt-3">En la web no se ofrece a quien ya compró, donde PayPal no opera (Irak, Siria, Líbano, Turquía…) ni donde el paquete Inicial ya cuesta casi lo mismo (Egipto, Argelia, India…).</p>
       </section>
     </div>
   );

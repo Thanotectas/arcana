@@ -1,6 +1,6 @@
 import { registrarEventoCompra } from "@/lib/eventos-compra";
 import { ComprasPlay } from "@/components/ComprasPlay";
-import { PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
+import { PRODUCTO_SUELTA_PLAY, PRODUCTOS_PLAY, playConfigurado } from "@/lib/pagos/play";
 import { ofrecerPlay } from "@/lib/marca/play";
 import { EnlacePlay } from "@/components/EnlacePlay";
 import { codigoPromo, promoActiva } from "@/lib/promo";
@@ -16,7 +16,7 @@ import { estadoOfertaFundadores } from "@/lib/pagos/fundadores";
 import { CuentaRegresiva } from "@/components/CuentaRegresiva";
 import { Coffee, Timer } from "lucide-react";
 import { accionComprar, accionComprarInternacional, accionCompraSuelta } from "@/lib/pagos/acciones";
-import { ofertaSuelta } from "@/lib/pagos/suelta";
+import { ofertaSuelta, sueltaEnApp } from "@/lib/pagos/suelta";
 import { estrellaEn, TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
 import { pagoInternacionalDisponible } from "@/lib/pagos/internacional";
 import { headers } from "next/headers";
@@ -80,11 +80,15 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
       const p = PAQUETES.find((x) => x.id === id);
       return p ? [{ sku, creditos: p.creditos, nombre: nombresPaquetes[p.id]?.nombre ?? p.nombre }] : [];
     });
+    const textos = estrella ?? textosSuelta;
+    const sueltaPlay = (await sueltaEnApp())
+      ? { sku: PRODUCTO_SUELTA_PLAY, inicial: paquetesPlay[0].sku, nombre: textos.nombre, texto: `${textos.texto} ${textosSuelta.nota}`, comprar: textosSuelta.comprar }
+      : null;
     return (
       <div className="mx-auto max-w-3xl space-y-6 text-center">
         <h1 className="font-display text-4xl font-semibold">{t.creditos.seccion}</h1>
         <p className="text-texto-suave">{perfil?.ilimitado ? t.comun.tuCuentaIlimitada : plantilla(t.creditos.tienes, { n: perfil?.creditos ?? 0 })}</p>
-        {playConfigurado() ? <ComprasPlay paquetes={paquetesPlay} /> : <Aviso tipo="info">{t.creditos.noDisponibleApp}</Aviso>}
+        {playConfigurado() ? <ComprasPlay paquetes={paquetesPlay} suelta={sueltaPlay} /> : <Aviso tipo="info">{t.creditos.noDisponibleApp}</Aviso>}
       </div>
     );
   }

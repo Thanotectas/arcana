@@ -161,3 +161,20 @@ franja «Instala Arcana». En esos tres lugares no se anuncia el crédito de reg
 **Reseñas.** `PedirResena` sale solo dentro de la app de Google Play, desde la segunda lectura terminada. No ofrece nada a cambio, no
 pregunta antes si gustó y le sale igual a todos. «Ahora no» la guarda 60 días. Es web: no necesita versión nueva. La ventana de
 reseña integrada de Google (In-App Review API) sí exigiría código nativo y una versión nueva, y Google pide no ponerla detrás de un botón.
+
+## La lectura suelta dentro de la app (30 dic 2026)
+
+La app vende tres paquetes (`arcana_inicial`, `arcana_buscador`, `arcana_iniciado`) y, a quien nunca ha comprado, una lectura
+suelta. El código ya la conoce, pero nadie la ve hasta que el producto exista y esté activo.
+
+1. Primero se publica el código en `main`. Si se activa el producto antes, tampoco pasa nada: la app no lo ofrece.
+2. Play Console → Arcana → Monetizar con Play → Productos → Productos únicos (antes «Productos integrados») → Crear.
+   - ID del producto: `arcana_suelta` (no se puede cambiar después).
+   - Nombre: «Una lectura completa». Descripción: «Una lectura de hasta 5 créditos en tu primera compra».
+   - Precio base: 1,49 USD. Google calcula el de cada país; para que coincida con la web hay que revisarlos a mano.
+   - Guardar y activar.
+3. Comisión: confirmar que la cuenta está inscrita en el nivel del 15 % para el primer millón de dólares al año. Sin eso,
+   Google cobra el 30 % donde rige el modelo anterior.
+
+Se apaga desactivando el producto en Play Console, o con los botones de `/admin/oferta-suelta` (que apagan también la web).
+Si alguien alcanzó a pagar, sus créditos se acreditan igual.

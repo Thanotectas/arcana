@@ -12,6 +12,8 @@ export const sinPaypal = (pais: string) => SIN_PAYPAL.has(pais.toUpperCase());
 
 /** Solo se ofrece si se nota la diferencia: como mucho el 75 % del paquete Inicial (en Egipto o India ya cuesta US$0,99). */
 const TOPE = 0.75;
+/** ¿Se nota la diferencia? Los dos montos, en la misma moneda. */
+export const seNotaSuelta = (suelta: number, inicial: number) => suelta <= inicial * TOPE;
 
 /**
  * El Golfo se enciende aparte (palabra «golfo» en la fila de ajustes): con los precios por país, allí la lectura suelta
@@ -22,8 +24,11 @@ export const esGolfo = (pais: string) => GOLFO.has(pais.toUpperCase());
 
 export function convieneSuelta(d: { pais: string; pagaConPaypal: boolean; suelta: number; inicial: number }) {
   if (d.pagaConPaypal && sinPaypal(d.pais)) return false;
-  return d.suelta <= d.inicial * TOPE;
+  return seNotaSuelta(d.suelta, d.inicial);
 }
+
+/** eventos_compra.via de lo que pasa dentro de la app de Google Play: no entra en la decisión de la prueba de la web. */
+export const VIA_APP = "app";
 
 /** La prueba corre por separado en los dos mercados donde hoy la gente llega a quedarse sin créditos (0 personas en hindi y turco en 30 días). */
 export const MERCADOS_SUELTA = ["ar", "es"] as const;
