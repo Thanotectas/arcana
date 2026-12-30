@@ -21,7 +21,7 @@ import type { EntradaSueno, ResultadoSueno } from "../suenos";
 import { resumenSinastria, type ResultadoSinastria } from "../astro/sinastria";
 import { instruccionFiguras } from "../oraculos/taza";
 import { INSTRUCCION_SENALES } from "../oraculos/huevo";
-import { manual } from "../conocimiento";
+import { manualPara } from "../conocimiento";
 import { resumenChocolate, TRADICION_CHOCOLATE, INSTRUCCION_FIGURAS, type EntradaChocolate } from "../chocolate";
 import { resumenVelas, TRADICION_VELAS, type EntradaVelas } from "../velas";
 import { INSTRUCCION_RESTOS } from "../velas/restos";
@@ -172,7 +172,7 @@ export async function construirPrompt(l: LecturaParaPrompt): Promise<Prompt> {
         `Estructura: ## Lo que veo en tu mano, ## Línea de la vida, ## Línea de la cabeza, ## Línea del corazón, ## Línea del destino (o su ausencia), ## Montes y forma de la mano, ${anuncio("## Lo que anuncia tu mano")} (en quiromancia: ramas, islas, cruces y bifurcaciones de las líneas hablan de amores, cambios de rumbo y etapas; nómbralos si se ven), ## Síntesis y consejo. ` +
         `Recuerda: nada de diagnósticos médicos ni de duración de la vida; la línea de la vida habla de vitalidad y cambios, no de años. Extensión: 850 a 1100 palabras.\n\n` +
         INSTRUCCION_ANEXO,
-      opciones: { idioma, effort: "medium", maxTokens: 4200, imagenes: imagen ? [imagen] : [], nivel: "premium", conocimiento: manual("mano") },
+      opciones: { idioma, effort: "medium", maxTokens: 4200, imagenes: imagen ? [imagen] : [], nivel: "premium", conocimiento: manualPara("mano", idioma) },
     };
   }
 
@@ -234,7 +234,7 @@ export async function construirPrompt(l: LecturaParaPrompt): Promise<Prompt> {
         INSTRUCCION_FIGURAS +
         notaAngulos(extras.length, "la taza"),
       sistemaExtra: TRADICION_CHOCOLATE,
-      opciones: { idioma, effort: "high", maxTokens: 4200, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manual("taza") },
+      opciones: { idioma, effort: "high", maxTokens: 4200, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manualPara("taza", idioma) },
     };
   }
 
@@ -249,7 +249,7 @@ export async function construirPrompt(l: LecturaParaPrompt): Promise<Prompt> {
         INSTRUCCION_RESTOS +
         notaAngulos(extras.length, "los restos de la vela"),
       sistemaExtra: TRADICION_VELAS,
-      opciones: { idioma, effort: "medium", maxTokens: 3500, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manual("velas") },
+      opciones: { idioma, effort: "medium", maxTokens: 3500, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manualPara("velas", idioma) },
     };
   }
 
@@ -277,7 +277,7 @@ export async function construirPrompt(l: LecturaParaPrompt): Promise<Prompt> {
         INSTRUCCION_TABACO +
         notaAngulos(extras.length, "el tabaco"),
       sistemaExtra: TRADICION_TABACO,
-      opciones: { idioma, effort: "medium", maxTokens: 3900, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manual("tabaco") },
+      opciones: { idioma, effort: "medium", maxTokens: 3900, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manualPara("tabaco", idioma) },
     };
   }
 
@@ -360,7 +360,7 @@ export async function construirPrompt(l: LecturaParaPrompt): Promise<Prompt> {
           INSTRUCCION_SENALES +
           notaExtras,
       sistemaExtra: esCafe ? TRADICION_CAFE : e.anioNuevo ? TRADICION_HUEVO_ANIO : TRADICION_HUEVO,
-      opciones: { idioma, effort: esCafe ? "high" : "medium", maxTokens: esCafe ? 4600 : 3900, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manual(esCafe ? "taza" : "huevo") },
+      opciones: { idioma, effort: esCafe ? "high" : "medium", maxTokens: esCafe ? 4600 : 3900, imagenes: [...(imagen ? [imagen] : []), ...extras], nivel: "premium", conocimiento: manualPara(esCafe ? "taza" : "huevo", idioma) },
     };
   }
 
