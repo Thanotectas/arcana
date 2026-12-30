@@ -17,17 +17,23 @@ const DIA = {
   prosperidad: { es: "jueves", en: "Thursday", tr: "Perşembe", ar: "الخميس", hi: "गुरुवार" },
   trabajo: { es: "domingo", en: "Sunday", tr: "Pazar", ar: "الأحد", hi: "रविवार" },
   abundancia: { es: "lunes", en: "Monday", tr: "Pazartesi", ar: "الاثنين", hi: "सोमवार" },
+  amor: { es: "viernes", en: "Friday", tr: "Cuma", ar: "الجمعة", hi: "शुक्रवार" },
+  mensaje: { es: "miércoles", en: "Wednesday", tr: "Çarşamba", ar: "الأربعاء", hi: "बुधवार" },
 } as const;
 // Recortes de la foto ficticia: mujer para prosperidad y abundancia, hombre para trabajo.
 const RECORTE = {
   prosperidad: { left: 150, top: 580, width: 375, height: 500 },
   trabajo: { left: 560, top: 600, width: 420, height: 560 },
   abundancia: { left: 150, top: 580, width: 375, height: 500 },
+  amor: { left: 150, top: 580, width: 375, height: 500 },
+  mensaje: { left: 150, top: 580, width: 375, height: 500 },
 } as const;
 const FONDO = {
   prosperidad: ["#0B2418", "#123B26", "#6FCF8E"],
   trabajo: ["#1E0F2D", "#4A2210", "#F0A050"],
   abundancia: ["#22132C", "#4A3510", "#E8C060"],
+  amor: ["#22091F", "#4A1030", "#E58AA8"],
+  mensaje: ["#0B1430", "#1C2B55", "#9EC3F0"],
 } as const;
 const FIN = {
   prosperidad: {
@@ -51,6 +57,20 @@ const FIN = {
     ar: ["طقس الوفرة بصورتك", "شريط ذهبي · قمح · عبارتك · القمر المتزايد", "طقس رمزي للامتنان"],
     hi: ["आपकी फ़ोटो के साथ प्रचुरता अनुष्ठान", "सुनहरा रिबन · गेहूँ · आपका वाक्य · आपका बढ़ता चाँद", "कृतज्ञता का एक प्रतीकात्मक अनुष्ठान"],
   },
+  amor: {
+    es: ["Abre los caminos del amor", "Lazo rosa · rosas · tu frase · tu viernes de Venus", "Ritual simbólico de amor"],
+    en: ["Open the paths of love", "Pink ribbon · roses · your phrase · your Venus Friday", "A symbolic love ritual"],
+    tr: ["Aşkın yollarını aç", "Pembe kurdele · güller · dileğin · Venüs cuman", "Sembolik bir aşk ritüeli"],
+    ar: ["افتح طريق الحب", "شريط وردي · ورود · العبارة · جمعة الزهرة", "طقس رمزي للحب"],
+    hi: ["प्रेम के रास्ते खोलें", "गुलाबी रिबन · गुलाब · आपका वाक्य · शुक्र का शुक्रवार", "प्रेम का एक प्रतीकात्मक अनुष्ठान"],
+  },
+  mensaje: {
+    es: ["El ritual del mensaje", "Lazo azul · plumas · tu frase · tu miércoles de Mercurio", "Ritual simbólico: abre la puerta, no la fuerza"],
+    en: ["The message ritual", "Blue ribbon · feathers · your phrase · your Mercury Wednesday", "A symbolic ritual: it opens the door, never forces it"],
+    tr: ["Mesaj ritüeli", "Mavi kurdele · tüyler · dileğin · Merkür çarşamban", "Sembolik bir ritüel: kapıyı açar, zorlamaz"],
+    ar: ["طقس الرسالة", "شريط أزرق · ريش · العبارة · أربعاء عطارد", "طقس رمزي: يفتح الباب ولا يفرضه"],
+    hi: ["संदेश का अनुष्ठान", "नीला रिबन · पंख · आपका वाक्य · बुध का बुधवार", "एक प्रतीकात्मक अनुष्ठान: दरवाज़ा खोलता है, ज़बरदस्ती नहीं"],
+  },
 } as const;
 
 async function linea(t: string, pt: number, color: string, idioma: string, archivoLatino: string, familiaLatina: string) {
@@ -64,7 +84,10 @@ async function linea(t: string, pt: number, color: string, idioma: string, archi
 
 (async () => {
   const base = await readFile("marketing/videos/97-endulzamiento/refs/PAREJA.jpg");
-  for (const ritual of ["prosperidad", "trabajo", "abundancia"] as const) {
+  // RITUALES=amor,mensaje para rehacer solo algunos.
+  const todos = ["prosperidad", "trabajo", "abundancia", "amor", "mensaje"] as const;
+  const pedidos = (process.env.RITUALES ?? "").split(",").filter(Boolean);
+  for (const ritual of todos.filter((r) => !pedidos.length || pedidos.includes(r))) {
     const foto = await sharp(base).extract(RECORTE[ritual]).jpeg({ quality: 95 }).toBuffer();
     for (const idioma of IDIOMAS) {
       const ti = TEXTOS_RITUAL[ritual][idioma].imagen;

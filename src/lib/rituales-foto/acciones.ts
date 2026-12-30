@@ -26,6 +26,8 @@ const limpiarNombre = (v: FormDataEntryValue | null) =>
 function diaDelRitual(ritual: RitualFoto, zona: string): Date {
   if (ritual === "prosperidad") return proximoDia(zona, 4);
   if (ritual === "trabajo") return proximoDia(zona, 0);
+  if (ritual === "amor") return proximoDia(zona, 5);
+  if (ritual === "mensaje") return proximoDia(zona, 3);
   const creciente = proximasLunaciones(new Date(), 8).find((l) => l.fase === "creciente");
   return creciente ? new Date(creciente.fechaUtc) : proximoDia(zona, 1);
 }

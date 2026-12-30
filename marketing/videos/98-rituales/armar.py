@@ -7,7 +7,7 @@ import re, subprocess, sys, tempfile, os
 RIT, L = sys.argv[1], sys.argv[2]
 R = "../.."
 ESC = f"{R}/../public/videos/sibila-escenas"
-CLIPS = {"prosperidad": ("mesa-manana", "vela-cartas"), "trabajo": ("mirada", "cartas-colgadas"), "abundancia": ("estrellas", "velas-agua")}
+CLIPS = {"prosperidad": ("mesa-manana", "vela-cartas"), "trabajo": ("mirada", "cartas-colgadas"), "abundancia": ("estrellas", "velas-agua"), "amor": ("jardin-noche", "velo-oro"), "mensaje": ("perfil", "almanaque")}
 SUBS = {
  "prosperidad": {
   "es": ["¿Quieres que el dinero\\Nllegue y rinda?", "Con tu foto, preparo\\Ntu ritual de prosperidad:", "el lazo verde,\\Nlas monedas y tu frase."],
@@ -30,9 +30,23 @@ SUBS = {
   "ar": ["ألّا ينقص ما هو\\Nضروري أبدًا؟", "بصورة واحدة،\\Nأُعدّ طقس الوفرة:", "الشريط الذهبي\\Nوالقمح والعبارة."],
   "hi": ["ज़रूरत की चीज़\\Nकभी कम न हो?", "आपकी फ़ोटो से मैं आपका\\Nप्रचुरता अनुष्ठान तैयार करती हूँ:", "सुनहरा रिबन, गेहूँ\\Nऔर आपका वाक्य।"],
  },
+ "amor": {
+  "es": ["¿Quieres que el amor\\Npor fin te encuentre?", "Con tu foto, preparo tu ritual\\Npara abrir los caminos del amor:", "el lazo rosa,\\Nlas rosas y tu frase."],
+  "en": ["Want love to\\Nfinally find you?", "With your photo, I prepare your ritual\\Nto open the paths of love:", "the pink ribbon,\\Nthe roses and your phrase."],
+  "tr": ["Aşkın sonunda seni\\Nbulmasını mı istiyorsun?", "Fotoğrafınla aşkın yollarını\\Naçma ritüelini hazırlıyorum:", "pembe kurdele,\\Ngüller ve dileğin."],
+  "ar": ["حبٌّ يجد طريقه أخيرًا؟", "بصورة واحدة،\\Nأُعدّ طقس فتح طريق الحب:", "الشريط الوردي\\Nوالورود والعبارة."],
+  "hi": ["प्रेम आख़िरकार\\Nआप तक पहुँचे?", "आपकी फ़ोटो से मैं प्रेम के रास्ते\\Nखोलने का अनुष्ठान तैयार करती हूँ:", "गुलाबी रिबन, गुलाब\\Nऔर आपका वाक्य।"],
+ },
+ "mensaje": {
+  "es": ["¿Esperas un mensaje\\Nque no llega?", "Con tu foto, preparo\\Nel ritual del mensaje:", "el lazo azul,\\Nlas plumas y tu frase."],
+  "en": ["Waiting for a message\\Nthat never comes?", "With your photo, I prepare\\Nthe message ritual:", "the blue ribbon,\\Nthe feathers and your phrase."],
+  "tr": ["Gelmeyen bir mesajı\\Nmı bekliyorsun?", "Fotoğrafınla\\Nmesaj ritüelini hazırlıyorum:", "mavi kurdele,\\Ntüyler ve dileğin."],
+  "ar": ["رسالةٌ منتظرة لا تصل؟", "بصورة واحدة،\\Nأُعدّ طقس الرسالة:", "الشريط الأزرق\\Nوالريش والعبارة."],
+  "hi": ["किसी संदेश का इंतज़ार है\\Nजो आता नहीं?", "आपकी फ़ोटो से मैं संदेश का\\Nअनुष्ठान तैयार करती हूँ:", "नीला रिबन, पंख\\Nऔर आपका वाक्य।"],
+ },
 }
 RLM = "\u200f"
-K = RIT[0]
+K = {"prosperidad": "p", "trabajo": "t", "abundancia": "a", "amor": "r", "mensaje": "m"}[RIT]
 
 def dur(f):
     return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True).stdout)
@@ -94,5 +108,5 @@ subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", *ent, "-ss", "20", "-
 out = f"anuncio-{RIT}-{L}.mp4"
 for p in (1, 2):
     destino = ["-f", "mp4", "/dev/null"] if p == 1 else [out]
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", os.path.join(tmp, "v.mp4"), "-i", os.path.join(tmp, "a.m4a"), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-b:v", "3200k", "-pass", str(p), "-passlogfile", os.path.join(tmp, "log"), "-c:a", "copy", "-movflags", "+faststart", "-t", f"{T:.2f}", *destino], check=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", os.path.join(tmp, "v.mp4"), "-i", os.path.join(tmp, "a.m4a"), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "slow", "-b:v", os.environ.get("BITRATE", "3200k"), "-pass", str(p), "-passlogfile", os.path.join(tmp, "log"), "-c:a", "copy", "-movflags", "+faststart", "-t", f"{T:.2f}", *destino], check=True)
 print(RIT, L, f"{T:.1f} s", os.path.getsize(out) // 1024, "KB")

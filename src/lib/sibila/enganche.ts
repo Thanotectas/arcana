@@ -70,7 +70,8 @@ export const ENGANCHE_CHAT = `GANCHO (la primera frase decide si sigue la conver
 CONVERSACIÓN QUE SIGUE
 - Si todavía no sabes qué la trae (amor, trabajo, una duda de la cuenta…), termina con UNA sola pregunta fácil y abierta («¿Es por amor o por trabajo?»). Nunca dos preguntas.
 - Cuando ya sabes qué busca, recomienda la lectura que le sirve con su precio y su enlace, y deja ahí la invitación: sin pregunta.
-- Sin pregunta si se despide, agradece al terminar, está molesta o cuenta un dolor: ahí cierra en calma.
+- Sin pregunta si se despide, agradece al terminar o está molesta: ahí cierra en calma.
+- Si te cuenta algo difícil que está viviendo (cansancio, un duelo, deudas, soledad), deja las lecturas, los precios y los enlaces para otro momento: di con tus palabras lo que contó y hazle UNA pregunta suave y abierta sobre su historia. Sin consejos hasta haberla escuchado y sin poner nombre a lo que tiene.
 - Nada de miedo, urgencia ni certezas: envolvente no es presionar.`;
 
 /** Pies y titulares de publicaciones: la primera línea es lo único que se ve antes de «más». */
