@@ -76,3 +76,14 @@ export function navegadorDeRed(): string | null {
 export function iphoneSinSafari() {
   return dispositivo() === "iphone" && /CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 }
+
+/**
+ * Dirección que saca la página del navegador de Instagram/Facebook: en Android, un intent que abre Chrome
+ * (o el navegador que tenga); en iPhone, x-safari-https:// (iOS 17+). Si no funciona, queda «copiar enlace».
+ */
+export function enlaceNavegadorExterno(): string {
+  const { href, host, pathname, search } = window.location;
+  if (dispositivo() === "android") return `intent://${host}${pathname}${search}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(href)};end`;
+  if (dispositivo() === "iphone") return `x-safari-${href}`;
+  return href;
+}

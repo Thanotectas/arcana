@@ -268,6 +268,10 @@ export const tr: Diccionario = {
     abrirNavegador: "Tarayıcıda aç",
     copiarEnlace: "Bağlantıyı kopyala",
     enlaceCopiado: "Bağlantı kopyalandı: tarayıcına yapıştır",
+    comprobando: "Gerçek bir kişi olduğun kontrol ediliyor…",
+    casillaNoCarga: "Güvenlik kontrolü yüklenemedi. Tekrar dene ya da sayfayı tarayıcında aç.",
+    casillaRed: "{red} tarayıcısında güvenlik kontrolü bazen yüklenmiyor. Sayfayı tarayıcında aç (üstteki ⋯ → «Tarayıcıda aç») ya da tekrar dene.",
+    reintentarCasilla: "Tekrar dene",
     errores: {
       campos: "E-postanı ve şifreni yaz.",
       credenciales: "E-posta ya da şifre hatalı.",

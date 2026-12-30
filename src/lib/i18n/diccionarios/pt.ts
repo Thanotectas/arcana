@@ -266,6 +266,10 @@ export const pt: Diccionario = {
     abrirNavegador: "Abrir no navegador",
     copiarEnlace: "Copiar link",
     enlaceCopiado: "Link copiado: cole no seu navegador",
+    comprobando: "Verificando que você é uma pessoa…",
+    casillaNoCarga: "A verificação de segurança não terminou de carregar. Tente de novo ou abra a página no seu navegador.",
+    casillaRed: "No navegador do {red} a verificação de segurança às vezes não carrega. Abra a página no seu navegador (toque em ⋯ no topo → «Abrir no navegador») ou tente de novo.",
+    reintentarCasilla: "Tentar de novo",
     errores: {
       campos: "Digite seu e-mail e sua senha.",
       credenciales: "E-mail ou senha incorretos.",

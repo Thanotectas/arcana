@@ -4,11 +4,16 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { BotonEnviar } from "./BotonEnviar";
 import { Aviso } from "./Aviso";
-import { Turnstile } from "./Turnstile";
+import { Turnstile, useCasilla, type EstadoCasilla } from "./Turnstile";
 import type { EstadoAuth } from "@/lib/auth/acciones";
 import { useT } from "@/lib/i18n/cliente";
 
 type Accion = (prev: EstadoAuth, fd: FormData) => Promise<EstadoAuth>;
+
+/** Lo que el botón muestra según la casilla: espera con giro, o queda quieto si la casilla no cargó (ahí sale el aviso). */
+function esperaCasilla(casilla: EstadoCasilla, comprobando: string) {
+  return { bloqueado: casilla !== "lista", esperando: casilla === "esperando" ? comprobando : undefined };
+}
 
 function useMensajes(estado: EstadoAuth) {
   const { t } = useT();
@@ -23,6 +28,7 @@ function useMensajes(estado: EstadoAuth) {
 export function FormularioEntrar({ accion, volver }: { accion: Accion; volver?: string }) {
   const [estado, enviar] = useActionState(accion, {});
   const { t, error } = useMensajes(estado);
+  const [casilla, setCasilla] = useCasilla();
   return (
     <form action={enviar} className="space-y-4">
       {error && <Aviso>{error}</Aviso>}
@@ -35,8 +41,8 @@ export function FormularioEntrar({ accion, volver }: { accion: Accion; volver?: 
         <label className="etiqueta" htmlFor="password">{t.auth.contrasena}</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required className="campo" />
       </div>
-      <Turnstile reinicio={estado} />
-      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.entrando}>{t.comun.entrar}</BotonEnviar>
+      <Turnstile reinicio={estado} onEstado={setCasilla} />
+      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.entrando} {...esperaCasilla(casilla, t.auth.comprobando)}>{t.comun.entrar}</BotonEnviar>
       <p className="text-center text-sm text-texto-suave">
         <Link href="/recuperar" className="hover:text-texto">{t.auth.olvidaste}</Link>
       </p>
@@ -47,6 +53,7 @@ export function FormularioEntrar({ accion, volver }: { accion: Accion; volver?: 
 export function FormularioRegistro({ accion, volver }: { accion: Accion; volver?: string }) {
   const [estado, enviar] = useActionState(accion, {});
   const { t, error, mensaje } = useMensajes(estado);
+  const [casilla, setCasilla] = useCasilla();
   const [antes, resto] = t.auth.aceptoTerminos.split("{terminos}");
   const [medio, despues] = (resto ?? "").split("{privacidad}");
   return (
@@ -76,8 +83,8 @@ export function FormularioRegistro({ accion, volver }: { accion: Accion; volver?
           {despues}
         </span>
       </label>
-      <Turnstile reinicio={estado} />
-      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.creando}>{t.comun.crearCuenta}</BotonEnviar>
+      <Turnstile reinicio={estado} onEstado={setCasilla} />
+      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.creando} {...esperaCasilla(casilla, t.auth.comprobando)}>{t.comun.crearCuenta}</BotonEnviar>
     </form>
   );
 }
@@ -85,6 +92,7 @@ export function FormularioRegistro({ accion, volver }: { accion: Accion; volver?
 export function FormularioRecuperar({ accion }: { accion: Accion }) {
   const [estado, enviar] = useActionState(accion, {});
   const { t, error, mensaje } = useMensajes(estado);
+  const [casilla, setCasilla] = useCasilla();
   return (
     <form action={enviar} className="space-y-4">
       {error && <Aviso>{error}</Aviso>}
@@ -93,8 +101,8 @@ export function FormularioRecuperar({ accion }: { accion: Accion }) {
         <label className="etiqueta" htmlFor="email">{t.auth.correo}</label>
         <input id="email" name="email" type="email" required className="campo" />
       </div>
-      <Turnstile reinicio={estado} />
-      <BotonEnviar className="boton boton-primario w-full">{t.auth.enviarEnlace}</BotonEnviar>
+      <Turnstile reinicio={estado} onEstado={setCasilla} />
+      <BotonEnviar className="boton boton-primario w-full" {...esperaCasilla(casilla, t.auth.comprobando)}>{t.auth.enviarEnlace}</BotonEnviar>
     </form>
   );
 }
