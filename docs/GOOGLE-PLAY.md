@@ -168,13 +168,16 @@ La app vende tres paquetes (`arcana_inicial`, `arcana_buscador`, `arcana_iniciad
 suelta. El código ya la conoce, pero nadie la ve hasta que el producto exista y esté activo.
 
 1. Primero se publica el código en `main`. Si se activa el producto antes, tampoco pasa nada: la app no lo ofrece.
-2. Play Console → Arcana → Monetizar con Play → Productos → Productos únicos (antes «Productos integrados») → Crear.
-   - ID del producto: `arcana_suelta` (no se puede cambiar después).
+2. Play Console → Arcana → Monetizar con Play → Productos → Productos únicos → Crear producto único.
+   - ID del producto: `arcana_suelta` (tiene que quedar igual).
    - Nombre: «Una lectura completa». Descripción: «Una lectura de hasta 5 créditos en tu primera compra».
-   - Precio base: 1,49 USD. Google calcula el de cada país; para que coincida con la web hay que revisarlos a mano.
-   - Guardar y activar.
-3. Comisión: confirmar que la cuenta está inscrita en el nivel del 15 % para el primer millón de dólares al año. Sin eso,
-   Google cobra el 30 % donde rige el modelo anterior.
+   - Impuestos y cumplimiento: lo mismo que tenga el paquete `arcana_inicial`.
+   - Opción de compra: ID `comprar`, tipo Comprar. La primera que se crea queda sola como compatible con versiones anteriores,
+     que es lo que usa esta app.
+   - Precio: 1,49 USD para todas las regiones (Definir precios → Editar precios en bloque) y Activar. Google convierte el
+     monto a la moneda de cada país; en el Golfo la web cobra 2,39 o 2,99 USD, así que allí se cambia a mano si se quiere igual.
+3. Comisión del 15 %: Play Console → Cuentas de desarrollador asociadas; el estado sale al final de la página. No es
+   automático: hay que inscribirse y aceptar los términos de Google, y eso lo hace Alejandro.
 
 Se apaga desactivando el producto en Play Console, o con los botones de `/admin/oferta-suelta` (que apagan también la web).
 Si alguien alcanzó a pagar, sus créditos se acreditan igual.
