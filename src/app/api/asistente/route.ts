@@ -99,7 +99,7 @@ export async function POST(request: Request) {
       const usuario = (historial ? `Conversación reciente:\n${historial}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, 600)}\n\nResponde solo a este mensaje.`;
       const respuesta = cuidado
         ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido), dichas: (previos ?? []).filter((m) => m.rol !== "persona").map((m) => m.contenido), idioma, funcion: "asistente · cuidado" }, datosAviso)
-        : await generarTexto(usuario, await sistemaAsistente(supabase, perfil, idioma), { idioma, effort: "low", maxTokens: 600, nivel: "economico" }, enviar);
+        : await generarTexto(usuario, await sistemaAsistente(supabase, perfil, idioma, request.headers.get("x-vercel-ip-country")), { idioma, effort: "low", maxTokens: 600, nivel: "economico" }, enviar);
       if (cuidado) enviar(respuesta);
       await admin.rpc("finalizar_mensaje_asistente", { p_mensaje: fila.id, p_texto: respuesta });
     } catch (e) {

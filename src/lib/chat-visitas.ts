@@ -1,4 +1,5 @@
 import "server-only";
+import type { Idioma } from "./i18n/idiomas";
 import { createHmac } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
@@ -49,7 +50,7 @@ export async function usoDeHoy(admin: SupabaseClient<Database>, huella: string) 
 }
 
 /** Instrucciones de Sibila para la burbuja de visitantes. */
-export async function sistemaVisitas(pais?: string | null) {
+export async function sistemaVisitas(pais?: string | null, idioma?: Idioma) {
   const catalogo = (Object.keys(COSTOS) as TipoLectura[])
     .map((t) => `- ${NOMBRES_LECTURA[t]}: ${COSTOS[t] === 0 ? "gratis (1 al día)" : `${COSTOS[t]} crédito(s)`} → ruta ${RUTAS[t]}`)
     .join("\n");
@@ -61,6 +62,6 @@ export async function sistemaVisitas(pais?: string | null) {
     `Catálogo de lecturas y rutas:\n${catalogo}\nOtras rutas: precios y paquetes /creditos, Círculo /creditos#circulo, crear cuenta /registro, entrar /entrar, horóscopo gratis /horoscopo, calendario lunar gratis /luna, guías de rituales gratis /rituales, invitar amigos y programa de Embajadores /invitar.`,
     `Cuando la persona se despida o te agradezca al terminar, invítala una sola vez en la conversación a seguir a Arcana en redes con el enlace [Síguenos en redes](/redes?ref=chat), en una línea aparte y sin insistir. No lo hagas en medio de una duda ni a quien está molesto.`,
     ENGANCHE_CHAT,
-    await hechos(pais),
+    await hechos(pais, idioma),
   ].join("\n\n");
 }
