@@ -18,11 +18,11 @@ function Persona({ p, t, principal, etiqueta }: { p: PersonaAbjad; t: TextosAbja
         <div className="flex shrink-0 gap-3">
           <div className="rounded-2xl border border-oro/40 bg-oro/5 px-5 py-3 text-center">
             <p className="text-[0.65rem] uppercase tracking-widest text-violeta-suave">{t.valor}</p>
-            <p className="font-display text-4xl font-semibold text-oro-suave">{p.total}</p>
+            <p className="font-display text-4xl font-semibold lining-nums text-oro-suave">{p.total}</p>
           </div>
           <div className="rounded-2xl border border-violeta/40 bg-violeta/10 px-5 py-3 text-center">
             <p className="text-[0.65rem] uppercase tracking-widest text-violeta-suave">{t.raiz}</p>
-            <p className="font-display text-4xl font-semibold text-texto">{p.raiz}</p>
+            <p className="font-display text-4xl font-semibold lining-nums text-texto">{p.raiz}</p>
             <p className="text-[0.7rem] text-texto-suave">{t.raices[p.raiz - 1] ?? ""}</p>
           </div>
         </div>

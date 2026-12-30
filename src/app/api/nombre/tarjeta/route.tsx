@@ -79,7 +79,8 @@ export async function POST(request: NextRequest) {
                 background: "radial-gradient(circle at 50% 35%, #4a2a96 0%, #1e1145 60%, #0b0716 100%)",
               }}
             >
-              <span style={{ fontFamily: "Cormorant", fontSize: p.total > 999 ? 128 : 168, color: "#ffffff", lineHeight: 1 }}>{p.total}</span>
+              {/* Inter y no Cormorant: con las cifras antiguas de Cormorant, el 1 parece una I. */}
+              <span style={{ fontSize: p.total > 999 ? 112 : 140, color: "#ffffff", lineHeight: 1, letterSpacing: -3 }}>{p.total}</span>
             </div>
             {numeroAr ? pintado(numeroAr) : <span style={{ fontSize: 26, letterSpacing: 5, color: "#b7a5ff", textTransform: "uppercase" }}>{t.imagenNumero}</span>}
             {raizAr ? pintado(raizAr) : <span style={{ fontSize: 34, color: "#ece6f7" }}>{`${a.raiz} ${p.raiz}: ${palabra}`}</span>}
