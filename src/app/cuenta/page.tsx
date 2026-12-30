@@ -9,6 +9,7 @@ import { formatoCOP } from "@/lib/creditos";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
 import { fechaHora, fechaLarga, plantilla } from "@/lib/i18n/formato";
 import Link from "next/link";
+import { TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -67,7 +68,7 @@ export default async function PaginaCuenta() {
               <li key={o.id} className="flex items-center justify-between py-3">
                 <div>
                   <p className="font-medium">
-                    {paquetes[o.paquete]?.nombre ?? o.paquete} · {o.creditos} {t.comun.creditos}
+                    {paquetes[o.paquete]?.nombre ?? (o.paquete === "suelta" ? TEXTOS_SUELTA[idioma].nombre : o.paquete)} · {o.creditos} {t.comun.creditos}
                   </p>
                   <p className="text-texto-suave">
                     {fechaHora(o.creado_en, idioma)} · {o.referencia}

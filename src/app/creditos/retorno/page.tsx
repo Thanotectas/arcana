@@ -6,7 +6,11 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { confirmarOrdenPaypal } from "@/lib/pagos/paypal";
 import { Aviso } from "@/components/Aviso";
 import { EventoMeta } from "@/components/EventoMeta";
-import { getT } from "@/lib/i18n/servidor";
+import { getIdioma, getT } from "@/lib/i18n/servidor";
+import { cookies } from "next/headers";
+import { rutaInterna } from "@/lib/seguridad";
+import { COOKIE_RUTA_SUELTA } from "@/lib/pagos/suelta";
+import { TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
 import { plantilla } from "@/lib/i18n/formato";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -63,7 +67,11 @@ export default async function PaginaRetorno({
       bono = movimientos.filter((m) => m.motivo === "compra:bono-primera").reduce((s, m) => s + m.cantidad, 0);
     }
   }
-  const nombrePaquete = orden ? ((t.creditos.paquetes as Record<string, { nombre: string }>)[orden.paquete]?.nombre ?? orden.paquete) : "";
+  // Lectura suelta: el botón principal lleva otra vez a la lectura que la persona quería (o al catálogo si compró en /creditos).
+  const esSuelta = orden?.paquete === "suelta";
+  const textosSuelta = TEXTOS_SUELTA[await getIdioma()];
+  const rutaSuelta = esSuelta ? rutaInterna((await cookies()).get(COOKIE_RUTA_SUELTA)?.value, "/explorar") : "";
+  const nombrePaquete = esSuelta ? textosSuelta.nombre : orden ? ((t.creditos.paquetes as Record<string, { nombre: string }>)[orden.paquete]?.nombre ?? orden.paquete) : "";
 
   return (
     <div className="mx-auto max-w-md space-y-6 text-center">
@@ -85,7 +93,9 @@ export default async function PaginaRetorno({
       <p className="text-xs text-texto-suave">{t.creditos.retorno.referencia}: {ref}</p>
       {orden?.estado === "aprobada" ? (
         <div className="flex flex-wrap justify-center gap-3">
-          {orden.paquete === "circulo" ? (
+          {esSuelta ? (
+            <Link href={rutaSuelta} className="boton boton-primario">{textosSuelta.volver}</Link>
+          ) : orden.paquete === "circulo" ? (
             <Link href="/hoy" className="boton boton-primario">{t.crecimiento.retorno.hoy}</Link>
           ) : (
             <Link href="/carta-astral" className="boton boton-primario">{t.crecimiento.retorno.astral}</Link>

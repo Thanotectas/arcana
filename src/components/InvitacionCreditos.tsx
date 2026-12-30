@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Sparkles } from "lucide-react";
 import { useT } from "@/lib/i18n/cliente";
-import { accionCompraRapida } from "@/lib/pagos/acciones";
+import { accionCompraRapida, accionCompraSuelta } from "@/lib/pagos/acciones";
+import { conPrecio, TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
 import { EnlacePlay } from "./EnlacePlay";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
@@ -12,6 +13,8 @@ interface Oferta {
   precio: string;
   paypal: boolean;
   play: boolean;
+  /** Precio de la lectura suelta, si a esta persona se le ofrece (primera compra, prueba encendida). */
+  suelta?: string | null;
 }
 
 const TEXTOS: Record<Idioma, { titulo: string; texto: string; boton: string; invitar: string; rapido: string; rapidoNota: string; app: string; appInvitar: string }> = {
@@ -44,6 +47,8 @@ export function InvitacionCreditos() {
   // con Google Play en /creditos, o, sin tienda de Play, solo queda lo gratis e invitar.
   const m = useSyncExternalStore(sinCambios, modo, () => "web");
   const app = m === "app";
+  const suelta = m === "web" ? (oferta?.suelta ?? null) : null;
+  const s = TEXTOS_SUELTA[idioma] ?? TEXTOS_SUELTA.es;
   // Embudo de compra: cuántas personas ven esta invitación (una vez por montaje). La respuesta trae el precio que se va
   // a cobrar y si Google Play sirve en su país: antes el botón salía directo a PayPal sin decir precio ni otra opción.
   useEffect(() => {
@@ -55,10 +60,23 @@ export function InvitacionCreditos() {
   return (
     <div role="status" className="tarjeta space-y-3 border-oro/50 bg-oro/5 p-5">
       <p className="flex items-center gap-2 font-display text-2xl text-oro-suave">
-        <Sparkles className="h-5 w-5 shrink-0" aria-hidden /> {t.titulo}
+        <Sparkles className="h-5 w-5 shrink-0" aria-hidden /> {suelta ? conPrecio(s.titulo, suelta) : t.titulo}
       </p>
-      <p className="text-sm">{app ? t.app : t.texto}</p>
-      {m === "web" && (
+      <p className="text-sm">{app ? t.app : suelta ? s.texto : t.texto}</p>
+      {suelta && (
+        <form action={accionCompraSuelta} className="space-y-1.5">
+          <input type="hidden" name="ruta" value={location.pathname} />
+          <button type="submit" className="boton boton-primario w-full sm:w-auto">{conPrecio(s.boton, suelta)}</button>
+          <p className="text-xs text-texto-suave">{s.nota}</p>
+          {oferta?.paypal && <p className="text-xs text-texto-suave">{dic.persuasion.pagoSeguroUSD}</p>}
+        </form>
+      )}
+      {suelta && oferta && (
+        <form action={accionCompraRapida}>
+          <button type="submit" className="boton boton-secundario px-4 py-2 text-sm">{conPrecio(s.paquete, oferta.precio)}</button>
+        </form>
+      )}
+      {m === "web" && !suelta && (
         <form action={accionCompraRapida} className="space-y-1.5">
           <button type="submit" className="boton boton-primario w-full sm:w-auto">
             {t.rapido}
