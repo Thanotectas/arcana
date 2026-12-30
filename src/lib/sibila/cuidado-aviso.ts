@@ -71,7 +71,7 @@ interface PedidoCuidado {
   notada?: boolean;
 }
 
-const limpiar = (texto: string) => leerMarcaCuidado(texto).texto.replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+const limpiar = (texto: string) => leerMarcaCuidado(texto).texto.replace(/<\/?[a-z][^<>]*>/gi, " ").replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
 
 /**
  * Lo que Sibila le responde a quien puede estar en peligro. Se revisa entero antes de mandarlo (por eso no se transmite
