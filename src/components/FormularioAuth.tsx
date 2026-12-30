@@ -11,8 +11,9 @@ import { useT } from "@/lib/i18n/cliente";
 type Accion = (prev: EstadoAuth, fd: FormData) => Promise<EstadoAuth>;
 
 /** Lo que el botón muestra según la casilla: espera con giro, o queda quieto si la casilla no cargó (ahí sale el aviso). */
-function esperaCasilla(casilla: EstadoCasilla, comprobando: string) {
-  return { bloqueado: casilla !== "lista", esperando: casilla === "esperando" ? comprobando : undefined };
+function esperaCasilla(casilla: EstadoCasilla, t: { comprobando: string; marcaCasilla: string }) {
+  if (casilla === "marcar") return { bloqueado: true, esperando: t.marcaCasilla, quieto: true };
+  return { bloqueado: casilla !== "lista", esperando: casilla === "esperando" ? t.comprobando : undefined };
 }
 
 function useMensajes(estado: EstadoAuth) {
@@ -42,7 +43,7 @@ export function FormularioEntrar({ accion, volver }: { accion: Accion; volver?: 
         <input id="password" name="password" type="password" autoComplete="current-password" required className="campo" />
       </div>
       <Turnstile reinicio={estado} onEstado={setCasilla} />
-      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.entrando} {...esperaCasilla(casilla, t.auth.comprobando)}>{t.comun.entrar}</BotonEnviar>
+      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.entrando} {...esperaCasilla(casilla, t.auth)}>{t.comun.entrar}</BotonEnviar>
       <p className="text-center text-sm text-texto-suave">
         <Link href="/recuperar" className="hover:text-texto">{t.auth.olvidaste}</Link>
       </p>
@@ -84,7 +85,7 @@ export function FormularioRegistro({ accion, volver }: { accion: Accion; volver?
         </span>
       </label>
       <Turnstile reinicio={estado} onEstado={setCasilla} />
-      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.creando} {...esperaCasilla(casilla, t.auth.comprobando)}>{t.comun.crearCuenta}</BotonEnviar>
+      <BotonEnviar className="boton boton-primario w-full" cargando={t.auth.creando} {...esperaCasilla(casilla, t.auth)}>{t.comun.crearCuenta}</BotonEnviar>
     </form>
   );
 }
@@ -102,7 +103,7 @@ export function FormularioRecuperar({ accion }: { accion: Accion }) {
         <input id="email" name="email" type="email" required className="campo" />
       </div>
       <Turnstile reinicio={estado} onEstado={setCasilla} />
-      <BotonEnviar className="boton boton-primario w-full" {...esperaCasilla(casilla, t.auth.comprobando)}>{t.auth.enviarEnlace}</BotonEnviar>
+      <BotonEnviar className="boton boton-primario w-full" {...esperaCasilla(casilla, t.auth)}>{t.auth.enviarEnlace}</BotonEnviar>
     </form>
   );
 }

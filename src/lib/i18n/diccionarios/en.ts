@@ -270,6 +270,7 @@ export const en: Diccionario = {
     copiarEnlace: "Copy link",
     enlaceCopiado: "Link copied: paste it in your browser",
     comprobando: "Checking you're a person…",
+    marcaCasilla: "Tick the box above to continue",
     casillaNoCarga: "The security check didn't finish loading. Try again or open this page in your browser.",
     casillaRed: "In the {red} browser the security check sometimes doesn't load. Open this page in your browser (tap ⋯ at the top → \"Open in browser\") or try again.",
     reintentarCasilla: "Try again",
