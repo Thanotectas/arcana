@@ -305,6 +305,24 @@ const PIDE_PRECIO = new RegExp(
 );
 export const pidePrecio = (texto: string) => PIDE_PRECIO.test(texto);
 
+/** Los otros idiomas de la página: inglés, portugués, francés, indonesio e hindi. */
+const PIDE_PRECIO_OTROS =
+  /how much(?! (?:do|does|did) (?:he|she|they|i))|(?<!\p{L})(?:price|prices|pricing)(?!\p{L})|(?:what|does).{0,20}\bcosts?\b|quanto (?:custa|é|e|fica|sai|pago|tenho que pagar)|(?<!\p{L})pre[çc]os?(?!\p{L})|combien (?:ça |ca |cela |est-ce que ça )?(?:co[uû]te|vaut|dois-je payer)|c['’]est combien|(?<!\p{L})(?:prix|tarifs?)(?!\p{L})|(?<!\p{L})(?:berapa (?:harga|biaya|bayar)|harga|biaya)(?:nya)?(?!\p{L})|कीमत|क़ीमत|दाम|कितने (?:का|की|के|में|रुपये|पैसे)|कितना (?:खर्च|पैसा|लगेगा)/iu;
+
+/**
+ * Los chats de la página, la cuenta y Telegram: si preguntan cuánto cuesta, esta pista va en el mensaje en lugar de la
+ * apertura. Sin ella Sibila contestaba en créditos y mandaba a ver los precios (29 dic 2026). Vacía si no preguntan
+ * precio o si la persona cuenta algo delicado: ahí no se habla de dinero.
+ */
+export function pistaCifra(texto: string, anteriores: string[] = []): string {
+  if (!(pidePrecio(texto) || PIDE_PRECIO_OTROS.test(texto)) || esDelicado([texto, ...anteriores])) return "";
+  return `PREGUNTA CUÁNTO CUESTA (manda sobre las instrucciones de apertura, créditos y enlaces)
+- La primera frase ya trae el precio en dinero: el nombre de la lectura que pide y la cifra exacta, con su moneda, de la línea «PRECIO de UNA lectura completa». Si pregunta por paquetes, por varias lecturas o por el Círculo, la de la línea de los paquetes. Si la lectura pide más de 5 créditos, la del paquete más pequeño que la cubra con los créditos de regalo. Contestar solo en créditos o mandar a ver los precios no es contestar.
+- Si dice que vive en otro país, dale igual esa cifra. Si las líneas PRECIO no traen cifra para su país, di lo que ellas dicen.
+- Después, en una frase, qué recibe; si todavía no tiene cuenta y esa lectura cabe en los 3 créditos de bienvenida, que la primera le sale gratis. Cierra con el enlace. Máximo 70 palabras, sin imagen de entrada ni explicación de la tradición.
+- Si en el mensaje cuenta algo difícil que está viviendo (un duelo, una enfermedad, deudas), esto no aplica: primero acompaña, sin cifras.`;
+}
+
 /** Cuando la venta está encendida y a esta persona no se le ofrece nada (duelo, ya se le ofreció hoy…): tampoco cifras viejas. */
 export const PISTA_SIN_PRECIO = `PRECIOS (manda sobre los HECHOS)
 - En esta respuesta no escribas ninguna cifra de dinero ni paquetes, ni invites a comprar. Si te pregunta cuánto cuesta algo, dile con sencillez que el precio de su país lo ve en la página antes de pagar.`;
