@@ -98,6 +98,9 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
     if (!CLAVE_SITIO || !contenedor.current) return;
     let activo = true;
     const el = contenedor.current;
+    // Al cambiar de idioma o volver a intentar, la casilla se dibuja de nuevo: se espera otra vez.
+    if (entrada.current) entrada.current.value = "";
+    if (actual.current !== "esperando") cambiar("esperando");
     esperar();
     cargarTurnstile()
       .then((api) => {
