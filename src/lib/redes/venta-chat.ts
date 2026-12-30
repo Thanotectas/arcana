@@ -272,7 +272,7 @@ export const PUENTE: Record<Mercado, { conPrecio: string; sinPrecio: string }> =
   tr: { conPrecio: "Tabii, hemen anlatayım 🌙", sinPrecio: "Buradayım 🌙 Bugün neye bakmak istersin?" },
 };
 /** Los HECHOS del producto sin precios, monedas ni «adivina el país»: con la prueba encendida, el precio lo pone el código. */
-export const hechosSinPrecios = (hechos: string) => hechos.split("\n").filter((l) => !/COP|USD|MXN|PRECIOS SEGÚN|su moneda|con Bold|[Pp]aquetes? de créditos|\d créditos? por |primera compra trae/u.test(l)).join("\n");
+export const hechosSinPrecios = (hechos: string) => hechos.split("\n").filter((l) => !/^- PRECIO/.test(l)).join("\n");
 
 /** Palabras con las que nunca se vende: duelo, enfermedad, embarazo, niños, deudas, maltrato, juicios. */
 const DELICADO = new RegExp(
