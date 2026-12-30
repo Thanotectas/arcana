@@ -3,7 +3,7 @@ import { correosAdmin } from "@/lib/admin";
 import { enviarCorreo, escaparHtml, sitio } from "@/lib/correo";
 import { generarTexto } from "@/lib/ia";
 import type { Idioma } from "@/lib/i18n/idiomas";
-import { instruccionCuidado, leerMarcaCuidado, RESPUESTA_CUIDADO, senalDePeligro, vendeAlgo, type Peligro } from "./cuidado";
+import { daLinea, instruccionCuidado, instruccionEscucha, leerMarcaCuidado, notaCuidado, pideLinea, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, sinLineaRepetida, vendeAlgo, type Peligro } from "./cuidado";
 
 const QUE_PASA: Record<Peligro, string> = {
   vida: "habló de quitarse la vida o de hacerse daño",
@@ -57,18 +57,63 @@ export async function revisarCuidado(d: { texto: string; anteriores: string[]; c
   return peligro !== null || d.anteriores.some((t) => senalDePeligro(t) !== null);
 }
 
+interface PedidoCuidado {
+  /** La conversación y el mensaje nuevo, ya armados para el modelo. */
+  entrada: string;
+  /** Solo el mensaje nuevo de la persona: con él se sabe si trae una señal o si pide un número. */
+  mensaje: string;
+  /** Lo que Sibila ya respondió en esta conversación, de lo más reciente a lo más viejo. */
+  dichas: string[];
+  idioma: Idioma;
+  funcion: string;
+  tipo?: "mensaje" | "comentario" | "chat";
+  /** Hay una señal en este mensaje aunque no esté dicha con las palabras de senalDePeligro (la notó Sibila). */
+  notada?: boolean;
+}
+
+const limpiar = (texto: string) => leerMarcaCuidado(texto).texto.replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+
 /**
  * Lo que Sibila le responde a quien puede estar en peligro. Se revisa entero antes de mandarlo (por eso no se transmite
- * letra a letra): si la IA falla, o si trae la página, precios o alguna marca, va la respuesta fija en su idioma.
+ * letra a letra): si la IA falla, o si trae la página, precios o alguna marca, va la respuesta fija en su idioma. La
+ * línea de ayuda va una vez: si la repite sin una señal nueva y sin que se la pidan, se rehace una vez y, si insiste, se
+ * quita esa frase. `alerta`: Sibila vio en este mensaje un peligro que las palabras no mostraban.
  */
-export async function textoCuidado(d: { entrada: string; idioma: Idioma; funcion: string; tipo?: "mensaje" | "comentario" | "chat" }): Promise<string> {
+export async function responderCuidado(d: PedidoCuidado): Promise<{ texto: string; alerta: boolean }> {
   const tipo = d.tipo ?? "chat";
-  const escrita = await generarTexto(d.entrada, instruccionCuidado(tipo), { effort: "low", maxTokens: 2500, nivel: "estandar", idioma: d.idioma === "es" ? "auto" : d.idioma, funcion: d.funcion }).catch((e) => {
-    console.error("[cuidado] respuesta:", e instanceof Error ? e.message : e);
+  const peligro = d.notada || senalDePeligro(d.mensaje) !== null;
+  const nota = notaCuidado({ mensaje: d.mensaje, dichas: d.dichas, peligro });
+  const escribir = (extra = "") =>
+    generarTexto(`${d.entrada}\n${nota}${extra}`, instruccionCuidado(tipo), { effort: "low", maxTokens: 2500, nivel: "estandar", idioma: d.idioma === "es" ? "auto" : d.idioma, funcion: d.funcion }).catch((e) => {
+      console.error("[cuidado] respuesta:", e instanceof Error ? e.message : e);
+      return "";
+    });
+  let escrita = await escribir();
+  let alerta = leerMarcaCuidado(escrita).marcada;
+  if (!peligro && !alerta && d.dichas.some(daLinea) && !pideLinea(d.mensaje) && daLinea(escrita)) {
+    const otra = await escribir("\n(Tu primer intento repitió la línea de ayuda. Escríbelo otra vez sin números ni a quién llamar: responde solo a lo que contó.)");
+    alerta = leerMarcaCuidado(otra).marcada;
+    escrita = !otra.trim() || (daLinea(otra) && !alerta) ? sinLineaRepetida(limpiar(otra) || limpiar(escrita)) : otra;
+  }
+  const texto = limpiar(escrita);
+  if (!texto || vendeAlgo(texto, d.mensaje) || /OMITIR|PASAR_A_PERSONA|LECTURA_BASICA|ESCUCHAR/.test(texto)) return { texto: RESPUESTA_CUIDADO[d.idioma], alerta };
+  if (tipo === "comentario" && texto.length > 400) return { texto: RESPUESTA_CUIDADO[d.idioma], alerta };
+  return { texto, alerta };
+}
+
+/** Lo mismo, para los chats donde el aviso ya salió antes (revisarCuidado). */
+export const textoCuidado = async (d: PedidoCuidado) => (await responderCuidado(d)).texto;
+
+/**
+ * Alguien le cuenta a Sibila algo difícil, sin señales de peligro: ella escucha, sin leer ni vender. Si la IA falla o se
+ * coló una invitación, va la respuesta fija en su idioma. `peligro`: al escuchar notó que puede haberlo.
+ */
+export async function textoEscucha(d: { entrada: string; mensaje: string; idioma: Idioma; funcion: string }): Promise<{ texto: string; peligro: boolean }> {
+  const escrita = await generarTexto(d.entrada, instruccionEscucha, { effort: "low", maxTokens: 1500, nivel: "estandar", idioma: d.idioma === "es" ? "auto" : d.idioma, funcion: d.funcion }).catch((e) => {
+    console.error("[escucha] respuesta:", e instanceof Error ? e.message : e);
     return "";
   });
-  const texto = leerMarcaCuidado(escrita).texto.replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
-  if (!texto || vendeAlgo(texto) || /OMITIR|PASAR_A_PERSONA|LECTURA_BASICA/.test(texto)) return RESPUESTA_CUIDADO[d.idioma];
-  if (tipo === "comentario" && texto.length > 400) return RESPUESTA_CUIDADO[d.idioma];
-  return texto;
+  const texto = limpiar(escrita);
+  const sirve = texto && !vendeAlgo(texto, d.mensaje) && !/OMITIR|PASAR_A_PERSONA|LECTURA_BASICA|ESCUCHAR/.test(texto);
+  return { texto: sirve ? texto : RESPUESTA_ESCUCHA[d.idioma], peligro: leerMarcaCuidado(escrita).marcada };
 }

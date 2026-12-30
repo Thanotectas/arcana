@@ -193,7 +193,7 @@ export async function atenderTelegram(admin: Admin, aviso: AvisoTelegram): Promi
 
   if (cuidado) {
     const pedido = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: «${texto.replace(/»/g, "”")}»`;
-    await responder(await textoCuidado({ entrada: pedido, idioma, funcion: "telegram · cuidado" }), "text", true);
+    await responder(await textoCuidado({ entrada: pedido, mensaje: texto, dichas: hilo.filter((x) => x.rol !== "persona").map((x) => x.contenido).reverse(), idioma, funcion: "telegram · cuidado" }), "text", true);
     return "cuidado";
   }
 
