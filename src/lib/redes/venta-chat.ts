@@ -318,7 +318,7 @@ export function pistaCifra(texto: string, anteriores: string[] = []): string {
   if (!(pidePrecio(texto) || PIDE_PRECIO_OTROS.test(texto)) || esDelicado([texto, ...anteriores])) return "";
   return `PREGUNTA CUÁNTO CUESTA (manda sobre las instrucciones de apertura, créditos y enlaces)
 - La primera frase ya trae el precio en dinero: el nombre de la lectura que pide y la cifra exacta, con su moneda, de la línea «PRECIO de UNA lectura completa». Si pregunta por paquetes, por varias lecturas o por el Círculo, la de la línea de los paquetes. Si la lectura pide más de 5 créditos, la del paquete más pequeño que la cubra con los créditos de regalo. Contestar solo en créditos o mandar a ver los precios no es contestar.
-- Si dice que vive en otro país, dale igual esa cifra. Si las líneas PRECIO no traen cifra para su país, di lo que ellas dicen.
+- En español, tutea. Si dice que vive en otro país, dale igual esa cifra. Si las líneas PRECIO no traen cifra para su país, di lo que ellas dicen.
 - Después, en una frase, qué recibe; si todavía no tiene cuenta y esa lectura cabe en los 3 créditos de bienvenida, que la primera le sale gratis. Cierra con el enlace. Máximo 70 palabras, sin imagen de entrada ni explicación de la tradición.
 - Si en el mensaje cuenta algo difícil que está viviendo (un duelo, una enfermedad, deudas), esto no aplica: primero acompaña, sin cifras.`;
 }
