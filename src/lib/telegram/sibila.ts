@@ -3,6 +3,7 @@ import { revisarCuidado, textoCuidado } from "@/lib/sibila/cuidado-aviso";
 import { sinEtiquetas } from "@/lib/sibila/sin-etiquetas";
 import { VOZ_NATURAL } from "@/lib/redes/voz-sibila";
 import { ENGANCHE_CHAT, pistaApertura } from "@/lib/sibila/enganche";
+import { pistaCifra } from "@/lib/redes/venta-chat";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { generarTexto } from "@/lib/ia";
@@ -191,7 +192,7 @@ export async function atenderTelegram(admin: Admin, aviso: AvisoTelegram): Promi
   const { data: previos } = await admin.from("mensajes_telegram").select("rol, contenido").eq("chat_id", chatId).order("creado_en", { ascending: false }).limit(CONTEXTO + 1);
   const hilo = (previos ?? []).reverse();
   const conversacion = hilo.slice(0, -1).map((x) => `${x.rol === "persona" ? "Persona" : "Sibila"}: «${x.contenido.replace(/»/g, "”")}»`).join("\n");
-  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de ${nombre ? `«${nombre}»` : "la persona"}: «${texto.replace(/»/g, "”")}»\n(Su enlace de inicio: ${enlaceInicio(idioma)})\n${pistaApertura()}`;
+  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de ${nombre ? `«${nombre}»` : "la persona"}: «${texto.replace(/»/g, "”")}»\n(Su enlace de inicio: ${enlaceInicio(idioma)})\n${pistaCifra(texto, hilo.slice(0, -1).filter((x) => x.rol === "persona").map((x) => x.contenido)) || pistaApertura()}`;
 
   if (cuidado) {
     const pedido = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: «${texto.replace(/»/g, "”")}»`;

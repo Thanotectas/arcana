@@ -7,6 +7,7 @@ import { marcaError } from "@/lib/lecturas/marcas";
 import { datoDeUsuario } from "@/lib/seguridad";
 import { CHAT_VISITAS, huellaDe, ipDe, sistemaVisitas, usoDeHoy } from "@/lib/chat-visitas";
 import { pistaApertura } from "@/lib/sibila/enganche";
+import { pistaCifra } from "@/lib/redes/venta-chat";
 import { RESPUESTA_CUIDADO, senalDePeligro } from "@/lib/sibila/cuidado";
 import { revisarCuidado, textoCuidado } from "@/lib/sibila/cuidado-aviso";
 import { sitio } from "@/lib/correo";
@@ -104,7 +105,7 @@ export async function POST(request: Request) {
   const trabajo = (async () => {
     try {
       const contexto = historial.map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.contenido, 600)}` : `Tú: ${datoDeUsuario(m.contenido, 800)}`)).join("\n\n");
-      const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.${cuidado ? "" : `\n${pistaApertura()}`}`;
+      const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.${cuidado ? "" : `\n${pistaCifra(texto, suyos) || pistaApertura()}`}`;
       const respuesta = cuidado
         ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos, dichas: historial.filter((m) => m.rol === "asistente").map((m) => m.contenido).reverse(), idioma, funcion: "chat de visitas · cuidado" }, datosAviso)
         : await generarTexto(usuario, await sistemaVisitas(request.headers.get("x-vercel-ip-country"), idioma), { idioma, effort: "low", maxTokens: 500, nivel: "economico", cachear: true, funcion: "chat de visitas" }, enviar);

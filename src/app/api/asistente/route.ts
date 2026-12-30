@@ -6,6 +6,7 @@ import { generarTexto } from "@/lib/ia";
 import { getPerfil } from "@/lib/dal";
 import { getIdioma } from "@/lib/i18n/servidor";
 import { ASISTENTE, sistemaAsistente } from "@/lib/asistente";
+import { pistaCifra } from "@/lib/redes/venta-chat";
 import { marcaError, type CodigoErrorLectura } from "@/lib/lecturas/marcas";
 import { datoDeUsuario } from "@/lib/seguridad";
 import { RESPUESTA_CUIDADO } from "@/lib/sibila/cuidado";
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
         .reverse()
         .map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.contenido, 600)}` : `Tú: ${m.contenido}`))
         .join("\n\n");
-      const usuario = (historial ? `Conversación reciente:\n${historial}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, 600)}\n\nResponde solo a este mensaje.`;
+      const usuario = (historial ? `Conversación reciente:\n${historial}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, 600)}\n\nResponde solo a este mensaje.\n${pistaCifra(texto, (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido))}`.trim();
       const respuesta = cuidado
         ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido), dichas: (previos ?? []).filter((m) => m.rol !== "persona").map((m) => m.contenido), idioma, funcion: "asistente · cuidado" }, datosAviso)
         : await generarTexto(usuario, await sistemaAsistente(supabase, perfil, idioma, request.headers.get("x-vercel-ip-country")), { idioma, effort: "low", maxTokens: 600, nivel: "economico" }, enviar);
