@@ -4,6 +4,7 @@ import { enviarCorreo, escaparHtml, sitio } from "@/lib/correo";
 import { generarTexto } from "@/lib/ia";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { daAyuda, daLinea, daNumeroAjeno, daSalida, instruccionCuidado, instruccionEscucha, leerMarcaCuidado, notaCuidado, pideLinea, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, sinLineaRepetida, vendeAlgo, type Peligro } from "./cuidado";
+import { sinEtiquetas } from "./sin-etiquetas";
 
 const QUE_PASA: Record<Peligro, string> = {
   vida: "habló de quitarse la vida o de hacerse daño",
@@ -74,7 +75,7 @@ interface PedidoCuidado {
   notada?: boolean;
 }
 
-const limpiar = (texto: string) => leerMarcaCuidado(texto).texto.replace(/<\/?[a-z][^<>]*>/gi, " ").replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+const limpiar = (texto: string) => sinEtiquetas(leerMarcaCuidado(texto).texto).replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
 
 /**
  * Lo que Sibila le responde a quien puede estar en peligro. Se revisa entero antes de mandarlo (por eso no se transmite

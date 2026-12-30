@@ -32,6 +32,7 @@ import { ENGANCHE_COMENTARIO, ENGANCHE_MENSAJE, engancheFoto, pistaApertura, ter
 import { randomInt } from "node:crypto";
 import { DETALLE_ESCUCHA, DETALLE_SENAL, DETALLE_SIGUE, DIAS_CUIDADO, leerMarcaCuidado, pideEscucha, PISTA_CUIDADO, PISTA_ESCUCHA, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, type Peligro } from "@/lib/sibila/cuidado";
 import { avisarPeligro, responderCuidado, textoEscucha } from "@/lib/sibila/cuidado-aviso";
+import { sinEtiquetas } from "@/lib/sibila/sin-etiquetas";
 import { MAZO } from "@/lib/tarot/deck";
 import { idiomaConversacion, idiomaEquivocado, respuestaFotoFija, respuestaLimite, respuestasDirecto } from "./respuestas-fijas";
 import { nombreCarta } from "@/lib/juego/cartas-idiomas";
@@ -727,7 +728,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   const lecturaBasica = !escucha && (respuesta.includes(MARCA_LECTURA) || /LECTURA_BASICA/.test(respuesta) || nombraCarta || (cartaOfrecida !== null && respuesta.length >= 520));
   respuesta = respuesta.replace(MARCA_LECTURA, "").replace(/«?LECTURA_BASICA»?/g, "");
   const pideHumano = respuesta.includes("PASAR_A_PERSONA");
-  respuesta = respuesta.replace(RE_HUMANO, "").replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+  respuesta = sinEtiquetas(respuesta.replace(RE_HUMANO, "")).replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
   if (!respuesta) {
     await marcar("omitida", { detalle: "respuesta vacía" });
     return "vacio";
