@@ -216,7 +216,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           "Responde como Sibila, solo con tu mensaje de chat.");
       const imagenes: ImagenEntrada[] | undefined = foto ? [{ mediaType: "image/jpeg", base64: foto.base64 }] : undefined;
       const texto = cuidado
-        ? await textoCuidado({ entrada: `${conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}`, idioma: idiomaPagina, funcion: "consulta · cuidado" })
+        ? await textoCuidado({ entrada: `${conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}`, mensaje, suyos: historial.filter((m) => m.rol === "persona").map((m) => m.texto), dichas: historial.filter((m) => m.rol === "sibila").map((m) => m.texto).reverse(), idioma: idiomaPagina, funcion: "consulta · cuidado" })
         : await generarTexto(usuario, sistema, {
           idioma: inicio ? idiomaPagina : "auto",
           effort: foto ? "medium" : "low",

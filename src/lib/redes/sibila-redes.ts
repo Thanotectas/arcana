@@ -30,8 +30,9 @@ import { sinEnlaces } from "./sin-enlaces";
 import { cierreComentario } from "./cierre-comentario";
 import { ENGANCHE_COMENTARIO, ENGANCHE_MENSAJE, engancheFoto, pistaApertura, terminaEnPregunta } from "@/lib/sibila/enganche";
 import { randomInt } from "node:crypto";
-import { DETALLE_SENAL, DETALLE_SIGUE, DIAS_CUIDADO, leerMarcaCuidado, PISTA_CUIDADO, RESPUESTA_CUIDADO, senalDePeligro, type Peligro } from "@/lib/sibila/cuidado";
-import { avisarPeligro, textoCuidado } from "@/lib/sibila/cuidado-aviso";
+import { DETALLE_ESCUCHA, DETALLE_SENAL, DETALLE_SIGUE, DIAS_CUIDADO, leerMarcaCuidado, pideEscucha, PISTA_CUIDADO, PISTA_ESCUCHA, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, type Peligro } from "@/lib/sibila/cuidado";
+import { avisarPeligro, responderCuidado, textoEscucha } from "@/lib/sibila/cuidado-aviso";
+import { sinEtiquetas } from "@/lib/sibila/sin-etiquetas";
 import { MAZO } from "@/lib/tarot/deck";
 import { idiomaConversacion, idiomaEquivocado, respuestaFotoFija, respuestaLimite, respuestasDirecto } from "./respuestas-fijas";
 import { nombreCarta } from "@/lib/juego/cartas-idiomas";
@@ -75,6 +76,8 @@ const DETALLE_LIMITE = "límite por persona: llevada a la página";
 const DETALLE_FOTO_FIJA = "respuesta fija a la foto";
 /** Por si alguien escribe sin parar (hubo días de 48 mensajes): pasado esto, Sibila ya no responde ese día. */
 const TOPE_SEGURIDAD_DIA = Number(process.env.REDES_TOPE_PERSONA_DIA) || 12;
+/** Si hoy le estaba contando algo difícil, no se la corta a mitad de la historia: el tope es más alto. */
+const TOPE_ESCUCHA_DIA = Math.max(30, TOPE_SEGURIDAD_DIA);
 const INSTRUCCION_PAGINA = (motivo: "foto" | "conversacion") => `Estás respondiendo un mensaje directo de Arcana, como Sibila, a alguien con quien ya conversaste ${motivo === "foto" ? "y a quien ya le hiciste su lectura de regalo de una foto por aquí" : "bastante hoy"}.
 Ahora ya no haces lecturas ni sigues la conversación por mensaje: con mucho cariño la llevas a seguir en la página. Así:
 - Primero, una frase cálida que responda de verdad a lo que escribió (agradece, acompaña lo que siente o celebra lo que cuenta), con su nombre si lo sabes. ${motivo === "foto" ? "Si mandó otra foto, dile que se ve que tiene ganas de seguir leyendo sus vasos, sin leerla." : "No respondas preguntas de lectura (qué significa, qué viene, si volverá): eso se ve en la página."}
@@ -108,7 +111,7 @@ function pareceInstruccion(respuesta: string) {
   return etiqueta || /(?<![\p{L}])(Dile|dile|Invítala|invítala|Invítalo|invítalo|Explícale|Respóndele|la persona|Sibila le|quiere preguntar)(?![\p{L}])/u.test(respuesta);
 }
 /** ¿Hay que rehacer la respuesta? (otro idioma del que escribió la persona, o se coló la instrucción). */
-const respuestaDefectuosa = (respuesta: string, idioma: Idioma) => pareceInstruccion(respuesta) || (idioma !== "es" && idiomaEquivocado(respuesta, idioma));
+const respuestaDefectuosa = (respuesta: string, idioma: Idioma) => !pideEscucha(respuesta) && (pareceInstruccion(respuesta) || (idioma !== "es" && idiomaEquivocado(respuesta, idioma)));
 /** La respuesta fija de antes (solo español): sigue contando como «no fue lectura» en las filas viejas. Las nuevas se marcan con DETALLE_FOTO_FIJA. */
 const RESPUESTA_FOTO_FIJA_ANTIGUA = "¡Recibí tu foto! 💛 Para leerla con calma, súbela en miarcana.com/huevo (o en miarcana.com/velas si es una vela): te digo lo que salió, lo que viene y qué hacer. Tu primera lectura completa es gratis al crear tu cuenta.";
 /** Hosts de donde Meta sirve las fotos adjuntas; cualquier otra URL se ignora. */
@@ -393,6 +396,9 @@ async function ultimosDe(admin: SupabaseClient<Database>, i: Interaccion) {
   return data ?? [];
 }
 type Previo = Awaited<ReturnType<typeof ultimosDe>>[number];
+/** La conversación en orden, de lo más viejo a lo más reciente. */
+const hiloDe = (previos: Previo[]) => [...previos].reverse().flatMap((m) => [{ rol: "persona", contenido: m.texto }, ...(m.respuesta ? [{ rol: "asistente", contenido: m.respuesta }] : [])]);
+const conversacionDe = (hilo: { rol: string; contenido: string }[]) => hilo.map((m) => `${m.rol === "persona" ? "Persona" : "Sibila"}: «${m.contenido.replace(/»/g, "”")}»`).join("\n");
 const esSenal = (m: Previo) => Boolean(m.detalle?.startsWith(DETALLE_SENAL)) || senalDePeligro(m.texto) !== null;
 
 /**
@@ -404,14 +410,14 @@ async function atenderCuidado(admin: SupabaseClient<Database>, i: Interaccion, p
   const anotar = (cambios: Partial<Database["public"]["Tables"]["interacciones_redes"]["Update"]>) => admin.from("interacciones_redes").update(cambios).eq("id_meta", i.idMeta);
   const detalle = peligro ? DETALLE_SENAL : DETALLE_SIGUE;
   await anotar({ detalle });
-  const hilo = [...previos.slice(0, 12)].reverse().flatMap((m) => [{ rol: "persona", contenido: m.texto }, ...(m.respuesta ? [{ rol: "asistente", contenido: m.respuesta }] : [])]);
+  // Toda la conversación guardada (hasta 40 mensajes): con los 12 últimos, Sibila olvidaba lo que la persona contó al comienzo.
+  const hilo = hiloDe(previos);
 
   // Un aviso por señal, sin repetirlo si ya salió uno en la última hora; si ninguno ha llegado, se intenta otra vez.
   const avisos = previos.filter((m) => m.humano && m.detalle?.startsWith(DETALLE_SENAL));
   const reciente = avisos.some((m) => Date.now() - new Date(m.creado_en).getTime() < 3_600_000);
-  let avisado = false;
-  if ((peligro && !reciente) || !avisos.length) {
-    avisado = await avisarPeligro({
+  const avisar = () =>
+    avisarPeligro({
       canal: `${NOMBRE_RED[i.red]} (${i.tipo === "comentario" ? "comentario" : "mensaje directo"})`,
       quien: i.remitente ?? "sin nombre en el aviso de Meta: búscala por la hora y el texto",
       peligro: peligro ?? "nota",
@@ -421,6 +427,9 @@ async function atenderCuidado(admin: SupabaseClient<Database>, i: Interaccion, p
       console.error("[cuidado] aviso:", e instanceof Error ? e.message : e);
       return false;
     });
+  let avisado = false;
+  if ((peligro && !reciente) || !avisos.length) {
+    avisado = await avisar();
     // Queda como señal aunque el mensaje no lo fuera: así se sabe que el aviso de esta conversación ya llegó.
     if (avisado) await anotar({ humano: true, detalle: DETALLE_SENAL });
   }
@@ -430,9 +439,13 @@ async function atenderCuidado(admin: SupabaseClient<Database>, i: Interaccion, p
   }
 
   const idioma = idiomaConversacion(i.texto, previos.map((m) => m.texto));
-  const conversacion = hilo.map((m) => `${m.rol === "persona" ? "Persona" : "Sibila"}: «${m.contenido.replace(/»/g, "”")}»`).join("\n");
-  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo ${i.tipo === "comentario" ? "comentario público" : "mensaje directo"}: «${i.texto.replace(/»/g, "”")}»${i.imagen ? "\n(Mandó una foto: no la leas.)" : ""}${avisado && i.tipo === "mensaje" && peligro !== "violencia" ? "\n(Ya se le avisó al equipo de Arcana: díselo en media frase, sin prometer que alguien lo leyó ni cuándo le escribirá.)" : ""}`;
-  let respuesta = await textoCuidado({ entrada, idioma, funcion: "redes · cuidado", tipo: i.tipo });
+  const conversacion = conversacionDe(hilo);
+  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo ${i.tipo === "comentario" ? "comentario público" : "mensaje directo"}: «${i.texto.replace(/»/g, "”")}»${i.imagen ? "\n(Mandó una foto: no la leas.)" : ""}${avisado && i.tipo === "mensaje" && peligro !== "violencia" && peligro !== "terceros" ? "\n(Ya se le avisó al equipo de Arcana: díselo en media frase, sin prometer que alguien lo leyó ni cuándo le escribirá.)" : ""}`;
+  const dichas = previos.filter((m) => m.respuesta && m.detalle?.startsWith("cuidado")).map((m) => m.respuesta!);
+  const escrita = await responderCuidado({ entrada, mensaje: i.texto, dichas, suyos: previos.map((m) => m.texto), idioma, funcion: "redes · cuidado", tipo: i.tipo, notada: peligro !== null });
+  let respuesta = escrita.texto;
+  // Sibila vio en este mensaje un peligro nuevo que las palabras no mostraban: también sale el aviso (uno por hora, como siempre).
+  if (escrita.alerta && !peligro && !avisado && !reciente && (await avisar())) await anotar({ humano: true, detalle: DETALLE_SENAL });
   if (respuestaDefectuosa(respuesta, idioma)) respuesta = RESPUESTA_CUIDADO[idioma];
 
   try {
@@ -540,7 +553,8 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     const desde = (ms: number) => new Date(Date.now() - ms).toISOString();
     const base = () => admin.from("interacciones_redes").select("id", { count: "exact", head: true }).eq("red", i.red).eq("tipo", "mensaje").eq("remitente_id", i.remitenteId).eq("estado", "respondida").neq("id_meta", i.idMeta);
     const { count: hoy } = await base().gte("creado_en", desde(86_400_000));
-    if ((hoy ?? 0) >= TOPE_SEGURIDAD_DIA) {
+    const escuchaHoy = previosPersona.some((m) => m.detalle === DETALLE_ESCUCHA && m.creado_en >= desde(86_400_000));
+    if ((hoy ?? 0) >= (escuchaHoy ? TOPE_ESCUCHA_DIA : TOPE_SEGURIDAD_DIA)) {
       // Tope contra bucles: no se llama al modelo. Pero si la última respuesta fue hace horas (la ventana es de 24 h y
       // la persona vuelve a la mañana siguiente), recibe una sola respuesta fija con el enlace en vez de silencio.
       const { count: recientes } = await base().gte("creado_en", desde(6 * 3_600_000));
@@ -606,7 +620,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     }
     // Una vez por conversación: invitar a seguir la cuenta y dejar el enlace de la página (en los mensajes directos sí van enlaces).
     if (!hilo.some((m) => m.rol === "asistente" && /segu[ií]r|s[ií]gue(nos|me)/i.test(m.contenido)))
-      entrada += `\n(En esta conversación aún no invitaste a seguir la cuenta: al final de tu respuesta, en una frase corta, invita con cariño a seguir a Arcana en ${NOMBRE_RED[i.red]} y deja el enlace miarcana.com. Si la persona está en duelo o hay un niño o una salud de por medio, no lo hagas.)`;
+      entrada += `\n(En esta conversación aún no invitaste a seguir la cuenta: al final de tu respuesta, en una frase corta, invita con cariño a seguir a Arcana en ${NOMBRE_RED[i.red]} y deja el enlace miarcana.com. Si la persona está en duelo, te cuenta algo difícil o hay un niño o una salud de por medio, no lo hagas.)`;
   } else {
     entrada = `Comentario de ${i.remitente ? `@${i.remitente}` : "una persona"} en ${NOMBRE_RED[i.red]}${i.red === "youtube" ? " (comentario en un Short del canal)" : ""}: «${i.texto.replace(/»/g, "”")}»${signo ? `\n(Menciona el signo ${signo.nombre}.)` : ""}`;
     if (i.red === "facebook") entrada += "\n(Es Facebook: no escribas direcciones web; si invitas, di «miarcana punto com» o «el enlace está en nuestro perfil».)";
@@ -653,11 +667,12 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     else if (respuestaFija) respuesta = respuestaFotoFija(idiomaFijo);
     else if (modoPagina) {
       const pedido = `${entrada}${i.imagen ? "\n(Mandó una foto.)" : ""}`;
-      respuesta = await generarTexto(pedido, `${INSTRUCCION_PAGINA(modoPagina)}\n\n${PISTA_CUIDADO}`, { effort: "low", maxTokens: 600, nivel: "economico", idioma: idiomaIA, funcion: "redes · llevar a la página", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
+      const sistemaPagina = `${INSTRUCCION_PAGINA(modoPagina)}\n\n${PISTA_ESCUCHA}\n\n${PISTA_CUIDADO}`;
+      respuesta = await generarTexto(pedido, sistemaPagina, { effort: "low", maxTokens: 600, nivel: "economico", idioma: idiomaIA, funcion: "redes · llevar a la página", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
       // El modelo económico a veces responde en español a quien escribe en árabe o devuelve su instrucción: se rehace con
       // el estándar y, si vuelve a fallar, va la respuesta fija en su idioma.
       if (respuestaDefectuosa(respuesta, idiomaEsperado)) {
-        respuesta = await generarTexto(pedido, `${INSTRUCCION_PAGINA(modoPagina)}\n\n${PISTA_CUIDADO}`, { effort: "low", maxTokens: 600, nivel: "estandar", idioma: idiomaEsperado, funcion: "redes · llevar a la página (rehecha)", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
+        respuesta = await generarTexto(pedido, sistemaPagina, { effort: "low", maxTokens: 600, nivel: "estandar", idioma: idiomaEsperado, funcion: "redes · llevar a la página (rehecha)", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
         if (respuestaDefectuosa(respuesta, idiomaEsperado)) respuesta = respuestaLimite(idiomaFijo);
       }
     }
@@ -665,7 +680,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     else {
       // Comentarios y mensajes directos con el modelo estándar: son públicos o llevan la lectura gratis, y la calidad
       // es lo que da confianza. El económico queda para las respuestas cortas que llevan a la página.
-      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}`}\n\n${EJEMPLOS_REDES}\n\n${PISTA_CUIDADO}\n\n${await contexto(signo)}`;
+      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}\n\n${PISTA_ESCUCHA}`}\n\n${EJEMPLOS_REDES}\n\n${PISTA_CUIDADO}\n\n${await contexto(signo)}`;
       // Comentarios con Haiku razonando (la prueba en paralelo lo dejó a la altura en los comentarios); si falla o sale
       // defectuoso, se rehace con Sonnet abajo. Los mensajes directos siguen con Sonnet (deciden compras y lecturas) y
       // siguen en la prueba en paralelo.
@@ -691,6 +706,15 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   }
   // Sibila notó un peligro que no estaba dicho con las palabras de senalDePeligro: esa respuesta no sale; va la de cuidado.
   if (leerMarcaCuidado(respuesta).marcada) return atenderCuidado(admin, i, "nota", previosPersona);
+  // Le están contando algo difícil: en vez de leer, vender o llevarla a la página, Sibila escucha.
+  let escucha = false;
+  if (pideEscucha(respuesta)) {
+    const conversacion = conversacionDe(hiloDe(previosPersona));
+    const oida = await textoEscucha({ entrada: `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje directo: «${i.texto.replace(/»/g, "”")}»`, mensaje: i.texto, idioma: idiomaEsperado, funcion: "redes · escucha" });
+    if (oida.peligro) return atenderCuidado(admin, i, "nota", previosPersona);
+    respuesta = respuestaDefectuosa(oida.texto, idiomaEsperado) ? RESPUESTA_ESCUCHA[idiomaEsperado] : oida.texto;
+    escucha = true;
+  }
   // La foto marcada (óvalos sobre lo que se leyó): se separa la línea MARCAS del texto.
   let marcas: MarcaFoto[] = [];
   if (foto) ({ texto: respuesta, marcas } = leerMarcas(respuesta));
@@ -701,10 +725,10 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   }
   // La lectura cuenta aunque el modelo olvide la marca: si nombra la carta que se le dio (o se alarga como una lectura).
   const nombraCarta = cartaOfrecida ? [cartaOfrecida.nombre, ...IDIOMAS_LECTURA.map((l) => nombreCarta(cartaOfrecida!, l))].some((n) => n && respuesta.toLowerCase().includes(n.toLowerCase())) : false;
-  const lecturaBasica = respuesta.includes(MARCA_LECTURA) || /LECTURA_BASICA/.test(respuesta) || nombraCarta || (cartaOfrecida !== null && respuesta.length >= 520);
+  const lecturaBasica = !escucha && (respuesta.includes(MARCA_LECTURA) || /LECTURA_BASICA/.test(respuesta) || nombraCarta || (cartaOfrecida !== null && respuesta.length >= 520));
   respuesta = respuesta.replace(MARCA_LECTURA, "").replace(/«?LECTURA_BASICA»?/g, "");
   const pideHumano = respuesta.includes("PASAR_A_PERSONA");
-  respuesta = respuesta.replace(RE_HUMANO, "").replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+  respuesta = sinEtiquetas(respuesta.replace(RE_HUMANO, "")).replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
   if (!respuesta) {
     await marcar("omitida", { detalle: "respuesta vacía" });
     return "vacio";
@@ -733,11 +757,11 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     await marcar("error", { respuesta, detalle: (e instanceof Error ? e.message : String(e)).slice(0, 300) });
     throw e;
   }
-  await marcar("respondida", { respuesta, humano: pideHumano, ...(modoPagina ? { detalle: DETALLE_LIMITE } : respuestaFija ? { detalle: DETALLE_FOTO_FIJA } : lecturaBasica && i.tipo === "mensaje" ? { detalle: DETALLE_LECTURA } : {}) });
+  await marcar("respondida", { respuesta, humano: pideHumano, ...(escucha ? { detalle: DETALLE_ESCUCHA } : modoPagina ? { detalle: DETALLE_LIMITE } : respuestaFija ? { detalle: DETALLE_FOTO_FIJA } : lecturaBasica && i.tipo === "mensaje" ? { detalle: DETALLE_LECTURA } : {}) });
   if (pideHumano) await avisarHumano(i, [...hilo, { rol: "persona", contenido: i.texto }, { rol: "asistente", contenido: respuesta }]).catch((e) => console.error("[redes aviso]", e));
   // Prueba en paralelo: la persona ya recibió la respuesta de Sonnet; se guarda la que habría escrito Haiku (sin enviarla).
   // (La mitad de las veces: alcanza para comparar y no alarga cada aviso de Meta.)
-  if (sombra && process.env.REDES_SOMBRA_HAIKU !== "0" && Math.random() < 0.5) await probarHaiku(admin, i, idiomaEsperado, sombra, respuesta);
+  if (sombra && !escucha && process.env.REDES_SOMBRA_HAIKU !== "0" && Math.random() < 0.5) await probarHaiku(admin, i, idiomaEsperado, sombra, respuesta);
   return pideHumano ? "humano" : "respondido";
 }
 

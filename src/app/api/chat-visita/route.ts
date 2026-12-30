@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       const contexto = historial.map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.contenido, 600)}` : `Tú: ${datoDeUsuario(m.contenido, 800)}`)).join("\n\n");
       const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.${cuidado ? "" : `\n${pistaApertura()}`}`;
       const respuesta = cuidado
-        ? await textoCuidado({ entrada: usuario, idioma, funcion: "chat de visitas · cuidado" })
+        ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos, dichas: historial.filter((m) => m.rol === "asistente").map((m) => m.contenido).reverse(), idioma, funcion: "chat de visitas · cuidado" })
         : await generarTexto(usuario, await sistemaVisitas(request.headers.get("x-vercel-ip-country")), { idioma, effort: "low", maxTokens: 500, nivel: "economico", cachear: true, funcion: "chat de visitas" }, enviar);
       if (cuidado) enviar(respuesta);
       await admin.from("chat_visitas").update({ respuesta, estado: "lista" }).eq("id", fila.id);
