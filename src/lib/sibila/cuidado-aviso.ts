@@ -3,7 +3,7 @@ import { correosAdmin } from "@/lib/admin";
 import { enviarCorreo, escaparHtml, sitio } from "@/lib/correo";
 import { generarTexto } from "@/lib/ia";
 import type { Idioma } from "@/lib/i18n/idiomas";
-import { daLinea, instruccionCuidado, instruccionEscucha, leerMarcaCuidado, notaCuidado, pideLinea, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, sinLineaRepetida, vendeAlgo, type Peligro } from "./cuidado";
+import { daLinea, daSalida, instruccionCuidado, instruccionEscucha, leerMarcaCuidado, notaCuidado, pideLinea, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, sinLineaRepetida, vendeAlgo, type Peligro } from "./cuidado";
 
 const QUE_PASA: Record<Peligro, string> = {
   vida: "habló de quitarse la vida o de hacerse daño",
@@ -81,19 +81,26 @@ const limpiar = (texto: string) => leerMarcaCuidado(texto).texto.replace(/^#+\s*
  */
 export async function responderCuidado(d: PedidoCuidado): Promise<{ texto: string; alerta: boolean }> {
   const tipo = d.tipo ?? "chat";
-  const peligro = d.notada || senalDePeligro(d.mensaje) !== null;
-  const nota = notaCuidado({ mensaje: d.mensaje, dichas: d.dichas, peligro });
-  const escribir = (extra = "") =>
-    generarTexto(`${d.entrada}\n${nota}${extra}`, instruccionCuidado(tipo), { effort: "low", maxTokens: 2500, nivel: "estandar", idioma: d.idioma === "es" ? "auto" : d.idioma, funcion: d.funcion }).catch((e) => {
+  const senal = senalDePeligro(d.mensaje);
+  const peligro = senal ?? (d.notada ? ("nota" as const) : null);
+  const escribir = (enPeligro: Peligro | "nota" | null, extra = "") =>
+    generarTexto(`${d.entrada}\n${notaCuidado({ mensaje: d.mensaje, dichas: d.dichas, peligro: enPeligro })}${extra}`, instruccionCuidado(tipo), { effort: "low", maxTokens: 2500, nivel: "estandar", idioma: d.idioma === "es" ? "auto" : d.idioma, funcion: d.funcion }).catch((e) => {
       console.error("[cuidado] respuesta:", e instanceof Error ? e.message : e);
       return "";
     });
-  let escrita = await escribir();
+  let escrita = await escribir(peligro);
   let alerta = leerMarcaCuidado(escrita).marcada;
   if (!peligro && !alerta && d.dichas.some(daLinea) && !pideLinea(d.mensaje) && daLinea(escrita)) {
-    const otra = await escribir("\n(Tu primer intento repitió la línea de ayuda. Escríbelo otra vez sin números ni a quién llamar: responde solo a lo que contó.)");
+    const otra = await escribir(null, "\n(Tu primer intento repitió la línea de ayuda. Escríbelo otra vez sin números ni a quién llamar: responde solo a lo que contó.)");
     alerta = leerMarcaCuidado(otra).marcada;
     escrita = !otra.trim() || (daLinea(otra) && !alerta) ? sinLineaRepetida(limpiar(otra) || limpiar(escrita)) : otra;
+  }
+  // Peligro por ella misma (dicho, o visto por Sibila): la respuesta tiene que decir a dónde acudir ya. Si no lo dice, se
+  // rehace una vez como peligro y, si tampoco, va la respuesta fija, que sí lo dice.
+  const porSuVida = alerta || peligro === "nota" || peligro === "vida";
+  if (tipo !== "comentario" && porSuVida && !daSalida(escrita)) {
+    const otra = await escribir(peligro ?? "nota", "\n(Hay peligro ahora: dile en una frase que llame a emergencias o vaya a urgencias, y dale la línea.)");
+    escrita = daSalida(otra) ? otra : "";
   }
   const texto = limpiar(escrita);
   if (!texto || vendeAlgo(texto, d.mensaje) || /OMITIR|PASAR_A_PERSONA|LECTURA_BASICA|ESCUCHAR/.test(texto)) return { texto: RESPUESTA_CUIDADO[d.idioma], alerta };

@@ -760,7 +760,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   if (pideHumano) await avisarHumano(i, [...hilo, { rol: "persona", contenido: i.texto }, { rol: "asistente", contenido: respuesta }]).catch((e) => console.error("[redes aviso]", e));
   // Prueba en paralelo: la persona ya recibió la respuesta de Sonnet; se guarda la que habría escrito Haiku (sin enviarla).
   // (La mitad de las veces: alcanza para comparar y no alarga cada aviso de Meta.)
-  if (sombra && process.env.REDES_SOMBRA_HAIKU !== "0" && Math.random() < 0.5) await probarHaiku(admin, i, idiomaEsperado, sombra, respuesta);
+  if (sombra && !escucha && process.env.REDES_SOMBRA_HAIKU !== "0" && Math.random() < 0.5) await probarHaiku(admin, i, idiomaEsperado, sombra, respuesta);
   return pideHumano ? "humano" : "respondido";
 }
 
