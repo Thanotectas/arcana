@@ -1,7 +1,7 @@
 import "server-only";
 import { pedidoDeNombre, prepararNombre } from "./en-vivo-nombre";
 import { SIGNOS_IDIOMA } from "@/lib/juego/textos";
-import { manual } from "@/lib/conocimiento";
+import { manualPara } from "@/lib/conocimiento";
 import { IDIOMA_PARA_IA, esIdioma } from "@/lib/i18n/idiomas";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -648,7 +648,7 @@ export async function siguienteLectura(admin: Admin): Promise<LecturaEnVivo | nu
       const sistemaFinal = otroIdioma
         ? `${sistema}\nIDIOMA: la persona escribió en ${otroIdioma.nombre}. Toda la lectura, de la primera a la última palabra, va en ${otroIdioma.nombre}, aunque el contexto, las cartas y las notas lleguen en español: tradúcelo todo (nombres de cartas y signos con su nombre tradicional en ese idioma). Solo la línea «COLOR:» va en español.`
         : sistema;
-      const escribir = async (sis: string) => (await generarTexto(otroIdioma ? `[Escribe toda la lectura en ${otroIdioma.nombre}.]\n${entrada}` : entrada, sis, { effort: "low", maxTokens: 500, nivel: "economico", idioma: otroIdioma && esIdioma(otroIdioma.codigo) && otroIdioma.codigo !== "es" ? otroIdioma.codigo : "auto", imagenes: prep.imagenes, ...(q.tipo === "huevo" ? { conocimiento: manual("huevo") } : q.tipo === "chocolate" ? { conocimiento: manual("taza") } : q.tipo === "mano" ? { conocimiento: manual("mano") } : {}) })).replace(/[#*_>`]/g, "").trim();
+      const escribir = async (sis: string) => (await generarTexto(otroIdioma ? `[Escribe toda la lectura en ${otroIdioma.nombre}.]\n${entrada}` : entrada, sis, { effort: "low", maxTokens: 500, nivel: "economico", idioma: otroIdioma && esIdioma(otroIdioma.codigo) && otroIdioma.codigo !== "es" ? otroIdioma.codigo : "auto", imagenes: prep.imagenes, ...(() => { const lengua = otroIdioma && esIdioma(otroIdioma.codigo) ? otroIdioma.codigo : null; return q.tipo === "huevo" ? { conocimiento: manualPara("huevo", lengua) } : q.tipo === "chocolate" ? { conocimiento: manualPara("taza", lengua) } : q.tipo === "mano" ? { conocimiento: manualPara("mano", lengua) } : {}; })() })).replace(/[#*_>`]/g, "").trim();
       let texto = await escribir(sistemaFinal);
       // Si la pregunta vino en árabe y la lectura salió en otro idioma (pasa con textos muy cortos), se escribe otra vez.
       const letrasArabes = (texto.match(/[\u0600-\u06ff]/g) ?? []).length;

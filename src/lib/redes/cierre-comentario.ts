@@ -16,6 +16,8 @@ interface Grupo {
 const GRUPOS: Partial<Record<Idioma, Grupo>> = {
   es: { url: "facebook.com/groups/881840954952633", nombre: "Carta Astral y Tarot en Español · Arcana" },
   ar: { url: "facebook.com/groups/1343785957809374", nombre: null },
+  // Grupo turco de Arcana (dic 2026): el enlace aún no se conoce, va por su nombre.
+  tr: { url: null, nombre: "Ücretsiz Tarot, Kahve Falı ve Doğum Haritası" },
   // El enlace del grupo de India aún no se conoce (no sale en el buscador): mientras tanto, por su nombre.
   hi: { url: null, nombre: "मुफ्त कुंडली, अंक ज्योतिष और टैरो · Mi Arcana India" },
 };
@@ -30,6 +32,11 @@ const TEXTOS: Partial<Record<Idioma, { grupoEnlace: string; grupoNombre: string;
     grupoEnlace: "🔮 مجموعتنا فيها قراءات مجانية كل يوم: {url}",
     grupoNombre: "🔮 مجموعتنا على فيسبوك «{nombre}» فيها قراءات مجانية كل يوم.",
     app: "📲 تطبيق أركانا متوفر الآن على Google Play: «Arcana tarot».",
+  },
+  tr: {
+    grupoEnlace: "🔮 Grubumuza katıl, her hafta ücretsiz fal ve okumalar: {url}",
+    grupoNombre: "🔮 Facebook grubumuz «{nombre}» içinde her hafta ücretsiz fal ve okumalar var.",
+    app: "📲 Arcana uygulaması artık Google Play'de: «Arcana tarot» diye ara.",
   },
   hi: {
     grupoEnlace: "🔮 हमारे ग्रुप से जुड़ें और मुफ़्त रीडिंग पाएँ: {url}",

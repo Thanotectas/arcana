@@ -19,28 +19,26 @@ import type { Mercado } from "./venta-chat";
 const FUERA = new Set("AC AN AQ BU BV CP CQ CS DD DG DY EA EU EZ FQ FX HM HV IC JT MI NH NQ NT PC PU PZ QO QU RH SU TA TP UK UM UN VD WK XA XB YD YU ZR ZZ".split(" "));
 /** Otras formas de decir el país, gentilicios que no salen de su nombre y las ciudades más nombradas (todo ya normalizado). */
 const APODOS: Record<string, string> = {
-  CO: "bogota medellin cali barranquilla cartagena bucaramanga pereira manizales cucuta ibague بوغوتا",
+  CO: "tolima quindio antioquia cundinamarca risaralda boyaca narino bogota medellin cali barranquilla cartagena bucaramanga pereira manizales cucuta ibague بوغوتا",
   MX: "mejico cdmx ciudad+de+mexico monterrey guadalajara puebla tijuana queretaro merida+yucatan",
   PE: "lima arequipa trujillo+peru cusco", EC: "quito guayaquil cuenca+ecuador", VE: "caracas maracaibo valencia+venezuela barquisimeto",
   CL: "santiago+de+chile valparaiso concepcion+chile", AR: "buenos+aires rosario+argentina mendoza+argentina", BO: "la+paz+bolivia santa+cruz+de+la+sierra cochabamba",
   UY: "montevideo", PY: "asuncion", CR: "san+jose+de+costa+rica", GT: "ciudad+de+guatemala", HN: "tegucigalpa san+pedro+sula", NI: "managua", DO: "dominicana rep+dominicana santo+domingo", CU: "la+habana", PA: "",
-  US: "estados+unidos eeuu ee+uu ee.uu ee.uu. ee.+uu. ee.+uu usa u.s.a. united+states miami new+york nueva+york houston chicago los+angeles+california texas florida+usa california امريكا الولايات+المتحده amerika abd",
+  US: "nueva+jersey new+jersey estados+unidos eeuu ee+uu ee.uu ee.uu. ee.+uu. ee.+uu usa u.s.a. united+states miami new+york nueva+york houston chicago los+angeles+california texas florida+usa california امريكا الولايات+المتحده amerika abd",
   ES: "madrid barcelona sevilla malaga bilbao zaragoza", GB: "inglaterra londres england london بريطانيا انجلترا انكلترا لندن ingiltere londra", BR: "sao+paulo rio+de+janeiro", FR: "paris باريس", IT: "roma+italia milan",
   IQ: "بغداد البصره الموصل اربيل كربلاء النجف كركوك السليمانيه بابل", SY: "سوريه الشام دمشق حلب حمص اللاذقيه حماه ادلب", LB: "بيروت طرابلس+لبنان", EG: "القاهره الاسكندريه الجيزه المنصوره اسيوط",
-  SA: "السعوديه الرياض جده الدمام المدينه+المنوره مكه", AE: "الامارات دبي ابوظبي ابو+ظبي الشارقه emiratos+arabes dubai", KW: "", QA: "الدوحه", BH: "المنامه", OM: "سلطنه+عمان مسقط", JO: "الزرقاء+الاردن اربد",
+  SA: "المملكه+السعوديه السعوديه الرياض جده الدمام المدينه+المنوره مكه", AE: "الامارات دبي ابوظبي ابو+ظبي الشارقه emiratos+arabes dubai", KW: "", QA: "الدوحه", BH: "المنامه", OM: "سلطنه+عمان مسقط", JO: "الزرقاء+الاردن اربد",
   PS: "فلسطين غزه الضفه الضفه+الغربيه رام+الله نابلس الخليل القدس palestina filistin", YE: "صنعاء عدن تعز", LY: "بنغازي طرابلس+ليبيا مصراته", SD: "الخرطوم ام+درمان", DZ: "الجزاير وهران قسنطينه", MA: "الدار+البيضاء كازا مراكش طنجه فاس اكادير casablanca", TN: "صفاقس سوسه",
-  TR: "تركيا اسطنبول istanbul ankara izmir bursa antalya adana konya gaziantep mersin turkiye turkiya", DE: "المانيا برلين berlin almanya", NL: "holanda هولندا hollanda", SE: "السويد", AZ: "baku",
+  TR: "تركيا اسطنبول istanbul ankara izmir bursa antalya adana konya gaziantep mersin turkiye turkiya", DE: "المانيا برلين berlin almanya", CY: "kktc kuzey+kibris", NL: "holanda هولندا hollanda", SE: "السويد", AZ: "baku",
 };
 /** «soy colombiana», «انا عراقيه», «Azerbaycanliyim»: raíces completas, sin nombres de persona. */
 const GENTILICIOS: Record<string, string> = {
   CO: "colombian[oa]", MX: "mexican[oa]", PE: "peruan[oa]", EC: "ecuatorian[oa]", VE: "venezolan[oa]", CL: "chilen[oa]", AR: "argentin[oa]", BO: "bolivian[oa]", UY: "uruguay[oa]", PY: "paraguay[oa]", CR: "costarricense|tic[oa]", GT: "guatemaltec[oa]", HN: "honduren[oa]", SV: "salvadoren[oa]", NI: "nicaraguense", PA: "panamen[oa]", DO: "dominican[oa]", CU: "cuban[oa]", ES: "espanol[a]?", PR: "puertorriquen[oa]|boricua",
   IQ: "عراقيه?", SY: "سوريه?", LB: "لبنانيه?", EG: "مصريه?", SA: "سعوديه?", AE: "اماراتيه?", KW: "كويتيه?", QA: "قطريه?", BH: "بحرينيه?", OM: "عمانيه?", JO: "اردنيه?", PS: "فلسطينيه?", YE: "يمنيه?", LY: "ليبيه?", SD: "سودانيه?", DZ: "جزاير[يى]ه?", MA: "مغربيه?", TN: "تونسيه?", TR: "تركيه?",
 };
-/** «عمان» sin vocales es Omán y también Amán (Jordania): solo cuenta como respuesta a «¿desde qué país?». «تونس» es país y ciudad: igual da. */
-const DUDOSOS = new Set(["عمان"]);
 
 const escapar = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-interface Lista { nombres: Map<string, string>; re: string }
+interface Lista { nombres: Map<string, string>; esPais: Set<string>; re: string }
 let lista: Lista | null = null;
 function paises(): Lista {
   if (lista) return lista;
@@ -55,90 +53,176 @@ function paises(): Lista {
         if (n) nombres.set(normalizar(n), codigo);
       }
     }
+  // «Armenia, Quindío» y «Líbano, Tolima» son Colombia: el departamento manda como un país.
+  const esPais = new Set([...nombres.keys(), ..."tolima quindio antioquia cundinamarca risaralda boyaca narino".split(" ")]);
   for (const [codigo, t] of Object.entries(APODOS)) for (const n of t.split(" ")) if (n) nombres.set(normalizar(n.replace(/\+/g, " ")), codigo);
   // El más largo primero: «guinea ecuatorial» antes que «guinea», «sudan del sur» antes que «sudan».
   const re = [...nombres.keys()].filter((n) => n.length > 2).sort((x, y) => y.length - x.length).map(escapar).join("|");
-  lista = { nombres, re };
+  lista = { nombres, esPais, re };
   return lista;
 }
-
-const FIN = "(?![\\p{L}\\p{M}])";
-const INI = "(?<![\\p{L}\\p{M}])";
-type Regla = { re: RegExp; codigo?: string };
-let reglas: { vive: Regla[]; origen: Regla[]; solo: RegExp; suelto: RegExp } | null = null;
-function reglasPais() {
-  if (reglas) return reglas;
-  const N = `(${paises().re})`;
-  // Entre medio cabe la ciudad («de Lima, Perú», «en un pueblo de México»), nunca un verbo ni una frase larga.
-  const LUGAR = "(?:(?!no |que |pensando|quiero|buscando|con |por |para |mi |una? relacion)[\\p{L}]+[ ,]+(?:de |del |en )?){0,3}?(?:la |el |los |las )?";
-  const re = (t: string) => new RegExp(t, "u");
-  reglas = {
-    vive: [
-      { re: re(`${INI}(?<!no )(?<!no te )(?:vivo|resido|radico|vivimos|estoy viviendo|me encuentro)(?: aqui| aca| ahora| actualmente)? en ${LUGAR}${N}${FIN}`) },
-      { re: re(`${INI}(?<!no )(?:estoy|estamos|aqui|aca)(?: aqui| aca| ahora| actualmente)? en (?:la |el |los |las )?${N}${FIN}`) },
-      { re: re(`${INI}(?:escribo|escribiendo|escribimos|saludos|hola|hablo|comunico|bendiciones|aqui|aca) desde (?:la |el |los |las )?${LUGAR}${N}${FIN}`) },
-      { re: re(`^desde (?:la |el |los |las )?${N}${FIN}`) },
-      { re: re(`${INI}(?<!مو )(?<!مش )(?<!لست )(?<!لا )(?:ساكنه?|ساكنين|عايشه?|عايشين|اعيش|اسكن|مقيمه?|متواجده?|موجوده?)(?: حاليا| الان| هلا| الحين)? (?:(?:في|ف|من) (?:دوله |مدينه )?|ب)${N}${FIN}`) },
-      { re: re(`${INI}(?:اكتب|بكتب|اكلمك|بكلمك|اراسلك|احكي)(?: لك| لكم| اليك)? من ${N}${FIN}`) },
-      { re: re(`${INI}${N}'? ?(?:da|de|ta|te)(?:yim|yiz| yasiyor\\p{L}*| oturuyor\\p{L}*| kaliyor\\p{L}*| ikamet\\p{L}*)${FIN}`) },
-      { re: re(`${INI}${N}'? ?(?:dan|den|tan|ten) (?:yaziyor\\p{L}*|ariyor\\p{L}*|selam\\p{L}*|merhaba\\p{L}*)${FIN}`) },
-    ],
-    origen: [
-      { re: re(`${INI}(?<!no )(?:soy|somos) (?:de|del) ${LUGAR}${N}${FIN}`) },
-      { re: re(`${INI}(?:انا|اني|احنا|نحن) (?:(?!مو|مش|لست|مب|ليس|ما |خايف|اعاني|تعبت|زعلان)[\\p{L}]+ ){0,2}?من (?:دوله )?${N}${FIN}`) },
-      { re: re(`^من (?:دوله )?${N}${FIN}`) },
-      ...Object.entries(GENTILICIOS).flatMap(([codigo, g]) => [{ re: re(`${INI}(?<!no )(?:soy|انا|اني)(?: una?| بنت| شاب)? (?:${g})${FIN}`), codigo }]),
-      { re: re(`${INI}${N}'? ?l[iu]y[iu]m${FIN}`) },
-    ],
-    solo: re(`^(?:hola[ ,]*)?(?:pues |soy |estoy |vivo |yo )*(?:de |del |desde |en |من |في |انا من |ben )?(?:la |el |los |las )?(?:[\\p{L}]+[ ,]+(?:de )?){0,2}?${N}'?(?:\\p{L}{0,8})?[\\s.!,،☺-🫿❤️🙏]*$`),
-    suelto: re(`${INI}[بف]?${N}${FIN}`),
-  };
-  return reglas;
-}
-
-const buscar = (t: string, rs: Regla[]): string | null => {
-  for (const r of rs) {
-    const m = r.re.exec(t);
-    if (!m) continue;
-    if (r.codigo) return r.codigo;
-    if (!DUDOSOS.has(m[1])) return paises().nombres.get(m[1]) ?? null;
-  }
-  return null;
-};
 
 /** ¿Este texto de Sibila pregunta el país? Entonces un «Perú» a secas lo contesta. */
 export const preguntaPais = (texto: string | null | undefined) => /qu[eé] pa[ií]s|(?:أي|اي) (?:بلد|دولة)|hangi ülke/iu.test(texto ?? "");
 
+const FIN = "(?![\\p{L}\\p{M}])";
+const INI = "(?<![\\p{L}\\p{M}])";
+const VERBO_AR = "(?:ساكنه?|ساكنين|عايشه?|عايشين|عايشه|اعيش|اسكن|مقيمه?|مقيمين|متواجده?|موجوده?)";
+const EN_AR = "(?:(?:في|ف|من) (?:دوله |مدينه )?|ب)";
+const POS_TR = "'? ?(?:da|de|ta|te)";
+const DE_TR = "'? ?(?:dan|den|tan|ten)";
+
+/** Alguien más antes del país («mi ex vive en…», «زوجي من…», «sevgilim Almanya'da»): ese país no es el suyo. */
+const OTRA_PERSONA = new RegExp(
+  `${INI}(?:mi (?:ex|espos[oa]|marido|mujer|novi[oa]|pareja|hij[oa]|mama|papa|madre|padre|hermana|hermano|amig[oa]|amor|suegra|familia)|ellos|ella|exnovio|[وف]?(?:زوجي|زوجتي|حبيبي|حبيبتي|خطيبي|خطيبتي|طليقي|امي|ابي|بابا|ماما|اخي|اختي|صديقي|صديقتي|ابني|بنتي|اهلي|هو|هي|شخص|واحد)|sevgilim|esim|kocam|karim|annem|babam|kardesim|arkadasim|nisanlim|oglum|kizim)${FIN}`,
+  "u",
+);
+/** Un viaje, un deseo, un sueño, un pasado, una negación o un nombre propio justo antes del país: tampoco. */
+const NO_ES_AHI = new RegExp(
+  `${INI}(?:(?:no|nunca|jamas|tampoco) (?:soy|somos|estoy|vivo|es)|(?:quiero|quisiera|queria|gustaria|voy a|sueno con|sone) .*|viaj\\p{L}*|vivia|vivi|naci|hombre|gente|(?:ما|مو|مش|ليس|لست|لا) ?(?:من|في|ساكنه?|عايشه?|مقيمه?|اعيش)?|(?:اريد|ابغي|ابغا|بدي|نفسي|حابه?|حلمت|كنت|كان|السفر|اسافر|اروح) .*|(?:me llamo|mi nombre es|اسمي|adim|ismim|benim adim))[ ,]*(?:de |en |a |para |من |في |ب|la |el )*$`,
+  "u",
+);
+/** ¿Lo que va antes del país dice que no es donde está ella? Se mira desde el último «yo / soy / انا». */
+function ajeno(t: string, pos: number): boolean {
+  const antes = t.slice(0, pos);
+  const yo = [...antes.matchAll(new RegExp(`${INI}(?:yo|soy|somos|estoy|estamos|[وف]?(?:انا|اني|نحن|احنا)|ben)${FIN}`, "gu"))].at(-1);
+  return OTRA_PERSONA.test(yo ? antes.slice(yo.index) : antes) || NO_ES_AHI.test(antes);
+}
+
+interface Mencion { codigo: string; ini: number; fin: number }
+let lector: RegExp | null = null;
+/** Los países y ciudades que nombra el texto. «Barcelona, Venezuela» o «عمان - الاردن» es un solo lugar: manda el último país. */
+function lugares(t: string): Mencion[] {
+  lector ??= new RegExp(`(?<![\\p{L}\\p{M}])(?:[وف]?ب)?(${paises().re})(?=(?:'?(?:da|de|ta|te|dan|den|tan|ten|li|lu)(?:y[iu]m|y[iu]z)?)?(?![\\p{L}\\p{M}]))`, "gu");
+  const sueltas: (Mencion & { pais: boolean })[] = [];
+  for (const m of t.matchAll(lector)) {
+    const codigo = paises().nombres.get(m[1]);
+    if (codigo) sueltas.push({ codigo, ini: m.index, fin: m.index + m[0].length, pais: paises().esPais.has(m[1]) });
+  }
+  const grupos: (Mencion & { pais: boolean })[] = [];
+  for (const s of sueltas) {
+    const g = grupos.at(-1);
+    if (g && /^[ ,،/().-]*(?:de |en )?$/u.test(t.slice(g.fin, s.ini))) {
+      if (s.pais || !g.pais) g.codigo = s.codigo;
+      g.pais ||= s.pais;
+      g.fin = s.fin;
+    } else grupos.push({ ...s });
+  }
+  return grupos;
+}
+
+const LUGAR = "(?:(?!no |que |pensando|quiero|buscando|con |por |para |mi |una? relacion)[\\p{L}]+[ ,]+(?:de |del |en )?){0,3}?(?:la |el |los |las )?";
+let reglas: { vive: RegExp[]; blando: RegExp[]; origen: RegExp[] } | null = null;
+function reglasPais() {
+  if (reglas) return reglas;
+  // El lugar puede llevar su país detrás («Lima, Perú»): el patrón solo dice DÓNDE empieza; lugares() dice cuál es.
+  const N = `(?:${paises().re})${FIN}`;
+  const NT = `(?:${paises().re})`;
+  const GENT = `(?:${Object.values(GENTILICIOS).join("|")})`;
+  const re = (x: string) => new RegExp(x, "du");
+  reglas = {
+    // En primera persona, sin duda.
+    vive: [
+      re(`${INI}(?<!(?:no|nunca|jamas|que|si|cuando|te) )(?:vivo|resido|radico|vivimos)(?: aqui| aca| ahora| actualmente| hoy)? en ${LUGAR}(?<n>${N})`),
+      re(`${INI}(?:me mude|nos mudamos|me vine|me vine a vivir) (?:a|para) (?:la |el |los |las )?(?<n>${N})`),
+      re(`${INI}(?:te |le |les )?(?:escribo|escribiendo|escribimos|hablo|saludo) desde (?:la |el |los |las )?${LUGAR}(?<n>${N})`),
+      re(`${INI}${"(?<n>"}${NT})${POS_TR}(?:yim|yiz| (?:yasiyor|oturuyor|kaliyor|ikamet ediyor)(?:um|uz))${FIN}`),
+      re(`${INI}${"(?<n>"}${NT})${DE_TR} (?:yaziyor|ariyor)(?:um|uz)${FIN}`),
+    ],
+    // Puede hablar de otra persona, de un viaje o de un deseo: solo si el mensaje no nombra nada de eso.
+    blando: [
+      re(`${INI}(?:viviendo|radicad[oa]|residente|residenciad[oa]|establecid[oa]) (?:aqui |aca )?en ${LUGAR}(?<n>${N})`),
+      re(`${INI}llevo (?:\\S+ )?(?:anos?|meses|tiempo) (?:viviendo )?en (?:la |el |los |las )?(?<n>${N})`),
+      re(`${INI}(?:estoy|estamos|aqui|aca|me encuentro)(?: aqui| aca| ahora| actualmente)? en (?:la |el |los |las )?(?<n>${N})`),
+      re(`${INI}(?:saludos|hola|bendiciones|aqui|aca|consulto|comunico) desde (?:la |el |los |las )?${LUGAR}(?<n>${N})`),
+      re(`^desde (?:la |el |los |las )?(?<n>${N})`),
+      re(`${INI}soy ${GENT} (?:pero |y )?(?:en|desde) (?:la |el |los |las )?(?<n>${N})`),
+      re(`${INI}[وف]?${VERBO_AR}(?: حاليا| الان| هلا| الحين| هنا)? ${EN_AR}(?<n>${N})`),
+      re(`${INI}[وف]?(?:اكتب|بكتب|اكلمك|بكلمك|اراسلك|احكي)(?: لك| لكم| اليك)? من (?<n>${N})`),
+      re(`${INI}(?:انا|اني|احنا|نحن) (?:\\p{L}+ )?${GENT} (?:في |ف |ب)(?<n>${N})`),
+      re(`${INI}${"(?<n>"}${NT})${DE_TR} (?:selam\\p{L}*|merhaba\\p{L}*)${FIN}`),
+    ],
+    // De dónde es: vale si no nombra otro lugar («soy de Colombia, llevo años en Chile» no dice dónde paga).
+    origen: [
+      re(`${INI}(?:soy|somos) (?:de|del) ${LUGAR}(?<n>${N})`),
+      re(`${INI}[وف]?(?:انا|اني|احنا|نحن) (?:(?!برج|زمان|خايف|اعاني|تعبت)[\\p{L}]+ ){0,2}?من (?:دوله )?(?<n>${N})`),
+      re(`^من (?:دوله )?(?<n>${N})`),
+      re(`${INI}${"(?<n>"}${NT})'? ?l[iu]y[iu]m${FIN}`),
+    ],
+  };
+  return reglas;
+}
+
+/** El lugar que empieza donde lo dice el patrón. «عمان» a secas puede ser Omán o Amán: no cuenta. */
+function segun(t: string, rs: RegExp[], donde: Mencion[], seguro = false): string | null {
+  for (const r of rs) {
+    const m = r.exec(t);
+    const pos = m?.indices?.groups?.n?.[0];
+    if (!m || pos === undefined) continue;
+    const g = donde.find((x) => pos >= x.ini && pos < x.fin);
+    if (g && (seguro || !ajeno(t, pos)) && !(m.groups?.n === "عمان" && t.slice(g.ini, g.fin).replace(/^ب/, "") === "عمان")) return g.codigo;
+  }
+  return null;
+}
+
+const BANDERA = /([\u{1F1E6}-\u{1F1FF}])([\u{1F1E6}-\u{1F1FF}])/u;
+/** Lo que acompaña a un país cuando la respuesta es solo el país. */
+const CORTESIA = new RegExp(
+  `${INI}(?:hola|gracias|muchas|buenas?|buenos|dias|tardes|noches|noche|sibila|soy|somos|estoy|vivo|yo|de|del|desde|en|la|el|los|las|ciudad|pues|si|claro|aqui|te|escribo|[وف]?(?:انا|من|في|ف|شكرا|مرحبا|اهلا|السلام|عليكم|دوله|مدينه|ساكنه?|عايشه?|مقيمه?|اكتب|لك|نعم)|ben|selam|merhaba|tesekkurler|tesekkur|ederim|evet|yaziyorum|yasiyorum|oturuyorum|da|de|dan|den|ta|te|tan|ten|liyim|luyum|dayim|deyim)${FIN}`,
+  "gu",
+);
+
+const limpio = (texto: string) => normalizar(texto.replace(/(?<!\p{L})[éÉ]l(?!\p{L})/gu, "ellos")).replace(/[¡¿"«»()]/g, " ").replace(/\s+/g, " ").trim();
+
+/** Contesta «¿desde qué país?»: el país nombrado o su gentilicio, si no habla de otra persona, de un viaje ni lo niega. */
+function respuestaPais(texto: string): string | null {
+  const b = BANDERA.exec(texto);
+  const t = limpio(texto);
+  const g = lugares(t);
+  if (g.length > 1 || g.some((x) => ajeno(t, x.ini))) return null;
+  if (g.length === 1) return t.split(" ").length <= 12 ? g[0].codigo : null;
+  if (OTRA_PERSONA.test(t) || /(?:^| )(?:no|مو|مش|لست|degil\p{L}*)(?: |$)/u.test(t)) return null;
+  if (t.split(" ").length <= 5) for (const [codigo, gent] of Object.entries(GENTILICIOS)) if (new RegExp(`${INI}(?:${gent})${FIN}`, "u").test(t)) return codigo;
+  const deBandera = b ? String.fromCharCode(b[1].codePointAt(0)! - 0x1f1e6 + 65, b[2].codePointAt(0)! - 0x1f1e6 + 65) : null;
+  return deBandera && t.split(" ").length <= 5 && !FUERA.has(deBandera) ? deBandera : null;
+}
+
+/** ¿El mensaje es solo el país («México», «Hola, soy de Lima, Perú 🙏»)? Entonces se le puede contestar el precio sin IA. */
+export function soloPais(texto: string): boolean {
+  let t = limpio(texto);
+  for (const g of lugares(t).reverse()) t = `${t.slice(0, g.ini)} ${t.slice(g.fin)}`;
+  t = t.replace(new RegExp(`${INI}(?:${Object.values(GENTILICIOS).join("|")})${FIN}`, "gu"), " ").replace(CORTESIA, " ");
+  return !/[\p{L}\p{N}?؟]/u.test(t);
+}
+
 /**
- * El país que la persona dijo, de lo más reciente a lo más viejo. Donde vive manda sobre de dónde es («soy venezolana pero
- * vivo en Chile»): el precio y el pago dependen de dónde está. `antes`: lo que Sibila le había dicho antes de ese mensaje.
+ * El país donde está la persona, solo si lo dijo, de lo más reciente a lo más viejo. Donde vive manda sobre de dónde es
+ * («soy venezolana pero vivo en Chile»): el precio y el pago dependen de dónde está. Un gentilicio suelto («soy
+ * colombiana») no dice dónde vive: se le pregunta. `antes`: lo que Sibila le había dicho antes de ese mensaje.
  */
 export function paisDicho(mensajes: { texto: string; antes?: string | null }[]): string | null {
   const r = reglasPais();
   let origen: string | null = null;
   for (const m of mensajes) {
-    // Los nombres propios llevan mayúscula y tildes: se comparan sin ellas.
-    const t = normalizar(m.texto).replace(/[¡¿"«»()]/g, "").trim();
+    const t = limpio(m.texto);
     if (!t) continue;
-    const vive = buscar(t, r.vive);
+    const donde = lugares(t);
+    const vive = segun(t, r.vive, donde, true);
     if (vive) return vive;
-    const deDonde = buscar(t, r.origen);
-    if (deDonde) {
-      origen ??= deDonde;
-      continue;
-    }
-    if (origen || !preguntaPais(m.antes)) continue;
-    if (/(?:^| )(?:no|ni|مو|مش|ليس|لست|degil\p{L}*)(?: |$)/u.test(t)) continue;
-    const solo = r.solo.exec(t)?.[1] ?? (t.split(" ").length <= 6 ? r.suelto.exec(t)?.[1] : undefined);
-    if (solo) origen = paises().nombres.get(solo) ?? null;
+    const aqui = segun(t, r.blando, donde);
+    if (aqui) return aqui;
+    if (!origen && new Set(donde.map((g) => g.codigo)).size === 1) origen = segun(t, r.origen, donde);
+    if (preguntaPais(m.antes)) origen ??= respuestaPais(m.texto);
   }
   return origen;
 }
 
 const NOMBRE_CORTO: Record<string, Partial<Record<Mercado, string>>> = {
+  GB: { es: "el Reino Unido" },
+  NL: { es: "los Países Bajos" },
   PS: { es: "Palestina", ar: "فلسطين", tr: "Filistin" },
   SA: { ar: "السعودية" },
-  AE: { ar: "الإمارات" },
+  AE: { ar: "الإمارات", es: "los Emiratos Árabes Unidos" },
   US: { ar: "أمريكا", tr: "ABD" },
 };
 /** El nombre del país en el idioma del mercado, corto y como se dice («Palestina», no «Territorios Palestinos»). */
@@ -175,6 +259,8 @@ export function precioChat(pais: string | null, d: { dolares: boolean; play: boo
   return { clase: "exacto", pais, moneda: "USD", monto: convieneSuelta({ pais: paga, pagaConPaypal: true, suelta, inicial }) ? suelta : inicial };
 }
 
+/** Países de habla hispana que escriben los decimales con punto. */
+const CON_PUNTO = new Set("MX US PR GT HN SV NI PA DO CU PE".split(" "));
 /** La cifra como se escribe en cada mercado. */
 export function cifra(p: { moneda: "USD" | "COP"; monto: number; pais?: string }, m: Mercado): string {
   if (p.moneda === "COP") {
@@ -182,5 +268,5 @@ export function cifra(p: { moneda: "USD" | "COP"; monto: number; pais?: string }
     return m === "es" ? `$${n} pesos${p.pais === "CO" ? "" : " colombianos"}` : m === "ar" ? `${n} بيزو كولومبي` : `${n} Kolombiya pesosu`;
   }
   const n = (p.monto / 100).toFixed(2);
-  return m === "es" ? `US$${n.replace(".", ",")}` : m === "ar" ? `${n} دولار أمريكي` : `${n.replace(".", ",")} ABD doları`;
+  return m === "es" ? `US$${p.pais && CON_PUNTO.has(p.pais) ? n : n.replace(".", ",")}` : m === "ar" ? `${n} دولار أمريكي` : `${n.replace(".", ",")} ABD doları`;
 }

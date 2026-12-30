@@ -179,7 +179,8 @@ export async function atenderTelegram(admin: Admin, aviso: AvisoTelegram): Promi
 
   const inicio = `${fechaBogota()}T05:00:00.000Z`;
   // Alguien puede estar en peligro: sale el aviso, el tope no la corta y Sibila solo la acompaña.
-  const cuidado = await revisarCuidado({ texto, anteriores: (anteriores ?? []).map((x) => x.contenido).reverse(), canal: "Telegram", quien: nombre ?? (usuario ? `@${usuario}` : `chat ${chatId}`), donde: "el panel de Telegram", url: `${sitio()}/admin/telegram` });
+  const datosAviso = { texto, anteriores: (anteriores ?? []).map((x) => x.contenido).reverse(), canal: "Telegram", quien: nombre ?? (usuario ? `@${usuario}` : `chat ${chatId}`), donde: "el panel de Telegram", url: `${sitio()}/admin/telegram` };
+  const cuidado = await revisarCuidado(datosAviso);
   const { count } = await admin.from("mensajes_telegram").select("id", { count: "exact", head: true }).eq("chat_id", chatId).eq("rol", "persona").gte("creado_en", inicio);
   if (!cuidado && (count ?? 0) > MAXIMO_POR_DIA) {
     await responder(t.limite);
@@ -194,7 +195,7 @@ export async function atenderTelegram(admin: Admin, aviso: AvisoTelegram): Promi
 
   if (cuidado) {
     const pedido = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: «${texto.replace(/»/g, "”")}»`;
-    await responder(await textoCuidado({ entrada: pedido, mensaje: texto, suyos: hilo.filter((x) => x.rol === "persona").map((x) => x.contenido), dichas: hilo.filter((x) => x.rol !== "persona").map((x) => x.contenido).reverse(), idioma, funcion: "telegram · cuidado" }), "text", true);
+    await responder(await textoCuidado({ entrada: pedido, mensaje: texto, suyos: hilo.filter((x) => x.rol === "persona").map((x) => x.contenido), dichas: hilo.filter((x) => x.rol !== "persona").map((x) => x.contenido).reverse(), idioma, funcion: "telegram · cuidado" }, datosAviso), "text", true);
     return "cuidado";
   }
 

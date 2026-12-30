@@ -82,11 +82,11 @@ const DETALLE: Record<Mercado, Partial<Record<Tema, string>>> = {
     suenos: "في القراءة الكاملة لحلمك: كل رمز ومعناه، وما الذي يقوله لك.",
     astral: "في خريطتك الفلكية الكاملة: شمسك وقمرك وطالعك، وأثرها في الحب والعمل.",
     pareja: "في القراءة الكاملة لكما: ما الذي يجمعكما، وما الذي يسبّب التوتر بينكما، وكيف تعتنيان بعلاقتكما.",
-    firasa: "في القراءة الكاملة لوجهك: ما يقوله علم الفراسة عن طبعك في الجبهة والعينين والأنف والشفتين.",
+    firasa: "في القراءة الكاملة لوجهك: ما تقوله جبهتك وعيناك وأنفك وشفتاك عن طبعك في علم الفراسة.",
   },
   tr: {
     nombre: "Adının tam yorumunda: adını yöneten harf, nasıl sevdiğin ve yeteneklerin.",
-    tarot: "Tam tarot falında daha çok kart açılır: önünde ne duruyor, neler değişiyor ve sana ne iyi gelir.",
+    tarot: "Tam tarot falında daha çok kart açılır: seni ne durduruyor, neler değişiyor ve sana ne iyi gelir.",
     cafe: "Kahve falının tamamında: her şekil, fincandaki yeri ve sana ne söylediği.",
     huevo: "Bardağının tam yorumunda: çıkan her şekil ve sana ne söylediği.",
     velas: "Mumunun tam yorumunda: alev, eriyen mum ve duman, tek tek.",
@@ -94,7 +94,7 @@ const DETALLE: Record<Mercado, Partial<Record<Tema, string>>> = {
     numeros: "Sayılarının tam yorumunda: yaşam yolun, bu yılın ve başkalarının seni nasıl gördüğü.",
     suenos: "Rüyanın tam yorumunda: her sembol ve sana ne anlattığı.",
     astral: "Doğum haritanın tam yorumunda: Güneş burcun, Ay burcun ve yükselenin; aşkta ve işte birbirlerini nasıl etkiledikleri.",
-    pareja: "İkinizin tam uyum yorumunda: sizi ne bağlıyor, aranızda ne gerginlik yaratıyor ve ilişkinize nasıl iyi bakarsınız.",
+    pareja: "İkinizin ayrıntılı uyum yorumunda: sizi ne bağlıyor, aranızda ne gerginlik yaratıyor ve ilişkinizi nasıl güçlendirirsiniz.",
     yildizname: "Yıldıznamenin tam yorumunda: adının ve annenin adının gösterdiği burç, gezegen ve gün.",
     iskambil: "İskambil falının tamamında: çektiğin kartların renkleri, değerleri ve sana ne söyledikleri.",
   },
@@ -107,11 +107,11 @@ const NOMBRE: Record<Mercado, Partial<Record<Tema, string>>> = {
     chocolate: "la lectura completa del chocolate", tabaco: "la lectura completa del tabaco", vidas: "la lectura de vidas pasadas", endulzamiento: "el endulzamiento", ritual: "el ritual con foto",
   },
   ar: {
-    nombre: "القراءة الكاملة للاسم", tarot: "قراءة التاروت الكاملة", cafe: "قراءة الفنجان الكاملة", huevo: "قراءة البيضة الكاملة", velas: "قراءة الشمعة الكاملة", mano: "قراءة الكف الكاملة", numeros: "قراءة الأرقام الكاملة", suenos: "تفسير الحلم الكامل", astral: "الخريطة الفلكية الكاملة", pareja: "قراءة التوافق الكاملة",
+    nombre: "القراءة الكاملة للاسم", tarot: "قراءة التاروت الكاملة", cafe: "قراءة الفنجان الكاملة", huevo: "القراءة الكاملة للبيضة", velas: "القراءة الكاملة للشمعة", mano: "القراءة الكاملة للكف", numeros: "قراءة الأرقام الكاملة", suenos: "تفسير الحلم الكامل", astral: "الخريطة الفلكية الكاملة", pareja: "قراءة التوافق الكاملة",
     firasa: "قراءة الوجه الكاملة",
   },
   tr: {
-    nombre: "adının tam yorumu", tarot: "tam tarot falı", cafe: "tam kahve falı", huevo: "bardağının tam yorumu", velas: "mumunun tam yorumu", mano: "tam el falı", numeros: "sayılarının tam yorumu", suenos: "rüyanın tam yorumu", astral: "tam doğum haritası", pareja: "tam uyum yorumu",
+    nombre: "adının tam yorumu", tarot: "tam tarot falı", cafe: "tam kahve falı", huevo: "bardağının tam yorumu", velas: "mumunun tam yorumu", mano: "tam el falı", numeros: "sayılarının tam yorumu", suenos: "rüyanın tam yorumu", astral: "tam doğum haritası", pareja: "ayrıntılı uyum yorumu",
     yildizname: "tam yıldızname", iskambil: "tam iskambil falı",
   },
 };
@@ -130,19 +130,19 @@ export function frasePrecio(m: Mercado, tema: Tema, p: PrecioChat): string {
     const pais = nombrePais(p.pais, m);
     const T = {
       es: {
-        gratis: "Si aún no tienes cuenta, la primera completa es gratis al crearla, y no te pide pagar nada.",
-        play: `Desde ${pais} no se puede pagar en la página. Si quieres ${gratis ? "otra" : nombre}, se compra en la app de Arcana en Google Play, y ves el precio antes de pagar.`,
-        nada: `Desde ${pais} todavía no se puede pagar en la página, así que por ahora ${gratis ? "solo tendrías esa" : `no puedes comprar ${nombre}`}. Prefiero decírtelo antes.`,
+        gratis: "Si aún no tienes cuenta, tu primera lectura completa es gratis al crearla, y no te pide pagar nada.",
+        play: `En ${pais} no funciona PayPal, que es como se paga en la página. Si quieres ${gratis ? "otra" : nombre} y tienes un teléfono Android, se compra en la app de Arcana en Google Play, y ves el precio antes de pagar.`,
+        nada: `En ${pais} no funciona PayPal, que es como se paga en la página, así que por ahora ${gratis ? "solo tendrías esa" : `no puedes comprar ${nombre}`}. Prefiero decírtelo antes.`,
       },
       ar: {
-        gratis: "إن لم يكن لديك حساب بعد، فقراءتك الكاملة الأولى مجانية عند إنشائه، من دون أن تدفع شيئًا.",
-        play: `الدفع على الموقع غير متاح من ${pais}. وإن أردت ${gratis ? "قراءة أخرى" : nombre}، فالشراء يتم من تطبيق Arcana على Google Play، ويظهر لك السعر قبل الدفع.`,
-        nada: `الدفع على الموقع غير متاح من ${pais} حتى الآن، ${gratis ? "فهذه القراءة وحدها هي المتاحة لك حاليًا" : `فلا يمكنك شراء ${nombre} حاليًا`}. أحببت أن أخبرك بذلك مسبقًا.`,
+        gratis: "إن لم يكن لديك حساب بعد، فقراءتك الكاملة الأولى مجانية عند إنشائه، ومن دون أي مقابل.",
+        play: `الدفع على الموقع يتم عبر PayPal، وهو لا يعمل في ${pais}. وإن أردت ${gratis ? "قراءة أخرى" : nombre} وكان هاتفك أندرويد، فالشراء يتم من تطبيق Arcana على Google Play، ويظهر لك السعر قبل الدفع.`,
+        nada: `الدفع على الموقع يتم عبر PayPal، وهو لا يعمل في ${pais}، ${gratis ? "فهذه القراءة وحدها هي المتاحة لك حاليًا" : `فلا يمكنك شراء ${nombre} حاليًا`}. أحببت أن أخبرك بذلك مسبقًا.`,
       },
       tr: {
         gratis: "Henüz hesabın yoksa, hesap açtığında ilk tam yorumun ücretsiz; hiçbir şey ödemezsin.",
-        play: `${pais} için sitede ödeme yapılamıyor. ${gratis ? "Bir tane daha" : mayuscula(nombre, m)} istersen Google Play'deki Arcana uygulamasından alabilirsin; fiyatı ödemeden önce görürsün.`,
-        nada: `${pais} için sitede henüz ödeme yapılamıyor; ${gratis ? "şimdilik yalnızca bu yorumu alabilirsin" : `${nombre} şimdilik satın alınamıyor`}. Baştan söylemek istedim.`,
+        play: `Sitede ödeme PayPal ile yapılıyor, PayPal ise ${pais} için kapalı. ${gratis ? "Bir tane daha" : mayuscula(nombre, m)} istersen ve telefonun Android ise Google Play'deki Arcana uygulamasından alabilirsin; fiyatı ödemeden önce görürsün.`,
+        nada: `Sitede ödeme PayPal ile yapılıyor, PayPal ise ${pais} için kapalı; ${gratis ? "şimdilik yalnızca bu yorumu alabilirsin" : `${nombre} şimdilik satın alınamıyor`}. Baştan söylemek istedim.`,
       },
     }[m];
     // La lectura corta del nombre cuesta 2 créditos: cabe en los 3 de bienvenida.
@@ -152,16 +152,16 @@ export function frasePrecio(m: Mercado, tema: Tema, p: PrecioChat): string {
   if (p.clase === "exacto") {
     const pais = nombrePais(p.pais, m);
     const c = cifra(p, m);
-    if (m === "es") return gratis ? `Si aún no tienes cuenta, la primera completa es gratis al crearla. Después, en ${pais}, ${nombre} cuesta ${c} en tu primera compra: un solo pago, sin suscripción.` : `En ${pais}, ${nombre} cuesta ${c} en tu primera compra: un solo pago, sin suscripción.`;
-    if (m === "ar") return gratis ? `إن لم يكن لديك حساب بعد، فقراءتك الكاملة الأولى مجانية عند إنشائه. وبعدها، سعر ${nombre} في ${pais} هو ${c} في أول عملية شراء، تُدفع مرة واحدة من دون اشتراك.` : `سعر ${nombre} في ${pais} هو ${c} في أول عملية شراء، تُدفع مرة واحدة من دون اشتراك.`;
-    return gratis ? `Henüz hesabın yoksa, hesap açtığında ilk tam yorumun ücretsiz. Sonrasında ${nombre}, ilk alışverişinde ${c} (${pais}). Tek ödeme, abonelik yok.` : `${mayuscula(nombre, m)}, ilk alışverişinde ${c} (${pais}). Tek ödeme, abonelik yok.`;
+    if (m === "es") return gratis ? `Si aún no tienes cuenta, tu primera lectura completa es gratis al crearla. Después, en ${pais}, ${nombre} cuesta ${c} en tu primera compra: un solo pago, sin suscripción.` : `En ${pais}, ${nombre} cuesta ${c} en tu primera compra: un solo pago, sin suscripción.`;
+    if (m === "ar") return gratis ? `إن لم يكن لديك حساب بعد، فقراءتك الكاملة الأولى مجانية عند إنشائه. وبعدها، سعر ${nombre} في ${pais} هو ${c} في أول عملية شراء، يُدفع مرة واحدة من دون اشتراك.` : `سعر ${nombre} في ${pais} هو ${c} في أول عملية شراء، يُدفع مرة واحدة من دون اشتراك.`;
+    return gratis ? `Henüz hesabın yoksa, hesap açtığında ilk tam yorumun ücretsiz. Sonrasında ${nombre} için fiyat, ilk alışverişinde ${c} (${pais}). Tek ödeme, abonelik yok.` : `${mayuscula(nombre, m)} için fiyat, ilk alışverişinde ${c} (${pais}). Tek ödeme, abonelik yok.`;
   }
   const usd = cifra({ moneda: "USD", monto: p.baseUSD }, m);
   const cop = cifra({ moneda: "COP", monto: p.colombiaCOP, pais: "CO" }, m);
-  if (m === "es") return `${gratis ? `Si aún no tienes cuenta, la primera completa es gratis al crearla. Después, ${nombre}` : mayuscula(nombre, m)} cuesta ${usd} en la mayoría de los países (${cop} en Colombia) en tu primera compra, y puede variar en el tuyo. ¿Desde qué país me escribes? Así te digo el precio exacto.`;
-  if (m === "ar") return `${gratis ? `إن لم يكن لديك حساب بعد، فقراءتك الكاملة الأولى مجانية عند إنشائه. وبعدها، سعر ${nombre}` : `سعر ${nombre}`} هو ${usd} في أغلب البلدان في أول عملية شراء، وقد يختلف في بلدك. من أي بلد تكتب لي؟ لأخبرك بالسعر بدقة.`;
+  if (m === "es") return `${gratis ? `Si aún no tienes cuenta, tu primera lectura completa es gratis al crearla. Después, ${nombre}` : mayuscula(nombre, m)} cuesta ${usd} en la mayoría de los países (${cop} en Colombia) en tu primera compra, y puede variar en el tuyo. ¿Desde qué país me escribes? Así te digo el precio exacto.`;
+  if (m === "ar") return `${gratis ? `إن لم يكن لديك حساب بعد، فقراءتك الكاملة الأولى مجانية عند إنشائه. وبعدها، سعر ${nombre}` : `سعر ${nombre}`} هو ${usd} في أغلب البلدان في أول عملية شراء، وقد يختلف في بلدك. من أي بلد أنت؟ وسأخبرك بالسعر الدقيق.`;
   // En Turquía no se paga en la página: sin saber el país, a quien escribe en turco no se le dice una cifra que quizá no valga.
-  return `${gratis ? "Henüz hesabın yoksa, hesap açtığında ilk tam yorumun ücretsiz. Sonrasında fiyat" : `${mayuscula(nombre, m)} için fiyat`} ülkene göre değişir. Hangi ülkeden yazıyorsun? Sana tam fiyatı söyleyeyim.`;
+  return `${gratis ? "Henüz hesabın yoksa, hesap açtığında ilk tam yorumun ücretsiz. Sonrasında fiyat" : `${mayuscula(nombre, m)} için fiyat`} ülkene göre değişir. Hangi ülkeden yazıyorsun? Sana net fiyatı söyleyeyim.`;
 }
 
 /**
@@ -224,47 +224,85 @@ export const pistaVenta = (m: Mercado) => `OFERTA (manda sobre cualquier otra in
 - Termina con una frase que deje abierto un detalle verdadero de lo que leíste (en lugar de anunciar algo bueno que viene). Sin miedo, sin urgencia, sin promesas.
 - En la última línea, aparte, escribe exactamente «OFERTA: » y UNA palabra de esta lista, la lectura que de verdad continúa lo que habló: ${temasDe(m).join(", ")}. Si leíste una carta, «tarot»; «pareja» solo si pregunta si es compatible con esa persona. Si pide el precio o una lectura en especial, la que nombra; si no nombra ninguna, el tema de lo último que le leíste.
 - Si pregunta el precio, no digas que no lo sabes ni que lo mire en la página: contéstale lo demás en una frase, que el sistema le manda enseguida el precio de esa lectura.
+- Si te pide leer una foto (huevo, vela, taza, mano…) y no la mandó, pídesela en una frase; no le leas una carta en su lugar.
+- Si te pregunta si eres una persona, dile claro que no: eres la guía virtual de Arcana.
+- Si pregunta el precio sin que hayas leído nada y no nombra una lectura, escribe «OFERTA: tarot». La línea OFERTA es siempre la última, después de cualquier otra marca.
+- Si te cuenta algo difícil que está viviendo, no escribas esta línea: escribe solo «ESCUCHAR».
 - Escribe «OFERTA: ninguna» si no hiciste lectura y tampoco preguntó por el precio o por una lectura completa; si solo saluda o agradece; o si habla de un duelo, una enfermedad, un embarazo, un niño, deudas, un maltrato o se le nota muy mal: ahí solo acompañas.`;
 
-/** Separa la línea «OFERTA: tema» (aunque venga entre comillas o pegada al final de una frase). `null`: no la escribió o no es un tema. */
-export function leerOferta(respuesta: string): { texto: string; tema: Tema | null } {
-  const re = /[«"“(*]*(?<![\p{L}])OFERTA\s*[:：]\s*[«"“*]*([\p{L}]+)?.*$/gmu;
+/**
+ * Separa la línea «OFERTA: tema» (aunque venga entre comillas, en minúsculas, en turco o pegada al final de una frase).
+ * `ninguna`: el modelo dijo que aquí no se ofrece, y se respeta siempre. `tema` null sin `ninguna`: olvidó la línea.
+ */
+export function leerOferta(respuesta: string): { texto: string; tema: Tema | null; ninguna: boolean } {
   let tema: Tema | null = null;
-  const texto = respuesta.replace(re, (_, t?: string) => {
-    const limpio = (t ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (esTema(limpio)) tema = limpio;
+  let ninguna = false;
+  const leer = (t: string) => {
+    const limpio = t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L} ]/gu, "").trim();
+    const palabra = limpio.split(" ")[0];
+    if (/^(?:ningun|none|yok|hicbir|لا)/u.test(palabra)) ninguna = true;
+    else tema = esTema(palabra) ? palabra : (PEDIDO.find(([, re]) => re.test(t))?.[0] ?? null);
     return "";
-  });
-  return { texto: texto.replace(/\n{3,}/g, "\n\n").trim(), tema };
+  };
+  const texto = respuesta
+    .replace(/[«"“(*]*(?<![\p{L}])OFERTA\s*[:：-]\s*(.*)$/gmu, (_, t: string) => leer(t))
+    .replace(/^[ «"“(*]*(?:oferta|tekl[iİ]f)\s*[:：-]\s*((?:\S+[ \t]*){1,3})$/gimu, (_, t: string) => leer(t));
+  return { texto: texto.replace(/\n{3,}/g, "\n\n").trim(), tema: ninguna ? null : tema, ninguna };
 }
 
-const VENDE = /miarcana|cr[eé]ditos?(?![\p{L}])|kredi|نقاط|US\$|\$\s?\d|دولار|s[ií]gue(?:nos|me)(?![\p{L}])|s[ií]gue a arcana|تابع(?:ي|وا)?(?:نا|ني)?\s*(?:arcana|أركانا|اركانا|حسابنا|صفحتنا)|takip et/iu;
-/** Quita las frases en que el modelo, pese a todo, puso el enlace, un precio o «sigue la cuenta». */
-export function sinVenta(texto: string): string {
-  return texto
+const MONEDA = "(?:d[oó]lar\\p{L}*|usd|us\\$|cop|mxn|pesos?|euros?|eur|soles|quetzal\\p{L}*|bol[ií]var\\p{L}*|reales|tl|lira\\p{L}*|₺|€|\\$|دولار\\p{L}*|ريال\\p{L}*|جنيه\\p{L}*|درهم|دينار|بيزو)";
+/** Una cantidad de dinero o de créditos, en cualquier orden. */
+const DINERO = new RegExp(`(?:us)?\\$\\s?\\d|\\d[\\d.,]*\\s*${MONEDA}(?![\\p{L}])|(?<![\\p{L}])(?:usd|cop|mxn)\\s?\\d|\\d+\\s*(?:cr[eé]ditos?|kredi|نقاط)(?![\\p{L}])`, "iu");
+const VENDE = new RegExp(`${DINERO.source}|miarcana|(?:compra|comprar|tus|los) cr[eé]ditos|s[ií]gue(?:nos|me)(?= (?:en|para|a )|[.!…]|$)|s[ií]gue a arcana|تابع(?:ي|وا)?(?:نا|ني)?\\s*(?:arcana|أركانا|اركانا|حسابنا|صفحتنا)|(?:bizi|arcana\\S*|hesab\\S*|sayfam\\S*) takip et`, "iu");
+const quitar = (texto: string, re: RegExp) =>
+  texto
     .split("\n")
-    .map((l) => (VENDE.test(l) ? l.split(/(?<=[.!?؟…])\s+(?!com)/u).filter((f) => !VENDE.test(f)).join(" ") : l))
+    .map((l) => (re.test(l) ? l.split(/(?<=[.!?؟…])\s+(?!com)/u).filter((f) => !re.test(f)).join(" ") : l))
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-}
+/** Quita las frases en que el modelo, pese a todo, puso el enlace, un precio o «sigue la cuenta». */
+export const sinVenta = (texto: string) => quitar(texto, VENDE);
+/** Solo las cifras de dinero (cuando no se le ofrece nada). */
+export const sinCifras = (texto: string) => quitar(texto, DINERO);
+/** Si al quitar eso no queda nada: una frase corta antes del precio, o para seguir conversando. */
+export const PUENTE: Record<Mercado, { conPrecio: string; sinPrecio: string }> = {
+  es: { conPrecio: "Claro, aquí te cuento 🌙", sinPrecio: "Aquí estoy 🌙 ¿Qué te gustaría mirar hoy?" },
+  ar: { conPrecio: "بكل سرور، إليك التفاصيل 🌙", sinPrecio: "أنا هنا 🌙 ما الذي يشغل بالك اليوم؟" },
+  tr: { conPrecio: "Tabii, hemen anlatayım 🌙", sinPrecio: "Buradayım 🌙 Bugün neye bakmak istersin?" },
+};
+/** Los HECHOS del producto sin precios, monedas ni «adivina el país»: con la prueba encendida, el precio lo pone el código. */
+export const hechosSinPrecios = (hechos: string) => hechos.split("\n").filter((l) => !/COP|USD|MXN|PRECIOS SEGÚN|su moneda|con Bold|[Pp]aquetes? de créditos|\d créditos? por |primera compra trae/u.test(l)).join("\n");
 
 /** Palabras con las que nunca se vende: duelo, enfermedad, embarazo, niños, deudas, maltrato, juicios. */
 const DELICADO = new RegExp(
   [
-    "falleci|muri[oó]|muerte de|duelo|velorio|funeral|enferm|c[aá]ncer|hospital|cirug[ií]a|operaci[oó]n|embaraz|aborto|perd[ií] (?:a )?(?:mi|un) beb|mi (?:hij[oa]|ni[nñ][oa]|beb[eé])|deuda|embargo|desalojo|no tengo (?:dinero|plata|para comer)|c[aá]rcel|juicio|depresi|ansiedad|maltrat",
-    "(?<![\\p{L}])[وف]?(?:توفي|توفى|توفيت|مات|ماتت|ابني|بنتي|حامل)(?![\\p{L}])|وفاة|المرحوم|رحمه الله|رحمها الله|مريض|مرض|سرطان|مستشفى|عملية جراحية|الحمل|إجهاض|اجهاض|طفلي|اولادي|أولادي|ديون|الديون|دين علي|سجن|محكمة|اكتئاب|الاكتئاب|يضرب",
-    "vefat|öld[üu]|cenaze|hastal[ıi]k|hastay|hastane|kanser|ameliyat|hamile|düşük yap|oğlum|kızım|çocuğum|bebeğim|borc|borç|hapis|mahkeme|depresyon",
+    "falleci|muri[oó]|murieron|se me muri|muerte de|duelo|velorio|funeral|difunt|q\\.?e\\.?p\\.?d|en paz descanse|(?<![\\p{L}])viud[oa]|perd[ií] (?:a )?(?:mi|mis|un|una) (?:pap|mam|padre|madre|espos|marid|hij|herman|abuel|beb|ni[nñ]|t[ií][oa]|amig|perr|gat|embarazo)",
+    "enferm|c[aá]ncer|tumor|hospital|cl[ií]nica|cirug[ií]a|operaci[oó]n|me (?:van a operar|operan|operaron|diagnosticaron)|diagn[oó]stico|quimio|est[aá] (?:muy )?(?:grave|mal(?:ito|ita)? de salud)|embaraz|aborto",
+    "mis? (?:hij[oa]s?|ni[nñ][oa]s?|beb[eé]s?|niet[oa]s?|sobrin[oa]s?)",
+    "deuda|debo (?:mucho |mucha )?(?:dinero|plata)|embargo|desalojo|quiebra|(?:no tengo|sin) (?:dinero|plata|trabajo|empleo|para comer)|(?:perd[ií]|perdi[oó]) (?:el|mi|su) (?:trabajo|empleo)|desemplead|me (?:echaron|despidieron)",
+    "c[aá]rcel|juicio|depresi|ansiedad|maltrat|me siento (?:muy |tan )?(?:sol[oa]|mal|vac[ií][oa]|perdid[oa])|no puedo m[aá]s",
+    "(?<![\\p{L}])[وف]?(?:توفي|توفى|توفيت|توفت|متوفي|متوفى|مات|ماتت|ماتو|ابني|بنتي|بناتي|عيالي|ولدي|ولادي|اطفالي|أطفالي|طفلتي|حامل|ارملة|أرملة|ارمله|مطرود)(?![\\p{L}])|وفاة|المرحوم|يرحمه|يرحمها|رحمه الله|رحمها الله|رحمة الله علي|فقدت (?:أبي|ابي|أمي|امي|زوجي|أخي|اخي|أختي|اختي|عملي|وظيفتي)|مريض|مرض|سرطان|مستشفى|عملية جراحية|الحمل|إجهاض|اجهاض|طفلي|اولادي|أولادي|ديون|الديون|دين علي|بدون عمل|بلا عمل|عاطل|سجن|محكمة|اكتئاب|الاكتئاب|يضرب|وحيدة جدا|وحيد جدا",
+    "vefat|rahmetli|kaybettim|kaybettik|(?<![\\p{L}])öld[üu]|(?<![\\p{L}])oldu(?= (?:annem|babam))|cenaze|hastal[ıi]k|hastay|hastane|(?:annem|babam|eşim|esim|kardeşim) (?:çok )?hasta|kanser|ameliyat|hamile|düşük yap|o[ğg]lum|k[ıi]z[ıi]m(?![\\p{L}])|[çc]ocu[ğg]um|[çc]ocuklar[ıi]m|bebe[ğg]im|borc|borç|iflas|i[şs]siz|(?<![\\p{L}])dul(?![\\p{L}])|hapis|mahkeme|depresyon|çok yalnızım",
   ].join("|"),
   "iu",
 );
+/** «soy cáncer», «برج السرطان», «برج الحمل»: signos, no una enfermedad ni un embarazo. */
+const SIGNOS = /(?:soy|es|signo|luna en|sol en|ascendente(?: en)?|de|con un?|hombre|mujer) c[aá]ncer(?! de)|برج (?:الحمل|السرطان)/giu;
 
-/** ¿La conversación (lo que escribió la persona) toca algo con lo que no se vende? «برج الحمل» es Aries, no un embarazo. */
+/** ¿La conversación (lo que escribió la persona) toca algo con lo que no se vende? */
 export function esDelicado(textos: string[]): boolean {
-  return textos.some((t) => senalDePeligro(t) !== null || DELICADO.test(t.replace(/برج الحمل/g, " ")));
+  return textos.some((t) => senalDePeligro(t) !== null || DELICADO.test(t.replace(SIGNOS, " ")));
 }
 
-const PIDE_PRECIO = /cu[aá]nto (?:cuesta|vale|es|sale|cobra)|precio|valor de|costo|(?:بكم|كم (?:السعر|سعر|ثمن|يكلف|تكلف|التكلفة|الثمن))|السعر|الثمن|ne kadar|fiyat|ücret/iu;
+const PIDE_PRECIO = new RegExp(
+  [
+    "cu[aá]nto (?:me |te |les? |se |hay que |tengo que |habr[ií]a que )?(?:cuesta|costar[ií]a|vale|valdr[ií]a|es(?= (?:la|una|esa) (?:lectura|consulta|tirada|carta|limpia|completa)|[ ?.!]*$)|ser[ií]a|sale|saldr[ií]a|cobr[aá]s?|cobran|pag(?:o|ar)|debo pagar)|cu[aá]nto por|(?<![\\p{L}])precios?(?![\\p{L}])|qu[eé] (?:valor|costo|precio)|(?:tiene|tienen) (?:alg[uú]n )?(?:costo|valor)|(?:el|cu[aá]l es el) (?:costo|valor) (?:de (?:la|el|una|un|tu|su|las|los) (?:lectura|consulta|tirada|carta|limpia|completa|numerolog)|[?]|$)|es gratis|se paga",
+    "(?<!(?:[اأ]هلا|[اأ]هلًا|مرحبا|مرحبًا|سهلا|سهلًا|عليكم|اتصل)\\s)(?<![\\p{L}])(?:بكم|بكام|بقديش|بقداش|بشحال|شحال|بيش|شكد|قديش|قداش)(?![\\p{L}])|كم (?:السعر|سعر|ثمن|يكلف|تكلف|التكلفة|الثمن|المبلغ|تكلفة|أدفع|ادفع)|السعر|الثمن|سعر القراءة",
+    "ne kadar(?= ?(?:[?.!]|$|tut|para|ücret|öde|acaba))|fiyat|ücret|ka[çc] (?:para|lira|tl|dolar)|(?<![\\p{L}])ka[çc]a(?![\\p{L}])|paralı mı",
+  ].join("|"),
+  "iu",
+);
 export const pidePrecio = (texto: string) => PIDE_PRECIO.test(texto);
 
 /** Cuando la venta está encendida y a esta persona no se le ofrece nada (duelo, ya se le ofreció hoy…): tampoco cifras viejas. */
@@ -306,7 +344,7 @@ export function lecturaNombreArabe(nombre: string): string | null {
 }
 
 /** Quien escribe solo «اسمي»: se le pide el nombre para leérselo ahí mismo. */
-export const PIDE_NOMBRE_AR = "أهلًا بك 🌙 اكتب لي اسمك الأول بالحروف العربية كما تكتبه عادةً، وسأقرأ لك هنا قيمته وعنصره.";
+export const PIDE_NOMBRE_AR = "أهلًا بك 🌙 ما اسمك الأول بالحروف العربية؟ سأقرأ لك هنا قيمته وعنصره.";
 
 /**
  * El nombre que se lee: «اسمي فاطمة» siempre; un nombre suelto («فاطمة»), solo si Sibila se lo acababa de pedir (si no,
@@ -314,7 +352,7 @@ export const PIDE_NOMBRE_AR = "أهلًا بك 🌙 اكتب لي اسمك ال�
  */
 export function nombreParaLeer(texto: string, ultimaDeSibila: string | null): string | null {
   const dice = /^\s*(?:أنا\s+|انا\s+)?(?:اسمي|إسمي|اسمى)\s+\S/u.test(texto);
-  const sePidio = Boolean(ultimaDeSibila?.includes("اكتب لي اسمك"));
+  const sePidio = Boolean(ultimaDeSibila?.includes("ما اسمك الأول"));
   if (!dice && !sePidio) return null;
   const nombre = nombreDelComentario(texto.replace(/^\s*(?:أنا|انا)\s+(?=اسم|إسم)/u, ""));
   if (!nombre || !esEscrituraArabe(nombre)) return null;
