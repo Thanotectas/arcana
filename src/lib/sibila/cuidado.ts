@@ -71,23 +71,29 @@ const VIOLENCIA = palabras([
   "(?:ي|ب|بي|عم ي|كي)ضربني", "ضربني", "سب وضرب", "ضرب واهانه", "(?:ي|بي)عنفني", "يهددني (?:بالقتل|بالسلاح)", "اغتصبني", "عنف (?:اسري|منزلي)",
 ]);
 
-const HIJOS_ES = "(?:mis? (?:hij|nin|beb|nen|peque)\\p{L}*|(?:al?|los|las|el|la) (?:nin|beb)\\p{L}*)";
-const HIJOS_AR = "(?:\\p{L}*ولادي|الاولاد|اطفالي|الاطفال|ابنائي|ابني|بنتي|بناتي|وليداتي)";
+/** Hijos, y también sobrinos, nietos, hijastros, ahijados o vecinitos: quien escribe no siempre es la mamá o el papá. */
+const CERCANOS = "(?:sobrin(?:[oa]s?|it\\p{L}*)|niet(?:[oa]s?|ecit\\p{L}*)|hijastr[oa]s?|ahijad[oa]s?|vecinit[oa]s?|hermanit[oa]s?|primit[oa]s?)";
+const HIJOS_ES = `(?:(?:mis?|una?|sus?) (?:hij|nin|beb|nen|peque)\\p{L}*|(?:al?|los|las|el|la) (?:nin|beb)\\p{L}*|(?:mis?|una?|sus?|los|las|el|la|al) ${CERCANOS})`;
+const A_HIJOS_ES = `(?:a ${HIJOS_ES}|al (?:nin|beb)\\p{L}*)`;
+const HIJOS_AR = "(?:\\p{L}*ولادي|الاولاد|اطفالي|الاطفال|ابنائي|ابني|بنتي|بناتي|وليداتي|(?:ابن|بنت|اولاد|ولاد) (?:اخي|اختي|اخوي|خيي)|حفيدي|حفيدتي|احفادي)";
 
 /** Quien hace el daño es otra persona (sin acentos, «le pegó» y «le pego» se escriben igual: decide el sujeto). */
 const OTRO = "(?:mi|su|el|la) (?:espos[oa]|marido|parej\\p{L}*|ex|novi[oa]|papa|padre|padrastro|mama|madrastra|suegr[oa]|herman[oa]|vecin[oa]|ti[oa]|profesora?|maestr[oa]|nineras?)";
 
 /** Otra persona les pega a los niños o los amenaza. */
 const TERCEROS = palabras([
-  `${OTRO}[^.!?]{0,25} (?:les?|los|las) (?:peg|golpe|maltrat)(?:a|an|o|aron) a ${HIJOS_ES}`, `${OTRO}[^.!?]{0,25} (?:los|les) (?:pega|golpea|maltrata)(?= ?(?:[.,;!?…]|$)| (?:y|cuando|todos|mucho|feo|duro)(?![\\p{L}]))`, `(?:les?|los|las) (?:pega|golpea|maltrata)n? a ${HIJOS_ES}`,
+  `${OTRO}[^.!?]{0,25} (?:les?|los|las) (?:peg|golpe|maltrat)(?:a|an|o|aron) ${A_HIJOS_ES}`, `${OTRO}[^.!?]{0,25} (?:los|les) (?:pega|golpea|maltrata)(?= ?(?:[.,;!?…]|$)| (?:y|cuando|todos|mucho|feo|duro)(?![\\p{L}]))`, `(?:les?|los|las) (?:pega|golpea|maltrata)n? ${A_HIJOS_ES}`,
   `amenaz(?!\\p{L}* de (?:lluvia|tormenta|aborto|parto))\\p{L}*[^.!?؟]{0,40} ${HIJOS_ES}`,
   "sabe (?:en )?(?:que|cual|donde)[^.!?]{0,20} (?:colegio|escuela|jardin|guarderia|estudian?)[^.!?]{0,20} mis? hij\\p{L}*",
-  "(?:hits|beats|hurts|threatens|threatened) (?:my|the|our) (?:kids?|child|children|baby|son|daughter)",
+  // El niño va primero: «mi sobrino…, su padrastro le pega», «a mi nieta le pegan».
+  `${HIJOS_ES}[^.!?]{0,60} (?:su|la|el) (?:papa|padre|padrastro|mama|madre|madrastra|ti[oa]|abuel[oa]|cuidador[a]?|ninera)[^.!?]{0,25} (?:lo|la|le|los|las|les) (?:peg|golpe|maltrat)(?:a|o|aba|aron|an)(?= ?(?:[.,;:!?…]|$)| (?:y|cuando|mucho|feo|duro|todos|con|por|a)(?![\\p{L}]))`,
+  `(?:a |al )?${HIJOS_ES} (?:su \\p{L}+ )?(?:lo|la|le|los|las|les) (?:pega|golpea|maltrata)n?(?= ?(?:[.,;:!?…]|$)| (?:su|en|y|cuando|mucho|feo|duro|todos)(?![\\p{L}]))`,
+  "(?:hits|beats|hurts|threatens|threatened) (?:my|the|our) (?:kids?|child|children|baby|son|daughter|nephew|niece|grand(?:son|daughter|child(?:ren)?)|step(?:son|daughter)|little (?:brother|sister))",
   `(?:ي|بي|عم ي|كي)(?:ضرب|عنف) ${HIJOS_AR}`, `(?:يهدد|بيهدد|هدد|تهدد)\\p{L}*[^.!?؟]{0,40} (?:ب|ل|في )?${HIJOS_AR}`, `(?:ياخذ|يخطف|يقتل|يذبح)[^.!?؟]{0,15} ${HIJOS_AR}[^.!?؟]{0,15} (?:مني|ويقتلهم|ويقتله|ويقتلها)`,
 ]);
 
 const MENORES = palabras([
-  `(?:le|les) (?:pego|pegue|golpeo|golpee) a ${HIJOS_ES}`, `(?:hij|nin|beb)\\p{L}*[^.!?]{0,40} (?:pierdo|perdi|perder|perdiendo) el control`, `(?:pierdo|perdi|perder) el control con ${HIJOS_ES}`,
+  `(?:le|les) (?:pego|pegue|golpeo|golpee) ${A_HIJOS_ES}`, `(?:hij|nin|beb)\\p{L}*[^.!?]{0,40} (?:pierdo|perdi|perder|perdiendo) el control`, `(?:pierdo|perdi|perder) el control con ${HIJOS_ES}`,
   `(?:hij|nin|beb)\\p{L}*[^.!?]{0,60} no se (?:de )?(?:que|lo que) soy capaz`, `(?:miedo|temo)[^.!?]{0,30} (?:hacer|lastimar|pegar|danar|golpear)(?:les?)?(?: dano)? a ${HIJOS_ES}`,
   `(?:اخاف|خايفه|خايف|بخاف|اخشي)(?: ان)? (?:علي )?${HIJOS_AR} مني`, `(?:افقد|بفقد|فقدت) (?:السيطره|اعصابي) (?:علي(?:هم)?|مع|وضربت|و ضربت)(?: ${HIJOS_AR})?`,
   "(?:le|les) pego a mis? hij\\p{L}*", "(?:desquito|descargo) con mis? hij\\p{L}*", "(?:miedo de|temo) (?:hacerle|hacerles|lastimar|danar)\\p{L}* (?:dano )?a mis? (?:hij\\p{L}*|bebe)", "(?:lastimar|golpear) a mi (?:bebe|hij\\p{L}*)",

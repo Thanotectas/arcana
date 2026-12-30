@@ -45,16 +45,27 @@ export async function avisarPeligro(d: { canal: string; quien: string; peligro: 
   return llego;
 }
 
+export interface DatosAviso {
+  texto: string;
+  /** Solo lo que escribió la persona, de lo más viejo a lo más reciente. */
+  anteriores: string[];
+  canal: string;
+  quien: string;
+  donde: string;
+  url: string;
+}
+
+const hiloDePersona = (d: DatosAviso) => [...d.anteriores, d.texto].map((contenido) => ({ rol: "persona", contenido }));
+
 /**
  * Para los chats que no son de redes (Telegram, la burbuja de la página, el chat de la cuenta y la consulta escrita):
  * ¿este mensaje o los anteriores de la persona traen una señal? Si la trae este, sale el aviso. `anteriores`: solo lo que
  * escribió la persona. Nunca lanza un error: la respuesta a la persona va primero.
  */
-export async function revisarCuidado(d: { texto: string; anteriores: string[]; canal: string; quien: string; donde: string; url: string }): Promise<boolean> {
+export async function revisarCuidado(d: DatosAviso): Promise<boolean> {
   const peligro = senalDePeligro(d.texto);
   if (peligro) {
-    const hilo = [...d.anteriores, d.texto].map((contenido) => ({ rol: "persona", contenido }));
-    await avisarPeligro({ ...d, peligro, hilo }).catch((e) => console.error("[cuidado] aviso:", e instanceof Error ? e.message : e));
+    await avisarPeligro({ ...d, peligro, hilo: hiloDePersona(d) }).catch((e) => console.error("[cuidado] aviso:", e instanceof Error ? e.message : e));
   }
   return peligro !== null || d.anteriores.some((t) => senalDePeligro(t) !== null);
 }
@@ -116,8 +127,17 @@ export async function responderCuidado(d: PedidoCuidado): Promise<{ texto: strin
   return { texto, alerta };
 }
 
-/** Lo mismo, para los chats donde el aviso ya salió antes (revisarCuidado). */
-export const textoCuidado = async (d: PedidoCuidado) => (await responderCuidado(d)).texto;
+/**
+ * Lo mismo, para los chats que no son de redes. Si las palabras traían la señal, el aviso ya salió (revisarCuidado); si
+ * el peligro lo vio Sibila al responder, sale aquí.
+ */
+export async function textoCuidado(d: PedidoCuidado, aviso: DatosAviso): Promise<string> {
+  const { texto, alerta } = await responderCuidado(d);
+  if (alerta && !senalDePeligro(d.mensaje)) {
+    await avisarPeligro({ ...aviso, peligro: "nota", hilo: hiloDePersona(aviso) }).catch((e) => console.error("[cuidado] aviso:", e instanceof Error ? e.message : e));
+  }
+  return texto;
+}
 
 /**
  * Alguien le cuenta a Sibila algo difícil, sin señales de peligro: ella escucha, sin leer ni vender. Si la IA falla o se
