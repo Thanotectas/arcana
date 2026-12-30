@@ -6,13 +6,15 @@
  * Países sin PayPal (no están en developer.paypal.com/reference/country-codes, leído el 28 dic 2026). Allí la invitación
  * sigue como estaba: una oferta que nadie puede pagar no enseña nada del precio.
  */
-const SIN_PAYPAL = new Set("AF BD CU GN HT IQ IR KP LB LR LY MM PK SD SS SY TR UZ".split(" "));
+const SIN_PAYPAL = new Set("AF BD CF CU GN GQ HT IQ IR KP LB LR LY MM MO PK PS SD SS SY TL TR UZ XK".split(" "));
+/** ¿En ese país no se puede pagar con PayPal? */
+export const sinPaypal = (pais: string) => SIN_PAYPAL.has(pais.toUpperCase());
 
 /** Solo se ofrece si se nota la diferencia: como mucho el 75 % del paquete Inicial (en Egipto o India ya cuesta US$0,99). */
 const TOPE = 0.75;
 
 export function convieneSuelta(d: { pais: string; pagaConPaypal: boolean; suelta: number; inicial: number }) {
-  if (d.pagaConPaypal && SIN_PAYPAL.has(d.pais.toUpperCase())) return false;
+  if (d.pagaConPaypal && sinPaypal(d.pais)) return false;
   return d.suelta <= d.inicial * TOPE;
 }
 

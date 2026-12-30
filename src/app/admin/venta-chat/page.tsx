@@ -4,7 +4,13 @@ import { requerirAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { fechaBogota } from "@/lib/redes/carta-dia";
 import { AJUSTE_VENTA_CHAT, bloqueOferta, decidirVenta, RE_MARCA_OFERTA, REGLA_VENTA, type DecisionVenta, type Mercado, type Tema } from "@/lib/redes/venta-chat";
+import { nombrePais, precioChat } from "@/lib/redes/precio-chat";
+import { proveedorInternacional } from "@/lib/pagos/internacional";
+import { playConfigurado } from "@/lib/pagos/play";
 import { BotonEnviar } from "@/components/BotonEnviar";
+
+/** Un país de cada caso: sin decirlo, con precio exacto y donde no se puede pagar en la página. */
+const EJEMPLOS: Record<Mercado, (string | null)[]> = { ar: [null, "MA", "SA", "IQ", "SY"], es: [null, "CO", "MX", "CU"], tr: [null, "DE", "TR"] };
 
 export const metadata: Metadata = { title: "Venta en el chat (prueba)", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -152,7 +158,12 @@ export default async function PaginaVentaChat() {
         {MERCADOS.map(([m, nombre, tema]) => (
           <div key={m}>
             <p className="text-sm text-texto-suave">{nombre} · {tema}</p>
-            <p dir={m === "ar" ? "rtl" : "ltr"} className="mt-1 whitespace-pre-line rounded-xl border border-borde p-3 text-sm">{bloqueOferta(m, tema, "instagram")}</p>
+            {EJEMPLOS[m].map((pais) => (
+              <div key={pais ?? "?"} className="mt-2">
+                <p className="text-xs text-texto-suave">{pais ? `Si dijo que está en ${nombrePais(pais, "es")}` : "Si no ha dicho su país"}</p>
+                <p dir={m === "ar" ? "rtl" : "ltr"} className="mt-1 whitespace-pre-line rounded-xl border border-borde p-3 text-sm">{bloqueOferta(m, tema, "instagram", precioChat(pais, { dolares: proveedorInternacional(null) !== null, play: playConfigurado() }))}</p>
+              </div>
+            ))}
           </div>
         ))}
       </section>

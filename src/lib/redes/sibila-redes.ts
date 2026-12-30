@@ -9,6 +9,8 @@ import type { Database } from "@/types/database";
 import sharp from "sharp";
 import { generarTexto, type ImagenEntrada } from "@/lib/ia";
 import { COSTOS } from "@/lib/creditos";
+import { proveedorInternacional } from "@/lib/pagos/internacional";
+import { playConfigurado } from "@/lib/pagos/play";
 import { SIGNOS, signoPorLongitud, type Signo } from "@/lib/zodiaco";
 import { posiciones } from "@/lib/astro/efemerides";
 import { TEMAS_MANUAL, manual } from "@/lib/conocimiento";
@@ -30,7 +32,8 @@ import { sinEnlaces } from "./sin-enlaces";
 import { cierreComentario } from "./cierre-comentario";
 import { ENGANCHE_COMENTARIO, ENGANCHE_MENSAJE, engancheFoto, pistaApertura, terminaEnPregunta } from "@/lib/sibila/enganche";
 import { randomInt } from "node:crypto";
-import { AJUSTE_VENTA_CHAT, bloqueOferta, esDelicado, leerOferta, lecturaNombreArabe, marcaOferta, mercadoDe, nombreParaLeer, PIDE_NOMBRE_AR, pidePrecio, PISTA_VENTA, puedeOfrecer, RE_MARCA_OFERTA, sinVenta, type Mercado, type Tema } from "./venta-chat";
+import { paisDicho, precioChat } from "./precio-chat";
+import { AJUSTE_VENTA_CHAT, bloqueOferta, bloquePrecio, esDelicado, esTema, leerOferta, lecturaNombreArabe, marcaOferta, mercadoDe, nombreParaLeer, PIDE_NOMBRE_AR, pidePrecio, PISTA_SIN_PRECIO, pistaVenta, puedeOfrecer, RE_MARCA_OFERTA, sinVenta, temaPedido, temasDe, type Mercado, type Tema } from "./venta-chat";
 import { DETALLE_ESCUCHA, DETALLE_SENAL, DETALLE_SIGUE, DIAS_CUIDADO, leerMarcaCuidado, pideEscucha, PISTA_CUIDADO, PISTA_ESCUCHA, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, type Peligro } from "@/lib/sibila/cuidado";
 import { avisarPeligro, responderCuidado, textoEscucha } from "@/lib/sibila/cuidado-aviso";
 import { sinEtiquetas } from "@/lib/sibila/sin-etiquetas";
@@ -544,21 +547,45 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   const mensajesPrevios = previosPersona.filter((m) => m.respuesta !== null);
   const textosPrevios = previosPersona.map((m) => m.texto);
   const idiomaVenta = idiomaConversacion(i.texto, textosPrevios);
-  const mercado: Mercado | null = venta
+  // A quien le contó algo difícil en estos tres días (la escucha, cuidado.ts) tampoco se le vende.
+  const escuchada = previosPersona.some((m) => m.detalle?.startsWith(DETALLE_ESCUCHA) && Date.now() - new Date(m.creado_en).getTime() < 3 * 86_400_000);
+  const mercado: Mercado | null = venta && !escuchada
     ? puedeOfrecer({ activa: true, idioma: idiomaVenta, texto: i.texto, anteriores: textosPrevios, pideAyuda: PIDE_AYUDA.test(i.texto), ofrecidaHoy: previosPersona.some((m) => RE_MARCA_OFERTA.test(m.detalle ?? "") && Date.now() - new Date(m.creado_en).getTime() < 86_400_000) })
     : null;
+  const pistaPrecio = mercado ? `\n\n${pistaVenta(mercado)}` : venta && mercadoDe(idiomaVenta) ? `\n\n${PISTA_SIN_PRECIO}` : "";
+  // El precio exacto de su país, si ella lo dijo en la conversación (precio-chat.ts); el mismo que cobra la página.
+  const pais = venta ? paisDicho([{ texto: i.texto, antes: mensajesPrevios[0]?.respuesta }, ...previosPersona.map((m, k) => ({ texto: m.texto, antes: previosPersona.slice(k + 1).find((x) => x.respuesta !== null)?.respuesta }))]) : null;
+  const precio = () => precioChat(pais, { dolares: proveedorInternacional(null) !== null, play: playConfigurado() });
   /** Manda la oferta en un mensaje aparte, después de la lectura. Si falla, la persona ya tiene su lectura. */
   const ofrecer = async (m: Mercado, tema: Tema, lectura: string) => {
-    const red = i.red as "instagram" | "facebook";
-    const bloque = bloqueOferta(m, tema, red);
+    const bloque = bloqueOferta(m, tema, i.red as "instagram" | "facebook", precio());
     try {
       await enviarMensajeDirecto(i.remitenteId, bloque);
-      return { respuesta: `${lectura}\n\n${bloque}`, marca: marcaOferta(m, tema) };
+      return { respuesta: `${lectura}\n\n${bloque}`, marca: marcaOferta(m, tema, pais) };
     } catch (e) {
       console.error("[venta chat] oferta:", e instanceof Error ? e.message : e);
       return { respuesta: lectura, marca: null };
     }
   };
+
+  /** Lo último que se le ofreció: si pregunta «¿cuánto vale?» sin decir cuál, es esa. */
+  const temaPrevio = previosPersona.map((m) => RE_MARCA_OFERTA.exec(m.detalle ?? "")?.[2]).find((t): t is Tema => Boolean(t && esTema(t))) ?? null;
+
+  // Contestó desde qué país escribe: el precio exacto de la lectura que se le ofreció, sin IA. Si en el mismo mensaje
+  // cuenta algo más largo, sigue el camino de siempre (y el precio exacto va cuando lo pida).
+  const pendiente = venta && !escuchada && !i.imagen && pais ? RE_MARCA_OFERTA.exec(mensajesPrevios[0]?.detalle ?? "") : null;
+  if (pendiente && pais && pendiente[3] === "?" && esTema(pendiente[2]) && i.texto.trim().split(/\s+/).length <= 8 && !PIDE_AYUDA.test(i.texto) && !esDelicado([i.texto, ...textosPrevios])) {
+    const m = pendiente[1] as Mercado;
+    const texto = bloquePrecio(m, pendiente[2], i.red as "instagram" | "facebook", precio());
+    try {
+      await enviarMensajeDirecto(i.remitenteId, texto);
+      await marcar("respondida", { respuesta: texto, detalle: `precio de su país · ${marcaOferta(m, pendiente[2], pais)}` });
+      return "precio_pais";
+    } catch (e) {
+      await marcar("error", { respuesta: texto, detalle: (e instanceof Error ? e.message : String(e)).slice(0, 300) });
+      throw e;
+    }
+  }
 
   // Mercado árabe: la mini lectura del nombre se calcula aquí mismo, sin IA, y después va la oferta.
   if (venta && i.tipo === "mensaje" && !i.imagen && mercadoDe(idiomaVenta) === "ar" && !PIDE_AYUDA.test(i.texto) && !esDelicado([i.texto, ...textosPrevios])) {
@@ -723,11 +750,11 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
         if (respuestaDefectuosa(respuesta, idiomaEsperado)) respuesta = respuestaLimite(idiomaFijo);
       }
     }
-    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${engancheFoto(i.tipo)}\n\n${PISTA_CUIDADO}${mercado ? `\n\n${PISTA_VENTA}` : ""}\n\n${await hechos()}`, { completa: true, effort: "low", maxTokens: 3000, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: TEMAS_MANUAL.map((t) => manual(t)).join("\n\n") });
+    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${engancheFoto(i.tipo)}\n\n${PISTA_CUIDADO}${pistaPrecio}\n\n${await hechos()}`, { completa: true, effort: "low", maxTokens: 3000, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: TEMAS_MANUAL.map((t) => manual(t)).join("\n\n") });
     else {
       // Comentarios y mensajes directos con el modelo estándar: son públicos o llevan la lectura gratis, y la calidad
       // es lo que da confianza. El económico queda para las respuestas cortas que llevan a la página.
-      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}\n\n${PISTA_ESCUCHA}`}\n\n${EJEMPLOS_REDES}\n\n${PISTA_CUIDADO}${mercado ? `\n\n${PISTA_VENTA}` : ""}\n\n${await contexto(signo)}`;
+      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}\n\n${PISTA_ESCUCHA}`}\n\n${EJEMPLOS_REDES}\n\n${PISTA_CUIDADO}${pistaPrecio}\n\n${await contexto(signo)}`;
       // Comentarios con Haiku razonando (la prueba en paralelo lo dejó a la altura en los comentarios); si falla o sale
       // defectuoso, se rehace con Sonnet abajo. Los mensajes directos siguen con Sonnet (deciden compras y lecturas) y
       // siguen en la prueba en paralelo.
@@ -780,7 +807,10 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   const oferta = leerOferta(respuesta);
   respuesta = oferta.texto;
   if (mercado && !modoPagina) respuesta = sinVenta(respuesta) || respuesta;
-  const conOferta = mercado && !escucha && oferta.tema && !modoPagina && !pideHumano && !respuestaFija && (lecturaBasica || foto || lecturasMes >= LECTURAS_POR_PERSONA || pidePrecio(i.texto)) ? oferta.tema : null;
+  // Si pregunta el precio de una lectura y la nombra, es esa, diga lo que diga el modelo.
+  const pideElPrecio = pidePrecio(i.texto);
+  const temaOferta = mercado ? ((pideElPrecio ? temaPedido(i.texto, mercado) : null) ?? (oferta.tema && temasDe(mercado).includes(oferta.tema) ? oferta.tema : null) ?? (pideElPrecio ? temaPrevio : null)) : null;
+  const conOferta = !escucha && !modoPagina && !pideHumano && !respuestaFija && (lecturaBasica || foto || lecturasMes >= LECTURAS_POR_PERSONA || pideElPrecio) ? temaOferta : null;
   if (!respuesta) {
     await marcar("omitida", { detalle: "respuesta vacía" });
     return "vacio";
