@@ -48,7 +48,7 @@ export function lineasPrecio(d: DatosPrecio): string[] {
   if (d.fundadores) L.push(`PRECIO de la oferta de fundadores: ${d.fundadores.texto} por ${cifra(d.fundadores)}.`);
   L.push(
     pais
-      ? "PRECIO, cómo se dice: da la cifra tal como está aquí, con su moneda. No la conviertas a otra moneda, no la redondees, no sumes ni calcules «por crédito». Son los del país desde el que se conecta; si dice que está en otro, puede variar y lo ve en /creditos antes de pagar."
+      ? "PRECIO, cómo se dice: da la cifra tal como está aquí, con su moneda. No la conviertas a otra moneda, no la redondees, no sumes ni calcules «por crédito». Son los del país desde el que se conecta. Si dice que vive en otro, dale igual la cifra, nunca te la guardes, y añade en media frase que es la de donde se conecta ahora y que la ve en /creditos antes de pagar."
       : "PRECIO, cómo se dice: da la cifra tal como está aquí, con su moneda. No la conviertas, no la redondees ni calcules «por crédito». Es la general y en algunos países cambia: dilo en media frase, y que la ve en /creditos antes de pagar. No adivines el país por su forma de hablar.",
   );
   L.push(
