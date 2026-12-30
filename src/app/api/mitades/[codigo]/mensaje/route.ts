@@ -3,7 +3,7 @@ import { getUsuarioOpcional } from "@/lib/dal";
 import { generarTexto } from "@/lib/ia";
 import { guardarMensaje, leerPar, reservarMensaje } from "@/lib/mitades/almacen";
 import { ladoPropio, leerIdentidad } from "@/lib/mitades/identidad";
-import { enPrueba, mitadesEncendidas } from "@/lib/mitades/interruptor";
+import { enPrueba, parAbierto } from "@/lib/mitades/interruptor";
 import { promptMitades } from "@/lib/mitades/prompt";
 
 export const maxDuration = 120;
@@ -16,7 +16,7 @@ export async function POST(_r: Request, { params }: { params: Promise<{ codigo: 
   const { codigo } = await params;
   const no = (error: string, status: number) => Response.json({ error }, { status });
   const [par, usuario, identidad] = await Promise.all([leerPar(codigo), getUsuarioOpcional(), leerIdentidad()]);
-  if (!par?.b || !(await mitadesEncendidas(par.idioma))) return no("no_encontrado", 404);
+  if (!par?.b || !(await parAbierto(par))) return no("no_encontrado", 404);
   if (!usuario && !enPrueba()) return no("cuenta", 401);
   if (!ladoPropio(par, identidad.persona, usuario?.id ?? null) && !identidad.vistas[codigo]) return no("no_encontrado", 404);
   const texto = (cuerpo: BodyInit) => new Response(cuerpo, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });

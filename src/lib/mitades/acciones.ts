@@ -9,7 +9,7 @@ import { rutaIdioma } from "@/lib/i18n/rutas";
 import { borrarPar, completarPar, crearPar, leerPar, marcarPar, nuevoCodigo } from "./almacen";
 import { calcularMitad, type ErrorMitad } from "./calculo";
 import { ladoPropio, leerIdentidad, mirarComo, personaActual } from "./identidad";
-import { mitadesEncendidas } from "./interruptor";
+import { mitadesEncendidas, parAbierto } from "./interruptor";
 import { mercadoMitades, relacionValida, rutaPar, type Lado, type MercadoMitades } from "./tipos";
 
 export interface EstadoMitades {
@@ -43,7 +43,7 @@ export async function accionCrear(_prev: EstadoMitades, f: FormData): Promise<Es
 /** La segunda persona pone sus propios datos y se abre la lectura de los dos. */
 export async function accionCompletar(codigo: string, _prev: EstadoMitades, f: FormData): Promise<EstadoMitades> {
   const par = await leerPar(codigo);
-  if (!par || !(await mitadesEncendidas(par.idioma))) return { error: "general" };
+  if (!par || !(await parAbierto(par))) return { error: "general" };
   if (!par.b) {
     const r = calcularMitad(par.idioma, { nombre: f.get("nombre"), fecha: fechaDe(f) }, hoy());
     if ("error" in r) return { error: r.error };

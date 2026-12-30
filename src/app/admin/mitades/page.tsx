@@ -78,7 +78,7 @@ export default async function PaginaAdminMitades() {
       <div>
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">Administración</p>
         <h1 className="font-display text-4xl font-semibold">Dos mitades</h1>
-        <p className="mt-2 text-texto-suave">La lectura que se abre cuando entra la otra persona. Apagarla la quita al instante en ese mercado; lo que ya se abrió no se borra.</p>
+        <p className="mt-2 text-texto-suave">La lectura que se abre cuando entra la otra persona. Apagarla la quita al instante en ese mercado; lo que ya se abrió no se borra. Apagada, tú la sigues viendo en /mitades con esta cuenta, y quien reciba tu enlace también.</p>
         {enPrueba() && <p className="mt-2 text-sm text-oro-suave">Vista previa: siempre encendida y sin medir.</p>}
       </div>
       {medidas.map(([m, d]) => {

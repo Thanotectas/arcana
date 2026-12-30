@@ -31,7 +31,7 @@ Lo de abajo es historia acumulada desde septiembre; esto es lo vigente.
   - **Mercados:** español y turco leen el cielo (signos por fecha), árabe las letras del nombre (sin fecha y sin porcentaje) e hindi Ank Jyotish. Textos en `contenido.ts` y `textos.ts`; falta la revisión de un nativo en árabe, turco e hindi.
   - **Datos:** cada persona pone los suyos. La fecha de nacimiento no se guarda, solo lo calculado. «Alguien que estoy conociendo» nunca se le dice a la otra persona. Arcana no le escribe a nadie: el enlace lo manda la persona. En `/m/` no corre el píxel de Meta.
   - **IA:** solo el mensaje de Sibila para los dos, una vez por par, con cuenta y hasta 3 gratis por cuenta en 30 días (cerca de US$0,02). No regala créditos.
-  - **Encender y apagar:** `/admin/mitades`, por mercado (fila `mitades` de `ajustes`; sin la fila nadie ve nada). Ahí se mide a cuántas personas nuevas trae cada persona; la regla está en `medir.ts`.
+  - **Encender y apagar:** `/admin/mitades`, por mercado (fila `mitades` de `ajustes`; sin la fila el público no ve nada; la cuenta de administración sí, y quien reciba un enlace suyo, para probar en la página real). Ahí se mide a cuántas personas nuevas trae cada persona; la regla está en `medir.ts`.
   - **Para publicar:** aplicar la migración `0121_mitades.sql`, pasar la rama a `main` y encender un mercado. En las vistas previas está siempre encendida y guarda en la caché del despliegue, nunca en la base.
 - **Reglas de trabajo:** responder en español; no pedir ni mostrar secretos; no comprar nada sin confirmación; sin resultados garantizados ni temas de salud; el contenido se escribe desde dentro de la tradición; nada religioso en lo dirigido al público árabe; no usar el nombre ni el correo del dueño en contenidos.
 

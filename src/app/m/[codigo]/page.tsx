@@ -15,7 +15,7 @@ import { leerPar, vincularCuenta } from "@/lib/mitades/almacen";
 import { unir } from "@/lib/mitades/calculo";
 import { bloquesDe, senaDe, textoUnion, type TextoUnion } from "@/lib/mitades/contenido";
 import { ladoPropio, leerIdentidad } from "@/lib/mitades/identidad";
-import { enPrueba, mitadesEncendidas } from "@/lib/mitades/interruptor";
+import { enPrueba, mitadesEncendidas, parAbierto } from "@/lib/mitades/interruptor";
 import { TEXTOS_MITADES, type TextosMitades } from "@/lib/mitades/textos";
 import { mercadoMitades, rutaPar, type Mitad, type Par } from "@/lib/mitades/tipos";
 import { COOKIE_YA_ENTRO, rutaSinSesion } from "@/lib/seguridad";
@@ -24,7 +24,7 @@ type Props = { params: Promise<{ codigo: string }> };
 
 async function parVisible(codigo: string) {
   const par = await leerPar(codigo);
-  return par && (await mitadesEncendidas(par.idioma)) ? par : null;
+  return par && (await parAbierto(par)) ? par : null;
 }
 
 /** El dominio desde el que se abre: así el enlace de una vista previa lleva a la misma vista previa. */
@@ -83,7 +83,7 @@ export default async function PaginaPar({ params }: Props) {
           rutaCuenta={`${rutaSinSesion(Boolean(jar.get(COOKIE_YA_ENTRO)))}?volver=${encodeURIComponent(ruta)}`}
         />
       )}
-      {par.b && lado && <OtraPersona codigo={codigo} idioma={par.idioma} />}
+      {par.b && lado && (await mitadesEncendidas(par.idioma)) && <OtraPersona codigo={codigo} idioma={par.idioma} />}
       <p className="text-center text-xs text-texto-suave">{t.aviso}</p>
       {propio && <Borrar codigo={codigo} t={t} />}
     </div>

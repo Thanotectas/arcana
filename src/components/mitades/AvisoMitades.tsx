@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { getIdioma } from "@/lib/i18n/servidor";
-import { mitadesEncendidas } from "@/lib/mitades/interruptor";
+import { mercadosEncendidos } from "@/lib/mitades/interruptor";
 import { MUESTRA } from "@/lib/mitades/muestra";
 import { TEXTOS_MITADES } from "@/lib/mitades/textos";
 import { Moneda } from "./Moneda";
 
 /** Invitación a «Dos mitades» en otras páginas. Si está apagada en el idioma de la persona, no aparece. */
 export async function AvisoMitades() {
-  const idioma = await mitadesEncendidas(await getIdioma());
+  const actual = await getIdioma();
+  const idioma = (await mercadosEncendidos()).find((m) => m === actual);
   if (!idioma) return null;
   const t = TEXTOS_MITADES[idioma].banner;
   return (
