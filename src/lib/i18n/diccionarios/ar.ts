@@ -110,6 +110,7 @@ export const ar: Diccionario = {
       maya: "تقويم المايا",
       kundli: "الكوندلي الفيدي",
       kundli_milan: "كوندلي ميلان (التوافق الفيدي)",
+      vivah_yog: "متى أتزوج؟",
       weton: "الويتون الجاوي",
       weton_jodoh: "التوافق بالويتون",
       abjad: "حساب الجُمَّل (الأبجد)",

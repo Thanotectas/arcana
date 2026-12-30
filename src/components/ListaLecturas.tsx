@@ -45,6 +45,7 @@ const ICONO: Record<TipoLectura, string> = {
   maya: "◈",
   kundli: "🕉",
   kundli_milan: "💞",
+  vivah_yog: "💍",
   weton: "🌙",
   weton_jodoh: "💑",
   abjad: "ء",

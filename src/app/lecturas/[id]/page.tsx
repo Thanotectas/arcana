@@ -207,6 +207,7 @@ function rutaNueva(tipo: string) {
     cafe: "/cafe",
     huevo: "/huevo",
     maya: "/calendario-maya",
+    vivah_yog: "/vivah-yog",
   };
   if (nuevas[tipo]) return nuevas[tipo];
   return "/compatibilidad";

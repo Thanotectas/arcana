@@ -400,6 +400,17 @@ type ClicRedesRow = {
   creado_en: string;
 };
 
+/** Pasos de /gunas y /vivah-yog (migración 0123): nunca nombres ni fechas. */
+type BodaPasoRow = {
+  id: number;
+  creado_en: string;
+  evento: "visita" | "resultado" | "compartido" | "siguiente";
+  pagina: "gunas" | "boda";
+  idioma: string;
+  origen: string | null;
+  pais: string | null;
+};
+
 /** Páginas abiertas por tramo de 10 minutos (migración 0120). */
 type VistaPaginaRow = {
   tramo: string;
@@ -836,6 +847,12 @@ export type Database = {
         Row: ClicRedesRow;
         Insert: Insertable<ClicRedesRow, "id" | "origen" | "dispositivo" | "creado_en">;
         Update: Partial<ClicRedesRow>;
+        Relationships: [];
+      };
+      boda_pasos: {
+        Row: BodaPasoRow;
+        Insert: Insertable<BodaPasoRow, "id" | "creado_en" | "origen" | "pais">;
+        Update: Partial<BodaPasoRow>;
         Relationships: [];
       };
       vistas_pagina: {

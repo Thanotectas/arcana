@@ -3,6 +3,7 @@ import type { TipoLectura } from "@/lib/creditos";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { VistaKundli } from "./VistaKundli";
 import { VistaKundliMilan } from "./VistaKundliMilan";
+import { VistaVivahYog } from "./VistaVivahYog";
 import { VistaWeton } from "./VistaWeton";
 import { VistaWetonJodoh } from "./VistaWetonJodoh";
 import { VistaAbjad } from "./VistaAbjad";
@@ -20,6 +21,7 @@ export type PropsVista = { entrada: Record<string, unknown>; resultado: Record<s
 export const VISTAS_EXTERNAS: Partial<Record<TipoLectura, ComponentType<PropsVista>>> = {
   kundli: VistaKundli,
   kundli_milan: VistaKundliMilan,
+  vivah_yog: VistaVivahYog,
   weton: VistaWeton,
   weton_jodoh: VistaWetonJodoh,
   abjad: VistaAbjad,

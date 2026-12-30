@@ -112,6 +112,7 @@ export const fr: Diccionario = {
       maya: "Calendrier maya",
       kundli: "Kundli védique",
       kundli_milan: "Kundli milan (compatibilité védique)",
+      vivah_yog: "Quand vais-je me marier ?",
       weton: "Weton javanais",
       weton_jodoh: "Compatibilité par weton",
       abjad: "Numérologie abjad",

@@ -50,6 +50,7 @@ export const RUTAS: Record<TipoLectura, string> = {
   maya: "/calendario-maya",
   kundli: "/kundli",
   kundli_milan: "/kundli-milan",
+  vivah_yog: "/vivah-yog",
   weton: "/weton",
   weton_jodoh: "/weton-jodoh",
   abjad: "/abjad",

@@ -112,6 +112,7 @@ export const es = {
       maya: "Calendario maya",
       kundli: "Kundli védica",
       kundli_milan: "Kundli milan (compatibilidad védica)",
+      vivah_yog: "¿Cuándo me caso?",
       weton: "Weton javanés",
       weton_jodoh: "Compatibilidad por weton",
       abjad: "Numerología abjad",

@@ -33,6 +33,7 @@ export type TipoLectura =
   // Productos para los mercados nuevos (cada uno con su módulo en src/lib/<producto>/):
   | "kundli" // India: carta védica (sideral), nakshatras y dashas
   | "kundli_milan" // India: compatibilidad de pareja por gunas (Ashtakoot)
+  | "vivah_yog" // India: «¿Cuándo me caso?», los meses favorables para una boda
   | "weton" // Indonesia: weton javanés (Primbon)
   | "weton_jodoh" // Indonesia: compatibilidad de pareja por weton
   | "abjad" // mundo árabe: valor abjad del nombre
@@ -73,6 +74,7 @@ export const COSTOS: Record<TipoLectura, number> = {
   akashicos: 3,
   kundli: 5,
   kundli_milan: 4,
+  vivah_yog: 5, // el paquete de 5 créditos cuesta ₹89 en la India
   weton: 2,
   weton_jodoh: 3,
   abjad: 2,
@@ -114,6 +116,7 @@ export const NOMBRES_LECTURA: Record<TipoLectura, string> = {
   akashicos: "Registros akáshicos",
   kundli: "Kundli védica",
   kundli_milan: "Kundli milan (compatibilidad védica)",
+  vivah_yog: "¿Cuándo me caso?",
   weton: "Weton javanés",
   weton_jodoh: "Compatibilidad por weton",
   abjad: "Numerología abjad",

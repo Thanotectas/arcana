@@ -110,6 +110,7 @@ export const hi: Diccionario = {
       maya: "माया कैलेंडर",
       kundli: "वैदिक कुंडली",
       kundli_milan: "कुंडली मिलान",
+      vivah_yog: "मेरी शादी कब होगी?",
       weton: "जावानीज़ वेटन",
       weton_jodoh: "वेटन से अनुकूलता",
       abjad: "अबजद अंक विद्या",

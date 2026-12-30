@@ -110,6 +110,7 @@ export const id: Diccionario = {
       maya: "Kalender Maya",
       kundli: "Kundli Weda",
       kundli_milan: "Kundli milan (kecocokan Weda)",
+      vivah_yog: "Kapan saya menikah?",
       weton: "Weton Jawa",
       weton_jodoh: "Kecocokan weton (jodoh)",
       abjad: "Numerologi abjad",

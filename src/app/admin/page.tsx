@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Megaphone, Mail, BarChart3, MessageCircle, HandCoins, Radio, Send, Gift, Share2, Filter, Smartphone, Gamepad2, MessageSquareHeart, Mic, MessagesSquare, Cpu, Music2, CalendarClock, Globe2, Video } from "lucide-react";
+import { Megaphone, Mail, BarChart3, MessageCircle, HandCoins, Radio, Send, Gift, Share2, Filter, Smartphone, Gamepad2, MessageSquareHeart, Mic, MessagesSquare, Cpu, Music2, CalendarClock, Globe2, Video, HeartHandshake } from "lucide-react";
 import { requerirAdmin } from "@/lib/admin";
 
 export const metadata: Metadata = { title: "Administración", robots: { index: false, follow: false } };
@@ -17,6 +17,7 @@ const HERRAMIENTAS = [
   { href: "/admin/embudo", icono: Filter, titulo: "Embudo", texto: "De la visita al pago: qué parte de la gente llega a cada paso, por origen y por país, en 7, 30 o 90 días." },
   { href: "/admin/redes", icono: Megaphone, titulo: "Agente de redes", texto: "Borradores semanales de Sibila para Instagram y Facebook: aprobar, editar, publicar." },
   { href: "/admin/oferta-suelta", icono: HandCoins, titulo: "Lectura suelta a US$1,49 (prueba)", texto: "Enciende o apaga la oferta de una sola lectura para la primera compra y mira cuántas personas la ven, la tocan y la pagan." },
+  { href: "/admin/boda", icono: HeartHandshake, titulo: "Matrimonio en la India (prueba)", texto: "Enciende o apaga los 36 gunas sin cuenta y «¿Cuándo me caso?» en cada idioma, y mira cuántas personas los usan, los comparten y pagan." },
   { href: "/admin/pagos-pais", icono: Globe2, titulo: "Pagos por país", texto: "De cada país: cuántos ven los paquetes, tocan comprar, abren el pago y pagan, y con qué medio puede pagar hoy." },
   { href: "/admin/programados", icono: CalendarClock, titulo: "Videos programados", texto: "Sube una vez los videos de la semana y la app los publica sola en Instagram y Facebook de cada idioma, a su hora." },
   { href: "/admin/tiktok", icono: Music2, titulo: "Respuestas para TikTok", texto: "Pega los comentarios de un video y Sibila calcula cada respuesta (nombre, fecha, inicial, pareja) lista para copiar." },

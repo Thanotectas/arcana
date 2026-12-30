@@ -6,6 +6,7 @@ import { promptAbjad } from "@/lib/abjad/prompt";
 import { promptGeomancia } from "@/lib/geomancia/prompt";
 import { promptIskambil } from "@/lib/iskambil/prompt";
 import { promptKundli, promptKundliMilan } from "@/lib/vedica/prompt";
+import { promptVivahYog } from "@/lib/boda/prompt";
 import { promptMarsella } from "@/lib/marsella/prompt";
 import { promptWeton, promptWetonJodoh } from "@/lib/weton/prompt";
 import { promptYildizname } from "@/lib/yildizname/prompt";
@@ -22,6 +23,7 @@ type ConstructorPrompt = (entrada: Record<string, unknown>, resultado: Record<st
 export const PROMPTS_EXTERNOS: Partial<Record<TipoLectura, ConstructorPrompt>> = {
   kundli: promptKundli,
   kundli_milan: promptKundliMilan,
+  vivah_yog: promptVivahYog,
   weton: promptWeton,
   weton_jodoh: promptWetonJodoh,
   abjad: promptAbjad,

@@ -112,6 +112,7 @@ export const tr: Diccionario = {
       maya: "Maya takvimi",
       kundli: "Vedik kundli",
       kundli_milan: "Kundli milan (Vedik uyum)",
+      vivah_yog: "Ne zaman evleneceğim?",
       weton: "Cava weton'u",
       weton_jodoh: "Weton uyumu",
       abjad: "Ebced hesabı",
