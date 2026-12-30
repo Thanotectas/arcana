@@ -97,6 +97,8 @@ async function Invitado({ par, t }: { par: Par; t: TextosMitades }) {
   return (
     <>
       <MarcarAbierto codigo={par.codigo} />
+      {/* La caché de la vista previa tarda un instante en mostrar lo recién guardado; la base no. */}
+      {enPrueba() && <Esperar codigo={par.codigo} cadaMs={3000} />}
       <header className="text-center">
         <Moneda a={par.a} b={null} idioma={par.idioma} etiqueta={plantilla(t.og.titulo, n)} className="w-56" />
         <h1 className="font-display mt-4 text-4xl font-semibold leading-tight">{plantilla(t.invitado.titulo, n)}</h1>

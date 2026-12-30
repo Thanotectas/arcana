@@ -50,7 +50,7 @@ export function MandarEnlace({ codigo, idioma, enlace, mensaje, boton }: { codig
 }
 
 /** Mientras se espera: pregunta si ya entró la otra persona y, cuando entra, muestra la lectura sin recargar. */
-export function Esperar({ codigo }: { codigo: string }) {
+export function Esperar({ codigo, cadaMs = 15_000 }: { codigo: string; cadaMs?: number }) {
   const router = useRouter();
   useEffect(() => {
     let vivo = true;
@@ -60,15 +60,15 @@ export function Esperar({ codigo }: { codigo: string }) {
       const r = await fetch(`/api/mitades/${codigo}/estado`).then((x) => x.json() as Promise<{ completo: boolean }>).catch(() => null);
       if (vivo && r?.completo) router.refresh();
     };
-    // Cada 15 s los primeros 10 minutos; después, solo al volver a la pestaña.
-    const reloj = setInterval(() => (++veces > 40 ? clearInterval(reloj) : void mirar()), 15_000);
+    // Cada 15 s los primeros 10 minutos (40 veces); después, solo al volver a la pestaña.
+    const reloj = setInterval(() => (++veces > 40 ? clearInterval(reloj) : void mirar()), cadaMs);
     document.addEventListener("visibilitychange", mirar);
     return () => {
       vivo = false;
       clearInterval(reloj);
       document.removeEventListener("visibilitychange", mirar);
     };
-  }, [codigo, router]);
+  }, [codigo, router, cadaMs]);
   return null;
 }
 

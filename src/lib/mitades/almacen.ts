@@ -22,16 +22,15 @@ export type ParNuevo = Pick<Par, "codigo" | "idioma" | "relacion" | "a" | "perso
 // Cada dato se escribe una sola vez con su propia clave, así que una caché basta. Leer lo que no existe lanza, y lo que
 // lanza no se guarda.
 class NoEsta extends Error {}
+async function dar<T>(clave: string, valor?: T): Promise<T> {
+  if (valor === undefined) throw new NoEsta(clave);
+  return valor;
+}
 async function anotado<T>(clave: string, valor?: T): Promise<T | null> {
   try {
-    return await unstable_cache(
-      async () => {
-        if (valor === undefined) throw new NoEsta(clave);
-        return valor;
-      },
-      ["mitades-prueba", clave],
-      { revalidate: 60 * 60 * 24 * 14 },
-    )();
+    // «bind»: Next usa el texto de la función como parte de la clave, y al compilar ese texto cambia de una página a otra.
+    // El de una función atada es siempre el mismo, así que todas leen el mismo dato.
+    return await unstable_cache(dar.bind(null, clave, valor) as () => Promise<T>, ["mitades-prueba", clave], { revalidate: 60 * 60 * 24 * 14 })();
   } catch (e) {
     if (e instanceof NoEsta || (e as Error)?.message === clave) return null;
     throw e;

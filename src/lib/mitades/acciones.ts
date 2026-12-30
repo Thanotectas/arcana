@@ -1,14 +1,16 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getUsuarioOpcional } from "@/lib/dal";
 import { paisValido } from "@/lib/embudo/visitas";
+import { COOKIE_IDIOMA } from "@/lib/i18n/idiomas";
+import { rutaIdioma } from "@/lib/i18n/rutas";
 import { borrarPar, completarPar, crearPar, leerPar, marcarPar, nuevoCodigo } from "./almacen";
 import { calcularMitad, type ErrorMitad } from "./calculo";
 import { ladoPropio, leerIdentidad, mirarComo, personaActual } from "./identidad";
 import { mitadesEncendidas } from "./interruptor";
-import { mercadoMitades, relacionValida, rutaPar, type Lado } from "./tipos";
+import { mercadoMitades, relacionValida, rutaPar, type Lado, type MercadoMitades } from "./tipos";
 
 export interface EstadoMitades {
   error?: ErrorMitad | "tope" | "general";
@@ -92,4 +94,12 @@ export async function accionBorrar(codigo: string) {
   if (!ladoPropio(par, persona, usuario?.id ?? null)) return;
   await borrarPar(codigo);
   redirect(rutaPar("", par.idioma).replace(/\/m\/$/, "/mitades"));
+}
+
+/** Quien tiene la página en un idioma sin «Dos mitades» elige uno de los que sí la tienen. */
+export async function accionIdioma(idioma: MercadoMitades) {
+  const m = await mitadesEncendidas(idioma);
+  if (!m) return;
+  (await cookies()).set(COOKIE_IDIOMA, m, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  redirect(rutaIdioma("/mitades", m));
 }
