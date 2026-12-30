@@ -11,6 +11,13 @@ const SIN_PAYPAL = new Set("AF BD CU GN HT IQ IR KP LB LR LY MM PK SD SS SY TR U
 /** Solo se ofrece si se nota la diferencia: como mucho el 75 % del paquete Inicial (en Egipto o India ya cuesta US$0,99). */
 const TOPE = 0.75;
 
+/**
+ * El Golfo se enciende aparte (palabra «golfo» en la fila de ajustes): con los precios por país, allí la lectura suelta
+ * cuesta US$2,39 (Arabia Saudita, Baréin, Omán) o US$2,99 (Emiratos, Kuwait, Catar), y ese monto lo aprueba Alejandro.
+ */
+const GOLFO = new Set(["SA", "BH", "OM", "AE", "KW", "QA"]);
+export const esGolfo = (pais: string) => GOLFO.has(pais.toUpperCase());
+
 export function convieneSuelta(d: { pais: string; pagaConPaypal: boolean; suelta: number; inicial: number }) {
   if (d.pagaConPaypal && SIN_PAYPAL.has(d.pais.toUpperCase())) return false;
   return d.suelta <= d.inicial * TOPE;

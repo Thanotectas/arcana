@@ -10,18 +10,18 @@ import { comprasVisibles } from "@/lib/plataforma";
 import { descontarCOP, descontarUSD, tieneDescuentoDiciembre } from "@/lib/promo-diciembre";
 import { proveedorInternacional } from "./internacional";
 import { precioUSDPara } from "./paridad";
-import { convieneSuelta, mercadoSuelta, MERCADOS_SUELTA, type MercadoSuelta } from "./suelta-reglas";
+import { convieneSuelta, esGolfo, mercadoSuelta, MERCADOS_SUELTA, type MercadoSuelta } from "./suelta-reglas";
 
-/** Interruptor de la prueba: fila de la tabla ajustes con los mercados encendidos («ar,es»). Sin la fila, nadie ve la oferta. */
+/** Interruptor de la prueba: fila de la tabla ajustes con lo encendido («ar,es», y «golfo» si también va en el Golfo). Sin la fila, nadie ve la oferta. */
 export const AJUSTE_SUELTA = "oferta_suelta";
 /** La página desde la que se compró, para volver a ella tras pagar. */
 export const COOKIE_RUTA_SUELTA = "arcana_suelta_ruta";
 
-export async function mercadosEncendidos(): Promise<MercadoSuelta[]> {
+export async function estadoSuelta(): Promise<{ mercados: MercadoSuelta[]; golfo: boolean }> {
   const { data, error } = await getSupabaseAdmin().from("ajustes").select("valor").eq("clave", AJUSTE_SUELTA).maybeSingle();
   if (error) console.error("[lectura suelta]", error.message);
   const valores = (data?.valor ?? "").split(",");
-  return MERCADOS_SUELTA.filter((m) => valores.includes(m));
+  return { mercados: MERCADOS_SUELTA.filter((m) => valores.includes(m)), golfo: valores.includes("golfo") };
 }
 
 /**
@@ -31,7 +31,9 @@ export async function mercadosEncendidos(): Promise<MercadoSuelta[]> {
  */
 export const ofertaSuelta = cache(async (): Promise<{ precio: string } | null> => {
   const mercado = mercadoSuelta(await getIdioma());
-  if (!mercado || !(await comprasVisibles()) || !(await mercadosEncendidos()).includes(mercado)) return null;
+  if (!mercado || !(await comprasVisibles())) return null;
+  const encendido = await estadoSuelta();
+  if (!encendido.mercados.includes(mercado)) return null;
   const [supabase, h, haComprado] = await Promise.all([createClient(), headers(), getHaComprado()]);
   const {
     data: { user },
@@ -41,6 +43,7 @@ export const ofertaSuelta = cache(async (): Promise<{ precio: string } | null> =
   if (perfil?.ilimitado) return null;
 
   const pais = h.get("x-vercel-ip-country") ?? "CO";
+  if (esGolfo(pais) && !encendido.golfo) return null;
   const descuento = tieneDescuentoDiciembre(user.created_at);
   const inicial = PAQUETES[0];
   const pagaConPaypal = pais !== "CO" && proveedorInternacional(user.email) !== null;

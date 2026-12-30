@@ -67,7 +67,7 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
   const precioAntes = (p: { precioCOP: number; precioUSDCentavos: number }) =>
     internacional ? <PrecioDolares usdCentavos={usdBase(p.precioUSDCentavos)} /> : <PrecioPrincipal cop={p.precioCOP} usdCentavos={usdBase(p.precioUSDCentavos)} />;
   const textoPromo = TEXTOS_PROMO_DICIEMBRE[idioma] ?? TEXTOS_PROMO_DICIEMBRE.es;
-  // Lectura suelta (prueba, solo primera compra): reemplaza a la tarjeta de «1 crédito» y va arriba de los paquetes.
+  // Lectura suelta (prueba, solo primera compra): va arriba de los paquetes. La tarjeta de «1 crédito» sigue debajo: las redes anuncian su precio.
   const suelta = await ofertaSuelta();
   const textosSuelta = TEXTOS_SUELTA[idioma] ?? TEXTOS_SUELTA.es;
   const estrella = estrellaEn(idioma, "/creditos");
@@ -221,24 +221,22 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
         })}
       </div>
 
-      {!suelta && (
-        <form action={accion} className="tarjeta flex flex-wrap items-center justify-between gap-4 border-borde p-5">
-          <input type="hidden" name="paquete" value={PAQUETE_PRUEBA.id} />
-          {codigo?.valido && <input type="hidden" name="codigo" value={codigo.codigo} />}
-          <div className="flex items-center gap-4">
-            <Coffee className="h-8 w-8 shrink-0 text-oro" aria-hidden />
-            <div>
-              <p className="font-display text-2xl">{t.creditos.prueba.titulo}</p>
-              <p className="text-sm text-texto-suave">{t.creditos.prueba.texto}</p>
-            </div>
+      <form action={accion} className="tarjeta flex flex-wrap items-center justify-between gap-4 border-borde p-5">
+        <input type="hidden" name="paquete" value={PAQUETE_PRUEBA.id} />
+        {codigo?.valido && <input type="hidden" name="codigo" value={codigo.codigo} />}
+        <div className="flex items-center gap-4">
+          <Coffee className="h-8 w-8 shrink-0 text-oro" aria-hidden />
+          <div>
+            <p className="font-display text-2xl">{t.creditos.prueba.titulo}</p>
+            <p className="text-sm text-texto-suave">{t.creditos.prueba.texto}</p>
           </div>
-          <div className="flex items-center gap-4">
-            {descuento && <p className="text-sm text-texto-suave line-through">{precioAntes(PAQUETE_PRUEBA)}</p>}
-            <p className="text-2xl font-semibold text-oro-suave">{precio(PAQUETE_PRUEBA)}</p>
-            <BotonEnviar className="boton boton-secundario px-4 py-2 text-sm" cargando={t.creditos.preparando}>{t.creditos.prueba.boton}</BotonEnviar>
-          </div>
-        </form>
-      )}
+        </div>
+        <div className="flex items-center gap-4">
+          {descuento && <p className="text-sm text-texto-suave line-through">{precioAntes(PAQUETE_PRUEBA)}</p>}
+          <p className="text-2xl font-semibold text-oro-suave">{precio(PAQUETE_PRUEBA)}</p>
+          <BotonEnviar className="boton boton-secundario px-4 py-2 text-sm" cargando={t.creditos.preparando}>{t.creditos.prueba.boton}</BotonEnviar>
+        </div>
+      </form>
 
       <form id="circulo" action={accion} className="tarjeta aparecer scroll-mt-24 border-oro/50 bg-gradient-to-br from-oro/10 via-transparent to-violeta/10 p-6 sm:p-8">
         <input type="hidden" name="paquete" value={oferta.activa ? OFERTA_FUNDADORES.id : PAQUETE_CIRCULO.id} />

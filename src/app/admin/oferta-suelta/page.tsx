@@ -3,9 +3,10 @@ import { revalidatePath } from "next/cache";
 import { requerirAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { formatoCOP, formatoUSD, PAQUETE_SUELTA } from "@/lib/creditos";
-import { AJUSTE_SUELTA, mercadosEncendidos } from "@/lib/pagos/suelta";
+import { AJUSTE_SUELTA, estadoSuelta } from "@/lib/pagos/suelta";
 import { ESTRELLA_SUELTA } from "@/lib/pagos/suelta-textos";
 import { decidirSuelta, mercadoSuelta, MERCADOS_SUELTA, REGLA_SUELTA, type Decision, type MercadoSuelta } from "@/lib/pagos/suelta-reglas";
+import { precioUSDPara } from "@/lib/pagos/paridad";
 import { fechaBogota } from "@/lib/redes/carta-dia";
 import { BotonEnviar } from "@/components/BotonEnviar";
 
@@ -15,11 +16,13 @@ export const dynamic = "force-dynamic";
 async function cambiar(formData: FormData) {
   "use server";
   await requerirAdmin();
-  const mercado = mercadoSuelta(String(formData.get("mercado") ?? ""));
-  if (!mercado) return;
-  const encendidos = new Set(await mercadosEncendidos());
-  if (formData.get("encender") === "1") encendidos.add(mercado);
-  else encendidos.delete(mercado);
+  const pedido = String(formData.get("mercado") ?? "");
+  const clave = pedido === "golfo" ? pedido : mercadoSuelta(pedido);
+  if (!clave) return;
+  const { mercados, golfo } = await estadoSuelta();
+  const encendidos = new Set<string>(golfo ? [...mercados, "golfo"] : mercados);
+  if (formData.get("encender") === "1") encendidos.add(clave);
+  else encendidos.delete(clave);
   const valor = [...encendidos].join(",");
   const { error } = await getSupabaseAdmin().from("ajustes").upsert({ clave: AJUSTE_SUELTA, valor, actualizado_en: new Date().toISOString() });
   if (error) throw new Error(error.message);
@@ -99,11 +102,7 @@ async function Mercado({ mercado, activa }: { mercado: MercadoSuelta; activa: bo
             Lectura estrella: {ESTRELLA_SUELTA[mercado]?.pagina} · <strong className={activa ? "text-exito" : "text-peligro"}>{activa ? "encendida" : "apagada"}</strong>
           </p>
         </div>
-        <form action={cambiar}>
-          <input type="hidden" name="mercado" value={mercado} />
-          <input type="hidden" name="encender" value={activa ? "0" : "1"} />
-          <BotonEnviar className={`boton ${activa ? "boton-secundario" : "boton-primario"}`}>{activa ? "Apagar" : "Encender"}</BotonEnviar>
-        </form>
+        <Interruptor clave={mercado} activo={activa} />
       </div>
       <div>
         <p className={`font-display text-2xl ${td.tono}`}>{td.titulo}</p>
@@ -144,10 +143,20 @@ async function Mercado({ mercado, activa }: { mercado: MercadoSuelta; activa: bo
   );
 }
 
+function Interruptor({ clave, activo }: { clave: string; activo: boolean }) {
+  return (
+    <form action={cambiar}>
+      <input type="hidden" name="mercado" value={clave} />
+      <input type="hidden" name="encender" value={activo ? "0" : "1"} />
+      <BotonEnviar className={`boton ${activo ? "boton-secundario" : "boton-primario"}`}>{activo ? "Apagar" : "Encender"}</BotonEnviar>
+    </form>
+  );
+}
+
 /** Prueba «lectura suelta»: interruptor, embudo por personas y decisión de cada mercado, con la regla fijada antes de empezar. */
 export default async function PaginaOfertaSuelta() {
   await requerirAdmin();
-  const encendidos = await mercadosEncendidos();
+  const { mercados, golfo } = await estadoSuelta();
   const r = REGLA_SUELTA;
   return (
     <div className="mx-auto max-w-3xl space-y-8">
@@ -155,10 +164,20 @@ export default async function PaginaOfertaSuelta() {
         <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">Administración</p>
         <h1 className="font-display text-4xl font-semibold">Lectura suelta (prueba)</h1>
         <p className="mt-2 text-texto-suave">
-          A quien se queda sin créditos y nunca ha comprado se le ofrece una sola lectura de hasta 5 créditos por {formatoUSD(PAQUETE_SUELTA.precioUSDCentavos)} ({formatoCOP(PAQUETE_SUELTA.precioCOP)} en Colombia; más en el Golfo), junto al paquete Inicial. Apagarla la quita al instante, y quien ya pagó conserva sus créditos.
+          A quien se queda sin créditos y nunca ha comprado se le ofrece una sola lectura de hasta 5 créditos por {formatoUSD(PAQUETE_SUELTA.precioUSDCentavos)} ({formatoCOP(PAQUETE_SUELTA.precioCOP)} en Colombia), junto al paquete Inicial. Apagarla la quita al instante, y quien ya pagó conserva sus créditos.
         </p>
       </div>
-      {MERCADOS_SUELTA.map((m) => <Mercado key={m} mercado={m} activa={encendidos.includes(m)} />)}
+      {MERCADOS_SUELTA.map((m) => <Mercado key={m} mercado={m} activa={mercados.includes(m)} />)}
+      <section className="tarjeta flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="max-w-md">
+          <h2 className="font-display text-xl">Países del Golfo</h2>
+          <p className="text-sm text-texto-suave">
+            Cuesta {formatoUSD(precioUSDPara(PAQUETE_SUELTA.precioUSDCentavos, "SA"))} en Arabia Saudita, Baréin y Omán, y {formatoUSD(precioUSDPara(PAQUETE_SUELTA.precioUSDCentavos, "AE"))} en Emiratos, Kuwait y Catar ·{" "}
+            <strong className={golfo ? "text-exito" : "text-peligro"}>{golfo ? "encendida" : "apagada"}</strong>
+          </p>
+        </div>
+        <Interruptor clave="golfo" activo={golfo} />
+      </section>
       <section className="tarjeta p-5 text-sm text-texto-suave">
         <h2 className="font-display text-xl text-texto">La regla de cada mercado, fijada antes de empezar</h2>
         <ul className="mt-2 list-disc space-y-1 ps-5">
