@@ -200,6 +200,20 @@ export const PAQUETE_PRUEBA: Paquete = {
 };
 
 /**
+ * Lectura suelta: una lectura completa para la primera compra, sin paquete. Son 3 créditos más los 2 del bono de
+ * primera compra (BONO_PRIMERA_COMPRA): 5, lo que cuesta la lectura completa del nombre o la carta astral. Es una prueba
+ * que se enciende en /admin/oferta-suelta; las reglas de a quién se le ofrece están en src/lib/pagos/suelta.ts.
+ */
+export const PAQUETE_SUELTA: Paquete = {
+  id: "suelta",
+  nombre: "Lectura suelta",
+  creditos: 3,
+  precioCOP: 5900,
+  precioUSDCentavos: 149,
+  descripcion: "Una lectura completa de hasta 5 créditos, en la primera compra.",
+};
+
+/**
  * Oferta de fundadores: el Círculo a mitad de precio para las primeras
  * personas, hasta una fecha. Se vende como paquete 'circulo' con otro monto.
  */
@@ -229,6 +243,7 @@ export function precioCirculoPorDia() {
 export function paquetePorId(id: string) {
   if (id === PAQUETE_CIRCULO.id) return PAQUETE_CIRCULO;
   if (id === PAQUETE_PRUEBA.id) return PAQUETE_PRUEBA;
+  if (id === PAQUETE_SUELTA.id) return PAQUETE_SUELTA;
   if (id === OFERTA_FUNDADORES.id) return { ...PAQUETE_CIRCULO, precioCOP: OFERTA_FUNDADORES.precioCOP, precioUSDCentavos: OFERTA_FUNDADORES.precioUSDCentavos };
   return PAQUETES.find((p) => p.id === id);
 }

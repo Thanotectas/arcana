@@ -11,11 +11,13 @@ import { Check } from "lucide-react";
 import { requerirUsuario, getPerfil, getHaComprado, circuloActivo } from "@/lib/dal";
 import { Gift, ShieldCheck, Lock, Sparkles, Sunrise } from "lucide-react";
 import { precioUSDPara } from "@/lib/pagos/paridad";
-import { PAQUETES, PAQUETE_CIRCULO, PAQUETE_PRUEBA, OFERTA_FUNDADORES, CIRCULO, COSTOS, formatoCOP, formatoUSD, BONO_PRIMERA_COMPRA, precioCirculoPorDia, type TipoLectura } from "@/lib/creditos";
+import { PAQUETES, PAQUETE_CIRCULO, PAQUETE_PRUEBA, PAQUETE_SUELTA, OFERTA_FUNDADORES, CIRCULO, COSTOS, formatoCOP, formatoUSD, BONO_PRIMERA_COMPRA, precioCirculoPorDia, type TipoLectura } from "@/lib/creditos";
 import { estadoOfertaFundadores } from "@/lib/pagos/fundadores";
 import { CuentaRegresiva } from "@/components/CuentaRegresiva";
 import { Coffee, Timer } from "lucide-react";
-import { accionComprar, accionComprarInternacional } from "@/lib/pagos/acciones";
+import { accionComprar, accionComprarInternacional, accionCompraSuelta } from "@/lib/pagos/acciones";
+import { ofertaSuelta } from "@/lib/pagos/suelta";
+import { estrellaEn, TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
 import { pagoInternacionalDisponible } from "@/lib/pagos/internacional";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -65,7 +67,11 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
   const precioAntes = (p: { precioCOP: number; precioUSDCentavos: number }) =>
     internacional ? <PrecioDolares usdCentavos={usdBase(p.precioUSDCentavos)} /> : <PrecioPrincipal cop={p.precioCOP} usdCentavos={usdBase(p.precioUSDCentavos)} />;
   const textoPromo = TEXTOS_PROMO_DICIEMBRE[idioma] ?? TEXTOS_PROMO_DICIEMBRE.es;
-  await registrarEventoCompra("vio_paquetes");
+  // Lectura suelta (prueba, solo primera compra): va arriba de los paquetes. La tarjeta de «1 crédito» sigue debajo: las redes anuncian su precio.
+  const suelta = await ofertaSuelta();
+  const textosSuelta = TEXTOS_SUELTA[idioma] ?? TEXTOS_SUELTA.es;
+  const estrella = estrellaEn(idioma, "/creditos");
+  await registrarEventoCompra("vio_paquetes", { paquete: suelta ? PAQUETE_SUELTA.id : undefined });
   const miembro = circuloActivo(perfil);
   if (!(await comprasVisibles())) {
     // En la app de Google Play: con la facturación de Play activa (GOOGLE_PLAY_CUENTA), los paquetes se compran con Google.
@@ -162,6 +168,26 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
           </>
         )}
       </form>
+
+      {suelta && (
+        <form action={accionCompraSuelta} className="tarjeta aparecer flex flex-wrap items-center justify-between gap-4 border-oro/60 bg-gradient-to-r from-oro/15 via-oro/5 to-violeta/10 p-5">
+          <input type="hidden" name="via" value="pagina" />
+          {estrella && <input type="hidden" name="ruta" value={estrella.ruta} />}
+          {internacional && <input type="hidden" name="moneda" value="usd" />}
+          {codigo?.valido && <input type="hidden" name="codigo" value={codigo.codigo} />}
+          <div className="flex max-w-xl items-center gap-4">
+            <Sparkles className="h-8 w-8 shrink-0 text-oro" aria-hidden />
+            <div>
+              <p className="font-display text-2xl text-oro-suave">{(estrella ?? textosSuelta).nombre}</p>
+              <p className="text-sm text-texto-suave">{(estrella ?? textosSuelta).texto} {textosSuelta.nota}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <p className="text-2xl font-semibold text-oro-suave">{precio(PAQUETE_SUELTA)}</p>
+            <BotonEnviar className="boton boton-primario px-4 py-2 text-sm" cargando={t.creditos.preparando}>{textosSuelta.comprar}</BotonEnviar>
+          </div>
+        </form>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         {PAQUETES.map((p) => {
