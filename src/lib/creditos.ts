@@ -208,8 +208,8 @@ export const PAQUETE_SUELTA: Paquete = {
   id: "suelta",
   nombre: "Lectura suelta",
   creditos: 3,
-  precioCOP: 3900,
-  precioUSDCentavos: 99,
+  precioCOP: 5900,
+  precioUSDCentavos: 149,
   descripcion: "Una lectura completa de hasta 5 créditos, en la primera compra.",
 };
 

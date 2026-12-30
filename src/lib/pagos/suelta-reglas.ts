@@ -13,28 +13,39 @@ export const sinPaypal = (pais: string) => SIN_PAYPAL.has(pais.toUpperCase());
 /** Solo se ofrece si se nota la diferencia: como mucho el 75 % del paquete Inicial (en Egipto o India ya cuesta US$0,99). */
 const TOPE = 0.75;
 
+/**
+ * El Golfo se enciende aparte (palabra «golfo» en la fila de ajustes): con los precios por país, allí la lectura suelta
+ * cuesta US$2,39 (Arabia Saudita, Baréin, Omán) o US$2,99 (Emiratos, Kuwait, Catar), y ese monto lo aprueba Alejandro.
+ */
+const GOLFO = new Set(["SA", "BH", "OM", "AE", "KW", "QA"]);
+export const esGolfo = (pais: string) => GOLFO.has(pais.toUpperCase());
+
 export function convieneSuelta(d: { pais: string; pagaConPaypal: boolean; suelta: number; inicial: number }) {
   if (d.pagaConPaypal && sinPaypal(d.pais)) return false;
   return d.suelta <= d.inicial * TOPE;
 }
 
+/** La prueba corre por separado en los dos mercados donde hoy la gente llega a quedarse sin créditos (0 personas en hindi y turco en 30 días). */
+export const MERCADOS_SUELTA = ["ar", "es"] as const;
+export type MercadoSuelta = (typeof MERCADOS_SUELTA)[number];
+export const mercadoSuelta = (idioma: string | null | undefined) => MERCADOS_SUELTA.find((m) => m === idioma) ?? null;
+
 /**
- * Cuándo se decide. Antes de la prueba compraba cerca del 3 % de quienes podían verla (1 de unas 31 personas en 30 días).
- * Con 40 personas, llegar a 4 compras por azar pasaría en 4 de cada 100 pruebas; si la oferta convirtiera al 12 %, se
- * vería en 7 de cada 10. Un A/B necesitaría más de 100 personas por grupo: meses con el tráfico de hoy.
+ * Cuándo se decide, en cada mercado por su cuenta. Antes de la prueba compraba cerca del 3 % de quienes podían verla (1 de
+ * 31 personas en 30 días, unas 15 por mercado). Con 25 personas, llegar a 3 compras por azar pasaría en 5 de cada 100
+ * pruebas; si la oferta convirtiera al 15 %, se vería en 7 u 8 de cada 10. Un A/B necesitaría más de 100 personas por grupo.
  */
-export const REGLA_SUELTA = { personas: 40, sirve: 4, noSirve: 1, personasExtra: 80, sirveExtra: 6, pagosSinCerrar: 8, hasta: "2027-03-15" } as const;
+export const REGLA_SUELTA = { personas: 25, sirve: 3, noSirve: 0, personasExtra: 50, sirveExtra: 5, pagosSinCerrar: 5, hasta: "2027-03-15" } as const;
 
 export type Decision = "midiendo" | "sirve" | "no_sirve" | "seguir" | "freno_pago";
 
 export function decidirSuelta(d: { vieron: number; abrieron: number; pagaron: number; hoy: string }): Decision {
   const r = REGLA_SUELTA;
-  // Ocho personas abren el pago y ninguna termina: el problema está en el pago, no en el precio.
+  // Varias personas abren el pago y ninguna termina: el problema está en el pago, no en el precio.
   if (d.pagaron === 0 && d.abrieron >= r.pagosSinCerrar) return "freno_pago";
   if (d.vieron <= r.personas && d.pagaron >= r.sirve) return "sirve";
-  if (d.vieron >= r.personasExtra) return d.pagaron >= r.sirveExtra ? "sirve" : "no_sirve";
   if (d.pagaron >= r.sirveExtra) return "sirve";
-  if (d.vieron >= r.personas && d.pagaron <= r.noSirve) return "no_sirve";
-  if (d.hoy > r.hasta) return "no_sirve";
-  return d.vieron >= r.personas ? "seguir" : "midiendo";
+  if (d.vieron >= r.personasExtra || d.hoy > r.hasta) return "no_sirve";
+  if (d.vieron < r.personas) return "midiendo";
+  return d.pagaron <= r.noSirve ? "no_sirve" : "seguir";
 }
