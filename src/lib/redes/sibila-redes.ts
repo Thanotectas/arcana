@@ -439,9 +439,9 @@ async function atenderCuidado(admin: SupabaseClient<Database>, i: Interaccion, p
 
   const idioma = idiomaConversacion(i.texto, previos.map((m) => m.texto));
   const conversacion = conversacionDe(hilo);
-  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo ${i.tipo === "comentario" ? "comentario público" : "mensaje directo"}: «${i.texto.replace(/»/g, "”")}»${i.imagen ? "\n(Mandó una foto: no la leas.)" : ""}${avisado && i.tipo === "mensaje" && peligro !== "violencia" ? "\n(Ya se le avisó al equipo de Arcana: díselo en media frase, sin prometer que alguien lo leyó ni cuándo le escribirá.)" : ""}`;
+  const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo ${i.tipo === "comentario" ? "comentario público" : "mensaje directo"}: «${i.texto.replace(/»/g, "”")}»${i.imagen ? "\n(Mandó una foto: no la leas.)" : ""}${avisado && i.tipo === "mensaje" && peligro !== "violencia" && peligro !== "terceros" ? "\n(Ya se le avisó al equipo de Arcana: díselo en media frase, sin prometer que alguien lo leyó ni cuándo le escribirá.)" : ""}`;
   const dichas = previos.filter((m) => m.respuesta && m.detalle?.startsWith("cuidado")).map((m) => m.respuesta!);
-  const escrita = await responderCuidado({ entrada, mensaje: i.texto, dichas, idioma, funcion: "redes · cuidado", tipo: i.tipo, notada: peligro !== null });
+  const escrita = await responderCuidado({ entrada, mensaje: i.texto, dichas, suyos: previos.map((m) => m.texto), idioma, funcion: "redes · cuidado", tipo: i.tipo, notada: peligro !== null });
   let respuesta = escrita.texto;
   // Sibila vio en este mensaje un peligro nuevo que las palabras no mostraban: también sale el aviso (uno por hora, como siempre).
   if (escrita.alerta && !peligro && !avisado && !reciente && (await avisar())) await anotar({ humano: true, detalle: DETALLE_SENAL });
