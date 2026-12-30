@@ -9,6 +9,8 @@ export const SUERTE = {
   dia: "2027-01-01",
   /** Último día en que se puede empezar una lectura (hora de cada persona). */
   hasta: "2027-01-31",
+  /** Hasta cuándo sale arriba en la portada y en /inicio. */
+  portadaHasta: "2027-01-07",
   /** Precio del día de la oferta. En pesos es el mismo de «Prueba» (US$0,99). */
   oferta: { usdCentavos: 99, cop: 3900 },
   /** Precio normal: el que se cobra desde el 2 de enero y el que sale tachado el 1. */

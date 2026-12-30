@@ -9,7 +9,7 @@ import { precioUSDPara } from "@/lib/pagos/paridad";
 import { sinPaypal } from "@/lib/pagos/suelta-reglas";
 import { comprasVisibles } from "@/lib/plataforma";
 import type { Json } from "@/types/database";
-import { AJUSTE_SUERTE, momentoSuerte, PAQUETE_SUERTE, SUERTE, suerteCompleta, type MomentoSuerte, type ResultadoSuerte } from "./oferta";
+import { AJUSTE_SUERTE, fechaEn, momentoSuerte, PAQUETE_SUERTE, SUERTE, suerteCompleta, type MomentoSuerte, type ResultadoSuerte } from "./oferta";
 
 /** ¿Está encendida? (fila de ajustes; sin ella, apagada). */
 export const suerteEncendida = cache(async (): Promise<boolean> => {
@@ -21,6 +21,13 @@ export const suerteEncendida = cache(async (): Promise<boolean> => {
 /** Momento de la persona según la hora del lugar desde donde se conecta (cabecera de Vercel). */
 export async function momentoActual(): Promise<MomentoSuerte> {
   return momentoSuerte((await headers()).get("x-vercel-ip-timezone"));
+}
+
+/** ¿Va arriba en la portada? Encendida y hasta SUERTE.portadaHasta en la hora de la persona. */
+export async function suerteEnPortada(): Promise<boolean> {
+  if (!(await suerteEncendida())) return false;
+  const h = await headers();
+  return (fechaEn(h.get("x-vercel-ip-timezone") ?? "America/Bogota", new Date()) ?? SUERTE.dia) <= SUERTE.portadaHasta;
 }
 
 export interface PrecioSuerte {

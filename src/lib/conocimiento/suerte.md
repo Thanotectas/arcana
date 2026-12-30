@@ -72,7 +72,7 @@ Toda lectura completa pasa por estos temas. Cada uno se apoya en una figura o en
 
 Mucha gente llega asustada porque el vaso está turbio, sin figura o con algo que le parece malo. Esa persona necesita una lectura honesta y tranquila.
 
-- **Sin figura clara**: el año está por escribirse. Hay más decisión en las manos de la persona que en el vaso.
+- **Sin figura clara, no se parece a nada**: un año que pide paciencia al principio y que está por escribirse. Hay más decisión en las manos de la persona que en el vaso.
 - **Turbio o con espuma**: enero pide orden y paciencia. La claridad llega por pasos.
 - **Clara aplastada sobre la yema**: comienzo lento, buen momento para planear antes de correr.
 - **Hilos enredados**: varios planes a la vez. El consejo es elegir uno primero.

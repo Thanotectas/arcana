@@ -1,3 +1,4 @@
+import { BannerSuerte } from "@/components/BannerSuerte";
 import { LOCALE_INTL } from "@/lib/i18n/idiomas";
 import { BannerConsulta } from "@/components/BannerConsulta";
 import type { Metadata } from "next";
@@ -34,7 +35,8 @@ export default async function Portada() {
 
   return (
     <div className="space-y-20">
-      <div className="-mb-12 pt-4">
+      <div className="-mb-12 space-y-4 pt-4">
+        <BannerSuerte />
         <BannerConsulta t={t} />
       </div>
       <section className="relative overflow-hidden pt-8 text-center sm:pt-16">

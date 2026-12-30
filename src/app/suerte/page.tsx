@@ -26,7 +26,7 @@ const PASOS = [
 const FIGURAS = [
   ["Barco", "un viaje largo"],
   ["Casa", "cambio de casa"],
-  ["Iglesia o dos figuras juntas", "una unión"],
+  ["Iglesia o dos figuras juntas", "boda"],
   ["Muchas burbujas", "dinero"],
 ] as const;
 
@@ -164,7 +164,7 @@ function Figuras() {
           <div key={figura} className="flex justify-between gap-4 border-b border-borde/60 py-2"><dt className="text-texto">{figura}</dt><dd className="text-right text-texto-suave">{sentido}</dd></div>
         ))}
       </dl>
-      <p className="text-sm text-texto-suave">¿No ves ninguna figura? También se lee: muchas veces está en los hilos y en las burbujas.</p>
+      <p className="text-sm text-texto-suave">¿No se parece a nada? Un año que pide paciencia al principio, y también se lee en los hilos y en las burbujas.</p>
     </section>
   );
 }
