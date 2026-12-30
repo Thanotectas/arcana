@@ -268,6 +268,10 @@ export const es = {
     abrirNavegador: "Abrir en el navegador",
     copiarEnlace: "Copiar enlace",
     enlaceCopiado: "Enlace copiado: pégalo en tu navegador",
+    comprobando: "Comprobando que eres una persona…",
+    casillaNoCarga: "La comprobación de seguridad no terminó de cargar. Vuelve a intentarlo o abre la página en tu navegador.",
+    casillaRed: "En el navegador de {red} la comprobación de seguridad a veces no carga. Abre la página en tu navegador (toca ⋯ arriba → «Abrir en el navegador») o vuelve a intentarlo.",
+    reintentarCasilla: "Volver a intentar",
     errores: {
       campos: "Escribe tu correo y contraseña.",
       credenciales: "Correo o contraseña incorrectos.",

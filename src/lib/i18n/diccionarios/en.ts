@@ -269,6 +269,10 @@ export const en: Diccionario = {
     abrirNavegador: "Open in browser",
     copiarEnlace: "Copy link",
     enlaceCopiado: "Link copied: paste it in your browser",
+    comprobando: "Checking you're a person…",
+    casillaNoCarga: "The security check didn't finish loading. Try again or open this page in your browser.",
+    casillaRed: "In the {red} browser the security check sometimes doesn't load. Open this page in your browser (tap ⋯ at the top → \"Open in browser\") or try again.",
+    reintentarCasilla: "Try again",
     errores: {
       campos: "Enter your email and password.",
       credenciales: "Incorrect email or password.",
