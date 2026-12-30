@@ -4,7 +4,7 @@ import { requerirAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { fechaBogota } from "@/lib/redes/carta-dia";
 import { AJUSTE_VENTA_CHAT, bloqueOferta, decidirVenta, RE_MARCA_OFERTA, REGLA_VENTA, type DecisionVenta, type Mercado, type Tema } from "@/lib/redes/venta-chat";
-import { nombrePais, precioChat } from "@/lib/redes/precio-chat";
+import { nombrePais, precioChat, sueltaPara } from "@/lib/redes/precio-chat";
 import { proveedorInternacional } from "@/lib/pagos/internacional";
 import { playConfigurado } from "@/lib/pagos/play";
 import { BotonEnviar } from "@/components/BotonEnviar";
@@ -98,9 +98,9 @@ async function calcular() {
 export default async function PaginaVentaChat() {
   await requerirAdmin();
   const { data: ajustes } = await getSupabaseAdmin().from("ajustes").select("clave, valor").in("clave", [AJUSTE_VENTA_CHAT, "oferta_suelta"]);
-  const encendido = (clave: string) => (ajustes ?? []).some((a) => a.clave === clave && a.valor === "1");
-  const activa = encendido(AJUSTE_VENTA_CHAT);
-  const suelta = encendido("oferta_suelta");
+  const valor = (clave: string) => (ajustes ?? []).find((a) => a.clave === clave)?.valor ?? "";
+  const activa = valor(AJUSTE_VENTA_CHAT) === "1";
+  const suelta = MERCADOS.some(([m]) => sueltaPara(valor("oferta_suelta"), m).suelta);
   const d = await calcular();
   const td = TEXTO_DECISION[decidirVenta({ ofrecidas: d.total.ofrecidas, abrieronPago: d.total.pago, compraron: d.total.compraron, hoy: fechaBogota() })];
   const r = REGLA_VENTA;
@@ -161,7 +161,7 @@ export default async function PaginaVentaChat() {
             {EJEMPLOS[m].map((pais) => (
               <div key={pais ?? "?"} className="mt-2">
                 <p className="text-xs text-texto-suave">{pais ? `Si dijo que está en ${nombrePais(pais, "es")}` : "Si no ha dicho su país"}</p>
-                <p dir={m === "ar" ? "rtl" : "ltr"} className="mt-1 whitespace-pre-line rounded-xl border border-borde p-3 text-sm">{bloqueOferta(m, tema, "instagram", precioChat(pais, { dolares: proveedorInternacional(null) !== null, play: playConfigurado() }))}</p>
+                <p dir={m === "ar" ? "rtl" : "ltr"} className="mt-1 whitespace-pre-line rounded-xl border border-borde p-3 text-sm">{bloqueOferta(m, tema, "instagram", precioChat(pais, { ...sueltaPara(valor("oferta_suelta"), m), dolares: proveedorInternacional(null) !== null, play: playConfigurado() }))}</p>
               </div>
             ))}
           </div>

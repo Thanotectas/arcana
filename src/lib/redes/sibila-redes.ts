@@ -11,6 +11,7 @@ import { generarTexto, type ImagenEntrada } from "@/lib/ia";
 import { COSTOS } from "@/lib/creditos";
 import { proveedorInternacional } from "@/lib/pagos/internacional";
 import { playConfigurado } from "@/lib/pagos/play";
+import { MERCADOS_SUELTA } from "@/lib/pagos/suelta-reglas";
 import { SIGNOS, signoPorLongitud, type Signo } from "@/lib/zodiaco";
 import { posiciones } from "@/lib/astro/efemerides";
 import { manualesPara } from "@/lib/conocimiento";
@@ -32,7 +33,7 @@ import { sinEnlaces } from "./sin-enlaces";
 import { cierreComentario } from "./cierre-comentario";
 import { ENGANCHE_COMENTARIO, ENGANCHE_MENSAJE, engancheFoto, pistaApertura, terminaEnPregunta } from "@/lib/sibila/enganche";
 import { randomInt } from "node:crypto";
-import { paisDicho, precioChat, soloPais } from "./precio-chat";
+import { paisDicho, precioChat, soloPais, sueltaPara } from "./precio-chat";
 import { AJUSTE_VENTA_CHAT, bloqueOferta, bloquePrecio, esDelicado, esTema, hechosSinPrecios, leerOferta, lecturaNombreArabe, marcaOferta, mercadoDe, nombreParaLeer, PIDE_NOMBRE_AR, pidePrecio, PISTA_SIN_PRECIO, pistaVenta, puedeOfrecer, PUENTE, RE_MARCA_OFERTA, sinCifras, sinVenta, temaPedido, temasDe, type Mercado, type Tema } from "./venta-chat";
 import { DETALLE_ESCUCHA, DETALLE_SENAL, DETALLE_SIGUE, DIAS_CUIDADO, leerMarcaCuidado, pideEscucha, PISTA_CUIDADO, PISTA_ESCUCHA, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, type Peligro } from "@/lib/sibila/cuidado";
 import { avisarPeligro, responderCuidado, textoEscucha } from "@/lib/sibila/cuidado-aviso";
@@ -386,11 +387,12 @@ async function mensajesDirectosActivos(admin: SupabaseClient<Database>, red: "in
 }
 
 /** La venta en el chat, encendida: su interruptor y el de la lectura suelta (el precio que promete). */
-async function ventaChatActiva(admin: SupabaseClient<Database>) {
+async function ventaChatActiva(admin: SupabaseClient<Database>): Promise<{ activa: boolean; suelta: string }> {
   const { data, error } = await admin.from("ajustes").select("clave, valor").in("clave", [AJUSTE_VENTA_CHAT, "oferta_suelta"]);
   if (error) console.error("[venta chat] interruptor:", error.message);
-  const encendido = (clave: string) => (data ?? []).some((a) => a.clave === clave && a.valor === "1");
-  return encendido(AJUSTE_VENTA_CHAT) && encendido("oferta_suelta");
+  const valor = (clave: string) => (data ?? []).find((a) => a.clave === clave)?.valor ?? "";
+  const suelta = valor("oferta_suelta");
+  return { activa: valor(AJUSTE_VENTA_CHAT) === "1" && MERCADOS_SUELTA.some((m) => sueltaPara(suelta, m).suelta), suelta };
 }
 
 /** Mensajes y comentarios de esta persona en estos días, del más reciente al más viejo (sin el que se está atendiendo). */
@@ -543,7 +545,8 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   }
 
   // Venta en el chat (venta-chat.ts, apagada por defecto): a quién se le ofrece y en qué mercado.
-  const venta = i.tipo === "mensaje" && i.red !== "youtube" && (await ventaChatActiva(admin));
+  const interruptor = i.tipo === "mensaje" && i.red !== "youtube" ? await ventaChatActiva(admin) : { activa: false, suelta: "" };
+  const venta = interruptor.activa;
   const mensajesPrevios = previosPersona.filter((m) => m.respuesta !== null);
   const textosPrevios = previosPersona.map((m) => m.texto);
   const idiomaVenta = idiomaConversacion(i.texto, textosPrevios);
@@ -561,10 +564,10 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   const mercado: Mercado | null = venta && !escuchada ? puedeOfrecer({ activa: true, idioma: idiomaVenta, texto: i.texto, anteriores: textosPrevios, pideAyuda, ofrecidaHoy: ofertasHoy.length > 0 && !pendiente }) : null;
   const conPrueba = venta && mercadoDe(idiomaVenta) !== null;
   const pistaPrecio = mercado ? `\n\n${pistaVenta(mercado)}` : conPrueba ? `\n\n${PISTA_SIN_PRECIO}` : "";
-  const precio = () => precioChat(pais, { dolares: proveedorInternacional(null) !== null, play: playConfigurado() });
+  const precio = (m: Mercado) => precioChat(pais, { ...sueltaPara(interruptor.suelta, m), dolares: proveedorInternacional(null) !== null, play: playConfigurado() });
   /** Manda la oferta en un mensaje aparte, después de la lectura. Si falla, la persona ya tiene su lectura. */
   const ofrecer = async (m: Mercado, tema: Tema, lectura: string) => {
-    const bloque = (pendiente === tema ? bloquePrecio : bloqueOferta)(m, tema, i.red as "instagram" | "facebook", precio());
+    const bloque = (pendiente === tema ? bloquePrecio : bloqueOferta)(m, tema, i.red as "instagram" | "facebook", precio(m));
     try {
       await enviarMensajeDirecto(i.remitenteId, bloque);
       return { respuesta: `${lectura}\n\n${bloque}`, marca: marcaOferta(m, tema, pais) };
@@ -580,7 +583,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   // Contestó solo su país: el precio exacto de la lectura que se le ofreció, sin IA. Si cuenta algo más, sigue el camino de
   // siempre (Sibila lee el mensaje entero, puede escuchar) y el precio va después, si toca.
   if (mercado && pendiente && !i.imagen && soloPais(i.texto)) {
-    const texto = bloquePrecio(mercado, pendiente, i.red as "instagram" | "facebook", precio());
+    const texto = bloquePrecio(mercado, pendiente, i.red as "instagram" | "facebook", precio(mercado));
     try {
       await enviarMensajeDirecto(i.remitenteId, texto);
       await marcar("respondida", { respuesta: texto, detalle: `precio de su país · ${marcaOferta(mercado, pendiente, pais)}` });

@@ -1,7 +1,7 @@
 import { PAQUETE_SUELTA, PAQUETES } from "@/lib/creditos";
 import { playVende } from "@/lib/marca/play";
 import { precioUSDPara } from "@/lib/pagos/paridad";
-import { convieneSuelta, sinPaypal } from "@/lib/pagos/suelta-reglas";
+import { convieneSuelta, esGolfo, sinPaypal } from "@/lib/pagos/suelta-reglas";
 import { normalizar } from "@/lib/sibila/cuidado";
 import type { Mercado } from "./venta-chat";
 
@@ -244,19 +244,37 @@ export type PrecioChat =
 /** Puerto Rico y los demás territorios de Estados Unidos pagan como Estados Unidos. */
 const COMO: Record<string, string> = { PR: "US", GU: "US", VI: "US", AS: "US", MP: "US" };
 
+export interface Encendido {
+  /** ¿El pago en dólares (PayPal) está encendido? Si no, todos pagan en pesos. */
+  dolares: boolean;
+  /** ¿La app cobra con Google Play? */
+  play: boolean;
+  /** ¿La lectura suelta se ofrece en este mercado? ¿Y en el Golfo? (la fila oferta_suelta: «ar,es», «golfo») */
+  suelta: boolean;
+  golfo: boolean;
+}
+
+/** Lo encendido de la lectura suelta para un mercado, leído de la fila de ajustes. */
+export function sueltaPara(valor: string | null | undefined, m: Mercado): { suelta: boolean; golfo: boolean } {
+  const v = (valor ?? "").split(",");
+  return { suelta: v.includes(m), golfo: v.includes("golfo") };
+}
+
 /**
- * `dolares`: ¿el pago en dólares (PayPal) está encendido? Si no, todos pagan en pesos. `play`: ¿la app cobra con Google Play?
- * Es la primera compra: la lectura suelta donde se ofrece; donde no conviene (Egipto, India), el paquete Inicial, que allí
- * cuesta lo mismo. Las dos alcanzan para cualquier lectura de hasta 5 créditos.
+ * Lo que paga en su primera compra para leer completo: la lectura suelta donde la página se la ofrece (las mismas reglas de
+ * src/lib/pagos/suelta.ts) y, donde no (turco, el Golfo, Egipto, India…), el paquete Inicial. Los dos alcanzan para cualquier
+ * lectura de hasta 5 créditos.
  */
-export function precioChat(pais: string | null, d: { dolares: boolean; play: boolean }): PrecioChat {
-  if (!pais) return { clase: "general", baseUSD: PAQUETE_SUELTA.precioUSDCentavos, colombiaCOP: PAQUETE_SUELTA.precioCOP };
-  if (pais === "CO" || !d.dolares) return { clase: "exacto", pais, moneda: "COP", monto: PAQUETE_SUELTA.precioCOP };
+export function precioChat(pais: string | null, d: Encendido): PrecioChat {
+  const paquete = d.suelta ? PAQUETE_SUELTA : PAQUETES[0];
+  if (!pais) return { clase: "general", baseUSD: paquete.precioUSDCentavos, colombiaCOP: paquete.precioCOP };
+  if (pais === "CO" || !d.dolares) return { clase: "exacto", pais, moneda: "COP", monto: paquete.precioCOP };
   if (sinPaypal(pais)) return { clase: "sin_pago", pais, play: d.play && playVende(pais) };
   const paga = COMO[pais] ?? pais;
   const suelta = precioUSDPara(PAQUETE_SUELTA.precioUSDCentavos, paga);
   const inicial = precioUSDPara(PAQUETES[0].precioUSDCentavos, paga);
-  return { clase: "exacto", pais, moneda: "USD", monto: convieneSuelta({ pais: paga, pagaConPaypal: true, suelta, inicial }) ? suelta : inicial };
+  const ofrecida = d.suelta && (d.golfo || !esGolfo(paga)) && convieneSuelta({ pais: paga, pagaConPaypal: true, suelta, inicial });
+  return { clase: "exacto", pais, moneda: "USD", monto: ofrecida ? suelta : inicial };
 }
 
 /** Países de habla hispana que escriben los decimales con punto. */
