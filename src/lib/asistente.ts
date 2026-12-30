@@ -5,7 +5,7 @@ import { circuloActivo, type Perfil } from "./dal";
 import { memoriaDeLaPersona } from "./lecturas/memoria";
 import { cieloDeHoyDePerfil } from "./diario";
 import { resumenCieloDeHoy } from "./astro/transitos";
-import { COSTOS, PAQUETE_CIRCULO, NOMBRES_LECTURA, type TipoLectura } from "./creditos";
+import { COSTOS, PAQUETE_CIRCULO, NOMBRES_LECTURA, LECTURAS_OFRECIDAS, type TipoLectura } from "./creditos";
 import { fechaLarga } from "./i18n/formato";
 import type { Idioma } from "./i18n/idiomas";
 import { datoDeUsuario } from "./seguridad";
@@ -70,7 +70,7 @@ export async function sistemaAsistente(supabase: SupabaseClient<Database>, perfi
   const cielo = hoy ? resumenCieloDeHoy(hoy.cielo, datoDeUsuario(perfil.nombre, 80) || "la persona", fechaLarga(`${hoy.fecha}T12:00:00`, idioma)) : "";
   const miembro = circuloActivo(perfil);
 
-  const catalogo = (Object.keys(COSTOS) as TipoLectura[])
+  const catalogo = LECTURAS_OFRECIDAS
     .map((t) => `- ${NOMBRES_LECTURA[t]}: ${COSTOS[t] === 0 ? "gratis (1 al día)" : `${COSTOS[t]} crédito(s)`} → ruta ${RUTAS[t]}`)
     .join("\n");
   const precios = await preciosDeSibila(pais, idioma);

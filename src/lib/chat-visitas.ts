@@ -3,7 +3,7 @@ import type { Idioma } from "./i18n/idiomas";
 import { createHmac } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
-import { COSTOS, NOMBRES_LECTURA, type TipoLectura } from "@/lib/creditos";
+import { COSTOS, NOMBRES_LECTURA, LECTURAS_OFRECIDAS } from "@/lib/creditos";
 import { RUTAS, NOMBRE_ASISTENTE } from "@/lib/asistente";
 import { hechos } from "@/lib/whatsapp/sibila";
 import { ENGANCHE_CHAT } from "@/lib/sibila/enganche";
@@ -51,7 +51,7 @@ export async function usoDeHoy(admin: SupabaseClient<Database>, huella: string) 
 
 /** Instrucciones de Sibila para la burbuja de visitantes. */
 export async function sistemaVisitas(pais?: string | null, idioma?: Idioma) {
-  const catalogo = (Object.keys(COSTOS) as TipoLectura[])
+  const catalogo = LECTURAS_OFRECIDAS
     .map((t) => `- ${NOMBRES_LECTURA[t]}: ${COSTOS[t] === 0 ? "gratis (1 al día)" : `${COSTOS[t]} crédito(s)`} → ruta ${RUTAS[t]}`)
     .join("\n");
   return [

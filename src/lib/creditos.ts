@@ -87,6 +87,15 @@ export const COSTOS: Record<TipoLectura, number> = {
   ritual_foto: 3,
 };
 
+/**
+ * Lecturas en prueba que todavía no se anuncian: no salen en la tabla de precios ni en lo que Sibila recomienda en el
+ * chat. Al encender «¿Cuándo me caso?» para todos (fila `boda_india` de `ajustes`), se quita de aquí.
+ */
+const EN_PRUEBA: TipoLectura[] = ["vivah_yog"];
+
+/** Las lecturas que se ofrecen, en el orden de la tabla de precios. */
+export const LECTURAS_OFRECIDAS = (Object.keys(COSTOS) as TipoLectura[]).filter((t) => !EN_PRUEBA.includes(t));
+
 export const NOMBRES_LECTURA: Record<TipoLectura, string> = {
   tarot_carta: "Carta del día",
   tarot_tres: "Tirada de tres cartas",

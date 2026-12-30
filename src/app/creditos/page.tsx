@@ -11,7 +11,7 @@ import { Check } from "lucide-react";
 import { requerirUsuario, getPerfil, getHaComprado, circuloActivo } from "@/lib/dal";
 import { Gift, ShieldCheck, Lock, Sparkles, Sunrise } from "lucide-react";
 import { precioUSDPara } from "@/lib/pagos/paridad";
-import { PAQUETES, PAQUETE_CIRCULO, PAQUETE_PRUEBA, PAQUETE_SUELTA, OFERTA_FUNDADORES, CIRCULO, COSTOS, formatoCOP, formatoUSD, BONO_PRIMERA_COMPRA, precioCirculoPorDia, type TipoLectura } from "@/lib/creditos";
+import { PAQUETES, PAQUETE_CIRCULO, PAQUETE_PRUEBA, PAQUETE_SUELTA, OFERTA_FUNDADORES, CIRCULO, COSTOS, formatoCOP, formatoUSD, BONO_PRIMERA_COMPRA, precioCirculoPorDia, LECTURAS_OFRECIDAS } from "@/lib/creditos";
 import { estadoOfertaFundadores } from "@/lib/pagos/fundadores";
 import { CuentaRegresiva } from "@/components/CuentaRegresiva";
 import { Coffee, Timer } from "lucide-react";
@@ -289,7 +289,7 @@ export default async function PaginaCreditos({ searchParams }: { searchParams: P
       <section className="tarjeta p-6">
         <h2 className="font-display text-2xl font-semibold">{t.creditos.cuantoCuesta}</h2>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {(Object.keys(COSTOS) as TipoLectura[]).map((tipo) => (
+          {LECTURAS_OFRECIDAS.map((tipo) => (
             <li key={tipo} className="flex items-center gap-2 text-sm">
               <Check className="h-4 w-4 text-exito" aria-hidden />
               {t.lecturas.nombres[tipo]}:{" "}
