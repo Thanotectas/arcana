@@ -65,7 +65,7 @@ export const TEXTOS_NOMBRE_LIBRE: Record<MercadoNombre, TextosNombreLibre> = {
       agua: "Tu nombre empieza con {letra}, letra de agua: amas hondo y en silencio, y sientes más de lo que dices. Necesitas ternura y confianza.",
       tierra: "Tu nombre empieza con {letra}, letra de tierra: amas con hechos, despacio y para quedarte. Necesitas constancia y promesas cumplidas.",
     },
-    compartir: "Compartir mi nombre",
+    compartir: "Compartir",
     imagenAlt: "Tu nombre en letras árabes, con su número",
     preparando: "Preparando tu imagen…",
     whatsapp: "WhatsApp",
