@@ -56,7 +56,8 @@ export async function POST(request: Request) {
   }
   const fila = creado?.[0];
   // Alguien puede estar en peligro: sale el aviso, Sibila solo la acompaña y nunca se queda sin respuesta por créditos.
-  const cuidado = await revisarCuidado({ texto, anteriores: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido).reverse(), canal: "el chat de la cuenta", quien: user.email ?? "cuenta sin correo", donde: "por correo, a la dirección de su cuenta", url: `${sitio()}/admin` });
+  const datosAviso = { texto, anteriores: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido).reverse(), canal: "el chat de la cuenta", quien: user.email ?? "cuenta sin correo", donde: "por correo, a la dirección de su cuenta", url: `${sitio()}/admin` };
+  const cuidado = await revisarCuidado(datosAviso);
   if (!fila && cuidado) return new Response(RESPUESTA_CUIDADO[idioma], { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Costo": "0" } });
   if (!fila) return Response.json({ error: "sin_creditos" }, { status: 402 });
   if (!perfil) return Response.json({ error: "no_autenticado" }, { status: 401 });
@@ -97,7 +98,7 @@ export async function POST(request: Request) {
         .join("\n\n");
       const usuario = (historial ? `Conversación reciente:\n${historial}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, 600)}\n\nResponde solo a este mensaje.`;
       const respuesta = cuidado
-        ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido), dichas: (previos ?? []).filter((m) => m.rol !== "persona").map((m) => m.contenido), idioma, funcion: "asistente · cuidado" })
+        ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido), dichas: (previos ?? []).filter((m) => m.rol !== "persona").map((m) => m.contenido), idioma, funcion: "asistente · cuidado" }, datosAviso)
         : await generarTexto(usuario, await sistemaAsistente(supabase, perfil, idioma), { idioma, effort: "low", maxTokens: 600, nivel: "economico" }, enviar);
       if (cuidado) enviar(respuesta);
       await admin.rpc("finalizar_mensaje_asistente", { p_mensaje: fila.id, p_texto: respuesta });

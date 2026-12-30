@@ -63,7 +63,8 @@ export async function POST(request: Request) {
   const suyos = historial.filter((m) => m.rol === "persona").map((m) => m.contenido);
   const abuso = uso.persona >= CHAT_VISITAS.porPersonaDia * 4 || uso.total >= CHAT_VISITAS.totalDia * 2;
   if (abuso && [...suyos, texto].some((t) => senalDePeligro(t))) return new Response(RESPUESTA_CUIDADO[idioma], { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
-  const cuidado = !abuso && await revisarCuidado({ texto, anteriores: suyos, canal: "el chat de la página", quien: "visitante sin cuenta", donde: "no hay cómo escribirle: solo se puede leer en la tabla chat_visitas", url: `${sitio()}/admin` });
+  const datosAviso = { texto, anteriores: suyos, canal: "el chat de la página", quien: "visitante sin cuenta", donde: "no hay cómo escribirle: solo se puede leer en la tabla chat_visitas", url: `${sitio()}/admin` };
+  const cuidado = !abuso && await revisarCuidado(datosAviso);
   if (!cuidado && uso.persona >= CHAT_VISITAS.porPersonaDia) return Response.json({ error: "limite_persona" }, { status: 429 });
   if (!cuidado && uso.total >= CHAT_VISITAS.totalDia) return Response.json({ error: "limite_total" }, { status: 429 });
 
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
       const contexto = historial.map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.contenido, 600)}` : `Tú: ${datoDeUsuario(m.contenido, 800)}`)).join("\n\n");
       const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.${cuidado ? "" : `\n${pistaApertura()}`}`;
       const respuesta = cuidado
-        ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos, dichas: historial.filter((m) => m.rol === "asistente").map((m) => m.contenido).reverse(), idioma, funcion: "chat de visitas · cuidado" })
+        ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos, dichas: historial.filter((m) => m.rol === "asistente").map((m) => m.contenido).reverse(), idioma, funcion: "chat de visitas · cuidado" }, datosAviso)
         : await generarTexto(usuario, await sistemaVisitas(request.headers.get("x-vercel-ip-country")), { idioma, effort: "low", maxTokens: 500, nivel: "economico", cachear: true, funcion: "chat de visitas" }, enviar);
       if (cuidado) enviar(respuesta);
       await admin.from("chat_visitas").update({ respuesta, estado: "lista" }).eq("id", fila.id);
