@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t.titulo, description: t.descripcionMeta, alternates: alternativas(`/ritual/${ritual}`, idioma) };
 }
 
-/** Ritual con tu foto (prosperidad, trabajo o abundancia): se ve sin cuenta y se prepara con sesión. */
+/** Ritual con tu foto (prosperidad, trabajo, abundancia, amor o mensaje): se ve sin cuenta y se prepara con sesión. */
 export default async function PaginaRitualFoto({ params }: Props) {
   const { ritual } = await params;
   if (!esRitualFoto(ritual)) notFound();

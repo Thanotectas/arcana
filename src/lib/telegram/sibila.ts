@@ -1,4 +1,6 @@
 import "server-only";
+import { revisarCuidado, textoCuidado } from "@/lib/sibila/cuidado-aviso";
+import { sinEtiquetas } from "@/lib/sibila/sin-etiquetas";
 import { VOZ_NATURAL } from "@/lib/redes/voz-sibila";
 import { ENGANCHE_CHAT, pistaApertura } from "@/lib/sibila/enganche";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -176,8 +178,10 @@ export async function atenderTelegram(admin: Admin, aviso: AvisoTelegram): Promi
   }
 
   const inicio = `${fechaBogota()}T05:00:00.000Z`;
+  // Alguien puede estar en peligro: sale el aviso, el tope no la corta y Sibila solo la acompaña.
+  const cuidado = await revisarCuidado({ texto, anteriores: (anteriores ?? []).map((x) => x.contenido).reverse(), canal: "Telegram", quien: nombre ?? (usuario ? `@${usuario}` : `chat ${chatId}`), donde: "el panel de Telegram", url: `${sitio()}/admin/telegram` });
   const { count } = await admin.from("mensajes_telegram").select("id", { count: "exact", head: true }).eq("chat_id", chatId).eq("rol", "persona").gte("creado_en", inicio);
-  if ((count ?? 0) > MAXIMO_POR_DIA) {
+  if (!cuidado && (count ?? 0) > MAXIMO_POR_DIA) {
     await responder(t.limite);
     return "limite";
   }
@@ -188,11 +192,17 @@ export async function atenderTelegram(admin: Admin, aviso: AvisoTelegram): Promi
   const conversacion = hilo.slice(0, -1).map((x) => `${x.rol === "persona" ? "Persona" : "Sibila"}: «${x.contenido.replace(/»/g, "”")}»`).join("\n");
   const entrada = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de ${nombre ? `«${nombre}»` : "la persona"}: «${texto.replace(/»/g, "”")}»\n(Su enlace de inicio: ${enlaceInicio(idioma)})\n${pistaApertura()}`;
 
+  if (cuidado) {
+    const pedido = `${conversacion ? `Conversación reciente:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: «${texto.replace(/»/g, "”")}»`;
+    await responder(await textoCuidado({ entrada: pedido, mensaje: texto, suyos: hilo.filter((x) => x.rol === "persona").map((x) => x.contenido), dichas: hilo.filter((x) => x.rol !== "persona").map((x) => x.contenido).reverse(), idioma, funcion: "telegram · cuidado" }), "text", true);
+    return "cuidado";
+  }
+
   // Modelo estándar: es la conversación con la persona, y la calidad es lo que da confianza.
   let respuesta = await generarTexto(entrada, `${INSTRUCCIONES}\n\n${await hechos()}`, { effort: "low", maxTokens: 500, nivel: "estandar", idioma: idioma === "es" ? "auto" : idioma, cachear: true, funcion: "telegram · conversación" });
   const mandaCarta = respuesta.includes(MARCA_CARTA);
   const pideHumano = respuesta.includes(MARCA_HUMANO);
-  respuesta = respuesta.replace(MARCA_CARTA, "").replace(MARCA_HUMANO, "").replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+  respuesta = sinEtiquetas(respuesta.replace(MARCA_CARTA, "").replace(MARCA_HUMANO, "")).replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
   if (!respuesta) respuesta = t.vacio;
 
   await responder(respuesta, "text", pideHumano);

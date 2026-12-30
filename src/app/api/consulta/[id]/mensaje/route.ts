@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { generarTexto, type ImagenEntrada } from "@/lib/ia";
-import { manual } from "@/lib/conocimiento";
+import { manualJyotish, manualPara } from "@/lib/conocimiento";
 import { memoriaConsultas } from "@/lib/consulta-memoria";
 import { marcaError } from "@/lib/lecturas/marcas";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
@@ -14,6 +14,9 @@ import { normalizarMarcas } from "@/lib/consulta-marcas";
 import { MARCA_SISTEMA, esSistema, mazoPara, type Sistema } from "@/lib/consulta-mazos";
 import { graficoConsulta, pideGrafico, type TipoGrafico } from "@/lib/consulta-astro";
 import type { Idioma } from "@/lib/i18n/idiomas";
+import { RESPUESTA_CUIDADO } from "@/lib/sibila/cuidado";
+import { revisarCuidado, textoCuidado } from "@/lib/sibila/cuidado-aviso";
+import { sitio } from "@/lib/correo";
 import {
   ESPERA_ENTRE_MENSAJES_MS,
   GRACIA_MS,
@@ -81,17 +84,23 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     creditosVisibles(),
   ]);
   if (!consulta) return Response.json({ error: "no_encontrada" }, { status: 404 });
+  // Alguien puede estar en peligro: sale el aviso, Sibila solo la acompaña y ni el tiempo ni los topes la dejan sin respuesta.
+  const cuidado =
+    !inicio && Boolean(mensaje) &&
+    (await revisarCuidado({ texto: mensaje, anteriores: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.texto), canal: "la consulta escrita", quien: user.email ?? "cuenta sin correo", donde: "por correo, a la dirección de su cuenta", url: `${sitio()}/admin` }));
+  const respuestaCuidado = () =>
+    new Response(RESPUESTA_CUIDADO[esIdioma(consulta.idioma) ? consulta.idioma : IDIOMA_PREDETERMINADO], { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   const restanteMs = new Date(consulta.vence_en).getTime() - Date.now();
-  if (restanteMs < -GRACIA_MS) return Response.json({ error: "tiempo_agotado" }, { status: 402 });
+  if (restanteMs < -GRACIA_MS) return cuidado ? respuestaCuidado() : Response.json({ error: "tiempo_agotado" }, { status: 402 });
 
   const historial = previos ?? [];
   // Sibila abre la consulta una sola vez, antes del primer mensaje de la persona.
   if (inicio && historial.length > 0) return Response.json({ error: "ya_iniciada" }, { status: 409 });
   const deLaPersona = historial.filter((m) => m.rol === "persona");
-  if (deLaPersona.length >= MAXIMO_MENSAJES) return Response.json({ error: "limite_mensajes" }, { status: 429 });
+  if (deLaPersona.length >= MAXIMO_MENSAJES) return cuidado ? respuestaCuidado() : Response.json({ error: "limite_mensajes" }, { status: 429 });
   // «Pregunta suelta»: unos pocos mensajes (la pregunta, sus cartas y una aclaración) y la consulta se cierra.
   const maxPreguntas = consulta.preguntas_max;
-  if (!inicio && maxPreguntas !== null && deLaPersona.length >= maxPreguntas) return Response.json({ error: "preguntas_agotadas" }, { status: 402 });
+  if (!inicio && maxPreguntas !== null && deLaPersona.length >= maxPreguntas) return cuidado ? respuestaCuidado() : Response.json({ error: "preguntas_agotadas" }, { status: 402 });
   const ultimaPregunta = !inicio && maxPreguntas !== null && deLaPersona.length + 1 >= maxPreguntas;
   const ultimo = deLaPersona.at(-1);
   if (ultimo && Date.now() - new Date(ultimo.creado_en).getTime() < ESPERA_ENTRE_MENSAJES_MS) {
@@ -174,7 +183,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           ? `La persona pidió ${tipoGrafico === "carta" ? "su carta astral" : tipoGrafico === "revolucion" ? "su revolución solar" : tipoGrafico === "cielo" ? "el cielo de hoy" : "una sinastría"}, pero ${calculado.falta} Cuando te dé los datos, se la dibujas.`
           : `La persona pidió ${tipoGrafico === "carta" ? "su carta astral" : tipoGrafico === "revolucion" ? "su revolución solar" : tipoGrafico === "cielo" ? "el cielo de hoy para su signo" : "una sinastría"}. Estos son los datos CALCULADOS (reales, úsalos tal cual y no inventes otras posiciones):\n${calculado.entrada}\nEmpieza con una frase corta y luego escribe «GRAFICO:${tipoGrafico}» sola en su propio renglón: ahí se dibuja la rueda frente a la persona, signo por signo y planeta por planeta. Después léesela con calma (lo más importante primero) y termina con tu predicción.`;
       const enCirculo = Boolean(perfil?.ilimitado || (perfil?.circulo_hasta && new Date(perfil.circulo_hasta).getTime() > Date.now()));
-      const sistema = sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras));
+      const sistema =
+        sistemaConsulta(idiomaPagina, productosConsulta(diccionario(idiomaPagina), idiomaPagina, compras)) +
+        // En hindi, la astrología védica con su vocabulario y sus límites (sin asustar con Sade Sati ni vender piedras).
+        (idiomaPagina === "hi" && manualJyotish() ? `\n\nManual de referencia de Arcana para la astrología védica (sus reglas mandan):\n\n${manualJyotish()}` : "");
       const contexto = contextoConsulta({
         persona: perfil ?? null,
         cartas,
@@ -206,16 +218,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           (foto ? `La persona te envió la foto${foto.tema ? ` (${foto.tema})` : ""} que le pediste: está adjunta. Mírala con atención y nombra lo que ves antes de interpretarla.\n\n` : "") +
           "Responde como Sibila, solo con tu mensaje de chat.");
       const imagenes: ImagenEntrada[] | undefined = foto ? [{ mediaType: "image/jpeg", base64: foto.base64 }] : undefined;
-      const texto = await generarTexto(usuario, sistema, {
+      const texto = cuidado
+        ? await textoCuidado({ entrada: `${conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}`, mensaje, suyos: historial.filter((m) => m.rol === "persona").map((m) => m.texto), dichas: historial.filter((m) => m.rol === "sibila").map((m) => m.texto).reverse(), idioma: idiomaPagina, funcion: "consulta · cuidado" })
+        : await generarTexto(usuario, sistema, {
           idioma: inicio ? idiomaPagina : "auto",
           effort: foto ? "medium" : "low",
           maxTokens: foto ? 1200 : 700,
           cachear: true,
           funcion: inicio ? "consulta-inicio" : foto ? "consulta-foto" : "consulta",
-          ...(imagenes ? { imagenes, conocimiento: foto?.tema ? manual(foto.tema) : undefined } : {}),
+          ...(imagenes ? { imagenes, conocimiento: foto?.tema ? manualPara(foto.tema, idiomaPagina) : undefined } : {}),
         }, enviar);
+      if (cuidado) enviar(texto);
       await admin.from("consultas_mensajes").insert({ consulta_id: id, usuario_id: user.id, rol: "sibila", texto: normalizarMarcas(texto.trim()) });
-      if (ultimaPregunta) await admin.from("consultas").update({ vence_en: new Date().toISOString() }).eq("id", id);
+      if (ultimaPregunta && !cuidado) await admin.from("consultas").update({ vence_en: new Date().toISOString() }).eq("id", id);
     } catch (e) {
       console.error("[consulta] fallo al responder", id, e instanceof Error ? e.message : e);
       enviar(marcaError("generico"));

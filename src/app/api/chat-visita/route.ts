@@ -7,6 +7,9 @@ import { marcaError } from "@/lib/lecturas/marcas";
 import { datoDeUsuario } from "@/lib/seguridad";
 import { CHAT_VISITAS, huellaDe, ipDe, sistemaVisitas, usoDeHoy } from "@/lib/chat-visitas";
 import { pistaApertura } from "@/lib/sibila/enganche";
+import { RESPUESTA_CUIDADO, senalDePeligro } from "@/lib/sibila/cuidado";
+import { revisarCuidado, textoCuidado } from "@/lib/sibila/cuidado-aviso";
+import { sitio } from "@/lib/correo";
 
 export const maxDuration = 60;
 
@@ -54,10 +57,16 @@ export async function POST(request: Request) {
   const admin = getSupabaseAdmin();
   const huella = huellaDe(ipDe(request));
   const uso = await usoDeHoy(admin, huella);
-  if (uso.persona >= CHAT_VISITAS.porPersonaDia) return Response.json({ error: "limite_persona" }, { status: 429 });
-  if (uso.total >= CHAT_VISITAS.totalDia) return Response.json({ error: "limite_total" }, { status: 429 });
-
   const idioma = await getIdioma();
+  // Alguien puede estar en peligro: sale el aviso, el tope de la persona no la corta y Sibila solo la acompaña. Este chat
+  // no pide cuenta: pasado cuatro veces el tope ya no se usa la IA ni salen más avisos, pero nunca se queda sin respuesta.
+  const suyos = historial.filter((m) => m.rol === "persona").map((m) => m.contenido);
+  const abuso = uso.persona >= CHAT_VISITAS.porPersonaDia * 4 || uso.total >= CHAT_VISITAS.totalDia * 2;
+  if (abuso && [...suyos, texto].some((t) => senalDePeligro(t))) return new Response(RESPUESTA_CUIDADO[idioma], { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+  const cuidado = !abuso && await revisarCuidado({ texto, anteriores: suyos, canal: "el chat de la página", quien: "visitante sin cuenta", donde: "no hay cómo escribirle: solo se puede leer en la tabla chat_visitas", url: `${sitio()}/admin` });
+  if (!cuidado && uso.persona >= CHAT_VISITAS.porPersonaDia) return Response.json({ error: "limite_persona" }, { status: 429 });
+  if (!cuidado && uso.total >= CHAT_VISITAS.totalDia) return Response.json({ error: "limite_total" }, { status: 429 });
+
   const { data: fila, error } = await admin.from("chat_visitas").insert({ huella, idioma, pregunta: texto }).select("id").single();
   if (error || !fila) {
     console.error("[chat visita] no se pudo guardar:", error?.message);
@@ -94,8 +103,11 @@ export async function POST(request: Request) {
   const trabajo = (async () => {
     try {
       const contexto = historial.map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.contenido, 600)}` : `Tú: ${datoDeUsuario(m.contenido, 800)}`)).join("\n\n");
-      const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.\n${pistaApertura()}`;
-      const respuesta = await generarTexto(usuario, await sistemaVisitas(request.headers.get("x-vercel-ip-country")), { idioma, effort: "low", maxTokens: 500, nivel: "economico", cachear: true, funcion: "chat de visitas" }, enviar);
+      const usuario = (contexto ? `Conversación reciente:\n${contexto}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, CHAT_VISITAS.largo)}\n\nResponde solo a este mensaje.${cuidado ? "" : `\n${pistaApertura()}`}`;
+      const respuesta = cuidado
+        ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos, dichas: historial.filter((m) => m.rol === "asistente").map((m) => m.contenido).reverse(), idioma, funcion: "chat de visitas · cuidado" })
+        : await generarTexto(usuario, await sistemaVisitas(request.headers.get("x-vercel-ip-country")), { idioma, effort: "low", maxTokens: 500, nivel: "economico", cachear: true, funcion: "chat de visitas" }, enviar);
+      if (cuidado) enviar(respuesta);
       await admin.from("chat_visitas").update({ respuesta, estado: "lista" }).eq("id", fila.id);
     } catch (e) {
       console.error("[chat visita] fallo:", e instanceof Error ? e.message : e);

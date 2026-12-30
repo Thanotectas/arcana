@@ -8,6 +8,9 @@ import { getIdioma } from "@/lib/i18n/servidor";
 import { ASISTENTE, sistemaAsistente } from "@/lib/asistente";
 import { marcaError, type CodigoErrorLectura } from "@/lib/lecturas/marcas";
 import { datoDeUsuario } from "@/lib/seguridad";
+import { RESPUESTA_CUIDADO } from "@/lib/sibila/cuidado";
+import { revisarCuidado, textoCuidado } from "@/lib/sibila/cuidado-aviso";
+import { sitio } from "@/lib/correo";
 
 export const maxDuration = 60;
 
@@ -52,6 +55,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "guardar" }, { status: 500 });
   }
   const fila = creado?.[0];
+  // Alguien puede estar en peligro: sale el aviso, Sibila solo la acompaña y nunca se queda sin respuesta por créditos.
+  const cuidado = await revisarCuidado({ texto, anteriores: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido).reverse(), canal: "el chat de la cuenta", quien: user.email ?? "cuenta sin correo", donde: "por correo, a la dirección de su cuenta", url: `${sitio()}/admin` });
+  if (!fila && cuidado) return new Response(RESPUESTA_CUIDADO[idioma], { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Costo": "0" } });
   if (!fila) return Response.json({ error: "sin_creditos" }, { status: 402 });
   if (!perfil) return Response.json({ error: "no_autenticado" }, { status: 401 });
 
@@ -85,13 +91,15 @@ export async function POST(request: Request) {
 
   const trabajo = (async () => {
     try {
-      const sistema = await sistemaAsistente(supabase, perfil, idioma);
       const historial = (previos ?? [])
         .reverse()
         .map((m) => (m.rol === "persona" ? `Persona: ${datoDeUsuario(m.contenido, 600)}` : `Tú: ${m.contenido}`))
         .join("\n\n");
       const usuario = (historial ? `Conversación reciente:\n${historial}\n\n` : "") + `Mensaje nuevo de la persona: ${datoDeUsuario(texto, 600)}\n\nResponde solo a este mensaje.`;
-      const respuesta = await generarTexto(usuario, sistema, { idioma, effort: "low", maxTokens: 600, nivel: "economico" }, enviar);
+      const respuesta = cuidado
+        ? await textoCuidado({ entrada: usuario, mensaje: texto, suyos: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.contenido), dichas: (previos ?? []).filter((m) => m.rol !== "persona").map((m) => m.contenido), idioma, funcion: "asistente · cuidado" })
+        : await generarTexto(usuario, await sistemaAsistente(supabase, perfil, idioma), { idioma, effort: "low", maxTokens: 600, nivel: "economico" }, enviar);
+      if (cuidado) enviar(respuesta);
       await admin.rpc("finalizar_mensaje_asistente", { p_mensaje: fila.id, p_texto: respuesta });
     } catch (e) {
       const codigo = clasificarError(e);

@@ -51,7 +51,7 @@ export async function publicarFotoFacebook(urlImagen: string, texto: string, idi
   const res = await fetch(`${API}/${pagina}/photos`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
-    body: new URLSearchParams({ url: urlImagen, message: sinEnlaces(texto), published: "true" }),
+    body: new URLSearchParams({ url: urlImagen, message: sinEnlaces(texto, idioma), published: "true" }),
     cache: "no-store",
   });
   const datos = (await res.json().catch(() => ({}))) as { id?: string; post_id?: string; error?: { message?: string; code?: number } };
@@ -68,7 +68,7 @@ export async function publicarVideoFacebook(urlVideo: string, texto: string, idi
   const res = await fetch(`${API}/${pagina}/videos`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
-    body: new URLSearchParams({ file_url: urlVideo, description: sinEnlaces(texto), published: "true" }),
+    body: new URLSearchParams({ file_url: urlVideo, description: sinEnlaces(texto, idioma), published: "true" }),
     cache: "no-store",
   });
   const datos = (await res.json().catch(() => ({}))) as { id?: string; error?: { message?: string; code?: number } };

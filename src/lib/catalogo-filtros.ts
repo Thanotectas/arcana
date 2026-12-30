@@ -38,6 +38,8 @@ export const ETIQUETAS: Record<string, Etiquetas> = {
   prosperidad: { necesidades: ["energia", "destino"], practica: "energia", origenes: ["latinoamerica"] },
   trabajo: { necesidades: ["destino", "energia"], practica: "energia", origenes: ["latinoamerica"] },
   abundancia: { necesidades: ["energia"], practica: "energia", origenes: ["latinoamerica"] },
+  amor: { necesidades: ["amor"], practica: "energia", origenes: ["latinoamerica"] },
+  mensaje: { necesidades: ["amor", "respuesta"], practica: "energia", origenes: ["latinoamerica"] },
   biorritmo: { necesidades: ["diario"], practica: "numeros", origenes: ["europa"] },
   ank: { necesidades: ["destino"], practica: "numeros", origenes: ["india"] },
   manglik: { necesidades: ["amor"], practica: "astrologia", origenes: ["india"] },

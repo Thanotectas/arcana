@@ -400,6 +400,13 @@ type ClicRedesRow = {
   creado_en: string;
 };
 
+/** Páginas abiertas por tramo de 10 minutos (migración 0120). */
+type VistaPaginaRow = {
+  tramo: string;
+  ruta: string;
+  vistas: number;
+};
+
 /** Primera visita de un navegador (migración 0050): sin datos que identifiquen a la persona. */
 type VisitaRow = {
   id: number;
@@ -831,6 +838,12 @@ export type Database = {
         Update: Partial<ClicRedesRow>;
         Relationships: [];
       };
+      vistas_pagina: {
+        Row: VistaPaginaRow;
+        Insert: Insertable<VistaPaginaRow, "vistas">;
+        Update: Partial<VistaPaginaRow>;
+        Relationships: [];
+      };
       visitas: {
         Row: VisitaRow;
         Insert: Insertable<VisitaRow, "id" | "origen" | "origen_detalle" | "pais" | "ruta" | "dispositivo" | "plataforma" | "creado_en">;
@@ -948,6 +961,10 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      sumar_vista: {
+        Args: { p_ruta: string };
+        Returns: undefined;
+      };
       crecimiento_lectura: {
         Args: Record<string, never>;
         Returns: unknown;
