@@ -17,6 +17,7 @@ const HERRAMIENTAS = [
   { href: "/admin/embudo", icono: Filter, titulo: "Embudo", texto: "De la visita al pago: qué parte de la gente llega a cada paso, por origen y por país, en 7, 30 o 90 días." },
   { href: "/admin/redes", icono: Megaphone, titulo: "Agente de redes", texto: "Borradores semanales de Sibila para Instagram y Facebook: aprobar, editar, publicar." },
   { href: "/admin/oferta-suelta", icono: HandCoins, titulo: "Lectura suelta a US$1,49 (prueba)", texto: "Enciende o apaga la oferta de una sola lectura para la primera compra y mira cuántas personas la ven, la tocan y la pagan." },
+  { href: "/admin/nombre", icono: Share2, titulo: "Nombre sin cuenta (prueba)", texto: "Enciende o apaga ver el número del nombre sin crear cuenta, y mira cuántas personas lo ven, lo comparten y crean su cuenta." },
   { href: "/admin/pagos-pais", icono: Globe2, titulo: "Pagos por país", texto: "De cada país: cuántos ven los paquetes, tocan comprar, abren el pago y pagan, y con qué medio puede pagar hoy." },
   { href: "/admin/programados", icono: CalendarClock, titulo: "Videos programados", texto: "Sube una vez los videos de la semana y la app los publica sola en Instagram y Facebook de cada idioma, a su hora." },
   { href: "/admin/tiktok", icono: Music2, titulo: "Respuestas para TikTok", texto: "Pega los comentarios de un video y Sibila calcula cada respuesta (nombre, fecha, inicial, pareja) lista para copiar." },

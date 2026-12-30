@@ -10,7 +10,7 @@ import { TEXTOS_ABJAD } from "@/lib/abjad/textos";
  * Un nombre y su grafía árabe: si se escribe en letras latinas, la grafía se rellena sola con la transcripción hasta
  * que la persona la corrige; debajo va el valor abjad provisional.
  */
-function NombreYGrafia({
+export function NombreYGrafia({
   etiqueta,
   ayuda,
   etiquetaGrafia,
@@ -18,6 +18,7 @@ function NombreYGrafia({
   campoGrafia,
   inicial = "",
   requerido = false,
+  sinValor = false,
 }: {
   etiqueta: string;
   ayuda: string;
@@ -26,6 +27,8 @@ function NombreYGrafia({
   campoGrafia: string;
   inicial?: string;
   requerido?: boolean;
+  /** No adelanta el número: en la lectura sin cuenta, el número es la sorpresa. */
+  sinValor?: boolean;
 }) {
   const { idioma } = useT();
   const t = TEXTOS_ABJAD[idioma];
@@ -65,7 +68,7 @@ function NombreYGrafia({
         </div>
       )}
       {!latino && propia === null && <input type="hidden" name={campoGrafia} value={automatica} />}
-      {valor.total > 0 && (
+      {!sinValor && valor.total > 0 && (
         <p className="text-sm text-oro-suave" aria-live="polite">
           {plantilla(t.vistaPrevia, { n: valor.total })}
         </p>

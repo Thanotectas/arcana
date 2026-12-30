@@ -1,14 +1,8 @@
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { TEXTOS_COMPLETA } from "@/lib/abjad/completa";
-import { ELEMENTOS, type Elemento, type PersonaAbjad, type ResultadoAbjad } from "@/lib/abjad/calculo";
+import { ELEMENTOS, type PersonaAbjad, type ResultadoAbjad } from "@/lib/abjad/calculo";
+import { COLOR_ELEMENTO } from "@/lib/abjad/colores";
 import { TEXTOS_ABJAD, type TextosAbjad } from "@/lib/abjad/textos";
-
-const COLOR_ELEMENTO: Record<Elemento, string> = {
-  fuego: "#f28c28",
-  aire: "#b7a5ff",
-  agua: "#3b82f6",
-  tierra: "#7fd6a4",
-};
 
 function Persona({ p, t, principal, etiqueta }: { p: PersonaAbjad; t: TextosAbjad; principal: boolean; etiqueta?: string }) {
   const maximo = Math.max(1, ...ELEMENTOS.map((e) => p.elementos[e]));

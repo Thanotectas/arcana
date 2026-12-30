@@ -400,6 +400,17 @@ type ClicRedesRow = {
   creado_en: string;
 };
 
+/** Pasos de la lectura del nombre sin cuenta (migración 0122): nunca el nombre. */
+type NombreLibreRow = {
+  id: number;
+  creado_en: string;
+  evento: "visita" | "resultado" | "mensaje" | "compartido" | "cuenta";
+  idioma: string;
+  origen: string | null;
+  pais: string | null;
+  huella: string | null;
+};
+
 /** Páginas abiertas por tramo de 10 minutos (migración 0120). */
 type VistaPaginaRow = {
   tramo: string;
@@ -836,6 +847,12 @@ export type Database = {
         Row: ClicRedesRow;
         Insert: Insertable<ClicRedesRow, "id" | "origen" | "dispositivo" | "creado_en">;
         Update: Partial<ClicRedesRow>;
+        Relationships: [];
+      };
+      nombre_libre: {
+        Row: NombreLibreRow;
+        Insert: Insertable<NombreLibreRow, "id" | "creado_en" | "origen" | "pais" | "huella">;
+        Update: Partial<NombreLibreRow>;
         Relationships: [];
       };
       vistas_pagina: {
