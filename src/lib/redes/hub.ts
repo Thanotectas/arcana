@@ -161,7 +161,7 @@ export async function resumenHub(admin: Admin, dias = 30, hoy = fechaBogota()): 
   const desde = sumarDias(hoy, 1 - dias);
   const desde7 = sumarDias(hoy, -6);
   const r: ResumenHub = { hoy, dias, total: 0, total7: 0, porDia: [], porRed: [], porOrigen: [], seguidores: [], fuentes: fuentesSeguidores() };
-  const { data: clics, error } = await admin.from("clics_redes").select("fecha, red, origen, dispositivo").gte("fecha", desde).limit(20000);
+  const { data: clics, error } = await admin.from("clics_redes").select("fecha, red, origen, dispositivo").gte("fecha", desde).not("origen", "like", "chat-%").limit(20000);
   if (error) return { ...r, error: error.message };
 
   const porDia = new Map<string, number>(Array.from({ length: dias }, (_, i) => [sumarDias(desde, i), 0]));

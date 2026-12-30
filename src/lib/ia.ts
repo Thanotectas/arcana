@@ -88,6 +88,8 @@ export interface OpcionesTexto {
   imagenes?: ImagenEntrada[];
   /** Manual de la biblioteca de Sibila para este tema (src/lib/conocimiento); va en caché. */
   conocimiento?: string;
+  /** La respuesta tiene que llegar entera: si se queda sin tokens a media frase, se escribe otra vez con el doble de margen. Solo sin `alTexto`. */
+  completa?: boolean;
   /** Uso interno: segundo intento sin razonamiento cuando el primero se quedó sin tokens antes de escribir. */
   sinRazonar?: boolean;
 }
@@ -194,6 +196,10 @@ async function generarTextoDirecto(
   if (!texto && mensaje.stop_reason === "max_tokens" && !opciones.sinRazonar) {
     console.warn(`[ia] ${modelo} se quedó sin tokens antes de responder (${opciones.funcion ?? etiquetaDe(sistemaExtra)}): se repite sin razonar`);
     return generarTextoDirecto(usuario, sistemaExtra, { ...opciones, sinRazonar: true, maxTokens: (opciones.maxTokens ?? 4000) * 2 }, alTexto);
+  }
+  if (texto && mensaje.stop_reason === "max_tokens" && opciones.completa && !opciones.sinRazonar && !alTexto) {
+    console.warn(`[ia] ${modelo} dejó la respuesta a medias (${opciones.funcion ?? etiquetaDe(sistemaExtra)}): se repite`);
+    return generarTextoDirecto(usuario, sistemaExtra, { ...opciones, sinRazonar: true, maxTokens: (opciones.maxTokens ?? 4000) * 2 }, alTexto).catch(() => texto);
   }
   // Nunca se devuelve (ni se guarda) un texto vacío: quien llama lo trata como error y no lo cachea.
   if (!texto) throw new Error(`[ia] respuesta vacía de ${modelo} (stop_reason: ${mensaje.stop_reason})`);

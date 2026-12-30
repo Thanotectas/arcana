@@ -9,6 +9,9 @@ import type { Database } from "@/types/database";
 import sharp from "sharp";
 import { generarTexto, type ImagenEntrada } from "@/lib/ia";
 import { COSTOS } from "@/lib/creditos";
+import { proveedorInternacional } from "@/lib/pagos/internacional";
+import { playConfigurado } from "@/lib/pagos/play";
+import { MERCADOS_SUELTA } from "@/lib/pagos/suelta-reglas";
 import { SIGNOS, signoPorLongitud, type Signo } from "@/lib/zodiaco";
 import { posiciones } from "@/lib/astro/efemerides";
 import { manualesPara } from "@/lib/conocimiento";
@@ -30,6 +33,8 @@ import { sinEnlaces } from "./sin-enlaces";
 import { cierreComentario } from "./cierre-comentario";
 import { ENGANCHE_COMENTARIO, ENGANCHE_MENSAJE, engancheFoto, pistaApertura, terminaEnPregunta } from "@/lib/sibila/enganche";
 import { randomInt } from "node:crypto";
+import { paisDicho, precioChat, soloPais, sueltaPara } from "./precio-chat";
+import { AJUSTE_VENTA_CHAT, bloqueOferta, bloquePrecio, esDelicado, esTema, hechosSinPrecios, leerOferta, lecturaNombreArabe, marcaOferta, mercadoDe, nombreParaLeer, PIDE_NOMBRE_AR, pidePrecio, PISTA_SIN_PRECIO, pistaVenta, puedeOfrecer, PUENTE, RE_MARCA_OFERTA, sinCifras, sinVenta, temaPedido, temasDe, type Mercado, type Tema } from "./venta-chat";
 import { DETALLE_ESCUCHA, DETALLE_SENAL, DETALLE_SIGUE, DIAS_CUIDADO, leerMarcaCuidado, pideEscucha, PISTA_CUIDADO, PISTA_ESCUCHA, RESPUESTA_CUIDADO, RESPUESTA_ESCUCHA, senalDePeligro, type Peligro } from "@/lib/sibila/cuidado";
 import { avisarPeligro, responderCuidado, textoEscucha } from "@/lib/sibila/cuidado-aviso";
 import { sinEtiquetas } from "@/lib/sibila/sin-etiquetas";
@@ -381,6 +386,15 @@ async function mensajesDirectosActivos(admin: SupabaseClient<Database>, red: "in
   return activo;
 }
 
+/** La venta en el chat, encendida: su interruptor y el de la lectura suelta (el precio que promete). */
+async function ventaChatActiva(admin: SupabaseClient<Database>): Promise<{ activa: boolean; suelta: string }> {
+  const { data, error } = await admin.from("ajustes").select("clave, valor").in("clave", [AJUSTE_VENTA_CHAT, "oferta_suelta"]);
+  if (error) console.error("[venta chat] interruptor:", error.message);
+  const valor = (clave: string) => (data ?? []).find((a) => a.clave === clave)?.valor ?? "";
+  const suelta = valor("oferta_suelta");
+  return { activa: valor(AJUSTE_VENTA_CHAT) === "1" && MERCADOS_SUELTA.some((m) => sueltaPara(suelta, m).suelta), suelta };
+}
+
 /** Mensajes y comentarios de esta persona en estos días, del más reciente al más viejo (sin el que se está atendiendo). */
 async function ultimosDe(admin: SupabaseClient<Database>, i: Interaccion) {
   const { data, error } = await admin
@@ -530,6 +544,73 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     if (vivo) respuestaAbjad = `${respuestaAbjad}\n${vivo}`;
   }
 
+  // Venta en el chat (venta-chat.ts, apagada por defecto): a quién se le ofrece y en qué mercado.
+  const interruptor = i.tipo === "mensaje" && i.red !== "youtube" ? await ventaChatActiva(admin) : { activa: false, suelta: "" };
+  const venta = interruptor.activa;
+  const mensajesPrevios = previosPersona.filter((m) => m.respuesta !== null);
+  const textosPrevios = previosPersona.map((m) => m.texto);
+  const idiomaVenta = idiomaConversacion(i.texto, textosPrevios);
+  // A quien le contó algo difícil en estos tres días (la escucha, cuidado.ts) tampoco se le vende.
+  const escuchada = previosPersona.some((m) => m.detalle?.startsWith(DETALLE_ESCUCHA) && Date.now() - new Date(m.creado_en).getTime() < 3 * 86_400_000);
+  const hace24h = Date.now() - 86_400_000;
+  const ofertasHoy = previosPersona.filter((m) => RE_MARCA_OFERTA.test(m.detalle ?? "") && new Date(m.creado_en).getTime() >= hace24h);
+  // «¿Cuánto cobras?» pregunta el precio; no es un problema con un pago.
+  const pideAyuda = PIDE_AYUDA.test(i.texto.replace(/cu[aá]nto (?:me |se )?cobr\p{L}*/giu, ""));
+  // El precio exacto de su país, si ella lo dijo en la conversación (precio-chat.ts); el mismo que cobra la página.
+  const pais = venta ? paisDicho([{ texto: i.texto, antes: mensajesPrevios[0]?.respuesta }, ...previosPersona.map((m, k) => ({ texto: m.texto, antes: previosPersona.slice(k + 1).find((x) => x.respuesta !== null)?.respuesta }))]) : null;
+  /** Se le ofreció una lectura sin saber su país y ahora lo dijo: se le debe el precio exacto de esa lectura. */
+  const debe = pais && ofertasHoy[0] ? RE_MARCA_OFERTA.exec(ofertasHoy[0].detalle ?? "") : null;
+  const pendiente = debe && debe[3] === "?" && esTema(debe[2]) ? debe[2] : null;
+  const mercado: Mercado | null = venta && !escuchada ? puedeOfrecer({ activa: true, idioma: idiomaVenta, texto: i.texto, anteriores: textosPrevios, pideAyuda, ofrecidaHoy: ofertasHoy.length > 0 && !pendiente }) : null;
+  const conPrueba = venta && mercadoDe(idiomaVenta) !== null;
+  const pistaPrecio = mercado ? `\n\n${pistaVenta(mercado)}` : conPrueba ? `\n\n${PISTA_SIN_PRECIO}` : "";
+  const precio = (m: Mercado) => precioChat(pais, { ...sueltaPara(interruptor.suelta, m), dolares: proveedorInternacional(null) !== null, play: playConfigurado() });
+  /** Manda la oferta en un mensaje aparte, después de la lectura. Si falla, la persona ya tiene su lectura. */
+  const ofrecer = async (m: Mercado, tema: Tema, lectura: string) => {
+    const bloque = (pendiente === tema ? bloquePrecio : bloqueOferta)(m, tema, i.red as "instagram" | "facebook", precio(m));
+    try {
+      await enviarMensajeDirecto(i.remitenteId, bloque);
+      return { respuesta: `${lectura}\n\n${bloque}`, marca: marcaOferta(m, tema, pais) };
+    } catch (e) {
+      console.error("[venta chat] oferta:", e instanceof Error ? e.message : e);
+      return { respuesta: lectura, marca: null };
+    }
+  };
+
+  /** Lo último que se le ofreció: si pregunta «¿cuánto vale?» sin decir cuál, es esa. */
+  const temaPrevio = previosPersona.map((m) => RE_MARCA_OFERTA.exec(m.detalle ?? "")?.[2]).find((t): t is Tema => Boolean(t && esTema(t))) ?? null;
+
+  // Contestó solo su país: el precio exacto de la lectura que se le ofreció, sin IA. Si cuenta algo más, sigue el camino de
+  // siempre (Sibila lee el mensaje entero, puede escuchar) y el precio va después, si toca.
+  if (mercado && pendiente && !i.imagen && soloPais(i.texto)) {
+    const texto = bloquePrecio(mercado, pendiente, i.red as "instagram" | "facebook", precio(mercado));
+    try {
+      await enviarMensajeDirecto(i.remitenteId, texto);
+      await marcar("respondida", { respuesta: texto, detalle: `precio de su país · ${marcaOferta(mercado, pendiente, pais)}` });
+      return "precio_pais";
+    } catch (e) {
+      await marcar("error", { respuesta: texto, detalle: (e instanceof Error ? e.message : String(e)).slice(0, 300) });
+      throw e;
+    }
+  }
+
+  // Mercado árabe: la mini lectura del nombre se calcula aquí mismo, sin IA, y después va la oferta.
+  if (venta && i.tipo === "mensaje" && !i.imagen && mercadoDe(idiomaVenta) === "ar" && !pideAyuda && !esDelicado([i.texto, ...textosPrevios])) {
+    const nombre = nombreParaLeer(i.texto, mensajesPrevios[0]?.respuesta ?? null);
+    const lectura = nombre ? lecturaNombreArabe(nombre) : palabraClave(i.texto) === "ar" ? PIDE_NOMBRE_AR : null;
+    if (lectura) {
+      try {
+        await enviarMensajeDirecto(i.remitenteId, lectura);
+        const o = nombre && mercado ? await ofrecer(mercado, "nombre", lectura) : { respuesta: lectura, marca: null };
+        await marcar("respondida", { respuesta: o.respuesta, detalle: nombre ? ["lectura del nombre por mensaje", o.marca].filter(Boolean).join(" · ") : "palabra clave: se le pidió el nombre" });
+        return nombre ? "nombre" : "pide_nombre";
+      } catch (e) {
+        await marcar("error", { respuesta: lectura, detalle: (e instanceof Error ? e.message : String(e)).slice(0, 300) });
+        throw e;
+      }
+    }
+  }
+
   // Palabra clave por mensaje directo («اسمي», «NOMBRE»…): el enlace directo a la lectura completa del nombre, sin el modelo.
   if (i.tipo === "mensaje" && i.red !== "youtube") {
     const idiomaClave = palabraClave(i.texto);
@@ -574,8 +655,8 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     }
     const mes = desde(30 * 86_400_000);
     const [{ count: deFoto }, { count: deTexto }] = await Promise.all([
-      base().like("texto", `${MARCA_FOTO}%`).is("detalle", null).neq("respuesta", RESPUESTA_FOTO_FIJA_ANTIGUA).gte("creado_en", mes),
-      base().eq("detalle", DETALLE_LECTURA).gte("creado_en", mes),
+      base().like("texto", `${MARCA_FOTO}%`).or("detalle.is.null,detalle.like.oferta:*").neq("respuesta", RESPUESTA_FOTO_FIJA_ANTIGUA).gte("creado_en", mes),
+      base().like("detalle", `${DETALLE_LECTURA}%`).gte("creado_en", mes),
     ]);
     lecturasMes = (deFoto ?? 0) + (deTexto ?? 0);
     // Varias fotos seguidas (el mismo vaso en tres tomas) llegan casi a la vez y se atenderían en paralelo, antes de
@@ -588,7 +669,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
       if ((enCurso ?? 0) > 0) lecturasMes = LECTURAS_POR_PERSONA;
     }
     if (i.imagen && lecturasMes >= LECTURAS_POR_PERSONA) modoPagina = "foto";
-    if (!modoPagina && (hoy ?? 0) >= RESPUESTAS_POR_PERSONA_DIA) modoPagina = "conversacion";
+    if (!modoPagina && (hoy ?? 0) >= RESPUESTAS_POR_PERSONA_DIA && !(mercado && (pendiente || pidePrecio(i.texto)))) modoPagina = "conversacion";
   }
 
   const signo = detectarSigno(i.texto);
@@ -619,7 +700,7 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
       }
     }
     // Una vez por conversación: invitar a seguir la cuenta y dejar el enlace de la página (en los mensajes directos sí van enlaces).
-    if (!hilo.some((m) => m.rol === "asistente" && /segu[ií]r|s[ií]gue(nos|me)/i.test(m.contenido)))
+    if (!mercado && !(venta && ofertasHoy.length) && !hilo.some((m) => m.rol === "asistente" && /segu[ií]r|s[ií]gue(nos|me)/i.test(m.contenido)))
       entrada += `\n(En esta conversación aún no invitaste a seguir la cuenta: al final de tu respuesta, en una frase corta, invita con cariño a seguir a Arcana en ${NOMBRE_RED[i.red]} y deja el enlace miarcana.com. Si la persona está en duelo, te cuenta algo difícil o hay un niño o una salud de por medio, no lo hagas.)`;
   } else {
     entrada = `Comentario de ${i.remitente ? `@${i.remitente}` : "una persona"} en ${NOMBRE_RED[i.red]}${i.red === "youtube" ? " (comentario en un Short del canal)" : ""}: «${i.texto.replace(/»/g, "”")}»${signo ? `\n(Menciona el signo ${signo.nombre}.)` : ""}`;
@@ -668,19 +749,19 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     else if (modoPagina) {
       const pedido = `${entrada}${i.imagen ? "\n(Mandó una foto.)" : ""}`;
       const sistemaPagina = `${INSTRUCCION_PAGINA(modoPagina)}\n\n${PISTA_ESCUCHA}\n\n${PISTA_CUIDADO}`;
-      respuesta = await generarTexto(pedido, sistemaPagina, { effort: "low", maxTokens: 600, nivel: "economico", idioma: idiomaIA, funcion: "redes · llevar a la página", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
+      respuesta = await generarTexto(pedido, sistemaPagina, { completa: true, effort: "low", maxTokens: 1500, nivel: "economico", idioma: idiomaIA, funcion: "redes · llevar a la página", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
       // El modelo económico a veces responde en español a quien escribe en árabe o devuelve su instrucción: se rehace con
       // el estándar y, si vuelve a fallar, va la respuesta fija en su idioma.
       if (respuestaDefectuosa(respuesta, idiomaEsperado)) {
-        respuesta = await generarTexto(pedido, sistemaPagina, { effort: "low", maxTokens: 600, nivel: "estandar", idioma: idiomaEsperado, funcion: "redes · llevar a la página (rehecha)", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
+        respuesta = await generarTexto(pedido, sistemaPagina, { completa: true, effort: "low", maxTokens: 1500, nivel: "estandar", idioma: idiomaEsperado, funcion: "redes · llevar a la página (rehecha)", cachear: true }).catch(() => respuestaLimite(idiomaFijo));
         if (respuestaDefectuosa(respuesta, idiomaEsperado)) respuesta = respuestaLimite(idiomaFijo);
       }
     }
-    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${engancheFoto(i.tipo)}\n\n${PISTA_CUIDADO}\n\n${await hechos()}`, { effort: "low", maxTokens: 1600, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: manualesPara(idiomaEsperado) });
+    else if (foto) respuesta = await generarTexto(`${entrada}\n(Adjuntó la foto que ves.)`, `${instruccionFoto(i.tipo, Math.floor(Math.random() * ENFOQUES_FOTO.length))}\n\n${engancheFoto(i.tipo)}\n\n${PISTA_CUIDADO}${pistaPrecio}\n\n${conPrueba ? hechosSinPrecios(await hechos()) : await hechos()}`, { completa: true, effort: "low", maxTokens: 3000, nivel: "estandar", idioma: idiomaIA, funcion: `redes · foto (${i.tipo})`, cachear: true, imagenes: [foto], conocimiento: manualesPara(idiomaEsperado) });
     else {
       // Comentarios y mensajes directos con el modelo estándar: son públicos o llevan la lectura gratis, y la calidad
       // es lo que da confianza. El económico queda para las respuestas cortas que llevan a la página.
-      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}\n\n${PISTA_ESCUCHA}`}\n\n${EJEMPLOS_REDES}\n\n${PISTA_CUIDADO}\n\n${await contexto(signo)}`;
+      const sistema = `${i.tipo === "comentario" ? `${INSTRUCCION_COMENTARIO}\n\n${ENGANCHE_COMENTARIO}` : `${INSTRUCCION_MENSAJE}\n\n${ENGANCHE_MENSAJE}\n\n${PISTA_ESCUCHA}`}\n\n${EJEMPLOS_REDES}\n\n${PISTA_CUIDADO}${pistaPrecio}\n\n${conPrueba ? hechosSinPrecios(await contexto(signo)) : await contexto(signo)}`;
       // Comentarios con Haiku razonando (la prueba en paralelo lo dejó a la altura en los comentarios); si falla o sale
       // defectuoso, se rehace con Sonnet abajo. Los mensajes directos siguen con Sonnet (deciden compras y lecturas) y
       // siguen en la prueba en paralelo.
@@ -688,11 +769,11 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
       if (!comentarioHaiku) sombra = { entrada, sistema };
       respuesta = comentarioHaiku
         ? await generarTexto(entrada, sistema, { effort: "low", maxTokens: 1000, nivel: "economico", razonar: true, idioma: idiomaIA, funcion: "redes · comentario (Haiku)", cachear: true }).catch(() => "")
-        : await generarTexto(entrada, sistema, { effort: "low", maxTokens: 1000, nivel: "estandar", idioma: idiomaIA, funcion: `redes · ${i.tipo}${cartaOfrecida ? " (con lectura gratis)" : ""}`, cachear: true });
+        : await generarTexto(entrada, sistema, { completa: true, effort: "low", maxTokens: 2500, nivel: "estandar", idioma: idiomaIA, funcion: `redes · ${i.tipo}${cartaOfrecida ? " (con lectura gratis)" : ""}`, cachear: true });
       // Si la respuesta se fue a otro idioma (español a quien escribe en árabe), se rehace una vez.
       // (También en los mensajes directos, y si se coló la instrucción en vez del mensaje.)
       if (!respuesta.trim() || respuestaDefectuosa(respuesta, idiomaEsperado)) {
-        respuesta = await generarTexto(entrada, sistema, { effort: "low", maxTokens: 1000, nivel: "estandar", idioma: idiomaEsperado, funcion: `redes · ${i.tipo} (rehecha)`, cachear: true }).catch(() => respuesta);
+        respuesta = await generarTexto(entrada, sistema, { completa: true, effort: "low", maxTokens: 2500, nivel: "estandar", idioma: idiomaEsperado, funcion: `redes · ${i.tipo} (rehecha)`, cachear: true }).catch(() => respuesta);
         if (respuestaDefectuosa(respuesta, idiomaEsperado)) {
           await marcar("omitida", { detalle: "respuesta defectuosa dos veces (otro idioma o instrucción): no se envió" });
           if (i.tipo === "mensaje") await avisarHumano(i, [...hilo, { rol: "persona", contenido: i.texto }]).catch(() => undefined);
@@ -729,6 +810,18 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   respuesta = respuesta.replace(MARCA_LECTURA, "").replace(/«?LECTURA_BASICA»?/g, "");
   const pideHumano = respuesta.includes("PASAR_A_PERSONA");
   respuesta = sinEtiquetas(respuesta.replace(RE_HUMANO, "")).replace(/^#+\s*/gm, "").replace(/\*\*/g, "").trim();
+  // La oferta: el tema lo dice Sibila; el precio y el enlace los pone venta-chat.ts. Va si hubo lectura o preguntó el precio.
+  const oferta = venta ? leerOferta(respuesta) : { texto: respuesta, tema: null, ninguna: false };
+  respuesta = oferta.texto;
+  // Pregunta el precio, o acaba de decir su país: la lectura que nombra manda sobre la que diga el modelo; si no nombra
+  // ninguna, la que se le ofreció antes. Si Sibila escribió «ninguna» (duelo, algo difícil…), no se ofrece nunca.
+  const pideElPrecio = pidePrecio(i.texto) || pendiente !== null;
+  const temaOferta: Tema | null = mercado && !oferta.ninguna
+    ? ((pideElPrecio ? temaPedido(i.texto, mercado) : null) ?? (oferta.tema && temasDe(mercado).includes(oferta.tema) ? oferta.tema : null) ?? (pideElPrecio ? (pendiente ?? temaPrevio ?? "tarot") : null))
+    : null;
+  const conOferta = !escucha && !modoPagina && !pideHumano && !respuestaFija && (lecturaBasica || foto || lecturasMes >= LECTURAS_POR_PERSONA || pideElPrecio) ? temaOferta : null;
+  if (mercado && !escucha && !modoPagina) respuesta = sinVenta(respuesta) || PUENTE[mercado][conOferta ? "conPrecio" : "sinPrecio"];
+  else if (conPrueba && !escucha && !modoPagina && !respuestaFija) respuesta = sinCifras(respuesta) || respuesta;
   if (!respuesta) {
     await marcar("omitida", { detalle: "respuesta vacía" });
     return "vacio";
@@ -757,7 +850,10 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
     await marcar("error", { respuesta, detalle: (e instanceof Error ? e.message : String(e)).slice(0, 300) });
     throw e;
   }
-  await marcar("respondida", { respuesta, humano: pideHumano, ...(escucha ? { detalle: DETALLE_ESCUCHA } : modoPagina ? { detalle: DETALLE_LIMITE } : respuestaFija ? { detalle: DETALLE_FOTO_FIJA } : lecturaBasica && i.tipo === "mensaje" ? { detalle: DETALLE_LECTURA } : {}) });
+  let marca: string | null = null;
+  if (mercado && conOferta) ({ respuesta, marca } = await ofrecer(mercado, conOferta, respuesta));
+  const detalle = [escucha ? DETALLE_ESCUCHA : modoPagina ? DETALLE_LIMITE : respuestaFija ? DETALLE_FOTO_FIJA : lecturaBasica && i.tipo === "mensaje" ? DETALLE_LECTURA : null, marca].filter(Boolean).join(" · ");
+  await marcar("respondida", { respuesta, humano: pideHumano, ...(detalle ? { detalle } : {}) });
   if (pideHumano) await avisarHumano(i, [...hilo, { rol: "persona", contenido: i.texto }, { rol: "asistente", contenido: respuesta }]).catch((e) => console.error("[redes aviso]", e));
   // Prueba en paralelo: la persona ya recibió la respuesta de Sonnet; se guarda la que habría escrito Haiku (sin enviarla).
   // (La mitad de las veces: alcanza para comparar y no alarga cada aviso de Meta.)
