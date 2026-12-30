@@ -85,9 +85,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   ]);
   if (!consulta) return Response.json({ error: "no_encontrada" }, { status: 404 });
   // Alguien puede estar en peligro: sale el aviso, Sibila solo la acompaña y ni el tiempo ni los topes la dejan sin respuesta.
-  const cuidado =
-    !inicio && Boolean(mensaje) &&
-    (await revisarCuidado({ texto: mensaje, anteriores: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.texto), canal: "la consulta escrita", quien: user.email ?? "cuenta sin correo", donde: "por correo, a la dirección de su cuenta", url: `${sitio()}/admin` }));
+  const datosAviso = { texto: mensaje, anteriores: (previos ?? []).filter((m) => m.rol === "persona").map((m) => m.texto), canal: "la consulta escrita", quien: user.email ?? "cuenta sin correo", donde: "por correo, a la dirección de su cuenta", url: `${sitio()}/admin` };
+  const cuidado = !inicio && Boolean(mensaje) && (await revisarCuidado(datosAviso));
   const respuestaCuidado = () =>
     new Response(RESPUESTA_CUIDADO[esIdioma(consulta.idioma) ? consulta.idioma : IDIOMA_PREDETERMINADO], { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   const restanteMs = new Date(consulta.vence_en).getTime() - Date.now();
@@ -219,7 +218,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           "Responde como Sibila, solo con tu mensaje de chat.");
       const imagenes: ImagenEntrada[] | undefined = foto ? [{ mediaType: "image/jpeg", base64: foto.base64 }] : undefined;
       const texto = cuidado
-        ? await textoCuidado({ entrada: `${conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}`, mensaje, suyos: historial.filter((m) => m.rol === "persona").map((m) => m.texto), dichas: historial.filter((m) => m.rol === "sibila").map((m) => m.texto).reverse(), idioma: idiomaPagina, funcion: "consulta · cuidado" })
+        ? await textoCuidado({ entrada: `${conversacion ? `Conversación hasta ahora:\n${conversacion}\n\n` : ""}Nuevo mensaje de la persona: ${datoDeUsuario(mensaje, LARGO_MENSAJE)}`, mensaje, suyos: historial.filter((m) => m.rol === "persona").map((m) => m.texto), dichas: historial.filter((m) => m.rol === "sibila").map((m) => m.texto).reverse(), idioma: idiomaPagina, funcion: "consulta · cuidado" }, datosAviso)
         : await generarTexto(usuario, sistema, {
           idioma: inicio ? idiomaPagina : "auto",
           effort: foto ? "medium" : "low",
