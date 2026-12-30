@@ -6,6 +6,8 @@ import { construirPrompt } from "@/lib/lecturas/prompts";
 import Anthropic from "@anthropic-ai/sdk";
 import { marcaError, type CodigoErrorLectura } from "@/lib/lecturas/marcas";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
+import { esSuerte, suerteCompleta, type ResultadoSuerte } from "@/lib/suerte/oferta";
+import { prefijoSuerte } from "@/lib/suerte/prompt";
 
 // Una carta astral puede tardar más de un minuto en escribirse.
 export const maxDuration = 300;
@@ -72,7 +74,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
         construirPrompt({ tipo: lectura.tipo as never, entrada: lectura.entrada, resultado: lectura.resultado }),
         memoriaDeLaPersona(supabase, user.id, { excluirLectura: id }).catch(() => ""),
       ]);
-      const texto = await generarTexto(usuario, [sistemaExtra ?? "", memoria].filter(Boolean).join("\n\n"), opciones, enviar);
+      // El huevo de Año Nuevo ya pagado: se ve de nuevo la primera parte y la lectura sigue desde ahí.
+      const prefijo = esSuerte(lectura) && suerteCompleta(lectura) ? prefijoSuerte(lectura.resultado as ResultadoSuerte) : "";
+      if (prefijo) enviar(prefijo);
+      const texto = prefijo + await generarTexto(usuario, [sistemaExtra ?? "", memoria].filter(Boolean).join("\n\n"), opciones, enviar);
       const { data: cerrada } = await admin.rpc("finalizar_generacion", { p_lectura: id, p_texto: texto });
       if (!cerrada) console.warn("[lecturas] la lectura ya no estaba generando al terminar (reembolsada o reclamada de nuevo)", id);
     } catch (e) {

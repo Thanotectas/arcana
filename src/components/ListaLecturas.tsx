@@ -14,6 +14,8 @@ interface Item {
   titulo: string;
   creado_en: string;
   estado: string;
+  /** Es el huevo de Año Nuevo (/suerte), no una limpia. */
+  suerte?: boolean;
 }
 
 const ICONO: Record<TipoLectura, string> = {
@@ -98,7 +100,7 @@ export function ListaLecturas({ lecturas, idioma }: { lecturas: Item[]; idioma: 
                 {ICONO[l.tipo]}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs uppercase tracking-widest text-violeta-suave">{t.lecturas.nombres[l.tipo]}</p>
+                <p className="text-xs uppercase tracking-widest text-violeta-suave">{l.suerte ? "Huevo de Año Nuevo" : t.lecturas.nombres[l.tipo]}</p>
                 <p className="truncate font-medium">{l.titulo}</p>
               </div>
               <p className="shrink-0 text-xs text-texto-suave">{fechaLarga(l.creado_en, idioma)}</p>

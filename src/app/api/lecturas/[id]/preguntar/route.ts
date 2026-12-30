@@ -8,6 +8,7 @@ import { marcaError, type CodigoErrorLectura } from "@/lib/lecturas/marcas";
 import { memoriaDeLaPersona } from "@/lib/lecturas/memoria";
 import { esIdioma, IDIOMA_PREDETERMINADO } from "@/lib/i18n/idiomas";
 import { datoDeUsuario } from "@/lib/seguridad";
+import { esSuerte, suerteCompleta } from "@/lib/suerte/oferta";
 
 export const maxDuration = 120;
 
@@ -41,6 +42,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!lectura || lectura.estado !== "lista" || !lectura.interpretacion) {
     return Response.json({ error: "lectura_no_lista" }, { status: 409 });
   }
+  // El huevo de Año Nuevo sin pagar: solo está escrita la primera parte.
+  if (esSuerte(lectura) && !suerteCompleta(lectura)) return Response.json({ error: "lectura_no_lista" }, { status: 409 });
 
   // La decisión de cobro (1 gratis por lectura, Círculo hasta 15 al día, resto 1 crédito)
   // y la creación de la pregunta se hacen juntas en la base (crear_pregunta).

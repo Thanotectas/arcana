@@ -5,6 +5,7 @@ import { COSTOS } from "@/lib/creditos";
 import { esIdioma, IDIOMA_PREDETERMINADO } from "@/lib/i18n/idiomas";
 import { BUCKET_AUDIOS, audioConfigurado, creditosAudioCompleto, escribirMensaje, narrar, textoParaVoz, type TipoAudio } from "@/lib/lecturas/audio";
 import type { TipoLectura } from "@/lib/creditos";
+import { esSuerte, suerteCompleta } from "@/lib/suerte/oferta";
 
 export const maxDuration = 300;
 
@@ -19,6 +20,7 @@ async function lecturaPropia(id: string) {
   if (!user) return { error: Response.json({ error: "no_autenticado" }, { status: 401 }) } as const;
   const { data: lectura } = await supabase.from("lecturas").select("id, usuario_id, tipo, entrada, interpretacion, estado, creado_en").eq("id", id).maybeSingle();
   if (!lectura || lectura.estado !== "lista" || !lectura.interpretacion) return { error: Response.json({ error: "lectura_no_lista" }, { status: 409 }) } as const;
+  if (esSuerte(lectura) && !suerteCompleta(lectura)) return { error: Response.json({ error: "lectura_no_lista" }, { status: 409 }) } as const;
   return { supabase, user, lectura } as const;
 }
 

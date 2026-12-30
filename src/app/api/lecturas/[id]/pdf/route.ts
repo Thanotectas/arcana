@@ -24,6 +24,7 @@ import { nombrePieza } from "@/components/VistaOraculo";
 import { TIRADAS_BARAJA } from "@/lib/oraculos/baraja";
 import { TIRADAS_LENORMAND, LENORMAND_CON_IMAGEN } from "@/lib/oraculos/lenormand";
 import { TIRADAS_RUNAS } from "@/lib/oraculos/runas";
+import { esSuerte } from "@/lib/suerte/oferta";
 import { tiradaPorId, type ResultadoOraculo } from "@/lib/oraculos/comun";
 import { nombreKin, selloPorNumero, NAWALES, type ResultadoMaya } from "@/lib/oraculos/maya";
 
@@ -217,7 +218,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const logo = `data:image/png;base64,${(await readFile(path.join(process.cwd(), "public/marca/icono-192.png"))).toString("base64")}`;
   const datos: DatosPdf = {
     idioma,
-    etiqueta: t.lecturas.nombres[tipo],
+    etiqueta: esSuerte(lectura) ? "Huevo de Año Nuevo" : t.lecturas.nombres[tipo],
     titulo,
     meta: `${plantilla(t.pdf.fecha, { fecha: fechaLarga(lectura.creado_en, idioma) })} · ${plantilla(t.pdf.para, { nombre })}`,
     logo,

@@ -58,6 +58,11 @@ export function manualesPara(idioma: Idioma | "auto" | null | undefined): string
   return TEMAS_MANUAL.map((t) => manualPara(t, idioma)).join("\n\n");
 }
 
+/** El huevo de Año Nuevo leído como la suerte del año (/suerte). Va aparte de TEMAS_MANUAL: solo lo usa esa lectura, y no se mezcla con el de las limpias. */
+export function manualSuerte(): string {
+  return leer("suerte");
+}
+
 /** El manual de astrología védica, para quien escribe o consulta en hindi. */
 export function manualJyotish(): string {
   return leer("jyotish-hi");

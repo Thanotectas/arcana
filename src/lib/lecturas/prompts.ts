@@ -39,6 +39,9 @@ import { resumenRevolucion, type ResultadoRevolucion } from "../astro/revolucion
 import { resumenVidasPasadas, type ResultadoVidasPasadas } from "../astro/vidas-pasadas";
 import { resumenAkashicos, type EntradaAkashicos, type ResultadoAkashicos } from "../akashicos";
 
+import { promptSuerte } from "../suerte/prompt";
+import { esSuerte, type EntradaSuerte, type ResultadoSuerte } from "../suerte/oferta";
+
 import { PROMPTS_EXTERNOS } from "./externos";
 
 export interface LecturaParaPrompt {
@@ -328,6 +331,14 @@ export async function construirPrompt(l: LecturaParaPrompt): Promise<Prompt> {
       sistemaExtra: TRADICION_MAYA,
       opciones: { idioma, effort: "low", maxTokens: 3400 },
     };
+  }
+
+  // El huevo de Año Nuevo (/suerte): se lee como la suerte del año, con su propio manual; nunca como limpia.
+  if (esSuerte(l)) {
+    const e = entrada as unknown as EntradaSuerte;
+    const [foto, extras] = await Promise.all([descargarPalma(e.foto), fotosExtraDe(e)]);
+    if (!foto) throw new Error("No se pudo leer la foto del vaso.");
+    return promptSuerte(e, resultado as ResultadoSuerte, [foto, ...extras], extras.length);
   }
 
   if (l.tipo === "cafe" || l.tipo === "huevo") {

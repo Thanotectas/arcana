@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { requerirUsuario, getOrdenPorReferencia } from "@/lib/dal";
 import { consultarVenta, estadoOrden } from "@/lib/pagos/bold";
@@ -12,6 +13,8 @@ import { rutaInterna } from "@/lib/seguridad";
 import { COOKIE_RUTA_SUELTA } from "@/lib/pagos/suelta";
 import { TEXTOS_SUELTA } from "@/lib/pagos/suelta-textos";
 import { plantilla } from "@/lib/i18n/formato";
+import { PAQUETE_SUERTE } from "@/lib/suerte/oferta";
+import { lecturaDeOrden } from "@/lib/suerte/servidor";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -27,7 +30,7 @@ export default async function PaginaRetorno({
 }: {
   searchParams: Promise<{ ref?: string; "bold-order-id"?: string }>;
 }) {
-  await requerirUsuario();
+  const usuario = await requerirUsuario();
   const [params, t] = await Promise.all([searchParams, getT()]);
   const ref = params.ref ?? params["bold-order-id"];
   let orden = ref ? await getOrdenPorReferencia(ref) : null;
@@ -55,6 +58,10 @@ export default async function PaginaRetorno({
   if (orden && orden.estado === "pendiente" && orden.moneda === "USD") {
     if ((await confirmarOrdenPaypal(orden.referencia)) !== "ignorada") orden = await getOrdenPorReferencia(orden.referencia);
   }
+
+  // El huevo de Año Nuevo: del pago directo a su lectura, que se termina de escribir ahí.
+  const lecturaSuerte = orden?.paquete === PAQUETE_SUERTE ? await lecturaDeOrden(orden.referencia, usuario.id) : null;
+  if (orden && lecturaSuerte && orden.estado === "aprobada") redirect(`/lecturas/${lecturaSuerte}?compra=${encodeURIComponent(orden.referencia)}`);
 
   const estados = t.cuenta.estados as Record<string, string>;
   // Lo acreditado de verdad (paquete + bono de primera compra), según los movimientos de la orden.
@@ -103,6 +110,9 @@ export default async function PaginaRetorno({
           <Link href="/tarot" className="boton boton-secundario">{t.crecimiento.retorno.tarot}</Link>
           <Link href="/invitar" className="boton boton-fantasma">{t.crecimiento.retorno.invitar}</Link>
         </div>
+      ) : lecturaSuerte ? (
+        // Pago en espera o rechazado: su vaso la espera (si el pago se confirma después, se abre solo).
+        <Link href={`/lecturas/${lecturaSuerte}`} className="boton boton-primario">Volver a mi vaso</Link>
       ) : (
         <div className="flex justify-center gap-3">
           <Link href="/inicio" className="boton boton-primario">{t.creditos.retorno.irInicio}</Link>

@@ -36,6 +36,7 @@ import { calcularVidasPasadas } from "../astro/vidas-pasadas";
 import { PREGUNTA_MAX, PREGUNTA_MIN, calcularAkashicos, esTemaAkashico, type EntradaAkashicos } from "../akashicos";
 import { randomInt } from "node:crypto";
 import { tipoImagenReal, zonaHorariaValida } from "../seguridad";
+import { esSuerte } from "../suerte/oferta";
 import { crearLectura, manejarError, usuarioActual, type EstadoAccion } from "./crear";
 
 export type { EstadoAccion } from "./crear";
@@ -626,11 +627,11 @@ export async function accionTabaco(_prev: EstadoAccion, formData: FormData): Pro
 export async function accionReintentarLectura(formData: FormData): Promise<void> {
   const { supabase, user } = await usuarioActual();
   const id = String(formData.get("id") ?? "");
-  const { data: lectura } = await supabase.from("lecturas").select("id, tipo, estado").eq("id", id).eq("usuario_id", user.id).maybeSingle();
+  const { data: lectura } = await supabase.from("lecturas").select("id, tipo, estado, entrada").eq("id", id).eq("usuario_id", user.id).maybeSingle();
   if (!lectura || lectura.estado !== "error") return;
 
   // Cobro y vuelta a 'pendiente' en una sola operación (dos clics no cobran dos veces).
-  const { data: ok, error } = await supabase.rpc("reintentar_lectura", { p_lectura: id, p_costo: COSTOS[lectura.tipo as TipoLectura] });
+  const { data: ok, error } = await supabase.rpc("reintentar_lectura", { p_lectura: id, p_costo: esSuerte(lectura) ? 0 : COSTOS[lectura.tipo as TipoLectura] });
   if (error || !ok) redirect(`/lecturas/${id}?error=SIN_CREDITOS`);
   revalidatePath(`/lecturas/${id}`);
   redirect(`/lecturas/${id}`);

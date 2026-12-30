@@ -1,3 +1,4 @@
+import { esSuerte } from "@/lib/suerte/oferta";
 import { AvisoDiario } from "@/components/AvisoDiario";
 import { BannerConsulta } from "@/components/BannerConsulta";
 import Link from "next/link";
@@ -207,7 +208,7 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
             {lecturas.slice(0, 6).map((l) => (
               <li key={l.id}>
                 <Link href={`/lecturas/${l.id}`} className="tarjeta tarjeta-modulo block p-4">
-                  <p className="text-xs uppercase tracking-widest text-violeta-suave">{t.lecturas.nombres[l.tipo]}</p>
+                  <p className="text-xs uppercase tracking-widest text-violeta-suave">{esSuerte(l) ? "Huevo de Año Nuevo" : t.lecturas.nombres[l.tipo]}</p>
                   <p className="mt-1 font-medium">{l.titulo}</p>
                   <p className="text-xs text-texto-suave">{fechaHora(l.creado_en, idioma)}</p>
                 </Link>

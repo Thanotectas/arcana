@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLecturas, requerirUsuario } from "@/lib/dal";
 import { getIdioma, getT } from "@/lib/i18n/servidor";
+import { esSuerte } from "@/lib/suerte/oferta";
 import { ListaLecturas } from "@/components/ListaLecturas";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,7 +20,7 @@ export default async function PaginaLecturas() {
       ) : (
         <ListaLecturas
           idioma={idioma}
-          lecturas={lecturas.map((l) => ({ id: l.id, tipo: l.tipo, titulo: l.titulo, creado_en: l.creado_en, estado: l.estado }))}
+          lecturas={lecturas.map((l) => ({ id: l.id, tipo: l.tipo, titulo: l.titulo, creado_en: l.creado_en, estado: l.estado, suerte: esSuerte(l) }))}
         />
       )}
     </div>

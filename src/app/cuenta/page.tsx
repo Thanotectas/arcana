@@ -1,3 +1,4 @@
+import { PAQUETE_SUERTE, TITULO_SUERTE } from "@/lib/suerte/oferta";
 import type { Metadata } from "next";
 import { FormularioPerfil } from "@/components/FormularioAuth";
 import { FormularioNacimiento } from "@/components/FormularioNacimiento";
@@ -68,7 +69,7 @@ export default async function PaginaCuenta() {
               <li key={o.id} className="flex items-center justify-between py-3">
                 <div>
                   <p className="font-medium">
-                    {paquetes[o.paquete]?.nombre ?? (o.paquete === "suelta" ? TEXTOS_SUELTA[idioma].nombre : o.paquete)} · {o.creditos} {t.comun.creditos}
+                    {paquetes[o.paquete]?.nombre ?? (o.paquete === "suelta" ? TEXTOS_SUELTA[idioma].nombre : o.paquete === PAQUETE_SUERTE ? TITULO_SUERTE : o.paquete)} · {o.creditos} {t.comun.creditos}
                   </p>
                   <p className="text-texto-suave">
                     {fechaHora(o.creado_en, idioma)} · {o.referencia}

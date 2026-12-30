@@ -22,6 +22,7 @@ import { nombrePieza } from "@/components/VistaOraculo";
 import type { ResultadoOraculo } from "@/lib/oraculos/comun";
 import { nombreKin, type ResultadoMaya } from "@/lib/oraculos/maya";
 import { getIdioma } from "@/lib/i18n/servidor";
+import { esSuerte, TITULO_SUERTE } from "@/lib/suerte/oferta";
 
 /**
  * Tarjeta vertical para compartir una lectura en redes y WhatsApp: 1080×1350
@@ -140,7 +141,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   } else if (tipo === "tabaco" || tipo === "velas" || tipo === "chocolate" || tipo === "cafe" || tipo === "huevo") {
     // Lecturas con foto: la foto de la persona, con lo que Sibila vio marcado (figuras, señales, restos).
     simbolos = [tipo === "chocolate" || tipo === "cafe" ? "☕" : "✦"];
-    titulo = t.lecturas.nombres[tipo];
+    titulo = esSuerte(lectura) ? TITULO_SUERTE : t.lecturas.nombres[tipo];
     const imagen = await fotoDeLectura(entrada.foto);
     if (imagen) {
       const interp = lectura.interpretacion;
@@ -174,7 +175,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
 
   const respuesta = await imagenTarjeta({
-    etiqueta: t.lecturas.nombres[tipo],
+    etiqueta: esSuerte(lectura) ? "Huevo de Año Nuevo" : t.lecturas.nombres[tipo],
     titulo,
     simbolos,
     extracto: extractoDe(lectura.interpretacion, foto ? 160 : 230),

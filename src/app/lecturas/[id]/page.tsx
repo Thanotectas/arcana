@@ -5,7 +5,7 @@ import { AudioSibila } from "@/components/AudioSibila";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { getLectura, requerirUsuario, getPreguntas, getPerfil, getCuantasLecturas, circuloActivo } from "@/lib/dal";
+import { getLectura, requerirUsuario, getPreguntas, getPerfil, getCuantasLecturas, getOrdenPorReferencia, circuloActivo } from "@/lib/dal";
 import { comprasVisibles, getPlataforma } from "@/lib/plataforma";
 import { instalarDesdePlay } from "@/lib/marca/play";
 import { TiendaPlay } from "@/components/TiendaPlay";
@@ -16,6 +16,11 @@ import { COSTO_PREGUNTA, PREGUNTAS_GRATIS_POR_LECTURA } from "@/lib/creditos";
 import { LecturaEnVivo } from "@/components/LecturaEnVivo";
 import { LecturaTaza } from "@/components/LecturaTaza";
 import { LecturaHuevo } from "@/components/LecturaHuevo";
+import { LecturaSuerte } from "@/components/LecturaSuerte";
+import { AbrirSuerte } from "@/components/AbrirSuerte";
+import { EventoMeta } from "@/components/EventoMeta";
+import { esSuerte, suerteCompleta } from "@/lib/suerte/oferta";
+import { abrirSiPagada, momentoActual, precioSuerte } from "@/lib/suerte/servidor";
 import { LecturaTabaco } from "@/components/LecturaTabaco";
 import { LecturaVelas } from "@/components/LecturaVelas";
 import { LecturaQuiromancia } from "@/components/LecturaQuiromancia";
@@ -66,15 +71,20 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.lecturas.lista.titulo };
 }
 
-export default async function PaginaLectura({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaLectura({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pago?: string; compra?: string }> }) {
   await requerirUsuario();
-  const { id } = await params;
-  const [lectura, t, idioma, perfil, compras, plataforma, h] = await Promise.all([getLectura(id), getT(), getIdioma(), getPerfil(), comprasVisibles(), getPlataforma(), headers()]);
-  if (!lectura) notFound();
+  const [{ id }, { pago, compra }] = await Promise.all([params, searchParams]);
+  const [leida, t, idioma, perfil, compras, plataforma, h] = await Promise.all([getLectura(id), getT(), getIdioma(), getPerfil(), comprasVisibles(), getPlataforma(), headers()]);
+  if (!leida) notFound();
+  // El huevo de Año Nuevo: si su pago ya quedó aprobado (retorno o webhook), se abre aquí y se escribe el resto.
+  const suerte = esSuerte(leida);
+  const lectura = suerte ? { ...leida, ...(await abrirSiPagada(leida)) } : leida;
+  const cerrada = suerte && !suerteCompleta(lectura);
+  const ordenPagada = suerte && compra ? await getOrdenPorReferencia(compra) : null;
   const lista = lectura.estado === "lista";
   // En el navegador de un Android: la app. Dentro de la app de Google Play, desde la segunda lectura: la reseña.
-  const invitaApp = lista && plataforma === "web" && instalarDesdePlay(h.get("x-vercel-ip-country"), h.get("user-agent"));
-  const pideResena = lista && plataforma === "android" && (await getCuantasLecturas()) >= 2;
+  const invitaApp = lista && !cerrada && plataforma === "web" && instalarDesdePlay(h.get("x-vercel-ip-country"), h.get("user-agent"));
+  const pideResena = lista && !cerrada && plataforma === "android" && (await getCuantasLecturas()) >= 2;
   const preguntas = lectura.estado === "lista" ? await getPreguntas(lectura.id) : [];
 
   const esQuiromancia = lectura.tipo === "quiromancia";
@@ -88,11 +98,11 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
     <article className="mx-auto max-w-4xl space-y-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{t.lecturas.nombres[lectura.tipo]}</p>
-          <h1 className="font-display text-4xl font-semibold">{lectura.titulo}</h1>
+          <p className="text-sm uppercase tracking-[0.3em] text-violeta-suave">{suerte ? "Huevo de Año Nuevo" : t.lecturas.nombres[lectura.tipo]}</p>
+          <h1 className={`font-display text-4xl font-semibold${suerte ? " [font-variant-numeric:lining-nums]" : ""}`}>{lectura.titulo}</h1>
           <p className="mt-1 text-sm text-texto-suave">{fechaHora(lectura.creado_en, idioma)}</p>
         </div>
-        <CompartirLectura titulo={lectura.titulo} id={lectura.id} lista={lectura.estado === "lista"} />
+        {!cerrada && <CompartirLectura titulo={lectura.titulo} id={lectura.id} lista={lectura.estado === "lista"} />}
       </header>
 
       {lectura.tipo.startsWith("tarot") && (
@@ -122,7 +132,13 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
       {VISTAS_EXTERNAS[lectura.tipo] && createElement(VISTAS_EXTERNAS[lectura.tipo]!, { entrada: (lectura.entrada ?? {}) as Record<string, unknown>, resultado: (lectura.resultado ?? {}) as Record<string, unknown>, idioma })}
       {lectura.tipo === "suenos" && <VistaSueno entrada={lectura.entrada as unknown as EntradaSueno} resultado={lectura.resultado as unknown as ResultadoSueno} t={t} />}
 
-      {esQuiromancia ? (
+      {ordenPagada?.estado === "aprobada" && <EventoMeta evento="Purchase" clave={`compra-${ordenPagada.referencia}`} datos={{ value: Number(ordenPagada.monto_centavos) / 100, currency: ordenPagada.moneda }} />}
+      {suerte ? (
+        // La clave cambia al abrirse la completa: así se vuelve a pedir el texto y no se queda con la primera parte.
+        <LecturaSuerte key={cerrada ? "muestra" : "completa"} id={lectura.id} estadoInicial={lectura.estado} textoInicial={lectura.estado === "lista" ? lectura.interpretacion : null} urlFoto={urlFoto}>
+          {cerrada && lista && <OfertaSuerte id={lectura.id} texto={lectura.interpretacion ?? ""} ilimitado={Boolean(perfil?.ilimitado)} app={!compras} pago={pago} />}
+        </LecturaSuerte>
+      ) : esQuiromancia ? (
         <LecturaQuiromancia
           id={lectura.id}
           estadoInicial={lectura.estado}
@@ -146,10 +162,10 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
       )}
 
       {/* Justo después de la lectura (donde todavía se mira): el aviso de cada mañana. Solo aparece si el navegador lo permite. */}
-      {lectura.estado === "lista" && <AvisoDiario clavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
+      {lectura.estado === "lista" && !cerrada && <AvisoDiario clavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />}
       {/* También mientras se escribe: el audio espera a que la lectura esté lista y entonces se graba solo. */}
-      {lectura.estado !== "error" && <AudioSibila id={lectura.id} compras={compras} />}
-      {lectura.estado === "lista" && (
+      {lectura.estado !== "error" && !cerrada && <AudioSibila id={lectura.id} compras={compras} />}
+      {lectura.estado === "lista" && !cerrada && (
         <ConversacionLectura
           lecturaId={lectura.id}
           iniciales={preguntas}
@@ -160,10 +176,10 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
           compras={compras}
         />
       )}
-      {lectura.estado === "lista" && <SiguientePaso tipo={lectura.tipo} />}
+      {lectura.estado === "lista" && !suerte && <SiguientePaso tipo={lectura.tipo} />}
       {invitaApp && <TiendaPlay idioma={idioma} lugar="lectura" />}
       {pideResena && <PedirResena />}
-      {lectura.estado === "lista" && perfil && !perfil.ilimitado && (
+      {lectura.estado === "lista" && !cerrada && perfil && !perfil.ilimitado && (
         <p className="flex flex-wrap items-center gap-2 text-sm text-texto-suave">
           {plantilla(t.crecimiento.saldoLectura, { n: perfil.creditos })}
           {compras && perfil.creditos <= 1 && (
@@ -175,10 +191,16 @@ export default async function PaginaLectura({ params }: { params: Promise<{ id: 
       <p className="text-xs text-texto-suave">{t.comun.aviso}</p>
       <div className="flex flex-wrap gap-3">
         <Link href="/lecturas" className="boton boton-secundario">{t.comun.misLecturas}</Link>
-        <Link href={(lectura.tipo === "ritual_foto" ? `/ritual/${String(lectura.entrada.ritual ?? "prosperidad")}` : rutaNueva(lectura.tipo))} className="boton boton-fantasma">{t.lecturas.detalle.nuevaLectura}</Link>
+        <Link href={suerte ? "/suerte" : (lectura.tipo === "ritual_foto" ? `/ritual/${String(lectura.entrada.ritual ?? "prosperidad")}` : rutaNueva(lectura.tipo))} className="boton boton-fantasma">{t.lecturas.detalle.nuevaLectura}</Link>
       </div>
     </article>
   );
+}
+
+/** El bloque para abrir la lectura completa, con el precio de hoy. */
+async function OfertaSuerte({ id, texto, ilimitado, app, pago }: { id: string; texto: string; ilimitado: boolean; app: boolean; pago?: string }) {
+  const momento = await momentoActual();
+  return <AbrirSuerte id={id} texto={texto} precio={await precioSuerte(momento)} momento={momento} app={app} ilimitado={ilimitado} pago={pago} />;
 }
 
 function rutaNueva(tipo: string) {

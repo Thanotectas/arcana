@@ -27,7 +27,7 @@ const ANIO: Record<Idioma, { etiqueta: string; nota: string; pasos: [string, str
 };
 
 /** Lectura del café o limpia con huevo: pasos, foto y pregunta opcional. */
-export function FormularioFotoOraculo({ tipo, anio: anioInicial = false }: { tipo: "cafe" | "huevo"; anio?: boolean }) {
+export function FormularioFotoOraculo({ tipo, anio: anioInicial = false, suerte = false }: { tipo: "cafe" | "huevo"; anio?: boolean; /** El huevo de Año Nuevo se lee en /suerte: aquí solo va el enlace. */ suerte?: boolean }) {
   const { t, idioma } = useT();
   const [anio, setAnio] = useState(tipo === "huevo" && anioInicial);
   const ta = ANIO[idioma] ?? ANIO.es;
@@ -56,7 +56,13 @@ export function FormularioFotoOraculo({ tipo, anio: anioInicial = false }: { tip
         )
       )}
 
-      {tipo === "huevo" && (
+      {tipo === "huevo" && suerte && (
+        <Link href="/suerte" className="block rounded-xl border border-oro/40 bg-oro/5 p-3 text-sm">
+          <span className="font-semibold text-oro-suave underline">¿Es tu huevo del 31 a medianoche?</span>
+          <span className="mt-0.5 block text-texto-suave">Ese no es una limpia: cuenta cómo viene tu 2027 y tiene su propia lectura.</span>
+        </Link>
+      )}
+      {tipo === "huevo" && !suerte && (
         <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-oro/40 bg-oro/5 p-3 text-sm">
           <input type="checkbox" name="anioNuevo" value="1" checked={anio} onChange={(e) => setAnio(e.target.checked)} className="mt-1 h-4 w-4 accent-[#d9b45a]" />
           <span>
