@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { esBot, paisValido } from "@/lib/embudo/visitas";
 import { COOKIE_ORIGEN, leerOrigen } from "@/lib/origen/comun";
 import { ipDe } from "@/lib/chat-visitas";
-import { mensajeDeSibila, mercadosNombreLibre, pedirPermiso, personaDe } from "@/lib/abjad/libre";
+import { estadoNombreLibre, mensajeDeSibila, pedirPermiso, personaDe } from "@/lib/abjad/libre";
 import { mercadoNombre } from "@/lib/abjad/libre-textos";
 
 export const maxDuration = 30;
@@ -15,7 +15,8 @@ export async function POST(request: NextRequest) {
   if ((sitio && sitio !== "same-origin") || esBot(agente)) return nada("origen");
   const cuerpo = (await request.json().catch(() => null)) as { nombre?: unknown; escritura?: unknown; idioma?: unknown } | null;
   const idioma = mercadoNombre(cuerpo?.idioma);
-  if (!idioma || !(await mercadosNombreLibre()).includes(idioma)) return nada("apagado");
+  const estado = await estadoNombreLibre();
+  if (!idioma || !estado.mensaje || !estado.mercados.includes(idioma)) return nada("apagado");
   const persona = personaDe(cuerpo?.nombre, cuerpo?.escritura, idioma);
   if (!persona) return nada("nombre");
   const datos = { idioma, origen: leerOrigen(request.cookies.get(COOKIE_ORIGEN)?.value)?.fuente ?? null, pais: paisValido(request.headers.get("x-vercel-ip-country")) };

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { VistaAbjad } from "@/components/vistas/VistaAbjad";
-import { calcularAbjad, type ResultadoAbjad } from "@/lib/abjad/calculo";
+import { calcularAbjad, esEscrituraArabe, type ResultadoAbjad } from "@/lib/abjad/calculo";
 import { COOKIE_NOMBRE, TEXTOS_NOMBRE_LIBRE, type MercadoNombre } from "@/lib/abjad/libre-textos";
 import { TEXTOS_ABJAD } from "@/lib/abjad/textos";
 import { plantilla } from "@/lib/i18n/formato";
@@ -37,19 +37,22 @@ export function NombreLibre({ idioma, destino, costo, regalo }: { idioma: Mercad
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const [leyendo, setLeyendo] = useState(false);
-  const [imagen, setImagen] = useState<File | null>(null);
+  const [imagen, setImagen] = useState<{ archivo: File; url: string } | null>(null);
   const [preparando, setPreparando] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const turno = useRef(0);
   const arriba = useRef<HTMLDivElement>(null);
 
   useEffect(() => anotar("visita", idioma), [idioma]);
+  // Suelta la imagen anterior al probar otro nombre o al salir.
+  useEffect(() => () => { if (imagen) URL.revokeObjectURL(imagen.url); }, [imagen]);
 
   const pedirImagen = useCallback(
     async (r: ResultadoAbjad) => {
       const res = await fetch("/api/nombre/tarjeta", { method: "POST", body: JSON.stringify({ nombre: r.persona.nombre, escritura: r.persona.escritura, idioma }), headers: { "content-type": "application/json" } });
       if (!res.ok) throw new Error(String(res.status));
-      return new File([await res.blob()], "arcana.png", { type: "image/png" });
+      const archivo = new File([await res.blob()], "arcana.png", { type: "image/png" });
+      return { archivo, url: URL.createObjectURL(archivo) };
     },
     [idioma],
   );
@@ -83,13 +86,14 @@ export function NombreLibre({ idioma, destino, costo, regalo }: { idioma: Mercad
   async function compartir() {
     if (!resultado) return;
     const texto = `${plantilla(t.mensaje, { n: resultado.persona.total })}\n${enlace()}`;
-    let archivo = imagen;
-    if (!archivo) {
+    let lista = imagen;
+    if (!lista) {
       setPreparando(true);
-      archivo = await pedirImagen(resultado).catch(() => null);
-      setImagen(archivo);
+      lista = await pedirImagen(resultado).catch(() => null);
+      setImagen(lista);
       setPreparando(false);
     }
+    const archivo = lista?.archivo;
     if (navigator.share) {
       try {
         await navigator.share(archivo && navigator.canShare?.({ files: [archivo] }) ? { files: [archivo], text: texto } : { text: texto });
@@ -99,12 +103,11 @@ export function NombreLibre({ idioma, destino, costo, regalo }: { idioma: Mercad
         if (e instanceof DOMException && e.name === "AbortError") return; // cerró el menú sin compartir
       }
     }
-    if (archivo) {
+    if (lista) {
       const ancla = document.createElement("a");
-      ancla.href = URL.createObjectURL(archivo);
-      ancla.download = archivo.name;
+      ancla.href = lista.url;
+      ancla.download = lista.archivo.name;
       ancla.click();
-      setTimeout(() => URL.revokeObjectURL(ancla.href), 5000);
     }
     await navigator.clipboard?.writeText(texto).then(() => {
       setCopiado(true);
@@ -127,9 +130,11 @@ export function NombreLibre({ idioma, destino, costo, regalo }: { idioma: Mercad
   }
 
   const p = resultado?.persona;
+  // Escrito en árabe, el nombre ya se ve en grande con sus letras: no se repite arriba en pequeño.
+  const vista = resultado && p && { ...resultado, persona: { ...p, nombre: esEscrituraArabe(p.nombre) ? "" : p.nombre } };
   return (
     <div ref={arriba} className="scroll-mt-20 space-y-6">
-      {!resultado || !p ? (
+      {!vista || !p ? (
         <form onSubmit={enviar} className="tarjeta fondo-arabesco space-y-5 border-oro/50 p-6 shadow-[0_0_40px_rgba(217,180,90,0.12)]" noValidate>
           <NombreYGrafia etiqueta={a.nombre} ayuda={a.nombreAyuda} etiquetaGrafia={a.escritura} campo="nombre" campoGrafia="escritura" requerido sinValor />
           {error && <p className="text-sm text-peligro" role="alert">{error}</p>}
@@ -139,7 +144,7 @@ export function NombreLibre({ idioma, destino, costo, regalo }: { idioma: Mercad
         </form>
       ) : (
         <div className="space-y-6" aria-live="polite">
-          <VistaAbjad entrada={{}} resultado={resultado as unknown as Record<string, unknown>} idioma={idioma} />
+          <VistaAbjad entrada={{}} resultado={vista as unknown as Record<string, unknown>} idioma={idioma} />
 
           <section className="tarjeta space-y-4 p-6">
             <p className="font-display text-2xl leading-relaxed">{t.raices[p.raiz - 1]}</p>
@@ -155,6 +160,10 @@ export function NombreLibre({ idioma, destino, costo, regalo }: { idioma: Mercad
             )}
           </section>
 
+          {imagen && (
+            // eslint-disable-next-line @next/next/no-img-element -- es la imagen recién creada para esta persona
+            <img src={imagen.url} width={1080} height={1350} alt={t.imagenAlt} className="aparecer mx-auto h-auto w-full max-w-xs rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.55)]" />
+          )}
           <div className="flex flex-wrap gap-3">
             <button type="button" onClick={compartir} disabled={preparando} className="boton boton-primario flex-1">
               {preparando ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Share2 className="h-4 w-4" aria-hidden />}

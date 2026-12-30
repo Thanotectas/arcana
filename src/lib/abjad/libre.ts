@@ -15,18 +15,25 @@ import { MERCADOS_NOMBRE, type MercadoNombre } from "./libre-textos";
  */
 export const LIMITE_NOMBRE = { porVisitanteDia: 3, totalDia: 300 } as const;
 
-/** Interruptor: fila de `ajustes` con los mercados encendidos («ar», «ar,es»). Sin la fila, la página pide la cuenta como siempre. */
+/**
+ * Interruptor: fila de `ajustes` con lo encendido: los mercados («ar», «ar,es») y «mensaje» si además Sibila escribe su
+ * mensaje corto, que es lo único que gasta. Sin la fila, la página pide la cuenta como siempre.
+ */
 export const AJUSTE_NOMBRE = "nombre_libre";
 
 /** En las vistas previas se ve encendido en los dos mercados, y nada se escribe en la base real. */
 const esProduccion = () => process.env.VERCEL_ENV === "production";
 
-export async function mercadosNombreLibre(): Promise<MercadoNombre[]> {
-  if (!esProduccion()) return [...MERCADOS_NOMBRE];
+export async function estadoNombreLibre(): Promise<{ mercados: MercadoNombre[]; mensaje: boolean }> {
+  if (!esProduccion()) return { mercados: [...MERCADOS_NOMBRE], mensaje: true };
   const { data, error } = await getSupabaseAdmin().from("ajustes").select("valor").eq("clave", AJUSTE_NOMBRE).maybeSingle();
   if (error) console.error("[nombre libre]", error.message);
   const valores = (data?.valor ?? "").split(",");
-  return MERCADOS_NOMBRE.filter((m) => valores.includes(m));
+  return { mercados: MERCADOS_NOMBRE.filter((m) => valores.includes(m)), mensaje: valores.includes("mensaje") };
+}
+
+export async function mercadosNombreLibre() {
+  return (await estadoNombreLibre()).mercados;
 }
 
 export const EVENTOS_NOMBRE = ["visita", "resultado", "compartido", "cuenta"] as const;

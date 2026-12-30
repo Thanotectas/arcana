@@ -20,5 +20,5 @@ create unique index if not exists nombre_libre_cuenta_idx on public.nombre_libre
 alter table public.nombre_libre enable row level security;
 revoke all on public.nombre_libre from anon, authenticated;
 
--- Para encenderla después: insert into public.ajustes (clave, valor) values ('nombre_libre', 'ar');
+-- Para encenderla después: insert into public.ajustes (clave, valor) values ('nombre_libre', 'ar'); (o 'ar,mensaje' con el mensaje de Sibila)
 -- o con el botón de /admin/nombre. Para apagarla: valor vacío.

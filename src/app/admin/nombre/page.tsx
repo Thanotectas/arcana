@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { requerirAdmin } from "@/lib/admin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { AJUSTE_NOMBRE, LIMITE_NOMBRE, mercadosNombreLibre } from "@/lib/abjad/libre";
+import { AJUSTE_NOMBRE, LIMITE_NOMBRE, estadoNombreLibre } from "@/lib/abjad/libre";
 import { MERCADOS_NOMBRE, mercadoNombre, type MercadoNombre } from "@/lib/abjad/libre-textos";
 import { BotonEnviar } from "@/components/BotonEnviar";
 
@@ -12,11 +12,13 @@ export const dynamic = "force-dynamic";
 async function cambiar(formData: FormData) {
   "use server";
   await requerirAdmin();
-  const mercado = mercadoNombre(formData.get("mercado"));
-  if (!mercado) return;
-  const encendidos = new Set<string>(await mercadosNombreLibre());
-  if (formData.get("encender") === "1") encendidos.add(mercado);
-  else encendidos.delete(mercado);
+  const pedido = formData.get("clave");
+  const clave = pedido === "mensaje" ? pedido : mercadoNombre(pedido);
+  if (!clave) return;
+  const { mercados, mensaje } = await estadoNombreLibre();
+  const encendidos = new Set<string>(mensaje ? [...mercados, "mensaje"] : mercados);
+  if (formData.get("encender") === "1") encendidos.add(clave);
+  else encendidos.delete(clave);
   const { error } = await getSupabaseAdmin().from("ajustes").upsert({ clave: AJUSTE_NOMBRE, valor: [...encendidos].join(","), actualizado_en: new Date().toISOString() });
   if (error) throw new Error(error.message);
   revalidatePath("/admin/nombre");
@@ -55,11 +57,7 @@ async function Mercado({ mercado, activo }: { mercado: MercadoNombre; activo: bo
           <h2 className="font-display text-3xl font-semibold">{NOMBRE_MERCADO[mercado]}</h2>
           <p className={`text-sm ${activo ? "text-exito" : "text-peligro"}`}>{activo ? "Encendida" : "Apagada"}</p>
         </div>
-        <form action={cambiar}>
-          <input type="hidden" name="mercado" value={mercado} />
-          <input type="hidden" name="encender" value={activo ? "0" : "1"} />
-          <BotonEnviar className={`boton ${activo ? "boton-secundario" : "boton-primario"}`}>{activo ? "Apagar" : "Encender"}</BotonEnviar>
-        </form>
+        <Interruptor clave={mercado} activo={activo} />
       </div>
       {!semana || !mes ? (
         <p className="text-sm text-texto-suave">Todavía no hay datos: falta crear la tabla de esta prueba en la base.</p>
@@ -87,10 +85,20 @@ async function Mercado({ mercado, activo }: { mercado: MercadoNombre; activo: bo
   );
 }
 
+function Interruptor({ clave, activo }: { clave: string; activo: boolean }) {
+  return (
+    <form action={cambiar}>
+      <input type="hidden" name="clave" value={clave} />
+      <input type="hidden" name="encender" value={activo ? "0" : "1"} />
+      <BotonEnviar className={`boton ${activo ? "boton-secundario" : "boton-primario"}`}>{activo ? "Apagar" : "Encender"}</BotonEnviar>
+    </form>
+  );
+}
+
 /** Prueba «nombre sin cuenta»: interruptor y recorrido por mercado. */
 export default async function PaginaNombreLibre() {
   await requerirAdmin();
-  const activos = await mercadosNombreLibre();
+  const { mercados, mensaje } = await estadoNombreLibre();
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
@@ -100,10 +108,17 @@ export default async function PaginaNombreLibre() {
           Quien llega a /abjad sin haber entrado ve el número de su nombre y puede compartirlo. La cuenta se ofrece al final, para guardarlo y leerlo entero. Apagada, la página pide la cuenta como antes.
         </p>
       </div>
-      {MERCADOS_NOMBRE.map((m) => <Mercado key={m} mercado={m} activo={activos.includes(m)} />)}
-      <p className="text-sm text-texto-suave">
-        Sibila escribe como mucho {LIMITE_NOMBRE.porVisitanteDia} mensajes por visitante y {LIMITE_NOMBRE.totalDia} en total cada día. Después, la persona ve su resultado con los textos fijos, que no cuestan nada.
-      </p>
+      {MERCADOS_NOMBRE.map((m) => <Mercado key={m} mercado={m} activo={mercados.includes(m)} />)}
+      <section className="tarjeta flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="max-w-md">
+          <h2 className="font-display text-xl">Mensaje de Sibila</h2>
+          <p className="text-sm text-texto-suave">
+            Es lo único que gasta: como mucho {LIMITE_NOMBRE.porVisitanteDia} por visitante y {LIMITE_NOMBRE.totalDia} en total cada día. Sin él, o al llegar al tope, la persona ve su resultado con los textos fijos, que no cuestan nada ·{" "}
+            <strong className={mensaje ? "text-exito" : "text-peligro"}>{mensaje ? "encendido" : "apagado"}</strong>
+          </p>
+        </div>
+        <Interruptor clave="mensaje" activo={mensaje} />
+      </section>
     </div>
   );
 }

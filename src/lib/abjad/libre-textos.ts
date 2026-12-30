@@ -24,6 +24,8 @@ export interface TextosNombreLibre {
   /** Según el elemento de la letra inicial; {letra} es la letra árabe. */
   inicial: Record<Elemento, string>;
   compartir: string;
+  /** Texto alterno de la imagen para compartir. */
+  imagenAlt: string;
   preparando: string;
   whatsapp: string;
   copiado: string;
@@ -64,6 +66,7 @@ export const TEXTOS_NOMBRE_LIBRE: Record<MercadoNombre, TextosNombreLibre> = {
       tierra: "Tu nombre empieza con {letra}, letra de tierra: amas con hechos, despacio y para quedarte. Necesitas constancia y promesas cumplidas.",
     },
     compartir: "Compartir mi nombre",
+    imagenAlt: "Tu nombre en letras árabes, con su número",
     preparando: "Preparando tu imagen…",
     whatsapp: "WhatsApp",
     copiado: "Copiado",
@@ -78,7 +81,7 @@ export const TEXTOS_NOMBRE_LIBRE: Record<MercadoNombre, TextosNombreLibre> = {
     esperabaTexto: "Tu lectura entera queda guardada en tu cuenta.",
   },
   ar: {
-    intro: "اكتب اسمك واكتشف قيمته بحساب الجُمَّل. مجانًا ومن دون حساب.",
+    intro: "اكتب اسمك واكتشف قيمته بحساب الجُمَّل. مجانًا ومن دون تسجيل.",
     boton: "اكتشف قيمة اسمي",
     sibila: "تقول لك سيبيلا",
     leyendo: "سيبيلا تتأمل حروفك…",
@@ -100,6 +103,7 @@ export const TEXTOS_NOMBRE_LIBRE: Record<MercadoNombre, TextosNombreLibre> = {
       tierra: "يبدأ اسمك بحرف {letra}، وهو حرف ترابي: تحب بالأفعال، على مهل ولتبقى. تحتاج إلى الثبات، وإلى وعود تُوفى.",
     },
     compartir: "شارك اسمي",
+    imagenAlt: "اسمك بحروفه وقيمته بحساب الجُمَّل",
     preparando: "نجهّز صورتك…",
     whatsapp: "واتساب",
     copiado: "تم النسخ",
