@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useT } from "@/lib/i18n/cliente";
+import { plantilla } from "@/lib/i18n/formato";
+import { enlaceNavegadorExterno, navegadorDeRed } from "@/lib/instalar";
 
 /**
  * CAPTCHA de Cloudflare Turnstile (invisible o de un clic). El token viaja en
@@ -10,9 +12,18 @@ import { useT } from "@/lib/i18n/cliente";
  *
  * `reinicio`: cualquier valor que cambie cuando el envío falle, para pedir un
  * token nuevo (cada token sirve una sola vez).
+ *
+ * `onEstado`: avisa al formulario si ya hay token ("lista"), si todavía se
+ * espera ("esperando") o si la casilla no cargó ("fallo"), para que el botón
+ * no envíe sin token. La casilla sigue protegiendo igual: Supabase rechaza
+ * cualquier envío sin token válido.
  */
 const CLAVE_SITIO = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const URL_SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+/** Si en este tiempo no llega el token, se muestra el aviso (el widget sigue intentando por debajo). */
+const ESPERA_MAXIMA_MS = 12_000;
+
+export type EstadoCasilla = "esperando" | "lista" | "fallo";
 
 interface ApiTurnstile {
   render: (contenedor: HTMLElement, opciones: Record<string, unknown>) => string;
@@ -35,23 +46,55 @@ function cargarTurnstile() {
       s.src = URL_SCRIPT;
       s.async = true;
       s.onload = () => (window.turnstile ? resolver(window.turnstile) : rechazar(new Error("turnstile no disponible")));
-      s.onerror = () => rechazar(new Error("no se pudo cargar turnstile"));
+      s.onerror = () => {
+        // Se permite volver a intentar la carga con «Volver a intentar».
+        s.remove();
+        cargando = null;
+        rechazar(new Error("no se pudo cargar turnstile"));
+      };
       document.head.appendChild(s);
     });
   }
   return cargando;
 }
 
-export function Turnstile({ reinicio }: { reinicio?: unknown }) {
-  const { idioma } = useT();
+const sinCambios = () => () => {};
+
+/** Estado de la casilla para el formulario. Sin clave de sitio no hay casilla y el botón queda libre. */
+export function useCasilla() {
+  return useState<EstadoCasilla>(CLAVE_SITIO ? "esperando" : "lista");
+}
+
+export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado?: (e: EstadoCasilla) => void }) {
+  const { t, idioma } = useT();
   const contenedor = useRef<HTMLDivElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const widget = useRef<string | null>(null);
+  const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const avisar = useRef(onEstado);
+  useEffect(() => {
+    avisar.current = onEstado;
+  }, [onEstado]);
+  const [estado, setEstado] = useState<EstadoCasilla>(CLAVE_SITIO ? "esperando" : "lista");
+  const [intento, setIntento] = useState(0);
+  const red = useSyncExternalStore(sinCambios, navegadorDeRed, () => null);
+
+  function cambiar(e: EstadoCasilla) {
+    setEstado(e);
+    avisar.current?.(e);
+  }
+  function esperar() {
+    if (temporizador.current) clearTimeout(temporizador.current);
+    temporizador.current = setTimeout(() => {
+      if (!entrada.current?.value) cambiar("fallo");
+    }, ESPERA_MAXIMA_MS);
+  }
 
   useEffect(() => {
     if (!CLAVE_SITIO || !contenedor.current) return;
     let activo = true;
     const el = contenedor.current;
+    esperar();
     cargarTurnstile()
       .then((api) => {
         if (!activo || widget.current) return;
@@ -62,26 +105,37 @@ export function Turnstile({ reinicio }: { reinicio?: unknown }) {
           language: idioma,
           callback: (token: string) => {
             if (entrada.current) entrada.current.value = token;
+            if (temporizador.current) clearTimeout(temporizador.current);
+            cambiar("lista");
           },
           "expired-callback": () => {
             if (entrada.current) entrada.current.value = "";
+            cambiar("esperando");
+            esperar();
           },
           "error-callback": () => {
             if (entrada.current) entrada.current.value = "";
+            cambiar("fallo");
           },
         });
       })
-      .catch((e: unknown) => console.warn("[turnstile]", e instanceof Error ? e.message : e));
+      .catch((e: unknown) => {
+        console.warn("[turnstile]", e instanceof Error ? e.message : e);
+        if (activo) cambiar("fallo");
+      });
     return () => {
       activo = false;
+      if (temporizador.current) clearTimeout(temporizador.current);
       if (widget.current && window.turnstile) {
         try {
           window.turnstile.remove(widget.current);
         } catch {}
-        widget.current = null;
       }
+      widget.current = null;
     };
-  }, [idioma]);
+    // `esperar` y `cambiar` solo usan refs y setState estables.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idioma, intento]);
 
   // Tras un envío fallido el token ya se gastó: se pide otro.
   useEffect(() => {
@@ -90,13 +144,50 @@ export function Turnstile({ reinicio }: { reinicio?: unknown }) {
       window.turnstile.reset(widget.current);
     } catch {}
     if (entrada.current) entrada.current.value = "";
+    cambiar("esperando");
+    esperar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reinicio]);
+
+  function reintentar() {
+    if (entrada.current) entrada.current.value = "";
+    cambiar("esperando");
+    if (widget.current && window.turnstile) {
+      try {
+        window.turnstile.reset(widget.current);
+        esperar();
+        return;
+      } catch {}
+    }
+    setIntento((n) => n + 1); // vuelve a cargar el script y dibujar la casilla
+  }
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+    } catch {
+      window.prompt(t.auth.copiarEnlace, window.location.href);
+    }
+  }
 
   if (!CLAVE_SITIO) return null;
   return (
-    <div>
+    <div className="space-y-3">
       <div ref={contenedor} className="min-h-[65px]" />
       <input ref={entrada} type="hidden" name="captcha" defaultValue="" />
+      {estado === "fallo" && (
+        <div role="status" className="space-y-3 rounded-xl border border-oro/40 bg-oro/5 p-4 text-sm">
+          <p>{red ? plantilla(t.auth.casillaRed, { red }) : t.auth.casillaNoCarga}</p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button type="button" onClick={reintentar} className="boton boton-fantasma flex-1 justify-center">{t.auth.reintentarCasilla}</button>
+            {red ? (
+              <a href={enlaceNavegadorExterno()} className="boton boton-primario flex-1 justify-center">{t.auth.abrirNavegador}</a>
+            ) : (
+              <button type="button" onClick={copiar} className="boton boton-fantasma flex-1 justify-center">{t.auth.copiarEnlace}</button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

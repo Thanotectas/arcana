@@ -5,20 +5,9 @@ import { accionGoogle } from "@/lib/auth/acciones";
 import { BotonEnviar } from "./BotonEnviar";
 import { useT } from "@/lib/i18n/cliente";
 import { plantilla } from "@/lib/i18n/formato";
-import { dispositivo, navegadorDeRed } from "@/lib/instalar";
+import { enlaceNavegadorExterno, navegadorDeRed } from "@/lib/instalar";
 
 const sinCambios = () => () => {};
-
-/**
- * Dirección que saca la página del navegador de Instagram/Facebook: en Android, un intent que abre Chrome
- * (o el navegador que tenga); en iPhone, x-safari-https:// (iOS 17+). Si no funciona, queda «copiar enlace».
- */
-function enlaceNavegadorExterno(): string {
-  const { href, host, pathname, search } = window.location;
-  if (dispositivo() === "android") return `intent://${host}${pathname}${search}#Intent;scheme=https;S.browser_fallback_url=${encodeURIComponent(href)};end`;
-  if (dispositivo() === "iphone") return `x-safari-${href}`;
-  return href;
-}
 
 /**
  * Google bloquea el inicio de sesión dentro del navegador de Instagram, Facebook o TikTok (disallowed_useragent):
