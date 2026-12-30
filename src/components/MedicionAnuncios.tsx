@@ -31,6 +31,12 @@ const guardar = (v: "si" | "no") => {
 };
 
 /**
+ * En el enlace privado de «Dos mitades» no se mide ni se pregunta: su dirección abre la lectura de dos personas, y el píxel
+ * se la mandaría a Meta.
+ */
+const esPrivada = (ruta: string | null) => /^(\/[a-z]{2})?\/m\//.test(ruta ?? "");
+
+/**
  * Píxel de Meta con aviso previo (Ley 1581 y equivalentes): no carga nada hasta
  * que la persona acepta. Sin eventos automáticos (autoConfig apagado): solo las
  * visitas y los eventos que la app manda con medir().
@@ -77,7 +83,9 @@ export function MedicionAnuncios({ pixelId, textos }: { pixelId: string; textos:
     // Eventos que alguna página pidió antes de que este componente montara.
     for (const [evento, datos] of (w.__arcanaEventos ?? []).splice(0)) w.ArcanaMedir(evento, datos);
     const eleccion = leer();
-    if (eleccion === "si") cargar();
+    if (eleccion === "si") {
+      if (!esPrivada(ruta)) cargar();
+    }
     // localStorage solo existe en el navegador: el aviso se decide después de montar.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     else if (eleccion !== "no") setAviso(true);
@@ -90,10 +98,13 @@ export function MedicionAnuncios({ pixelId, textos }: { pixelId: string; textos:
       primeraRuta.current = false;
       return;
     }
+    if (esPrivada(ruta)) return;
+    if (!activo.current && leer() === "si") return cargar();
     if (activo.current) (window as Ventana).fbq?.("track", "PageView");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- cargar() solo depende de pixelId, que no cambia
   }, [ruta]);
 
-  if (!aviso) return null;
+  if (!aviso || esPrivada(ruta)) return null;
   const elegir = (v: "si" | "no") => {
     guardar(v);
     setAviso(false);

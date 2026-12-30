@@ -165,6 +165,29 @@ type HoroscopoRow = {
   creado_en: string;
 };
 
+/** Un par de «Dos mitades» (migración 0121). De cada persona, su nombre y lo ya calculado; nunca la fecha de nacimiento. */
+export type MitadesRow = {
+  codigo: string;
+  idioma: string;
+  relacion: string;
+  a: Json;
+  b: Json | null;
+  persona_a: string;
+  persona_b: string | null;
+  usuario_a: string | null;
+  usuario_b: string | null;
+  desde: string | null;
+  pais: string | null;
+  creado_en: string;
+  compartido_en: string | null;
+  abierto_en: string | null;
+  completado_en: string | null;
+  mensaje: string | null;
+  mensaje_desde: string | null;
+  mensaje_por: string | null;
+  mensaje_en: string | null;
+};
+
 type Insertable<T, Opcionales extends keyof T> = Omit<T, Opcionales> & Partial<Pick<T, Opcionales>>;
 
 type ComunidadMensajeRow = {
@@ -836,6 +859,12 @@ export type Database = {
         Row: ClicRedesRow;
         Insert: Insertable<ClicRedesRow, "id" | "origen" | "dispositivo" | "creado_en">;
         Update: Partial<ClicRedesRow>;
+        Relationships: [];
+      };
+      mitades: {
+        Row: MitadesRow;
+        Insert: Insertable<MitadesRow, "b" | "persona_b" | "usuario_a" | "usuario_b" | "desde" | "pais" | "creado_en" | "compartido_en" | "abierto_en" | "completado_en" | "mensaje" | "mensaje_desde" | "mensaje_por" | "mensaje_en">;
+        Update: Partial<MitadesRow>;
         Relationships: [];
       };
       vistas_pagina: {

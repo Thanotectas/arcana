@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Megaphone, Mail, BarChart3, MessageCircle, HandCoins, Radio, Send, Gift, Share2, Filter, Smartphone, Gamepad2, MessageSquareHeart, Mic, MessagesSquare, Cpu, Music2, CalendarClock, Globe2, Video } from "lucide-react";
+import { Megaphone, Mail, BarChart3, MessageCircle, HandCoins, Radio, Send, Gift, Share2, Filter, Smartphone, Gamepad2, MessageSquareHeart, Mic, MessagesSquare, Cpu, Music2, CalendarClock, Globe2, Video, UsersRound } from "lucide-react";
 import { requerirAdmin } from "@/lib/admin";
 
 export const metadata: Metadata = { title: "Administración", robots: { index: false, follow: false } };
@@ -20,6 +20,7 @@ const HERRAMIENTAS = [
   { href: "/admin/pagos-pais", icono: Globe2, titulo: "Pagos por país", texto: "De cada país: cuántos ven los paquetes, tocan comprar, abren el pago y pagan, y con qué medio puede pagar hoy." },
   { href: "/admin/programados", icono: CalendarClock, titulo: "Videos programados", texto: "Sube una vez los videos de la semana y la app los publica sola en Instagram y Facebook de cada idioma, a su hora." },
   { href: "/admin/tiktok", icono: Music2, titulo: "Respuestas para TikTok", texto: "Pega los comentarios de un video y Sibila calcula cada respuesta (nombre, fecha, inicial, pareja) lista para copiar." },
+  { href: "/admin/mitades", icono: UsersRound, titulo: "Dos mitades (lectura que invita)", texto: "Enciende o apaga por mercado la lectura que se abre cuando entra la otra persona, y mira a cuántas personas nuevas trae cada persona." },
   { href: "/admin/venta-chat", icono: MessagesSquare, titulo: "Venta en el chat (prueba)", texto: "Enciende o apaga la oferta que Sibila hace en los mensajes de Instagram y Facebook, y mira cuántas personas la reciben, la abren y compran, por mercado." },
   { href: "/admin/hub", icono: Share2, titulo: "Hub de redes", texto: "miarcana.com/redes: clics hacia cada canal por origen, seguidores de cada red y enlaces con QR para cada sitio." },
   { href: "/admin/embajadores", icono: HandCoins, titulo: "Embajadores", texto: "Retiros de comisiones por pagar y quién trae más ventas con su enlace." },

@@ -1,3 +1,4 @@
+import { AvisoMitades } from "@/components/mitades/AvisoMitades";
 import type { Metadata } from "next";
 import { PortadaProducto } from "@/components/PortadaProducto";
 import { requerirUsuario, getPerfil } from "@/lib/dal";
@@ -28,6 +29,7 @@ export default async function PaginaCompatibilidad() {
       <div className="tarjeta p-6">
         <CompatibilidadInteractiva nombreInicial={perfil?.nombre ?? ""} />
       </div>
+      <AvisoMitades />
     </div>
   );
 }

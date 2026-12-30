@@ -129,7 +129,7 @@ export function Asistente({ nombre, gratisPorDia, circuloPorDia, costo, enCircul
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}
         aria-label={plantilla(t.asistente.abrir, { nombre })}
-        className="fixed bottom-5 right-5 z-30 flex items-center gap-2 rounded-full border border-oro/50 bg-noche/90 py-2 pl-2 pr-4 text-sm text-oro-suave shadow-[0_10px_40px_rgba(0,0,0,0.5),0_0_30px_rgba(139,108,246,0.25)] backdrop-blur transition hover:bg-noche"
+        className="chat-flotante fixed bottom-5 right-5 z-30 flex items-center gap-2 rounded-full border border-oro/50 bg-noche/90 py-2 pl-2 pr-4 text-sm text-oro-suave shadow-[0_10px_40px_rgba(0,0,0,0.5),0_0_30px_rgba(139,108,246,0.25)] backdrop-blur transition hover:bg-noche"
       >
         <Marca tamano={30} />
         <span className="font-display text-lg">{nombre}</span>

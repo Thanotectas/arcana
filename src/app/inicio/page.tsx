@@ -1,3 +1,4 @@
+import { AvisoMitades } from "@/components/mitades/AvisoMitades";
 import { AvisoDiario } from "@/components/AvisoDiario";
 import { BannerConsulta } from "@/components/BannerConsulta";
 import Link from "next/link";
@@ -117,6 +118,8 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
 
       {/* Sin créditos: la compra en un toque, antes de que la persona choque con el cobro en una lectura. */}
       {tienda && !perfil?.ilimitado && (perfil?.creditos ?? 0) === 0 && <InvitacionCreditos />}
+
+      <AvisoMitades />
 
       <AvisoDiario clavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null} />
 

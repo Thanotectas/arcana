@@ -1,3 +1,4 @@
+import { AvisoMitades } from "@/components/mitades/AvisoMitades";
 import { LOCALE_INTL } from "@/lib/i18n/idiomas";
 import { BannerConsulta } from "@/components/BannerConsulta";
 import type { Metadata } from "next";
@@ -62,6 +63,8 @@ export default async function Portada() {
 
       {/* Lo propio del idioma y del país, con su portada, antes de todo lo demás. */}
       <ParaTi idioma={idioma} pais={pais} items={catalogo} />
+
+      <AvisoMitades />
 
       <AvisoDirecto t={t.portada.directo} sonido={t.portada.videos} idioma={idioma} conOferta={compras} />
 

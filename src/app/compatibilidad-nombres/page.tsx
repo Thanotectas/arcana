@@ -1,3 +1,4 @@
+import { AvisoMitades } from "@/components/mitades/AvisoMitades";
 import type { Metadata } from "next";
 import { PortadaProducto } from "@/components/PortadaProducto";
 import { alternativas } from "@/lib/i18n/rutas";
@@ -31,6 +32,7 @@ export default async function PaginaCompatibilidadNombres() {
       <div className="tarjeta p-5 sm:p-6">
         <CompatibilidadNombres textos={textos} />
       </div>
+      <AvisoMitades />
       <ComoFunciona titulo={comoFunciona.titulo} parrafos={comoFunciona.parrafos} />
       <CtaHerramienta titulo={cta.titulo} texto={cta.texto} enlaces={[{ href: "/compatibilidad", texto: cta.boton }]} />
     </div>

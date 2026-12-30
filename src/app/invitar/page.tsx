@@ -1,3 +1,4 @@
+import { AvisoMitades } from "@/components/mitades/AvisoMitades";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Users, Coins } from "lucide-react";
@@ -32,6 +33,8 @@ export default async function PaginaInvitar() {
       <div className="tarjeta p-6">
         <InvitarAmigos enlace={enlace} />
       </div>
+
+      <AvisoMitades />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="tarjeta flex items-center gap-4 p-5">

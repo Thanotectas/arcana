@@ -23,11 +23,11 @@ export function esBot(agente: string | null) {
   return !agente || BOTS.test(agente);
 }
 
-/** La página de entrada, sin parámetros ni nada raro; "/" si no es válida. */
+/** La página de entrada, sin parámetros ni nada raro; "/" si no es válida. El enlace privado de «Dos mitades» queda en «/m». */
 export function rutaLimpia(valor: unknown): string {
   if (typeof valor !== "string" || !valor.startsWith("/") || valor.startsWith("//")) return "/";
   const sinParametros = valor.split(/[?#]/)[0];
-  return /^\/[\w\-./]{0,119}$/.test(sinParametros) ? sinParametros.replace(/\/+$/, "") || "/" : "/";
+  return /^\/[\w\-./]{0,119}$/.test(sinParametros) ? sinParametros.replace(/\/+$/, "").replace(/^((?:\/[a-z]{2})?\/m)\/[a-z0-9]+$/, "$1") || "/" : "/";
 }
 
 export function paisValido(valor: string | null): string | null {
