@@ -48,6 +48,48 @@ export function idiomaConversacion(actual: string, anteriores: string[] = []): I
   return idiomaDe([actual, ...anteriores].join(" ")) ?? "es";
 }
 
+/** Palabras que solo se escriben en español (sin «me», «es» o «mi», que también salen en hindi escrito con letras latinas). */
+const ESPANOL_CLARO = /(?<![\p{L}])(hola|gracias|quiero|cu[aá]ndo|c[oó]mo|qu[eé]|signo|soy|por|con|buenas?|buenos|d[ií]as|noches|bendiciones|amén|acepto|recibo|decreto|amor|dinero|trabajo|salud|todo|todos|siempre)(?![\p{L}])|[ñ¿¡]/iu;
+
+/**
+ * Idioma para responder un comentario: el del comentario (o el de sus comentarios anteriores) y, si no se nota, el de la
+ * publicación donde comentó. Un signo suelto («Vrishabh»), un nombre («Jyoti») o el hindi escrito con letras latinas
+ * («meri shadi kab hogi») no dejan ver el idioma: antes caían en español y la respuesta de una cuenta en hindi cerraba
+ * con la invitación al grupo en español.
+ */
+export function idiomaComentario(comentario: string, anteriores: string[], publicacion: Idioma | null): Idioma {
+  for (const t of [comentario, ...anteriores]) {
+    const i = idiomaDe(t);
+    // Una sola palabra en letras latinas («Koç») no basta para llevarle la contraria a la publicación.
+    const suelta = /^\P{L}*\p{Script=Latin}+\P{L}*$/u.test(t);
+    if (i && !(suelta && publicacion)) return i;
+    if (ESPANOL_CLARO.test(t)) return "es";
+  }
+  return publicacion ?? idiomaDe([comentario, ...anteriores].join(" ")) ?? "es";
+}
+
+/**
+ * Idioma en que quedó escrita la respuesta, para que la invitación del final vaya en ese mismo idioma. Null si no se
+ * reconoce o es uno que la página no tiene (gujarati, bengalí…): entonces la respuesta va sin invitación.
+ */
+export function idiomaDeRespuesta(respuesta: string, esperado: Idioma): Idioma | null {
+  const limpio = respuesta.replace(/(?:https?:\/\/)?miarcana\.com\S*|@\S+/g, " ");
+  const cuenta = (re: RegExp) => (limpio.match(re) ?? []).length;
+  const latinas = cuenta(/\p{Script=Latin}/gu);
+  const arabes = cuenta(/\p{Script=Arabic}/gu);
+  const hindi = cuenta(/\p{Script=Devanagari}/gu);
+  const otras = cuenta(/\p{L}/gu) - latinas - arabes - hindi;
+  const mayor = Math.max(latinas, arabes, hindi, otras);
+  if (mayor === 0) return esperado;
+  if (mayor === otras) return null;
+  if (mayor === arabes) return "ar";
+  if (mayor === hindi) return "hi";
+  const visto = idiomaDe(limpio);
+  if (visto && visto !== "ar" && visto !== "hi") return visto;
+  if (esperado !== "es" && esperado !== "ar" && esperado !== "hi") return esperado;
+  return ESPANOL_CLARO.test(limpio) || cuenta(/(?<![\p{L}])(el|la|los|las|que|de|en|un|una|tu|te|y|es|lo|se)(?![\p{L}])/giu) >= 2 ? "es" : null;
+}
+
 /** Prefijo de idioma de la página (miarcana.com/ar/huevo); vacío en español. */
 const ruta = (idioma: Idioma, camino: string) => `miarcana.com${idioma === "es" ? "" : `/${idioma}`}/${camino}`;
 

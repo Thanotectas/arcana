@@ -39,7 +39,7 @@ import { DETALLE_ESCUCHA, DETALLE_SENAL, DETALLE_SIGUE, DIAS_CUIDADO, leerMarcaC
 import { avisarPeligro, responderCuidado, textoEscucha } from "@/lib/sibila/cuidado-aviso";
 import { sinEtiquetas } from "@/lib/sibila/sin-etiquetas";
 import { MAZO } from "@/lib/tarot/deck";
-import { idiomaConversacion, idiomaEquivocado, respuestaFotoFija, respuestaLimite, respuestasDirecto } from "./respuestas-fijas";
+import { idiomaComentario, idiomaConversacion, idiomaDeRespuesta, idiomaEquivocado, respuestaFotoFija, respuestaLimite, respuestasDirecto } from "./respuestas-fijas";
 import { nombreCarta } from "@/lib/juego/cartas-idiomas";
 import type { Idioma } from "@/lib/i18n/idiomas";
 
@@ -735,7 +735,9 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   }
 
   // Idioma para las respuestas fijas: el del mensaje o, si es solo una foto, el de la conversación.
-  const idiomaFijo = idiomaConversacion(i.texto, hilo.filter((m) => m.rol === "persona").map((m) => m.contenido).reverse());
+  // En un comentario que no deja ver el idioma (un signo, un nombre, hindi con letras latinas) manda el de la publicación.
+  const dichosAntes = hilo.filter((m) => m.rol === "persona").map((m) => m.contenido).reverse();
+  const idiomaFijo = i.tipo === "comentario" ? idiomaComentario(i.texto, dichosAntes, publicacion ? idiomaDePublicacion(publicacion) : null) : idiomaConversacion(i.texto, dichosAntes);
   // Si se reconoce un idioma de la página distinto del español se le pide ese (una foto sola no trae texto del que deducirlo); si no, el de la persona.
   const idiomaEsperado: Idioma = i.tipo === "comentario" && !/\p{L}/u.test(i.texto) && publicacion ? idiomaDePublicacion(publicacion) : idiomaFijo;
   const idiomaIA = idiomaEsperado === "es" ? ("auto" as const) : idiomaEsperado;
@@ -832,7 +834,9 @@ export async function atenderInteraccion(admin: SupabaseClient<Database>, i: Int
   // Al final de las respuestas públicas: el grupo de Facebook del idioma y la app en Google Play.
   if (i.tipo === "comentario" && (i.red === "facebook" || i.red === "instagram")) {
     // Si Sibila cerró con una pregunta, el cierre espera a que la persona conteste (si no, nadie responde la pregunta).
-    const cierre = terminaEnPregunta(respuesta) ? "" : cierreComentario(i.red, idiomaEsperado, i.texto);
+    // La invitación va en el idioma en que quedó la respuesta (las plantillas de nombres y cartas eligen el suyo); si no se reconoce, no va.
+    const idiomaCierre = idiomaDeRespuesta(respuesta, idiomaEsperado);
+    const cierre = terminaEnPregunta(respuesta) || !idiomaCierre ? "" : cierreComentario(i.red, idiomaCierre, i.texto);
     if (cierre) respuesta = `${respuesta}\n\n${cierre}`;
   }
 
