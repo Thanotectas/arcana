@@ -69,7 +69,11 @@ export function useCasilla() {
 export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado?: (e: EstadoCasilla) => void }) {
   const { t, idioma } = useT();
   const contenedor = useRef<HTMLDivElement>(null);
-  const entrada = useRef<HTMLInputElement>(null);
+  // El token va en estado de React (campo controlado). Un campo oculto con defaultValue y valor puesto a mano
+  // se borraba en el siguiente render: en un input hidden, value y defaultValue son el mismo atributo y React
+  // lo devolvía a "" en cuanto la casilla avisaba "lista". Por eso el 30 y 31 dic los envíos llegaban sin token.
+  const [token, setToken] = useState("");
+  const tokenActual = useRef("");
   const widget = useRef<string | null>(null);
   const temporizador = useRef<ReturnType<typeof setTimeout> | null>(null);
   const avisar = useRef(onEstado);
@@ -81,6 +85,10 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
   const red = useSyncExternalStore(sinCambios, navegadorDeRed, () => null);
 
   const actual = useRef<EstadoCasilla>(CLAVE_SITIO ? "esperando" : "lista");
+  function ponerToken(v: string) {
+    tokenActual.current = v;
+    setToken(v);
+  }
   function cambiar(e: EstadoCasilla) {
     actual.current = e;
     setEstado(e);
@@ -90,7 +98,7 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
     if (temporizador.current) clearTimeout(temporizador.current);
     temporizador.current = setTimeout(() => {
       // Solo es fallo si la casilla ni siquiera apareció; si pide que la toquen, se espera a la persona.
-      if (!entrada.current?.value && actual.current === "esperando") cambiar("fallo");
+      if (!tokenActual.current && actual.current === "esperando") cambiar("fallo");
     }, ESPERA_MAXIMA_MS);
   }
 
@@ -99,7 +107,7 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
     let activo = true;
     const el = contenedor.current;
     // Al cambiar de idioma o volver a intentar, la casilla se dibuja de nuevo: se espera otra vez.
-    if (entrada.current) entrada.current.value = "";
+    ponerToken("");
     if (actual.current !== "esperando") cambiar("esperando");
     esperar();
     cargarTurnstile()
@@ -110,8 +118,8 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
           theme: "dark",
           size: "flexible",
           language: idioma,
-          callback: (token: string) => {
-            if (entrada.current) entrada.current.value = token;
+          callback: (nuevo: string) => {
+            ponerToken(nuevo);
             if (temporizador.current) clearTimeout(temporizador.current);
             cambiar("lista");
           },
@@ -120,12 +128,12 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
             cambiar("marcar");
           },
           "expired-callback": () => {
-            if (entrada.current) entrada.current.value = "";
+            ponerToken("");
             cambiar("esperando");
             esperar();
           },
           "error-callback": () => {
-            if (entrada.current) entrada.current.value = "";
+            ponerToken("");
             cambiar("fallo");
           },
         });
@@ -154,14 +162,14 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
     try {
       window.turnstile.reset(widget.current);
     } catch {}
-    if (entrada.current) entrada.current.value = "";
+    ponerToken("");
     cambiar("esperando");
     esperar();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reinicio]);
 
   function reintentar() {
-    if (entrada.current) entrada.current.value = "";
+    ponerToken("");
     cambiar("esperando");
     if (widget.current && window.turnstile) {
       try {
@@ -185,7 +193,7 @@ export function Turnstile({ reinicio, onEstado }: { reinicio?: unknown; onEstado
   return (
     <div className="space-y-3">
       <div ref={contenedor} className="min-h-[65px]" />
-      <input ref={entrada} type="hidden" name="captcha" defaultValue="" />
+      <input type="hidden" name="captcha" value={token} readOnly />
       {estado === "fallo" && (
         <div role="status" className="space-y-3 rounded-xl border border-oro/40 bg-oro/5 p-4 text-sm">
           <p>{red ? plantilla(t.auth.casillaRed, { red }) : t.auth.casillaNoCarga}</p>
