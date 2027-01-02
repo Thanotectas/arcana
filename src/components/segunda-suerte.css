@@ -9,7 +9,7 @@
   max-height: 78svh;
   margin-inline: auto;
 }
-.sg-escena.sg-corta { aspect-ratio: 400 / 330; }
+.sg-escena.sg-corta { aspect-ratio: 400 / 330; max-height: none; border: 0; border-radius: 0; }
 .sg-escena > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sg-fig { transition: transform 1.3s cubic-bezier(0.45, 0, 0.2, 1); }
 .sg-trazo { fill: none; stroke: #f1d99a; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
