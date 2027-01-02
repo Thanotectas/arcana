@@ -19,13 +19,21 @@ export const segundaEncendida = async () => (await ajustesSegunda()).get(AJUSTE_
 /** ¿Sale el correo del día? Interruptor aparte: nada se envía por encender la página. */
 export const segundaCorreoEncendido = async () => (await segundaEncendida()) && (await ajustesSegunda()).get(AJUSTE_SEGUNDA_CORREO) === "1";
 
+/** Si la lectura se quedó sin espacio en medio del anexo, lo cierra en la última figura completa: esa foto sí se leyó. */
+export function cerrarAnexo(texto: string) {
+  const i = texto.lastIndexOf("```json");
+  if (i < 0 || texto.indexOf("```", i + 7) >= 0) return texto;
+  const fin = texto.lastIndexOf("}");
+  return fin > i && !/\]\s*\}$/.test(texto.slice(0, fin + 1)) ? `${texto.slice(0, fin + 1)}]}\n\`\`\`` : texto;
+}
+
 /** Qué figura le toca a una lectura; null si su foto no se pudo leer. */
 export function figuraDe(l: Pick<Lectura, "tipo" | "entrada" | "resultado" | "interpretacion" | "estado">): { familia: Familia; nombre: string | null } | null {
   if (!esSuerte(l)) return null;
   // Si ya se abrió la completa, la primera parte quedó guardada aparte: manda esa, que es la que la persona leyó primero.
   const muestra = (l.resultado as ResultadoSuerte | null)?.muestra;
   if (!muestra && l.estado !== "lista") return null;
-  const { marcas, legible } = separarSuerte(muestra ?? l.interpretacion ?? "");
+  const { marcas, legible } = separarSuerte(cerrarAnexo(muestra ?? l.interpretacion ?? ""));
   if (!legible) return null;
   const principal = figuraPrincipal(marcas);
   return { familia: familiaDe(principal), nombre: principal?.nombre ?? null };
