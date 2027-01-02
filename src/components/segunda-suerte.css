@@ -1,0 +1,66 @@
+/* La segunda parte del huevo de Año Nuevo: el vaso de noche y las figuras dibujadas en el cielo. */
+.sg-escena {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(217, 180, 90, 0.35);
+  background: #120b26;
+  aspect-ratio: 400 / 580;
+  max-height: 78svh;
+  margin-inline: auto;
+}
+.sg-escena.sg-corta { aspect-ratio: 400 / 330; }
+.sg-escena > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sg-fig { transition: transform 1.3s cubic-bezier(0.45, 0, 0.2, 1); }
+.sg-trazo { fill: none; stroke: #f1d99a; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.sg-relleno { fill: #d9b45a; fill-opacity: 0.12; }
+.sg-estrella { fill: #fff8e6; transform-box: fill-box; transform-origin: center; }
+.sg-fig { filter: drop-shadow(0 0 3px rgba(241, 217, 154, 0.55)); }
+.sg-dos { filter: drop-shadow(0 0 4px rgba(183, 165, 255, 0.7)); }
+.sg-dos .sg-trazo { stroke: #ddd5ff; }
+.sg-dos .sg-relleno { fill: #b7a5ff; fill-opacity: 0.16; }
+/* Antes del día solo se ven las estrellas de la compañera: la forma todavía no se adivina. */
+.sg-oculta .sg-trazo, .sg-oculta .sg-relleno { display: none; }
+.sg-oculta .sg-estrella { animation: sg-titila 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.37s); }
+.sg-dibuja .sg-trazo { animation: sg-traza 1.1s ease-out both; animation-delay: calc(0.5s + var(--i) * 0.28s); }
+.sg-dibuja .sg-estrella { animation: sg-nace 0.6s ease-out both; animation-delay: calc(var(--i) * 0.12s); }
+.sg-dibuja .sg-relleno { animation: sg-aparece 1.6s ease-out 1.8s both; }
+.sg-polvo { fill: #f1d99a; animation: sg-sube 5s linear infinite; animation-delay: calc(var(--i) * -0.9s); }
+@keyframes sg-traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sg-nace { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+@keyframes sg-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sg-titila { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes sg-sube { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-95px); } }
+
+.sg-rotulo { position: absolute; inset-inline: 0; bottom: 0; padding: 3.5rem 1.25rem 1.25rem; text-align: center; background: linear-gradient(180deg, transparent, rgba(11, 7, 22, 0.88) 55%); }
+.sg-nombre { font-family: var(--font-display); font-size: 2.4rem; font-weight: 600; line-height: 1; color: #ece6ff; }
+.sg-bajo { margin-top: 0.35rem; font-size: 0.9rem; color: var(--texto-suave); }
+.sg-texto { font-size: 1.06rem; line-height: 1.75; }
+.sg-titulo { font-family: var(--font-display); font-size: 1.65rem; font-weight: 600; line-height: 1.2; color: var(--oro-suave); font-variant-numeric: lining-nums; }
+.sg-entra { animation: sg-entra 0.7s ease-out both; }
+@keyframes sg-entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.sg-opciones { display: grid; gap: 0.6rem; }
+.sg-opcion {
+  width: 100%; min-height: 3.1rem; padding: 0.75rem 1.1rem; border-radius: 0.9rem; text-align: left; font-weight: 500; cursor: pointer;
+  color: var(--texto); background: rgba(139, 108, 246, 0.1); border: 1px solid rgba(139, 108, 246, 0.35); transition: background 0.15s ease, border-color 0.15s ease;
+}
+.sg-opcion:hover { background: rgba(139, 108, 246, 0.2); }
+.sg-opcion[aria-pressed="true"] { background: rgba(217, 180, 90, 0.16); border-color: var(--oro); color: var(--oro-suave); }
+.sg-opcion:focus-visible, .sg-tema:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+.sg-temas { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.sg-tema { min-height: 2.75rem; padding: 0.5rem 1rem; border-radius: 999px; cursor: pointer; color: var(--texto); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.16); transition: background 0.15s ease, border-color 0.15s ease; }
+.sg-tema:hover { border-color: var(--oro); }
+.sg-tema[aria-pressed="true"] { background: rgba(217, 180, 90, 0.18); border-color: var(--oro); color: var(--oro-suave); }
+.sg-gesto { border-left: 2px solid var(--oro); padding-left: 1rem; }
+.sg-foto { width: 3.5rem; height: 3.5rem; flex: none; border-radius: 999px; object-fit: cover; border: 1px solid rgba(217, 180, 90, 0.6); }
+
+@media (min-width: 768px) {
+  .sg-mesa { display: grid; grid-template-columns: minmax(0, 380px) 1fr; gap: 2rem; align-items: start; }
+  .sg-mesa > .sg-escena { position: sticky; top: 6rem; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-fig { transition: none; }
+  .sg-dibuja .sg-trazo, .sg-dibuja .sg-estrella, .sg-dibuja .sg-relleno, .sg-oculta .sg-estrella, .sg-entra { animation: none; }
+  .sg-polvo { display: none; }
+}

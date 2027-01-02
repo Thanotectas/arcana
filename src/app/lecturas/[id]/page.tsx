@@ -18,6 +18,7 @@ import { LecturaTaza } from "@/components/LecturaTaza";
 import { LecturaHuevo } from "@/components/LecturaHuevo";
 import { LecturaSuerte } from "@/components/LecturaSuerte";
 import { AbrirSuerte } from "@/components/AbrirSuerte";
+import { BloqueSegunda } from "@/components/BloqueSegunda";
 import { EventoMeta } from "@/components/EventoMeta";
 import { esSuerte, suerteCompleta } from "@/lib/suerte/oferta";
 import { abrirSiPagada, momentoActual, precioSuerte } from "@/lib/suerte/servidor";
@@ -137,6 +138,7 @@ export default async function PaginaLectura({ params, searchParams }: { params: 
         // La clave cambia al abrirse la completa: así se vuelve a pedir el texto y no se queda con la primera parte.
         <LecturaSuerte key={cerrada ? "muestra" : "completa"} id={lectura.id} estadoInicial={lectura.estado} textoInicial={lectura.estado === "lista" ? lectura.interpretacion : null} urlFoto={urlFoto}>
           {cerrada && lista && <OfertaSuerte id={lectura.id} texto={lectura.interpretacion ?? ""} ilimitado={Boolean(perfil?.ilimitado)} app={!compras} pago={pago} />}
+          {lista && <BloqueSegunda lectura={lectura} />}
         </LecturaSuerte>
       ) : esQuiromancia ? (
         <LecturaQuiromancia

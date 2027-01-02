@@ -167,6 +167,19 @@ type HoroscopoRow = {
 
 type Insertable<T, Opcionales extends keyof T> = Omit<T, Opcionales> & Partial<Pick<T, Opcionales>>;
 
+/** La segunda parte del huevo de Año Nuevo (migración 0124). Solo servidor. */
+type SuerteSegundaRow = {
+  lectura_id: string;
+  usuario_id: string;
+  tema: string | null;
+  respuesta: string | null;
+  via: string | null;
+  avisada_en: string | null;
+  abierta_en: string | null;
+  respondida_en: string | null;
+  creado_en: string;
+};
+
 type ComunidadMensajeRow = {
   id: number;
   fecha: string;
@@ -836,6 +849,12 @@ export type Database = {
         Row: ClicRedesRow;
         Insert: Insertable<ClicRedesRow, "id" | "origen" | "dispositivo" | "creado_en">;
         Update: Partial<ClicRedesRow>;
+        Relationships: [];
+      };
+      suerte_segunda: {
+        Row: SuerteSegundaRow;
+        Insert: Insertable<SuerteSegundaRow, "tema" | "respuesta" | "via" | "avisada_en" | "abierta_en" | "respondida_en" | "creado_en">;
+        Update: Partial<SuerteSegundaRow>;
         Relationships: [];
       };
       vistas_pagina: {

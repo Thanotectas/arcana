@@ -1,3 +1,4 @@
+import { AvisoSegunda } from "@/components/AvisoSegunda";
 import { BannerSuerte } from "@/components/BannerSuerte";
 import { esSuerte } from "@/lib/suerte/oferta";
 import { AvisoDiario } from "@/components/AvisoDiario";
@@ -81,6 +82,7 @@ export default async function PaginaInicio({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-10">
+      <AvisoSegunda lecturas={lecturas} />
       <BannerSuerte />
       <BannerConsulta t={t} />
       {nueva === "1" && perfil && <EventoMeta evento="CompleteRegistration" clave={`registro-${perfil.id}`} />}

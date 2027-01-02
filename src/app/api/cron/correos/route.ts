@@ -6,6 +6,8 @@ import { INVITACION_COMUNIDAD_HASTA, correoComunidad } from "@/lib/correos/comun
 import { REGALO_CREDITOS_HASTA, correoRegaloCreditos, idiomaCorreo } from "@/lib/correos/regalo-creditos";
 import { esAdmin } from "@/lib/admin";
 import { correoPromo } from "@/lib/correos/promo";
+import { pendientesSegunda } from "@/lib/suerte/segunda-pendientes";
+import { segundaCorreoEncendido } from "@/lib/suerte/segunda-servidor";
 
 /** Días (Bogotá) en que sale el correo único de la promoción del fin de semana (Black Friday / viernes blanco). */
 const PROMO_FECHAS = ["2026-11-28", "2026-11-29", "2026-11-30"];
@@ -130,7 +132,9 @@ export async function GET(request: Request) {
   const lotePromo = promocion.slice(0, Math.max(0, maximo - loteRegalo.length));
   const conRegalo = new Set([...loteRegalo.map((c) => c.id), ...lotePromo.map((c) => c.id)]);
   const loteComunidad = invitar.filter((c) => !conRegalo.has(c.id)).slice(0, Math.max(0, maximo - loteRegalo.length - lotePromo.length));
-  const enComunidad = new Set([...loteComunidad.map((c) => c.id), ...conRegalo]);
+  // A quien hoy le llega el correo de su segunda parte (huevo de Año Nuevo) no le llega además el de campaña.
+  const conSegunda = (await segundaCorreoEncendido()) ? await pendientesSegunda(admin, { tambienAvisadas: true }).catch(() => []) : [];
+  const enComunidad = new Set([...loteComunidad.map((c) => c.id), ...conRegalo, ...conSegunda.map((c) => c.usuario)]);
 
   // 4b. Segmentación.
   const candidatos: Candidato[] = [];

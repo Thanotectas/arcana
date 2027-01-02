@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
+import { AdminSegunda } from "@/components/AdminSegunda";
 import { BotonEnviar } from "@/components/BotonEnviar";
 import { requerirAdmin } from "@/lib/admin";
 import { formatoCOP, formatoUSD } from "@/lib/creditos";
@@ -89,6 +90,7 @@ export default async function PaginaAdminSuerte() {
         {d.fallidas > 0 && <p className="text-sm text-peligro">{d.fallidas} lectura(s) pagadas quedaron sin escribir. La persona puede tocar «Reintentar» sin pagar de nuevo.</p>}
         <p className="text-xs text-texto-suave">El primer número cuenta visitas y no personas; los demás son personas. No incluye las cuentas ilimitadas.</p>
       </section>
+      <AdminSegunda />
       <p className="flex flex-wrap gap-4 text-sm">Ver cómo queda:
         <Link href="/suerte?ver=antes" className="text-oro-suave underline">antes del 1</Link>
         <Link href="/suerte?ver=oferta" className="text-oro-suave underline">el 1 de enero</Link>
