@@ -1,16 +1,15 @@
 "use server";
 
-import { getLectura } from "@/lib/dal";
-import { usuarioActual } from "@/lib/lecturas/crear";
+import { getLectura, getUsuarioOpcional } from "@/lib/dal";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { esRespuesta, esTema } from "./segunda";
 import { cuando, figuraDe, zonaActual } from "./segunda-servidor";
 
 /** La lectura, solo si es de la persona y su vaso se pudo leer. */
 async function miLectura(id: string) {
-  const { user } = await usuarioActual();
-  const l = await getLectura(String(id));
-  return l?.usuario_id === user.id && figuraDe(l) ? l : null;
+  const user = await getUsuarioOpcional();
+  const l = user && (await getLectura(String(id)));
+  return l && l.usuario_id === user.id && figuraDe(l) ? l : null;
 }
 
 /** Guarda el tema que la persona quiere mirar ese día. Puede cambiarlo cuantas veces quiera antes de abrirla. */

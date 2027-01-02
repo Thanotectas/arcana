@@ -4,7 +4,7 @@ import { plantilla } from "@/lib/i18n/formato";
 import { escaparHtml, sitio } from "@/lib/correo";
 import { conMediaLuna } from "@/lib/suerte/segunda";
 import { fondoDe } from "@/lib/suerte/segunda-dibujos";
-import { NOMBRE_TEMA, TEXTOS, type Familia, type Tema } from "@/lib/suerte/segunda-textos";
+import { TEXTOS, type Familia, type Tema } from "@/lib/suerte/segunda-textos";
 import type { CorreoArmado } from "./plantillas";
 
 const ORO = "#d9b45a";
@@ -13,6 +13,8 @@ const NOCHE = "#0b0716";
 const SUPERFICIE = "#150f26";
 const TEXTO = "#ece6f7";
 const TEXTO_SUAVE = "#a89fc0";
+
+const DEJO: Record<Tema, string> = { amor: "el amor", trabajo: "el trabajo", dinero: "el dinero", casa: "tu casa y tu familia", viaje: "tu viaje" };
 
 /** El correo del día en que se abre la segunda parte. Solo en español, como la lectura. Uno por persona, sin nada que pagar. */
 export function correoSegunda(d: { nombre: string | null; familia: Familia; tema: Tema | null; lectura: string; dia: string; urlBaja: string }): CorreoArmado {
@@ -24,7 +26,7 @@ export function correoSegunda(d: { nombre: string | null; familia: Familia; tema
   const titulo = "Hoy se abre tu segunda parte";
   const parrafos = [
     `Hace unos días leímos ${figura} en tu vaso de Año Nuevo. ${conMediaLuna(d.dia) ? "Hoy la luna llega a la mitad" : "Hoy es el día"}, y ya se ve lo que quedó a su lado.`,
-    ...(d.tema ? [`También está lo que dejaste guardado para hoy: ${NOMBRE_TEMA[d.tema].toLowerCase()}.`] : []),
+    ...(d.tema ? [`También miramos lo que dejaste guardado para hoy: ${DEJO[d.tema]}.`] : []),
   ];
   const nota = "Es gratis y se lee en un par de minutos. Queda guardada para cuando quieras entrar.";
   const boton = `Ver qué acompaña a ${figura}`;
