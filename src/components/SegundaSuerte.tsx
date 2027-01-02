@@ -34,7 +34,7 @@ export function SegundaSuerte({ id, familia, nombre, tema, respuestaInicial, lun
           {/* eslint-disable-next-line @next/next/no-img-element -- foto privada firmada */}
           {urlFoto && <img src={urlFoto} alt="Tu vaso" className="sg-foto" />}
           <p className="text-sm text-texto-suave">
-            {nombre ? <>En tu vaso vimos <span className="text-texto">{nombre}</span>. </> : null}
+            {nombre ? <>En tu vaso vimos esto: <span className="text-texto">{nombre}</span>. </> : null}
             {mediaLuna ? "Hoy la luna va por la mitad, y a esa luz se lee lo que quedó a su lado." : "Ya pasaron unos días, y ahora se lee lo que quedó a su lado."}
           </p>
         </div>

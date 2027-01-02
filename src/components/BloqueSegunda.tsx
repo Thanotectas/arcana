@@ -17,7 +17,7 @@ export async function BloqueSegunda({ lectura }: { lectura: Lectura }) {
   const luna = faseLunar().fraccion;
   const calendarios = enlacesCalendario(lectura.id, c.dia);
   return (
-    <div className="space-y-3">
+    <div lang="es" dir="ltr" className="space-y-3">
       {!encendida && <p className="rounded-xl border border-violeta/40 bg-violeta/10 px-4 py-3 text-sm text-violeta-suave">Borrador: este bloque solo lo ve tu cuenta. <Link href={`/suerte/segunda/${lectura.id}?ver=abierta`} prefetch={false} className="underline">Ver cómo se abre el {c.texto}</Link></p>}
       {c.abierta ? (
         <section id="segunda" className="tarjeta overflow-hidden border-violeta/40">
