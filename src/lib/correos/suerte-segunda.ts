@@ -25,7 +25,7 @@ export function correoSegunda(d: { nombre: string | null; familia: Familia; tema
   const saludo = plantilla(t.correos.saludo, { nombre: d.nombre?.trim().split(/\s+/)[0] || t.inicio.viajero });
   const titulo = "Hoy se abre tu segunda parte";
   const parrafos = [
-    `Hace unos días leímos ${figura} en tu vaso de Año Nuevo. ${conMediaLuna(d.dia) ? "Hoy la luna llega a la mitad" : "Hoy es el día"}, y ya se ve lo que quedó a su lado.`,
+    `Hace unos días vimos ${figura} en tu vaso de Año Nuevo. ${conMediaLuna(d.dia) ? "Hoy la luna llega a la mitad" : "Hoy es el día"}, y ya se ve lo que quedó a su lado.`,
     ...(d.tema ? [`También miramos lo que dejaste guardado para hoy: ${DEJO[d.tema]}.`] : []),
   ];
   const nota = "Es gratis y se lee en un par de minutos. Queda guardada para cuando quieras entrar.";
