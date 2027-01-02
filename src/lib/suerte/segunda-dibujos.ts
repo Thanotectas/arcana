@@ -88,7 +88,7 @@ export const FIGURA: Record<Familia, Dibujo> = {
 export const COMPANERA: Record<Familia, Dibujo> = {
   barco: {
     trazos: ["M37 90L43 34L57 34L63 90Z", "M40 34L40 30L60 30L60 34", "M43 30L43 18L57 18L57 30", "M40 18L50 8L60 18Z", "M60 20L98 6M60 26L98 40", "M40 20L2 6M40 26L2 40", "M41 52L59 52M39 70L61 70", "M20 94C34 86 66 86 80 94"],
-    relleno: "M60 20L98 6L98 40L60 26ZM40 20L2 6L2 40L40 26ZM37 90L43 34L57 34L63 90Z",
+    relleno: "M37 90L43 34L57 34L63 90Z",
     estrellas: [[50, 24, 3], [50, 8, 1], [37, 90, 1], [63, 90, 1], [98, 23, 1], [2, 23, 1], [43, 34, 1], [57, 34, 1]],
   },
   casa: {

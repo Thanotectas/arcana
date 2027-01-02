@@ -38,6 +38,7 @@ export function SegundaSuerte({ id, familia, nombre, tema, respuestaInicial, lun
             {mediaLuna ? "Hoy la luna va por la mitad, y a esa luz se lee lo que quedó a su lado." : "Ya pasaron unos días, y ahora se lee lo que quedó a su lado."}
           </p>
         </div>
+        {!visible && <p className="sg-texto sg-espera">{t.espera}</p>}
         {visible && (
           <>
             <section className="tarjeta sg-entra space-y-3 p-6" style={{ animationDelay: respuestaInicial ? "0s" : "2.2s" }}>
